@@ -1,0 +1,52 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 15203,
+    "title": "[Merged by Bors] - feat(Topology): add API for compactly generated spaces"
+  },
+  "generated_review": "REVISE: The source/core split is reasonable, but the refined file still misses the prompt’s required final-surface cleanup: `Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean` keeps named-argument forwarding in proof terms at lines 195, 216, 244, and 252 (`DiscreteTopology.eq_bot (t := t)`, `h (tY := compactlyGenerated.{u} X)`, `eq_compactlyGenerated (X := X)`), and it also leaves explicit `@...` scaffolding at lines 221 and 301, so the public/proof surface is not yet in the idiomatic short form the checklist asks for; additionally, the docstring at lines 385-386 for `CompactlyGeneratedSpace.isOpen` says “closed for every open set `K`” even though the theorem is about `IsCompact K` and `IsOpen (s ∩ K)`, which should be corrected before approval.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1695324090,
+      "author": "dagurtomas",
+      "path": "Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean",
+      "line": 143,
+      "original_line": 73,
+      "body": "This theorem should hold for more general universes and `UCompactlyGeneratedSpace` as well. Could you try to prove it in the proper generality? If it's annoying to apply it (e.g. if Lean can't figure out the universes automatically in the proof of the theorem below), then you can state this special case as well."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 1695328403,
+      "author": "dagurtomas",
+      "path": "Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean",
+      "line": 158,
+      "original_line": 105,
+      "body": "I believe this theorem and the instances below are true for `UCompactlyGeneratedSpace` with any universe. Could you try to generalise?"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 2,
+      "database_id": 1695332231,
+      "author": "dagurtomas",
+      "path": "Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean",
+      "line": null,
+      "original_line": 45,
+      "body": "The definition of `UCompactlyGeneratedSpace` could be moved to this file, along with the part of the API surrounding it that is not specific to the category `CompactlyGenerated`. Then the file `Topology.Category.CompactlyGenerated` should import this file."
+    }
+  ]
+}

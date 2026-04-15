@@ -1,0 +1,605 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_11740
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9061-83af-76a2-b2c8-8e7a7983f382
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #11740.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.diff` as the primary artifact and `pr.json` for title/body/context, then I’ll decide strictly from those two inputs without assuming compile or post-change file state.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_11740
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_11740
+ succeeded in 1203ms:
+{
+  "number": 11740,
+  "title": "[Merged by Bors] - feat(CategoryTheory): triangulated subcategories",
+  "state": "CLOSED",
+  "body": "This PR defines the type `Triangulated.Subcategory C` when `C` is a pretriangulated category. It also introduces a type class `CategoryTheory.ClosedUnderIsomorphisms` for a predicate on objects in a category `C`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-03-28T11:11:08Z",
+  "updatedAt": "2024-04-18T10:42:14Z",
+  "closedAt": "2024-04-18T10:42:08Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "triangulated-subcategory",
+  "author": {
+    "login": "joelriou"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-category-theory",
+        "color": "33dbec",
+        "description": "Category theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2062808005,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Otherwise, looks great, happy to leave it you if any renaming is warranted.\r\n\r\nbors d+",
+        "createdAt": "2024-04-18T01:08:58Z",
+        "updatedAt": "2024-04-18T01:08:58Z"
+      },
+      {
+        "databaseId": 2062808030,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: joelriou can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-04-18T01:09:01Z",
+        "updatedAt": "2024-04-18T01:09:01Z"
+      },
+      {
+        "databaseId": 2063316886,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "body": "bors merge\r\n",
+        "createdAt": "2024-04-18T08:28:48Z",
+        "updatedAt": "2024-04-18T08:28:48Z"
+      },
+      {
+        "databaseId": 2063564752,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/8735572163/job/23968597699)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/8735572163/job/23968597186)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/8735572163/job/23968597438)",
+        "createdAt": "2024-04-18T10:42:07Z",
+        "updatedAt": "2024-04-18T10:42:07Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "2865b80d70f6d61f7be8d8d30e3f7e6a7e4d47d0",
+          "message": "feat(CategoryTheory): triangulated subcategories",
+          "authoredDate": "2024-03-28T11:10:10Z",
+          "committedDate": "2024-03-28T11:10:10Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 177,
+          "deletions": 0,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "7225e05f828c7f901653e52eca6b99da28c53135",
+          "message": "Merge remote-tracking branch 'origin' into triangulated-subcategory",
+          "authoredDate": "2024-03-30T14:00:53Z",
+          "committedDate": "2024-03-30T14:00:53Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 3708,
+          "deletions": 2683,
+          "changedFilesIfAvailable": 469
+        }
+      },
+      {
+        "commit": {
+          "oid": "fa0c448b534bc6ce270ab1cc99bd5409d34627d1",
+          "message": "followed @TwoFX suggestions",
+          "authoredDate": "2024-03-30T14:14:38Z",
+          "committedDate": "2024-03-30T14:14:38Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 35,
+          "deletions": 31,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7e48b5f5e4a26010a9059f4f5e77c25199394cbc",
+          "message": "replaces sets by predicates",
+          "authoredDate": "2024-03-30T14:24:50Z",
+          "committedDate": "2024-03-30T14:24:50Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 26,
+          "deletions": 28,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "dd4cd802dd6805504c01b96a40145fed83f77aa9",
+          "message": "fixed coding style",
+          "authoredDate": "2024-03-30T14:27:19Z",
+          "committedDate": "2024-03-30T14:27:19Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f05ab7ba709ea68781350e19c943c5a7f44a39a2",
+          "message": "added isIso variants",
+          "authoredDate": "2024-03-30T14:38:48Z",
+          "committedDate": "2024-03-30T14:38:48Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 6,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5de084d31470ceb82cd85066143868df7b3d8b45",
+          "message": "Merge remote-tracking branch 'origin' into triangulated-subcategory",
+          "authoredDate": "2024-04-12T19:25:49Z",
+          "committedDate": "2024-04-12T19:25:49Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 25035,
+          "deletions": 16222,
+          "changedFilesIfAvailable": 1637
+        }
+      },
+      {
+        "commit": {
+
+ succeeded in 1306ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 5d03018b2ba8ad..16d36df9597daa 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -1152,6 +1152,7 @@ import Mathlib.CategoryTheory.Closed.Ideal
+ import Mathlib.CategoryTheory.Closed.Monoidal
+ import Mathlib.CategoryTheory.Closed.Types
+ import Mathlib.CategoryTheory.Closed.Zero
++import Mathlib.CategoryTheory.ClosedUnderIsomorphisms
+ import Mathlib.CategoryTheory.CofilteredSystem
+ import Mathlib.CategoryTheory.CommSq
+ import Mathlib.CategoryTheory.Comma.Arrow
+@@ -1523,6 +1524,7 @@ import Mathlib.CategoryTheory.Triangulated.Functor
+ import Mathlib.CategoryTheory.Triangulated.Opposite
+ import Mathlib.CategoryTheory.Triangulated.Pretriangulated
+ import Mathlib.CategoryTheory.Triangulated.Rotate
++import Mathlib.CategoryTheory.Triangulated.Subcategory
+ import Mathlib.CategoryTheory.Triangulated.TriangleShift
+ import Mathlib.CategoryTheory.Triangulated.Triangulated
+ import Mathlib.CategoryTheory.Types
+diff --git a/Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean b/Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean
+new file mode 100644
+index 00000000000000..0435d3f5675728
+--- /dev/null
++++ b/Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean
+@@ -0,0 +1,70 @@
++/-
++Copyright (c) 2024 Joël Riou. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Joël Riou
++-/
++import Mathlib.CategoryTheory.Iso
++import Mathlib.Order.Basic
++
++/-! # Predicates on objects which are closed under isomorphisms
++
++This file introduces the type class `ClosedUnderIsomorphisms P` for predicates
++`P : C → Prop` on the objects of a category `C`.
++
++-/
++
++namespace CategoryTheory
++
++variable {C : Type*} [Category C] (P Q : C → Prop)
++
++/-- A predicate `C → Prop` on the objects of a category is closed under isomorphisms
++if whenever `P X`, then all the objects `Y` that are isomorphic to `X` also satisfy `P Y`. -/
++class ClosedUnderIsomorphisms : Prop where
++  of_iso {X Y : C} (_ : X ≅ Y) (_ : P X) : P Y
++
++lemma mem_of_iso [ClosedUnderIsomorphisms P] {X Y : C} (e : X ≅ Y) (hX : P X) : P Y :=
++  ClosedUnderIsomorphisms.of_iso e hX
++
++lemma mem_iff_of_iso [ClosedUnderIsomorphisms P] {X Y : C} (e : X ≅ Y) : P X ↔ P Y :=
++  ⟨mem_of_iso P e, mem_of_iso P e.symm⟩
++
++lemma mem_of_isIso [ClosedUnderIsomorphisms P] {X Y : C} (f : X ⟶ Y) [IsIso f] (hX : P X) : P Y :=
++  mem_of_iso P (asIso f) hX
++
++lemma mem_iff_of_isIso [ClosedUnderIsomorphisms P] {X Y : C} (f : X ⟶ Y) [IsIso f] : P X ↔ P Y :=
++  mem_iff_of_iso P (asIso f)
++
++/-- The closure by isomorphisms of a predicate on objects in a category. -/
++def isoClosure : C → Prop := fun X => ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y)
++
++lemma mem_isoClosure_iff (X : C) :
++    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl
++
++variable {P} in
++lemma mem_isoClosure {X Y : C} (h : P X) (e : X ⟶ Y) [IsIso e] : isoClosure P Y :=
++  ⟨X, h, ⟨(asIso e).symm⟩⟩
++
++lemma le_isoClosure : P ≤ isoClosure P :=
++  fun X hX => ⟨X, hX, ⟨Iso.refl X⟩⟩
++
++variable {P Q} in
++lemma monotone_isoClosure (h : P ≤ Q) : isoClosure P ≤ isoClosure Q := by
++  rintro X ⟨X', hX', ⟨e⟩⟩
++  exact ⟨X', h _ hX', ⟨e⟩⟩
++
++lemma isoClosure_eq_self [ClosedUnderIsomorphisms P] : isoClosure P = P := by
++  apply le_antisymm
++  · intro X ⟨Y, hY, ⟨e⟩⟩
++    exact mem_of_iso P e.symm hY
++  · exact le_isoClosure P
++
++lemma isoClosure_le_iff [ClosedUnderIsomorphisms Q] : isoClosure P ≤ Q ↔ P ≤ Q :=
++  ⟨(le_isoClosure P).trans,
++    fun h => (monotone_isoClosure h).trans (by rw [isoClosure_eq_self])⟩
++
++instance : ClosedUnderIsomorphisms (isoClosure P) where
++  of_iso := by
++    rintro X Y e ⟨Z, hZ, ⟨f⟩⟩
++    exact ⟨Z, hZ, ⟨e.symm.trans f⟩⟩
++
++end CategoryTheory
+diff --git a/Mathlib/CategoryTheory/Triangulated/Subcategory.lean b/Mathlib/CategoryTheory/Triangulated/Subcategory.lean
+new file mode 100644
+index 00000000000000..977805d9e6e5e2
+--- /dev/null
++++ b/Mathlib/CategoryTheory/Triangulated/Subcategory.lean
+@@ -0,0 +1,113 @@
++/-
++Copyright (c) 2024 Joël Riou. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Joël Riou
++-/
++import Mathlib.CategoryTheory.Triangulated.Pretriangulated
++import Mathlib.CategoryTheory.ClosedUnderIsomorphisms
++
++/-! # Triangulated subcategories
++
++In this file, we introduce the notion of triangulated subcategory of
++a pretriangulated category.
++
++## TODO
++
++* define the class of morphisms whose "cone" belong to a subcategory
++* obtain (pre)triangulated instances on the corresponding localized categories
++
++## Implementation notes
++
++In the definition of `Triangulated.Subcategory`, we do not assume that the predicate
++on objects is closed under isomorphisms (i.e. that the subcategory is "strictly full").
++Part of the theory would be more convenient under this stronger assumption
++(e.g. `Subcategory C` would be a lattice), but some applications require this:
++for example, the subcategory of bounded below complexes in the homotopy category
++of an additive category is not closed under isomorphisms.
++
++## References
++* [Jean-Louis Verdier, *Des catégories dérivées des catégories abéliennes*][verdier1996]
++
++-/
++
++namespace CategoryTheory
++
++open Category Limits Preadditive ZeroObject
++
++namespace Triangulated
++
++open Pretriangulated
++
++variable (C : Type*) [Category C] [HasZeroObject C] [HasShift C ℤ]
++  [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
++
++/-- A triangulated subcategory of a pretriangulated category `C` consists of
++a predicate `P : C → Prop` which contains a zero object, is stable by shifts, and such that
++if `X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧` is a distinguished triangle such that if `X₁` and `X₃` satisfy
++`P` then `X₂` is isomorphic to an object satisfying `P`. -/
++structure Subcategory where
++  /-- the underlying predicate on objects of a triangulated subcategory -/
++  P : C → Prop
++  zero' : ∃ (Z : C) (_ : IsZero Z), P Z
++  shift (X : C) (n : ℤ) : P X → P (X⟦n⟧)
++  ext₂' (T : Triangle C) (_ : T ∈ distTriang C) : P T.obj₁ → P T.obj₃ → isoClosure P T.obj₂
++
++namespace Subcategory
++
++variable {C}
++variable (S : Subcategory C)
++
++/-- The closure of a triangulated subcategory  -/
++def isoClosure : Subcategory C where
++  P := CategoryTheory.isoClosure S.P
++  zero' := by
++    obtain ⟨Z, hZ, hZ'⟩ := S.zero'
++    exact ⟨Z, hZ, Z, hZ', ⟨Iso.refl _⟩⟩
++  shift X n := by
++    rintro ⟨Y, hY, ⟨e⟩⟩
++    exact ⟨Y⟦n⟧, S.shift Y n hY, ⟨(shiftFunctor C n).mapIso e⟩⟩
++  ext₂' := by
++    rintro T hT ⟨X₁, h₁, ⟨e₁⟩⟩ ⟨X₃, h₃, ⟨e₃⟩⟩
++    exact le_isoClosure _ _
++      (S.ext₂' (Triangle.mk (e₁.inv ≫ T.mor₁) (T.mor₂ ≫ e₃.hom) (e₃.inv ≫ T.mor₃ ≫ e₁.hom⟦1⟧'))
++      (isomorphic_distinguished _ hT _
++        (Triangle.isoMk _ _ e₁.symm (Iso.refl _) e₃.symm (by aesop_cat) (by aesop_cat) (by
++          dsimp
++          simp only [assoc, Iso.cancel_iso_inv_left, ← Functor.map_comp, e₁.hom_inv_id,
++            Functor.map_id, comp_id]))) h₁ h₃)
++
++instance : ClosedUnderIsomorphisms S.isoClosure.P := by
++  dsimp only [isoClosure]
++  infer_instance
++
++section
++
++variable (P : C → Prop) (zero : P 0)
++  (shift : ∀ (X : C) (n : ℤ), P X → P (X⟦n⟧))
++  (ext₂ : ∀ (T : Triangle C) (_ : T ∈ distTriang C), P T.obj₁ → P T.obj₃ → P T.obj₂)
++
++/-- An alternative constructor for "strictly full" triangulated subcategory. -/
++def mk' : Subcategory C where
++  P := P
++  zero' := ⟨0, isZero_zero _, zero⟩
++  shift := shift
++  ext₂' T hT h₁ h₃ := le_isoClosure P _ (ext₂ T hT h₁ h₃)
++
++instance : ClosedUnderIsomorphisms (mk' P zero shift ext₂).P where
++  of_iso {X Y} e hX := by
++    refine' ext₂ (Triangle.mk e.hom (0 : Y ⟶ 0) 0) _ hX zero
++    refine' isomorphic_distinguished _ (contractible_distinguished X) _ _
++    exact Triangle.isoMk _ _ (Iso.refl _) e.symm (Iso.refl _)
++
++end
++
++lemma ext₂ [ClosedUnderIsomorphisms S.P]
++    (T : Triangle C) (hT : T ∈ distTriang C) (h₁ : S.P T.obj₁)
++    (h₃ : S.P T.obj₃) : S.P T.obj₂ := by
++  simpa only [isoClosure_eq_self] using S.ext₂' T hT h₁ h₃
++
++end Subcategory
++
++end Triangulated
++
++end CategoryTheory
+
+codex
+I’m pulling the raw PR metadata and the full diff now. Next step is to inspect the touched Lean declarations and check whether the rewrite stays at the right abstraction layer instead of introducing wrapper API.
+codex
+REVISE: The mathematical design in the diff looks coherent, but this pass still has a hard style violation that should be fixed before approval: `Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean` leaves several ASCII lambdas in declarations/proof terms (`fun X =>`, `fun X hX =>`, `fun h =>`) even though the required public Lean style here is `fun ... ↦`, so the PR is not yet acceptable as written.
+tokens used
+29,083

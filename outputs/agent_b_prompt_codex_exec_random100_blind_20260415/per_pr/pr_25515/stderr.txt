@@ -1,0 +1,703 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25515
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d912e-237c-7413-9396-f0df93938e2a
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #25515.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#25515` from the provided artifacts only. First I’ll read `pr.json` for the PR context and `pr.diff` for the actual Lean changes, then decide strictly from those.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25515
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25515
+ succeeded in 4502ms:
+diff --git a/Mathlib/Algebra/Group/Subsemigroup/Operations.lean b/Mathlib/Algebra/Group/Subsemigroup/Operations.lean
+index 1334c50299d911..714b31fded74e1 100644
+--- a/Mathlib/Algebra/Group/Subsemigroup/Operations.lean
++++ b/Mathlib/Algebra/Group/Subsemigroup/Operations.lean
+@@ -215,11 +215,7 @@ theorem apply_coe_mem_map (f : M →ₙ* N) (S : Subsemigroup M) (x : S) : f x 
+ theorem map_map (g : N →ₙ* P) (f : M →ₙ* N) : (S.map f).map g = S.map (g.comp f) :=
+   SetLike.coe_injective <| image_image _ _ _
+ 
+--- The simpNF linter says that the LHS can be simplified via `Subsemigroup.mem_map`.
+--- However this is a higher priority lemma.
+--- It seems the side condition `hf` is not applied by `simpNF`.
+--- https://github.com/leanprover/std4/issues/207
+-@[to_additive (attr := simp, nolint simpNF)]
++@[to_additive (attr := simp high)]
+ theorem mem_map_iff_mem {f : M →ₙ* N} (hf : Function.Injective f) {S : Subsemigroup M} {x : M} :
+     f x ∈ S.map f ↔ x ∈ S :=
+   hf.mem_set_image
+diff --git a/Mathlib/CategoryTheory/EqToHom.lean b/Mathlib/CategoryTheory/EqToHom.lean
+index cef968bfb2342c..89e3961b4285e2 100644
+--- a/Mathlib/CategoryTheory/EqToHom.lean
++++ b/Mathlib/CategoryTheory/EqToHom.lean
+@@ -119,30 +119,21 @@ theorem heq_comp {C} [Category C] {X Y Z X' Y' Z' : C}
+ variable {β : Sort*}
+ 
+ /-- We can push `eqToHom` to the left through families of morphisms. -/
+--- The simpNF linter incorrectly claims that this will never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem eqToHom_naturality {f g : β → C} (z : ∀ b, f b ⟶ g b) {j j' : β} (w : j = j') :
+     z j ≫ eqToHom (by simp [w]) = eqToHom (by simp [w]) ≫ z j' := by
+   cases w
+   simp
+ 
+ /-- A variant on `eqToHom_naturality` that helps Lean identify the families `f` and `g`. -/
+--- The simpNF linter incorrectly claims that this will never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem eqToHom_iso_hom_naturality {f g : β → C} (z : ∀ b, f b ≅ g b) {j j' : β} (w : j = j') :
+     (z j).hom ≫ eqToHom (by simp [w]) = eqToHom (by simp [w]) ≫ (z j').hom := by
+   cases w
+   simp
+ 
+ /-- A variant on `eqToHom_naturality` that helps Lean identify the families `f` and `g`. -/
+--- The simpNF linter incorrectly claims that this will never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem eqToHom_iso_inv_naturality {f g : β → C} (z : ∀ b, f b ≅ g b) {j j' : β} (w : j = j') :
+     (z j).inv ≫ eqToHom (by simp [w]) = eqToHom (by simp [w]) ≫ (z j').inv := by
+   cases w
+diff --git a/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean b/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean
+index e842e84ab6ad68..b219f7a167b026 100644
+--- a/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean
++++ b/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean
+@@ -439,25 +439,18 @@ theorem biproduct.ι_π_self (f : J → C) [HasBiproduct f] (j : J) :
+ theorem biproduct.ι_π_ne (f : J → C) [HasBiproduct f] {j j' : J} (h : j ≠ j') :
+     biproduct.ι f j ≫ biproduct.π f j' = 0 := by simp [h]
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `biproduct.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem biproduct.eqToHom_comp_ι (f : J → C) [HasBiproduct f] {j j' : J} (w : j = j') :
+     eqToHom (by simp [w]) ≫ biproduct.ι f j' = biproduct.ι f j := by
+   cases w
+   simp
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `biproduct.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++-- TODO?: simp can prove this using `eqToHom_naturality`
++-- but `eqToHom_naturality` applies less easily than this lemma
++@[reassoc]
+ theorem biproduct.π_comp_eqToHom (f : J → C) [HasBiproduct f] {j j' : J} (w : j = j') :
+     biproduct.π f j ≫ eqToHom (by simp [w]) = biproduct.π f j' := by
+-  cases w
+-  simp
++  simp [*]
+ 
+ /-- Given a collection of maps into the summands, we obtain a map into the biproduct. -/
+ abbrev biproduct.lift {f : J → C} [HasBiproduct f] {P : C} (p : ∀ b, P ⟶ f b) : P ⟶ ⨁ f :=
+diff --git a/Mathlib/CategoryTheory/Limits/Shapes/Products.lean b/Mathlib/CategoryTheory/Limits/Shapes/Products.lean
+index da9fb18bd67559..dcef6f499d1e0f 100644
+--- a/Mathlib/CategoryTheory/Limits/Shapes/Products.lean
++++ b/Mathlib/CategoryTheory/Limits/Shapes/Products.lean
+@@ -218,21 +218,14 @@ def productIsProduct (f : β → C) [HasProduct f] : IsLimit (Fan.mk _ (Pi.π f)
+ def coproductIsCoproduct (f : β → C) [HasCoproduct f] : IsColimit (Cofan.mk _ (Sigma.ι f)) :=
+   IsColimit.ofIsoColimit (colimit.isColimit (Discrete.functor f)) (Cocones.ext (Iso.refl _))
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `Pi.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++-- TODO?: simp can prove this using `eqToHom_naturality`
++-- but `eqToHom_naturality` applies less easily than this lemma
++@[reassoc]
+ theorem Pi.π_comp_eqToHom {J : Type*} (f : J → C) [HasProduct f] {j j' : J} (w : j = j') :
+     Pi.π f j ≫ eqToHom (by simp [w]) = Pi.π f j' := by
+-  cases w
+-  simp
++  simp [*]
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `Sigma.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem Sigma.eqToHom_comp_ι {J : Type*} (f : J → C) [HasCoproduct f] {j j' : J} (w : j = j') :
+     eqToHom (by simp [w]) ≫ Sigma.ι f j' = Sigma.ι f j := by
+   cases w
+diff --git a/Mathlib/CategoryTheory/WithTerminal/Basic.lean b/Mathlib/CategoryTheory/WithTerminal/Basic.lean
+index 279a2b686f7f16..f7a71da23784ca 100644
+--- a/Mathlib/CategoryTheory/WithTerminal/Basic.lean
++++ b/Mathlib/CategoryTheory/WithTerminal/Basic.lean
+@@ -86,7 +86,6 @@ def comp : ∀ {X Y Z : WithTerminal C}, Hom X Y → Hom Y Z → Hom X Z
+   | star, of _X, _ => fun f _g => PEmpty.elim f
+   | _, star, of _Y => fun _f g => PEmpty.elim g
+   | star, star, star => fun _ _ => PUnit.unit
+-attribute [nolint simpNF] comp.eq_3
+ attribute [nolint simpNF] comp.eq_4
+ 
+ instance : Category.{v} (WithTerminal C) where
+@@ -476,7 +475,6 @@ def comp : ∀ {X Y Z : WithInitial C}, Hom X Y → Hom Y Z → Hom X Z
+   | of _Y, star, _ => fun f _g => PEmpty.elim f
+   | star, star, star => fun _ _ => PUnit.unit
+ attribute [nolint simpNF] comp.eq_3
+-attribute [nolint simpNF] comp.eq_4
+ 
+ instance : Category.{v} (WithInitial C) where
+   Hom X Y := Hom X Y
+diff --git a/Mathlib/Data/Int/Cast/Basic.lean b/Mathlib/Data/Int/Cast/Basic.lean
+index b4db54994737cb..f0ba8f5af23340 100644
+--- a/Mathlib/Data/Int/Cast/Basic.lean
++++ b/Mathlib/Data/Int/Cast/Basic.lean
+@@ -56,7 +56,7 @@ theorem cast_zero : ((0 : ℤ) : R) = 0 :=
+   (AddGroupWithOne.intCast_ofNat 0).trans Nat.cast_zero
+ 
+ -- This lemma competes with `Int.ofNat_eq_natCast` to come later
+-@[simp high, nolint simpNF, norm_cast]
++@[simp high, norm_cast]
+ theorem cast_natCast (n : ℕ) : ((n : ℤ) : R) = n :=
+   AddGroupWithOne.intCast_ofNat _
+ 
+diff --git a/Mathlib/Geometry/RingedSpace/Stalks.lean b/Mathlib/Geometry/RingedSpace/Stalks.lean
+index d463861180d35e..f89771d0b9f843 100644
+--- a/Mathlib/Geometry/RingedSpace/Stalks.lean
++++ b/Mathlib/Geometry/RingedSpace/Stalks.lean
+@@ -181,8 +181,7 @@ def stalkIso {X Y : PresheafedSpace.{_, _, v} C} (α : X ≅ Y) (x : X) :
+     Y.presheaf.stalk (α.hom.base x) ≅ X.presheaf.stalk x :=
+   asIso (α.hom.stalkMap x)
+ 
+--- See https://github.com/leanprover-community/batteries/issues/365 for the simpNF issue.
+-@[reassoc, elementwise, simp, nolint simpNF]
++@[reassoc (attr := simp), elementwise (attr := simp)]
+ theorem stalkSpecializes_stalkMap {X Y : PresheafedSpace.{_, _, v} C}
+     (f : X ⟶ Y) {x y : X} (h : x ⤳ y) :
+     Y.presheaf.stalkSpecializes (f.base.hom.map_specializes h) ≫ f.stalkMap x =
+diff --git a/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean b/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean
+index c938fe73d2fb87..0899ef911b3e11 100644
+--- a/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean
++++ b/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean
+@@ -534,11 +534,7 @@ theorem mem_map {f : P₁ →ᵃ[k] P₂} {x : P₂} {s : AffineSubspace k P₁}
+ theorem mem_map_of_mem {x : P₁} {s : AffineSubspace k P₁} (h : x ∈ s) : f x ∈ s.map f :=
+   Set.mem_image_of_mem _ h
+ 
+--- The simpNF linter says that the LHS can be simplified via `AffineSubspace.mem_map`.
+--- However this is a higher priority lemma.
+--- It seems the side condition `hf` is not applied by `simpNF`.
+--- https://github.com/leanprover/std4/issues/207
+-@[simp 1100, nolint simpNF]
++@[simp 1100]
+ theorem mem_map_iff_mem_of_injective {f : P₁ →ᵃ[k] P₂} {x : P₁} {s : AffineSubspace k P₁}
+     (hf : Function.Injective f) : f x ∈ s.map f ↔ x ∈ s :=
+   hf.mem_set_image
+diff --git a/Mathlib/LinearAlgebra/Projection.lean b/Mathlib/LinearAlgebra/Projection.lean
+index 6e97c137d33692..624aa5c8b11b12 100644
+--- a/Mathlib/LinearAlgebra/Projection.lean
++++ b/Mathlib/LinearAlgebra/Projection.lean
+@@ -290,8 +290,7 @@ def ofIsComplProdEquiv {p q : Submodule R₁ E} (h : IsCompl p q) :
+ 
+ end
+ 
+-@[simp, nolint simpNF] -- Porting note: linter claims that LHS doesn't simplify, but it does
+--- It seems the side condition `hf` is not applied by `simpNF`.
++@[simp]
+ theorem linearProjOfIsCompl_of_proj (f : E →ₗ[R] p) (hf : ∀ x : p, f x = x) :
+     p.linearProjOfIsCompl (ker f) (isCompl_of_proj hf) = f := by
+   ext x
+diff --git a/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean b/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean
+index 53eeb4bea22a54..4012d6cd7f8a7c 100644
+--- a/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean
++++ b/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean
+@@ -103,9 +103,7 @@ theorem ofDirectSum_toDirectSum (x : TensorAlgebra R M) :
+     ofDirectSum (TensorAlgebra.toDirectSum x) = x :=
+   AlgHom.congr_fun ofDirectSum_comp_toDirectSum x
+ 
+--- See https://github.com/leanprover-community/batteries/issues/365 for the simpNF issue.
+--- It seems the side condition `h` is not applied by `simpNF`.
+-@[simp, nolint simpNF]
++@[simp]
+ theorem mk_reindex_cast {n m : ℕ} (h : n = m) (x : ⨂[R]^n M) :
+     GradedMonoid.mk (A := fun i => (⨂[R]^i) M) m
+     (PiTensorProduct.reindex R (fun _ ↦ M) (Equiv.cast <| congr_arg Fin h) x) =
+diff --git a/Mathlib/MeasureTheory/Function/AEEqFun.lean b/Mathlib/MeasureTheory/Function/AEEqFun.lean
+index dee2645dfc1496..259d060f9724e0 100644
+--- a/Mathlib/MeasureTheory/Function/AEEqFun.lean
++++ b/Mathlib/MeasureTheory/Function/AEEqFun.lean
+@@ -742,8 +742,7 @@ section Div
+ instance instDiv : Div (α →ₘ[μ] γ) :=
+   ⟨comp₂ Div.div continuous_div'⟩
+ 
+-@[to_additive (attr := simp, nolint simpNF)] -- Porting note: LHS does not simplify.
+--- It seems the side conditions `hf` and `hg` are not applied by `simpNF`.
++@[to_additive (attr := simp)]
+ theorem mk_div (f g : α → γ) (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
+     mk (f / g) (hf.div hg) = (mk f hf : α →ₘ[μ] γ) / mk g hg :=
+   rfl
+diff --git a/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean b/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean
+index 46cc87531fe88f..3dd14dfb02cc10 100644
+--- a/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean
++++ b/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean
+@@ -141,8 +141,7 @@ lemma approxOn_range_nonneg [Zero α] [Preorder α] {f : β → α}
+     exact hf x
+   exact fun _ ↦ this <| approxOn_mem ..
+ 
+-@[simp, nolint simpNF] -- Porting note: LHS doesn't simplify.
+--- It seems the side conditions `hf` and `hg` are not applied by `simpNF`.
++@[simp]
+ theorem approxOn_comp {γ : Type*} [MeasurableSpace γ] {f : β → α} (hf : Measurable f) {g : γ → β}
+     (hg : Measurable g) {s : Set α} {y₀ : α} (h₀ : y₀ ∈ s) [SeparableSpace s] (n : ℕ) :
+     approxOn (f ∘ g) (hf.comp hg) s y₀ h₀ n = (approxOn f hf s y₀ h₀ n).comp g hg :=
+diff --git a/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean b/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean
+index 2038826e1ab494..f3ac2872ef3b70 100644
+--- a/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean
++++ b/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean
+@@ -317,15 +317,18 @@ lemma integral_congr_ae₂ {β : Type*} {_ : MeasurableSpace β} {ν : Measure 
+   apply integral_congr_ae
+   filter_upwards [ha] with _ hb using hb
+ 
+--- Porting note: `nolint simpNF` added because simplify fails on left-hand side
+-@[simp, nolint simpNF]
+-theorem L1.integral_of_fun_eq_integral {f : α → G} (hf : Integrable f μ) :
+-    ∫ a, (hf.toL1 f) a ∂μ = ∫ a, f a ∂μ := by
++@[simp]
++theorem L1.integral_of_fun_eq_integral' {f : α → G} (hf : Integrable f μ) :
++    ∫ a, (AEEqFun.mk f hf.aestronglyMeasurable) a ∂μ = ∫ a, f a ∂μ := by
+   by_cases hG : CompleteSpace G
+   · simp only [MeasureTheory.integral, hG, L1.integral]
+     exact setToFun_toL1 (dominatedFinMeasAdditive_weightedSMul μ) hf
+
+ succeeded in 6200ms:
+{
+  "number": 25515,
+  "title": "[Merged by Bors] - chore: remove unneeded [nolint simpNF]s",
+  "state": "CLOSED",
+  "body": "\n---\n<!-- The text above the `---` will become the commit message when your\nPR is merged. Please leave a blank newline before the `---`, otherwise\nGitHub will format the text above it as a title.\n\nFor details on the \"pull request lifecycle\" in mathlib, please see:\nhttps://leanprover-community.github.io/contribute/index.html\n\nIn particular, note that most reviewers will only notice your PR\nif it passes the continuous integration checks.\nPlease ask for help on https://leanprover.zulipchat.com if needed.\n\nTo indicate co-authors, include lines at the bottom of the commit message\n(that is, before the `---`) using the following format:\n\nCo-authored-by: Author Name <author@email.com>\n\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\n(that is, before the `---`) using the following format:\n\nMoves:\n- Vector.* -> List.Vector.*\n- ...\n\nDeletions:\n- Nat.bit1_add_bit1\n- ...\n\nAny other comments you want to keep out of the PR commit should go\nbelow the `---`, and placed outside this HTML comment, or else they\nwill be invisible to reviewers.\n\nIf this PR depends on other PRs, please list them below this comment,\nusing the following format:\n- [ ] depends on: #abc [optional extra text]\n- [ ] depends on: #xyz [optional extra text]\n\n-->\n\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\n",
+  "createdAt": "2025-06-06T03:43:06Z",
+  "updatedAt": "2025-06-19T15:00:13Z",
+  "closedAt": "2025-06-19T15:00:03Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "jmc-nolint-simpnf",
+  "author": {
+    "login": "jcommelin"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "da5d7c7bdbec029ea794e0404f5bf960bfa265e5",
+          "message": "bunch of nolint simpNFs can be removed",
+          "authoredDate": "2025-06-04T15:26:50Z",
+          "committedDate": "2025-06-06T03:41:46Z",
+          "author": {
+            "name": "Johan Commelin",
+            "email": "johan@commelin.net"
+          },
+          "committer": {
+            "name": "Johan Commelin",
+            "email": "johan@commelin.net"
+          },
+          "additions": 29,
+          "deletions": 69,
+          "changedFilesIfAvailable": 15
+        }
+      },
+      {
+        "commit": {
+          "oid": "c678567d8910c2b74929f6b3bf792ce410da9ebc",
+          "message": "add missing simp lemmas about eqToHom",
+          "authoredDate": "2025-06-07T10:26:05Z",
+          "committedDate": "2025-06-07T10:26:05Z",
+          "author": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "committer": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "additions": 19,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "df449169f3568087c2b8d7e0a55a7ff7d77961d5",
+          "message": "remove two @[simp]  tags",
+          "authoredDate": "2025-06-07T14:15:40Z",
+          "committedDate": "2025-06-07T14:15:40Z",
+          "author": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "committer": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 7,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "ab9b0d9af69cb5910ac5cd627a17ab92587d7dc7",
+          "message": "Merge remote-tracking branch 'origin/master' into jmc-nolint-simpnf",
+          "authoredDate": "2025-06-09T04:33:09Z",
+          "committedDate": "2025-06-09T04:33:09Z",
+          "author": {
+            "name": "Johan Commelin",
+            "email": "johan@commelin.net"
+          },
+          "committer": {
+            "name": "Johan Commelin",
+            "email": "johan@commelin.net"
+          },
+          "additions": 4613,
+          "deletions": 2789,
+          "changedFilesIfAvailable": 812
+        }
+      },
+      {
+        "commit": {
+          "oid": "500c5a20282cc09a22547edf8ab8c8c2f59be8b2",
+          "message": "fix proof",
+          "authoredDate": "2025-06-09T23:19:05Z",
+          "committedDate": "2025-06-09T23:19:05Z",
+          "author": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "committer": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6efcd665f3b28f9f59820cf71ad706b1bcfc5631",
+          "message": "undo fix",
+          "authoredDate": "2025-06-10T14:13:56Z",
+          "committedDate": "2025-06-10T14:13:56Z",
+          "author": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "committer": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 21,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "20371be0891b00a298e5d3dcf18fbc5bfc52376d",
+          "message": ".",
+          "authoredDate": "2025-06-10T14:18:32Z",
+          "committedDate": "2025-06-10T14:18:32Z",
+          "author": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "committer": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "af120a82627399cdb7bfd681a84a3dceb5812665",
+          "message": "empty commit",
+          "authoredDate": "2025-06-10T15:09:02Z",
+          "committedDate": "2025-06-10T15:09:02Z",
+          "author": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "committer": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 0
+        }
+      },
+      {
+        "commit": {
+          "oid": "e1a102e913271a8925fa10ecfbdd43d83b34a010",
+          "message": "rebuild cache???",
+          "authoredDate": "2025-06-10T15:42:16Z",
+          "committedDate": "2025-06-10T15:42:16Z",
+          "author": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "committer": {
+            "name": "Jovan Gerbscheid",
+            "email": "jovan.gerbscheid@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "4fd4a43e19cdb6445ca5d328ffd1771656877bc2",
+          "message": "Merge remote-tracking branch 'upstream/master' into jmc-nolint-simpnf",
+          "authoredDate": "2025-06-17T06:39:07Z",
+          "committedDate": "2025-06-17T06:39:07Z",
+          "author": {
+            "name": "Johan Commelin",
+            "email": "johan@commelin.net"
+          },
+
+codex
+I have the file reads running. Next I’m extracting the PR metadata and the full diff hunks so I can check whether the rewrite stays source-faithful and uses the right abstraction layer.
+2026-04-15T12:47:21.458680Z ERROR codex_core::tools::router: error=write_stdin failed: Unknown process id 35867
+codex
+I’ve read the first chunk of the diff. I’m checking the remaining hunks now so the decision covers every changed declaration, not just the early files.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25515
+ succeeded in 4300ms:
+   · simp [MeasureTheory.integral, hG]
+ 
++theorem L1.integral_of_fun_eq_integral {f : α → G} (hf : Integrable f μ) :
++    ∫ a, (hf.toL1 f) a ∂μ = ∫ a, f a ∂μ := by
++  simp [hf]
++
+ @[continuity]
+ theorem continuous_integral : Continuous fun f : α →₁[μ] G => ∫ a, f a ∂μ := by
+   by_cases hG : CompleteSpace G
+diff --git a/Mathlib/Topology/Sheaves/Stalks.lean b/Mathlib/Topology/Sheaves/Stalks.lean
+index 6fc734f866e0e2..b930c81c725a84 100644
+--- a/Mathlib/Topology/Sheaves/Stalks.lean
++++ b/Mathlib/Topology/Sheaves/Stalks.lean
+@@ -362,9 +362,7 @@ theorem stalkSpecializes_stalkFunctor_map {F G : X.Presheaf C} (f : F ⟶ G) {x
+   change (_ : colimit _ ⟶ _) = (_ : colimit _ ⟶ _)
+   ext; delta stalkFunctor; simpa [stalkSpecializes] using by rfl
+ 
+--- See https://github.com/leanprover-community/batteries/issues/365 for the simpNF issue.
+--- It seems the side condition `h` is not applied by `simpNF`.
+-@[reassoc, elementwise, simp, nolint simpNF]
++@[reassoc (attr := simp), elementwise (attr := simp)]
+ theorem stalkSpecializes_stalkPushforward (f : X ⟶ Y) (F : X.Presheaf C) {x y : X} (h : x ⤳ y) :
+     (f _* F).stalkSpecializes (f.hom.map_specializes h) ≫ F.stalkPushforward _ f x =
+       F.stalkPushforward _ f y ≫ F.stalkSpecializes h := by
+diff --git a/Mathlib/Topology/Specialization.lean b/Mathlib/Topology/Specialization.lean
+index 1262ff97ac5b04..2bbd977693d04c 100644
+--- a/Mathlib/Topology/Specialization.lean
++++ b/Mathlib/Topology/Specialization.lean
+@@ -35,13 +35,13 @@ variable {α β γ : Type*}
+ 
+ -- In Lean 3, `dsimp` would use theorems proved by `Iff.rfl`.
+ -- If that were still the case, this would useful as a `@[simp]` lemma,
+--- despite the fact that it is provable by `simp` (by not `dsimp`).
++-- despite the fact that it is provable by `simp` (but not `dsimp`).
+ @[simp, nolint simpNF] -- See https://github.com/leanprover-community/mathlib4/issues/10675
+ lemma toEquiv_inj {a b : α} : toEquiv a = toEquiv b ↔ a = b := Iff.rfl
+ 
+ -- In Lean 3, `dsimp` would use theorems proved by `Iff.rfl`.
+ -- If that were still the case, this would useful as a `@[simp]` lemma,
+--- despite the fact that it is provable by `simp` (by not `dsimp`).
++-- despite the fact that it is provable by `simp` (but not `dsimp`).
+ @[simp, nolint simpNF] -- See https://github.com/leanprover-community/mathlib4/issues/10675
+ lemma ofEquiv_inj {a b : Specialization α} : ofEquiv a = ofEquiv b ↔ a = b :=
+   Iff.rfl
+
+codex
+APPROVED
+tokens used
+30,732

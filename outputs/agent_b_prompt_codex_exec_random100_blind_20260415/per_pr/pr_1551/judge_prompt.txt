@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 1551,
+    "title": "[Merged by Bors] - feat: port Data.Multiset.Pi"
+  },
+  "generated_review": "REVISE: From the diff alone, the main substantive issue is that the new public theorem `pi.con_ext` is an unnecessary duplicate of `pi.cons_ext` with the exact same statement and no `#align` or source-facing compatibility justification, which needlessly expands the API instead of reusing the existing canonical lemma; in addition, the file still leaves several ASCII lambdas `fun ... =>` in declaration/proof terms rather than the requested `fun ... ↦` idiom.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Multiset/Pi.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "```suggestion\r\nfunction `f` such that `f a' : δ a'` for all `a'` in `m`, `Pi.cons m a b f` is a function `g` such\r\n```"
+    }
+  ]
+}

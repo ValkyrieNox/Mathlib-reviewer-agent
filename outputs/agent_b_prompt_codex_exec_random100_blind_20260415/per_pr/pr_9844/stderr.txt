@@ -1,0 +1,699 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_9844
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9146-91f8-7402-878a-85e74c7a31fa
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #9844.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, with the diff as primary evidence and the PR metadata as context before deciding whether this should be approved or revised.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_9844
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_9844
+ succeeded in 6698ms:
+{
+  "number": 9844,
+  "title": "[Merged by Bors] - chore: scope symmDiff notations",
+  "state": "CLOSED",
+  "body": "Those notations are not scoped whereas the file is very low in the import hierarchy.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-01-19T03:19:48Z",
+  "updatedAt": "2024-01-19T20:58:50Z",
+  "closedAt": "2024-01-19T20:58:48Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "pm_scope_symmdiff",
+  "author": {
+    "login": "PatrickMassot"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "easy",
+        "color": "acff3f",
+        "description": "< 20s of review time. See the lifecycle page for guidelines."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "b8dceaf4985a12b58fc89b007d021bffedc8a0e3",
+          "message": "chore: scope symmDiff notations",
+          "authoredDate": "2024-01-19T03:18:22Z",
+          "committedDate": "2024-01-19T03:18:22Z",
+          "author": {
+            "name": "Patrick Massot",
+            "email": "patrickmassot@free.fr"
+          },
+          "committer": {
+            "name": "Patrick Massot",
+            "email": "patrickmassot@free.fr"
+          },
+          "additions": 52,
+          "deletions": 2,
+          "changedFilesIfAvailable": 26
+        }
+      },
+      {
+        "commit": {
+          "oid": "c401a10bd21842ada24d313bef1523ca338d570f",
+          "message": "Update Mathlib/Order/SymmDiff.lean\n\nCo-authored-by: sgouezel <sebastien.gouezel@univ-rennes1.fr>",
+          "authoredDate": "2024-01-19T12:42:23Z",
+          "committedDate": "2024-01-19T12:42:23Z",
+          "author": {
+            "name": "Patrick Massot",
+            "email": "patrickmassot@free.fr"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 0,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": []
+}
+
+ succeeded in 6699ms:
+diff --git a/Mathlib/Algebra/Function/Indicator.lean b/Mathlib/Algebra/Function/Indicator.lean
+index d526c432bf7822..460f69c531a135 100644
+--- a/Mathlib/Algebra/Function/Indicator.lean
++++ b/Mathlib/Algebra/Function/Indicator.lean
+@@ -380,6 +380,7 @@ theorem mulIndicator_union_of_disjoint (h : Disjoint s t) (f : α → M) :
+ #align set.mul_indicator_union_of_disjoint Set.mulIndicator_union_of_disjoint
+ #align set.indicator_union_of_disjoint Set.indicator_union_of_disjoint
+ 
++open scoped symmDiff in
+ @[to_additive]
+ theorem mulIndicator_symmDiff (s t : Set α) (f : α → M) :
+     mulIndicator (s ∆ t) f = mulIndicator (s \ t) f * mulIndicator (t \ s) f :=
+@@ -532,6 +533,7 @@ theorem mulIndicator_diff' (h : s ⊆ t) (f : α → G) :
+   rw [mulIndicator_diff h, div_eq_mul_inv]
+ #align set.indicator_diff Set.indicator_diff
+ 
++open scoped symmDiff in
+ @[to_additive]
+ theorem apply_mulIndicator_symmDiff {g : G → β} (hg : ∀ x, g x⁻¹ = g x)
+     (s t : Set α) (f : α → G) (x : α):
+diff --git a/Mathlib/Algebra/Order/Support.lean b/Mathlib/Algebra/Order/Support.lean
+index 00240d105fb772..39f71f19518bce 100644
+--- a/Mathlib/Algebra/Order/Support.lean
++++ b/Mathlib/Algebra/Order/Support.lean
+@@ -234,6 +234,8 @@ end CanonicallyOrderedCommMonoid
+ section LinearOrderedAddCommGroup
+ variable [LinearOrderedAddCommGroup M]
+ 
++open scoped symmDiff
++
+ lemma abs_indicator_symmDiff (s t : Set α) (f : α → M) (x : α) :
+     |indicator (s ∆ t) f x| = |indicator s f x - indicator t f x| :=
+   apply_indicator_symmDiff abs_neg s t f x
+diff --git a/Mathlib/Algebra/Ring/BooleanRing.lean b/Mathlib/Algebra/Ring/BooleanRing.lean
+index bf44a5c95fc120..ae75c55d397914 100644
+--- a/Mathlib/Algebra/Ring/BooleanRing.lean
++++ b/Mathlib/Algebra/Ring/BooleanRing.lean
+@@ -40,6 +40,7 @@ purposes and because it is easier than dealing with
+ boolean ring, boolean algebra
+ -/
+ 
++open scoped symmDiff
+ 
+ variable {α β γ : Type*}
+ 
+diff --git a/Mathlib/Analysis/Normed/Group/Basic.lean b/Mathlib/Analysis/Normed/Group/Basic.lean
+index e23cc018401c45..592ac5daced5db 100644
+--- a/Mathlib/Analysis/Normed/Group/Basic.lean
++++ b/Mathlib/Analysis/Normed/Group/Basic.lean
+@@ -452,6 +452,7 @@ theorem norm_inv' (a : E) : ‖a⁻¹‖ = ‖a‖ := by simpa using norm_div_re
+ #align norm_inv' norm_inv'
+ #align norm_neg norm_neg
+ 
++open scoped symmDiff in
+ @[to_additive]
+ theorem dist_mulIndicator (s t : Set α) (f : α → E) (x : α) :
+     dist (s.mulIndicator f x) (t.mulIndicator f x) = ‖(s ∆ t).mulIndicator f x‖ := by
+@@ -973,6 +974,7 @@ theorem nnnorm_inv' (a : E) : ‖a⁻¹‖₊ = ‖a‖₊ :=
+ #align nnnorm_inv' nnnorm_inv'
+ #align nnnorm_neg nnnorm_neg
+ 
++open scoped symmDiff in
+ @[to_additive]
+ theorem nndist_mulIndicator (s t : Set α) (f : α → E) (x : α) :
+     nndist (s.mulIndicator f x) (t.mulIndicator f x) = ‖(s ∆ t).mulIndicator f x‖₊ :=
+@@ -1032,6 +1034,7 @@ theorem edist_eq_coe_nnnorm' (x : E) : edist x 1 = (‖x‖₊ : ℝ≥0∞) :=
+ #align edist_eq_coe_nnnorm' edist_eq_coe_nnnorm'
+ #align edist_eq_coe_nnnorm edist_eq_coe_nnnorm
+ 
++open scoped symmDiff in
+ @[to_additive]
+ theorem edist_mulIndicator (s t : Set α) (f : α → E) (x : α) :
+     edist (s.mulIndicator f x) (t.mulIndicator f x) = ‖(s ∆ t).mulIndicator f x‖₊ := by
+diff --git a/Mathlib/Combinatorics/Colex.lean b/Mathlib/Combinatorics/Colex.lean
+index ac3c7d12c55acd..850666e37735ff 100644
+--- a/Mathlib/Combinatorics/Colex.lean
++++ b/Mathlib/Combinatorics/Colex.lean
+@@ -266,6 +266,8 @@ instance instLinearOrder : LinearOrder (Colex α) where
+   decidableLE := instDecidableLE
+   decidableLT := instDecidableLT
+ 
++open scoped symmDiff
++
+ private lemma max_mem_aux {s t : Colex α} (hst : s ≠ t) : (ofColex s ∆ ofColex t).Nonempty := by
+   simpa
+ 
+diff --git a/Mathlib/Data/Finset/Basic.lean b/Mathlib/Data/Finset/Basic.lean
+index a6b2e6fd4801a8..255f5ceec26260 100644
+--- a/Mathlib/Data/Finset/Basic.lean
++++ b/Mathlib/Data/Finset/Basic.lean
+@@ -2479,6 +2479,8 @@ end Sdiff
+ 
+ section SymmDiff
+ 
++open scoped symmDiff
++
+ variable [DecidableEq α] {s t : Finset α} {a b : α}
+ 
+ theorem mem_symmDiff : a ∈ s ∆ t ↔ a ∈ s ∧ a ∉ t ∨ a ∈ t ∧ a ∉ s := by
+diff --git a/Mathlib/Data/Finset/Image.lean b/Mathlib/Data/Finset/Image.lean
+index 52f7fa966bf78d..1e7eb98b73e5a0 100644
+--- a/Mathlib/Data/Finset/Image.lean
++++ b/Mathlib/Data/Finset/Image.lean
+@@ -573,6 +573,7 @@ theorem image_sdiff [DecidableEq α] {f : α → β} (s t : Finset α) (hf : Inj
+     exact Set.image_diff hf _ _
+ #align finset.image_sdiff Finset.image_sdiff
+ 
++open scoped symmDiff in
+ theorem image_symmDiff [DecidableEq α] {f : α → β} (s t : Finset α) (hf : Injective f) :
+     (s ∆ t).image f = s.image f ∆ t.image f :=
+   coe_injective <| by
+diff --git a/Mathlib/Data/Finset/Pointwise.lean b/Mathlib/Data/Finset/Pointwise.lean
+index 3da241614f2323..0b2655e1646a0d 100644
+--- a/Mathlib/Data/Finset/Pointwise.lean
++++ b/Mathlib/Data/Finset/Pointwise.lean
+@@ -2116,6 +2116,7 @@ theorem smul_finset_sdiff : a • (s \ t) = a • s \ a • t :=
+ #align finset.smul_finset_sdiff Finset.smul_finset_sdiff
+ #align finset.vadd_finset_sdiff Finset.vadd_finset_sdiff
+ 
++open scoped symmDiff in
+ @[to_additive]
+ theorem smul_finset_symmDiff : a • s ∆ t = (a • s) ∆ (a • t) :=
+   image_symmDiff _ _ <| MulAction.injective a
+@@ -2278,6 +2279,7 @@ theorem smul_finset_sdiff₀ (ha : a ≠ 0) : a • (s \ t) = a • s \ a • t
+   image_sdiff _ _ <| MulAction.injective₀ ha
+ #align finset.smul_finset_sdiff₀ Finset.smul_finset_sdiff₀
+ 
++open scoped symmDiff in
+ theorem smul_finset_symmDiff₀ (ha : a ≠ 0) : a • s ∆ t = (a • s) ∆ (a • t) :=
+   image_symmDiff _ _ <| MulAction.injective₀ ha
+ #align finset.smul_finset_symm_diff₀ Finset.smul_finset_symmDiff₀
+diff --git a/Mathlib/Data/Fintype/Basic.lean b/Mathlib/Data/Fintype/Basic.lean
+index ba5797b831861b..13a24a3fc495da 100644
+--- a/Mathlib/Data/Fintype/Basic.lean
++++ b/Mathlib/Data/Fintype/Basic.lean
+@@ -742,6 +742,7 @@ theorem toFinset_diff [Fintype (s \ t : Set _)] : (s \ t).toFinset = s.toFinset
+   simp
+ #align set.to_finset_diff Set.toFinset_diff
+ 
++open scoped symmDiff in
+ @[simp]
+ theorem toFinset_symmDiff [Fintype (s ∆ t : Set _)] :
+     (s ∆ t).toFinset = s.toFinset ∆ t.toFinset := by
+diff --git a/Mathlib/Data/MvPolynomial/Basic.lean b/Mathlib/Data/MvPolynomial/Basic.lean
+index 017a03e8d99c57..c86746c5ebd38f 100644
+--- a/Mathlib/Data/MvPolynomial/Basic.lean
++++ b/Mathlib/Data/MvPolynomial/Basic.lean
+@@ -756,6 +756,7 @@ theorem support_sdiff_support_subset_support_add [DecidableEq σ] (p q : MvPolyn
+   simp [hm.2, hm.1]
+ #align mv_polynomial.support_sdiff_support_subset_support_add MvPolynomial.support_sdiff_support_subset_support_add
+ 
++open scoped symmDiff in
+ theorem support_symmDiff_support_subset_support_add [DecidableEq σ] (p q : MvPolynomial σ R) :
+     p.support ∆ q.support ⊆ (p + q).support := by
+   rw [symmDiff_def, Finset.sup_eq_union]
+diff --git a/Mathlib/Data/Set/Basic.lean b/Mathlib/Data/Set/Basic.lean
+index 3812674604e19f..6c57bd6fa5f21c 100644
+--- a/Mathlib/Data/Set/Basic.lean
++++ b/Mathlib/Data/Set/Basic.lean
+@@ -2074,6 +2074,9 @@ theorem union_eq_diff_union_diff_union_inter (s t : Set α) : s ∪ t = s \ t 
+ 
+ /-! ### Symmetric difference -/
+ 
++section
++
++open scoped symmDiff
+ 
+ theorem mem_symmDiff : a ∈ s ∆ t ↔ a ∈ s ∧ a ∉ t ∨ a ∈ t ∧ a ∉ s :=
+   Iff.rfl
+@@ -2113,6 +2116,8 @@ theorem subset_symmDiff_union_symmDiff_right (h : Disjoint t u) : s ⊆ s ∆ t
+   h.le_symmDiff_sup_symmDiff_right
+ #align set.subset_symm_diff_union_symm_diff_right Set.subset_symmDiff_union_symmDiff_right
+ 
++end
++
+ /-! ### Powerset -/
+ 
+ #align set.powerset Set.powerset
+diff --git a/Mathlib/Data/Set/Finite.lean b/Mathlib/Data/Set/Finite.lean
+index 7fb3cb0953d912..152c84a6c228de 100644
+--- a/Mathlib/Data/Set/Finite.lean
++++ b/Mathlib/Data/Set/Finite.lean
+@@ -274,6 +274,7 @@ protected theorem toFinset_diff [DecidableEq α] (hs : s.Finite) (ht : t.Finite)
+   simp
+ #align set.finite.to_finset_diff Set.Finite.toFinset_diff
+ 
++open scoped symmDiff in
+ protected theorem toFinset_symmDiff [DecidableEq α] (hs : s.Finite) (ht : t.Finite)
+     (h : (s ∆ t).Finite) : h.toFinset = hs.toFinset ∆ ht.toFinset := by
+   ext
+diff --git a/Mathlib/Data/Set/Image.lean b/Mathlib/Data/Set/Image.lean
+index a089dce01f5a91..39539b3be65232 100644
+--- a/Mathlib/Data/Set/Image.lean
++++ b/Mathlib/Data/Set/Image.lean
+@@ -89,6 +89,7 @@ theorem preimage_diff (f : α → β) (s t : Set β) : f ⁻¹' (s \ t) = f ⁻
+   rfl
+ #align set.preimage_diff Set.preimage_diff
+ 
++open scoped symmDiff in
+ @[simp]
+ lemma preimage_symmDiff {f : α → β} (s t : Set β) : f ⁻¹' (s ∆ t) = (f ⁻¹' s) ∆ (f ⁻¹' t) :=
+   rfl
+@@ -440,6 +441,7 @@ theorem subset_image_diff (f : α → β) (s t : Set α) : f '' s \ f '' t ⊆ f
+   exact image_subset f (subset_union_right t s)
+ #align set.subset_image_diff Set.subset_image_diff
+ 
++open scoped symmDiff in
+ theorem subset_image_symmDiff : (f '' s) ∆ (f '' t) ⊆ f '' s ∆ t :=
+   (union_subset_union (subset_image_diff _ _ _) <| subset_image_diff _ _ _).trans
+     (superset_of_eq (image_union _ _ _))
+@@ -451,6 +453,7 @@ theorem image_diff {f : α → β} (hf : Injective f) (s t : Set α) : f '' (s \
+     (subset_image_diff f s t)
+ #align set.image_diff Set.image_diff
+ 
++open scoped symmDiff in
+ theorem image_symmDiff (hf : Injective f) (s t : Set α) : f '' s ∆ t = (f '' s) ∆ (f '' t) := by
+   simp_rw [Set.symmDiff_def, image_union, image_diff hf]
+ #align set.image_symm_diff Set.image_symmDiff
+diff --git a/Mathlib/Data/Set/Pointwise/SMul.lean b/Mathlib/Data/Set/Pointwise/SMul.lean
+index 7c61393723bf97..fb97b141521c24 100644
+--- a/Mathlib/Data/Set/Pointwise/SMul.lean
++++ b/Mathlib/Data/Set/Pointwise/SMul.lean
+@@ -951,6 +951,7 @@ theorem smul_set_sdiff : a • (s \ t) = a • s \ a • t :=
+ #align set.smul_set_sdiff Set.smul_set_sdiff
+ #align set.vadd_set_sdiff Set.vadd_set_sdiff
+ 
++open scoped symmDiff in
+ @[to_additive]
+ theorem smul_set_symmDiff : a • s ∆ t = (a • s) ∆ (a • t) :=
+   image_symmDiff (MulAction.injective a) _ _
+@@ -1072,6 +1073,7 @@ theorem smul_set_sdiff₀ (ha : a ≠ 0) : a • (s \ t) = a • s \ a • t :=
+   image_diff (MulAction.injective₀ ha) _ _
+ #align set.smul_set_sdiff₀ Set.smul_set_sdiff₀
+ 
++open scoped symmDiff in
+ theorem smul_set_symmDiff₀ (ha : a ≠ 0) : a • s ∆ t = (a • s) ∆ (a • t) :=
+   image_symmDiff (MulAction.injective₀ ha) _ _
+ #align set.smul_set_symm_diff₀ Set.smul_set_symmDiff₀
+diff --git a/Mathlib/Dynamics/Ergodic/MeasurePreserving.lean b/Mathlib/Dynamics/Ergodic/MeasurePreserving.lean
+index 91ffeab092cd16..f0edd36dd89007 100644
+--- a/Mathlib/Dynamics/Ergodic/MeasurePreserving.lean
++++ b/Mathlib/Dynamics/Ergodic/MeasurePreserving.lean
+@@ -149,6 +149,7 @@ protected theorem iterate {f : α → α} (hf : MeasurePreserving f μa μa) :
+ 
+ variable {μ : Measure α} {f : α → α} {s : Set α}
+ 
++open scoped symmDiff in
+ lemma measure_symmDiff_preimage_iterate_le
+     (hf : MeasurePreserving f μ μ) (hs : MeasurableSet s) (n : ℕ) :
+     μ (s ∆ (f^[n] ⁻¹' s)) ≤ n • μ (s ∆ (f ⁻¹' s)) := by
+diff --git a/Mathlib/MeasureTheory/Decomposition/Jordan.lean b/Mathlib/MeasureTheory/Decomposition/Jordan.lean
+index cdf829059c6bd0..4e794463d15bfb 100644
+--- a/Mathlib/MeasureTheory/Decomposition/Jordan.lean
++++ b/Mathlib/MeasureTheory/Decomposition/Jordan.lean
+@@ -298,6 +298,8 @@ theorem subset_negative_null_set (hu : MeasurableSet u) (hv : MeasurableSet v)
+   exact this hw₁ hw₂ hwt
+ #align measure_theory.signed_measure.subset_negative_null_set MeasureTheory.SignedMeasure.subset_negative_null_set
+ 
++open scoped symmDiff
++
+
+codex
+I have both reads running; next step is to extract the changed Lean declarations from the diff and compare them against the PR’s stated intent and review context.
+codex
+The diff is consistent with the PR title so far: it appears to be a pure notation-scoping change, mostly adding `open scoped symmDiff` locally around existing uses of `∆`. I’m checking whether any file introduces broader scope than needed or accidentally changes a public declaration boundary.
+exec
+/bin/bash -lc "sed -n '260,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_9844
+ succeeded in 4199ms:
++
+ /-- If the symmetric difference of two positive sets is a null-set, then so are the differences
+ between the two sets. -/
+ theorem of_diff_eq_zero_of_symmDiff_eq_zero_positive (hu : MeasurableSet u) (hv : MeasurableSet v)
+diff --git a/Mathlib/MeasureTheory/Decomposition/SignedHahn.lean b/Mathlib/MeasureTheory/Decomposition/SignedHahn.lean
+index 2548a786a2ba21..4e0a46c539ad05 100644
+--- a/Mathlib/MeasureTheory/Decomposition/SignedHahn.lean
++++ b/Mathlib/MeasureTheory/Decomposition/SignedHahn.lean
+@@ -416,6 +416,7 @@ theorem exists_isCompl_positive_negative (s : SignedMeasure α) :
+   ⟨i, iᶜ, hi₁, hi₂, hi₁.compl, hi₃, isCompl_compl⟩
+ #align measure_theory.signed_measure.exists_is_compl_positive_negative MeasureTheory.SignedMeasure.exists_isCompl_positive_negative
+ 
++open scoped symmDiff in
+ /-- The symmetric difference of two Hahn decompositions has measure zero. -/
+ theorem of_symmDiff_compl_positive_negative {s : SignedMeasure α} {i j : Set α}
+     (hi : MeasurableSet i) (hj : MeasurableSet j) (hi' : 0 ≤[i] s ∧ s ≤[iᶜ] 0)
+diff --git a/Mathlib/MeasureTheory/Function/LpSeminorm.lean b/Mathlib/MeasureTheory/Function/LpSeminorm.lean
+index bcf7439df8fe7f..3c0e3286437a27 100644
+--- a/Mathlib/MeasureTheory/Function/LpSeminorm.lean
++++ b/Mathlib/MeasureTheory/Function/LpSeminorm.lean
+@@ -489,6 +489,7 @@ theorem snorm_congr_norm_ae {f : α → F} {g : α → G} (hfg : ∀ᵐ x ∂μ,
+   snorm_congr_nnnorm_ae <| hfg.mono fun _x hx => NNReal.eq hx
+ #align measure_theory.snorm_congr_norm_ae MeasureTheory.snorm_congr_norm_ae
+ 
++open scoped symmDiff in
+ theorem snorm_indicator_sub_indicator (s t : Set α) (f : α → E) :
+     snorm (s.indicator f - t.indicator f) p μ = snorm ((s ∆ t).indicator f) p μ :=
+   snorm_congr_norm_ae <| ae_of_all _ fun x ↦ by
+diff --git a/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean b/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean
+index 7c27d59b061bbd..d0b809520a8e2d 100644
+--- a/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean
++++ b/Mathlib/MeasureTheory/MeasurableSpace/Defs.lean
+@@ -76,6 +76,8 @@ open MeasureTheory
+ 
+ section
+ 
++open scoped symmDiff
++
+ @[simp, measurability]
+ theorem MeasurableSet.empty [MeasurableSpace α] : MeasurableSet (∅ : Set α) :=
+   MeasurableSpace.measurableSet_empty _
+diff --git a/Mathlib/MeasureTheory/Measure/MeasureSpace.lean b/Mathlib/MeasureTheory/Measure/MeasureSpace.lean
+index 655b95cc7c546e..92e499905c56b1 100644
+--- a/Mathlib/MeasureTheory/Measure/MeasureSpace.lean
++++ b/Mathlib/MeasureTheory/Measure/MeasureSpace.lean
+@@ -136,10 +136,12 @@ theorem measure_union_add_inter' (hs : MeasurableSet s) (t : Set α) :
+   rw [union_comm, inter_comm, measure_union_add_inter t hs, add_comm]
+ #align measure_theory.measure_union_add_inter' MeasureTheory.measure_union_add_inter'
+ 
++open scoped symmDiff in
+ lemma measure_symmDiff_eq (hs : MeasurableSet s) (ht : MeasurableSet t) :
+     μ (s ∆ t) = μ (s \ t) + μ (t \ s) := by
+   simpa only [symmDiff_def, sup_eq_union] using measure_union disjoint_sdiff_sdiff (ht.diff hs)
+ 
++open scoped symmDiff in
+ lemma measure_symmDiff_le (s t u : Set α) :
+     μ (s ∆ u) ≤ μ (s ∆ t) + μ (t ∆ u) :=
+   le_trans (μ.mono <| symmDiff_triangle s t u) (measure_union_le (s ∆ t) (t ∆ u))
+diff --git a/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean b/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean
+index 749d3a7adc46a7..c4c68e51f44a39 100644
+--- a/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean
++++ b/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean
+@@ -325,6 +325,7 @@ theorem measure_union_ne_top (hs : μ s ≠ ∞) (ht : μ t ≠ ∞) : μ (s ∪
+   (measure_union_lt_top hs.lt_top ht.lt_top).ne
+ #align measure_theory.measure_union_ne_top MeasureTheory.measure_union_ne_top
+ 
++open scoped symmDiff in
+ theorem measure_symmDiff_ne_top (hs : μ s ≠ ∞) (ht : μ t ≠ ∞) : μ (s ∆ t) ≠ ∞ :=
+   ne_top_of_le_ne_top (measure_union_ne_top hs ht) <| measure_mono symmDiff_subset_union
+ 
+@@ -492,6 +493,7 @@ theorem ae_eq_set {s t : Set α} : s =ᵐ[μ] t ↔ μ (s \ t) = 0 ∧ μ (t \ s
+   simp [eventuallyLE_antisymm_iff, ae_le_set]
+ #align measure_theory.ae_eq_set MeasureTheory.ae_eq_set
+ 
++open scoped symmDiff in
+ @[simp]
+ theorem measure_symmDiff_eq_zero_iff {s t : Set α} : μ (s ∆ t) = 0 ↔ s =ᵐ[μ] t := by
+   simp [ae_eq_set, symmDiff_def]
+diff --git a/Mathlib/MeasureTheory/Measure/Typeclasses.lean b/Mathlib/MeasureTheory/Measure/Typeclasses.lean
+index dd52f1bc931679..60c95b55fdb5ad 100644
+--- a/Mathlib/MeasureTheory/Measure/Typeclasses.lean
++++ b/Mathlib/MeasureTheory/Measure/Typeclasses.lean
+@@ -185,6 +185,8 @@ theorem ae_mem_iff_measure_eq [IsFiniteMeasure μ] {s : Set α} (hs : NullMeasur
+   ae_iff_measure_eq hs
+ #align measure_theory.ae_mem_iff_measure_eq MeasureTheory.ae_mem_iff_measure_eq
+ 
++open scoped symmDiff
++
+ theorem abs_toReal_measure_sub_le_measure_symmDiff'
+     (hs : MeasurableSet s) (ht : MeasurableSet t) (hs' : μ s ≠ ∞) (ht' : μ t ≠ ∞) :
+     |(μ s).toReal - (μ t).toReal| ≤ (μ (s ∆ t)).toReal := by
+diff --git a/Mathlib/NumberTheory/Rayleigh.lean b/Mathlib/NumberTheory/Rayleigh.lean
+index d13686eda8a970..17e7613714c3f2 100644
+--- a/Mathlib/NumberTheory/Rayleigh.lean
++++ b/Mathlib/NumberTheory/Rayleigh.lean
+@@ -127,6 +127,8 @@ theorem compl_beattySeq' {r s : ℝ} (hrs : r.IsConjugateExponent s) :
+     {beattySeq' r k | k}ᶜ = {beattySeq s k | k} := by
+   rw [← compl_beattySeq hrs.symm, compl_compl]
+ 
++open scoped symmDiff
++
+ /-- Generalization of Rayleigh's theorem on Beatty sequences. Let `r` be a real number greater
+ than 1, and `1/r + 1/s = 1`. Then `B⁺_r` and `B⁺'_s` partition the positive integers. -/
+ theorem beattySeq_symmDiff_beattySeq'_pos {r s : ℝ} (hrs : r.IsConjugateExponent s) :
+diff --git a/Mathlib/Order/Heyting/Hom.lean b/Mathlib/Order/Heyting/Hom.lean
+index 6804ddf114378e..1a1e6cd75ca3a3 100644
+--- a/Mathlib/Order/Heyting/Hom.lean
++++ b/Mathlib/Order/Heyting/Hom.lean
+@@ -184,6 +184,8 @@ def BoundedLatticeHomClass.toBiheytingHomClass [BooleanAlgebra α] [BooleanAlgeb
+ 
+ section HeytingAlgebra
+ 
++open scoped symmDiff
++
+ variable [HeytingAlgebra α] [HeytingAlgebra β] [HeytingHomClass F α β] (f : F)
+ 
+ @[simp]
+@@ -199,6 +201,8 @@ end HeytingAlgebra
+ 
+ section CoheytingAlgebra
+ 
++open scoped symmDiff
++
+ variable [CoheytingAlgebra α] [CoheytingAlgebra β] [CoheytingHomClass F α β] (f : F)
+ 
+ @[simp]
+diff --git a/Mathlib/Order/Hom/Lattice.lean b/Mathlib/Order/Hom/Lattice.lean
+index 63ec962010278b..6027d1b3a35256 100644
+--- a/Mathlib/Order/Hom/Lattice.lean
++++ b/Mathlib/Order/Hom/Lattice.lean
+@@ -291,6 +291,7 @@ theorem map_sdiff' (a b : α) : f (a \ b) = f a \ f b := by
+   rw [sdiff_eq, sdiff_eq, map_inf, map_compl']
+ #align map_sdiff' map_sdiff'
+ 
++open scoped symmDiff in
+ /-- Special case of `map_symmDiff` for boolean algebras. -/
+ theorem map_symmDiff' (a b : α) : f (a ∆ b) = f a ∆ f b := by
+   rw [symmDiff, symmDiff, map_sup, map_sdiff', map_sdiff']
+diff --git a/Mathlib/Order/SymmDiff.lean b/Mathlib/Order/SymmDiff.lean
+index f3a4df6ad66979..28a16946cf572a 100644
+--- a/Mathlib/Order/SymmDiff.lean
++++ b/Mathlib/Order/SymmDiff.lean
+@@ -67,13 +67,13 @@ def bihimp [Inf α] [HImp α] (a b : α) : α :=
+   (b ⇨ a) ⊓ (a ⇨ b)
+ #align bihimp bihimp
+ 
+-/- This notation might conflict with the Laplacian once we have it. Feel free to put it in locale
+-  `order` or `symmDiff` if that happens. -/
+ /-- Notation for symmDiff -/
+-infixl:100 " ∆ " => symmDiff
++scoped[symmDiff] infixl:100 " ∆ " => symmDiff
+ 
+ /-- Notation for bihimp -/
+-infixl:100 " ⇔ " => bihimp
++scoped[symmDiff] infixl:100 " ⇔ " => bihimp
++
++open scoped symmDiff
+ 
+ theorem symmDiff_def [Sup α] [SDiff α] (a b : α) : a ∆ b = a \ b ⊔ b \ a :=
+   rfl
+
+codex
+I’ve only seen notation-scope edits so far. I’m reading the remainder of the diff to verify there isn’t a hidden semantic change or an overly broad section-level scope in any later hunk.
+codex
+APPROVED
+tokens used
+16,064

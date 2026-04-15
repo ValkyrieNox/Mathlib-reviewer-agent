@@ -1,0 +1,309 @@
+diff --git a/Mathlib/Topology/PartitionOfUnity.lean b/Mathlib/Topology/PartitionOfUnity.lean
+index 1ff22bb263d6dd..b78236ba907c24 100644
+--- a/Mathlib/Topology/PartitionOfUnity.lean
++++ b/Mathlib/Topology/PartitionOfUnity.lean
+@@ -315,6 +315,8 @@ instance : FunLike (BumpCovering ι X s) ι C(X, ℝ) where
+   coe := toFun
+   coe_injective' f g h := by cases f; cases g; congr
+ 
++@[simp] lemma toFun_eq_coe : f.toFun = f := rfl
++
+ protected theorem locallyFinite : LocallyFinite fun i => support (f i) :=
+   f.locallyFinite'
+ 
+@@ -424,6 +426,51 @@ theorem exists_isSubordinate [NormalSpace X] [ParacompactSpace X] (hs : IsClosed
+   rcases exists_isSubordinate_of_locallyFinite hs V hVo hVf hsV with ⟨f, hf⟩
+   exact ⟨f, hf.mono hVU⟩
+ 
++/-- If `X` is a locally compact T2 topological space and `U i`, `i : ι`, is a locally finite open
++covering of a compact set `s`, then there exists a `BumpCovering ι X s` that is subordinate to `U`.
++If `X` is a paracompact space, then the assumption `hf : LocallyFinite U` can be omitted, see
++`BumpCovering.exists_isSubordinate`. This version assumes that `p : (X → ℝ) → Prop` is a predicate
++that satisfies Urysohn's lemma, and provides a `BumpCovering` such that each function of the
++covering satisfies `p`. -/
++theorem exists_isSubordinate_of_locallyFinite_of_prop_t2space [LocallyCompactSpace X] [T2Space X]
++    (p : (X → ℝ) → Prop) (h01 : ∀ s t, IsClosed s → IsCompact t → Disjoint s t → ∃ f : C(X, ℝ),
++    p f ∧ EqOn f 0 s ∧ EqOn f 1 t ∧ ∀ x, f x ∈ Icc (0 : ℝ) 1)
++    (hs : IsCompact s) (U : ι → Set X) (ho : ∀ i, IsOpen (U i)) (hf : LocallyFinite U)
++    (hU : s ⊆ ⋃ i, U i) :
++    ∃ f : BumpCovering ι X s, (∀ i, p (f i)) ∧ f.IsSubordinate U ∧
++      ∀ i, HasCompactSupport (f i) := by
++  rcases exists_subset_iUnion_closure_subset_t2space hs ho (fun x _ => hf.point_finite x) hU with
++    ⟨V, hsV, hVo, hVU, hcp⟩
++  have hVU' i : V i ⊆ U i := subset_closure.trans (hVU i)
++  rcases exists_subset_iUnion_closure_subset_t2space hs hVo
++    (fun x _ => (hf.subset hVU').point_finite x) hsV with ⟨W, hsW, hWo, hWV, hWc⟩
++  choose f hfp hf0 hf1 hf01 using fun i =>
++    h01 _ _ (isClosed_compl_iff.2 <| hVo i) (hWc i)
++      (disjoint_right.2 fun x hx => Classical.not_not.2 (hWV i hx))
++  have hsupp i : support (f i) ⊆ V i := support_subset_iff'.2 (hf0 i)
++  refine ⟨⟨f, hf.subset fun i => Subset.trans (hsupp i) (hVU' i), fun i x => (hf01 i x).1,
++      fun i x => (hf01 i x).2, fun x hx => ?_⟩,
++    hfp, fun i => Subset.trans (closure_mono (hsupp i)) (hVU i),
++    fun i => IsCompact.of_isClosed_subset (hcp i) isClosed_closure <| closure_mono (hsupp i)⟩
++  rcases mem_iUnion.1 (hsW hx) with ⟨i, hi⟩
++  exact ⟨i, ((hf1 i).mono subset_closure).eventuallyEq_of_mem ((hWo i).mem_nhds hi)⟩
++
++/-- If `X` is a normal topological space and `U i`, `i : ι`, is a locally finite open covering of a
++closed set `s`, then there exists a `BumpCovering ι X s` that is subordinate to `U`. If `X` is a
++paracompact space, then the assumption `hf : LocallyFinite U` can be omitted, see
++`BumpCovering.exists_isSubordinate`. -/
++theorem exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space [LocallyCompactSpace X]
++    [T2Space X]
++    (hs : IsCompact s) (U : ι → Set X) (ho : ∀ i, IsOpen (U i)) (hf : LocallyFinite U)
++    (hU : s ⊆ ⋃ i, U i) :
++    ∃ f : BumpCovering ι X s, f.IsSubordinate U ∧ ∀ i, HasCompactSupport (f i) := by
++  -- need to switch 0 and 1 in `exists_continuous_zero_one_of_isCompact`
++  simpa using
++    exists_isSubordinate_of_locallyFinite_of_prop_t2space (fun _ => True)
++      (fun _ _ ht hs hd =>
++        (exists_continuous_zero_one_of_isCompact' hs ht hd.symm).imp fun _ hf => ⟨trivial, hf⟩)
++      hs U ho hf hU
++
+ /-- Index of a bump function such that `fs i =ᶠ[𝓝 x] 1`. -/
+ def ind (x : X) (hx : x ∈ s) : ι :=
+   (f.eventuallyEq_one' x hx).choose
+@@ -576,4 +623,57 @@ theorem exists_isSubordinate [NormalSpace X] [ParacompactSpace X] (hs : IsClosed
+   let ⟨f, hf⟩ := BumpCovering.exists_isSubordinate hs U ho hU
+   ⟨f.toPartitionOfUnity, hf.toPartitionOfUnity⟩
+ 
++/-- If `X` is a locally compact T2 topological space and `U` is a locally finite open covering of a
++compact set `s`, then there exists a `PartitionOfUnity ι X s` that is subordinate to `U`. -/
++theorem exists_isSubordinate_of_locallyFinite_t2space [LocallyCompactSpace X] [T2Space X]
++    (hs : IsCompact s) (U : ι → Set X) (ho : ∀ i, IsOpen (U i)) (hf : LocallyFinite U)
++    (hU : s ⊆ ⋃ i, U i) :
++    ∃ f : PartitionOfUnity ι X s, f.IsSubordinate U ∧ ∀ i, HasCompactSupport (f i) :=
++  let ⟨f, hfsub, hfcp⟩ :=
++    BumpCovering.exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space hs U ho hf hU
++  ⟨f.toPartitionOfUnity, hfsub.toPartitionOfUnity, fun i => IsCompact.of_isClosed_subset (hfcp i)
++    isClosed_closure <| closure_mono (f.support_toPartitionOfUnity_subset i)⟩
++
+ end PartitionOfUnity
++
++/-- A variation of **Urysohn's lemma**.
++
++In a locally compact T2 space `X`, for a compact set `t` and a finite family of open sets `{s i}_i`
++such that `t ⊆ ⋃ i, s i`, there is a family of compactly supported continuous functions `{f i}_i`
++supported in `s i`, `∑ i, f i x = 1` on `t` and `0 ≤ f i x ≤ 1`. -/
++theorem exists_continuous_sum_one_of_isOpen_isCompact [T2Space X] [LocallyCompactSpace X]
++    {n : ℕ} {t : Set X} {s : Fin n → Set X} (hs : ∀ (i : Fin n), IsOpen (s i)) (htcp : IsCompact t)
++    (hst : t ⊆ ⋃ i, s i) :
++    ∃ f : Fin n → C(X, ℝ), (∀ (i : Fin n), tsupport (f i) ⊆ s i) ∧ EqOn (∑ i, f i) 1 t
++      ∧ (∀ (i : Fin n), ∀ (x : X), f i x ∈ Icc (0 : ℝ) 1)
++      ∧ (∀ (i : Fin n), HasCompactSupport (f i)) := by
++  obtain ⟨f, hfsub, hfcp⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite_t2space htcp s
++    hs (locallyFinite_of_finite _) hst
++  use f
++  refine ⟨fun i ↦ hfsub i, ?_, ?_, fun i => hfcp i⟩
++  · intro x hx
++    simp only [Finset.sum_apply, Pi.one_apply]
++    have h := f.sum_eq_one' x hx
++    simp at h
++    rw [finsum_eq_sum (fun i => (f.toFun i) x)
++      (Finite.subset finite_univ (subset_univ (support fun i ↦ (f.toFun i) x)))] at h
++    simp only [Finite.toFinset_setOf, ne_eq] at h
++    rw [← h, ← Finset.sum_subset
++      (Finset.subset_univ (Finset.filter (fun (j : Fin n) ↦ ¬(f.toFun j) x = 0) Finset.univ))
++      (by intro j hju hj
++          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Decidable.not_not] at hj
++          exact hj)]
++    rfl
++  intro i x
++  refine ⟨f.nonneg i x, ?_⟩
++  by_cases h0 : f i x = 0
++  · rw [h0]
++    exact zero_le_one
++  rw [← Finset.sum_singleton (f ·  x) i]
++  apply le_trans _ (f.sum_le_one' x)
++  rw [finsum_eq_sum (f.toFun ·  x) (by exact toFinite (support (f.toFun · x)))]
++  simp only [Finite.toFinset_setOf, ne_eq]
++  gcongr with z hz
++  · exact fun j _ _ => f.nonneg j x
++  simp only [Finset.singleton_subset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
++  exact h0
+diff --git a/Mathlib/Topology/ShrinkingLemma.lean b/Mathlib/Topology/ShrinkingLemma.lean
+index eb77859f5152ca..8f03eeab6a0688 100644
+--- a/Mathlib/Topology/ShrinkingLemma.lean
++++ b/Mathlib/Topology/ShrinkingLemma.lean
+@@ -255,3 +255,122 @@ theorem exists_iUnion_eq_closed_subset (uo : ∀ i, IsOpen (u i)) (uf : ∀ x, {
+   ⟨v, univ_subset_iff.1 vU, hv⟩
+ 
+ end NormalSpace
++
++section T2LocallyCompactSpace
++
++open ShrinkingLemma
++
++variable {u : ι → Set X} {s : Set X} [T2Space X] [LocallyCompactSpace X]
++
++/-- In a locally compact Hausdorff space `X`, if `s` is a compact set, `v` is a partial refinement,
++and `i` is an index such that `i ∉ v.carrier`, then there exists a partial refinement that is
++strictly greater than `v`. -/
++theorem exists_gt_t2space (v : PartialRefinement u s (fun w => IsCompact (closure w)))
++    (hs : IsCompact s) (i : ι) (hi : i ∉ v.carrier) :
++    ∃ v' : PartialRefinement u s (fun w => IsCompact (closure w)),
++      v < v' ∧ IsCompact (closure (v' i)) := by
++  -- take `v i` such that `closure (v i)` is compact
++  set si := s ∩ (⋃ j ≠ i, v j)ᶜ with hsi
++  simp only [ne_eq, compl_iUnion] at hsi
++  have hsic : IsCompact si := by
++    apply IsCompact.of_isClosed_subset hs _ Set.inter_subset_left
++    · have : IsOpen (⋃ j ≠ i, v j) := by
++        apply isOpen_biUnion
++        intro j _
++        exact v.isOpen j
++      exact IsClosed.inter (IsCompact.isClosed hs) (IsOpen.isClosed_compl this)
++  have : si ⊆ v i := by
++    intro x hx
++    have (j) (hj : j ≠ i) : x ∉ v j := by
++      rw [hsi] at hx
++      apply Set.not_mem_of_mem_compl
++      have hsi' : x ∈ (⋂ i_1, ⋂ (_ : ¬i_1 = i), (v.toFun i_1)ᶜ) := Set.mem_of_mem_inter_right hx
++      rw [ne_eq] at hj
++      rw [Set.mem_iInter₂] at hsi'
++      exact hsi' j hj
++    obtain ⟨j, hj⟩ := Set.mem_iUnion.mp
++      (v.subset_iUnion (Set.mem_of_mem_inter_left hx))
++    obtain rfl : j = i := by
++      by_contra! h
++      exact this j h hj
++    exact hj
++  obtain ⟨vi, hvi⟩ := exists_open_between_and_isCompact_closure hsic (v.isOpen i) this
++  classical
++  refine ⟨⟨update v i vi, insert i v.carrier, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
++  · intro j
++    rcases eq_or_ne j i with (rfl| hne) <;> simp [*, v.isOpen]
++  · refine fun x hx => mem_iUnion.2 ?_
++    rcases em (∃ j ≠ i, x ∈ v j) with (⟨j, hji, hj⟩ | h)
++    · use j
++      rwa [update_noteq hji]
++    · push_neg at h
++      use i
++      rw [update_same]
++      apply hvi.2.1
++      rw [hsi]
++      exact ⟨hx, mem_iInter₂_of_mem h⟩
++  · rintro j (rfl | hj)
++    · rw [update_same]
++      exact subset_trans hvi.2.2.1 <| PartialRefinement.subset v j
++    · rw [update_noteq (ne_of_mem_of_not_mem hj hi)]
++      exact v.closure_subset hj
++  · intro j hj
++    rw [mem_insert_iff] at hj
++    by_cases h : j = i
++    · rw [← h]
++      simp only [update_same]
++      exact hvi.2.2.2
++    · apply hj.elim
++      · intro hji
++        exact False.elim (h hji)
++      · intro hjmemv
++        rw [update_noteq h]
++        exact v.pred_of_mem hjmemv
++  · intro j hj
++    rw [mem_insert_iff, not_or] at hj
++    rw [update_noteq hj.1, v.apply_eq hj.2]
++  · refine ⟨subset_insert _ _, fun j hj => ?_⟩
++    exact (update_noteq (ne_of_mem_of_not_mem hj hi) _ _).symm
++  · exact fun hle => hi (hle.1 <| mem_insert _ _)
++  · simp only [update_same]
++    exact hvi.2.2.2
++
++/-- **Shrinking lemma** . A point-finite open cover of a compact subset of a `T2Space`
++`LocallyCompactSpace` can be "shrunk" to a new open cover so that the closure of each new open set
++is contained in the corresponding original open set. -/
++theorem exists_subset_iUnion_closure_subset_t2space (hs : IsCompact s) (uo : ∀ i, IsOpen (u i))
++    (uf : ∀ x ∈ s, { i | x ∈ u i }.Finite) (us : s ⊆ ⋃ i, u i) :
++    ∃ v : ι → Set X, s ⊆ iUnion v ∧ (∀ i, IsOpen (v i)) ∧ (∀ i, closure (v i) ⊆ u i)
++      ∧ (∀ i, IsCompact (closure (v i))) := by
++  haveI : Nonempty (PartialRefinement u s (fun w => IsCompact (closure w))) :=
++    ⟨⟨u, ∅, uo, us, False.elim, False.elim, fun _ => rfl⟩⟩
++  have : ∀ c : Set (PartialRefinement u s (fun w => IsCompact (closure w))),
++      IsChain (· ≤ ·) c → c.Nonempty → ∃ ub, ∀ v ∈ c, v ≤ ub :=
++    fun c hc ne => ⟨.chainSup c hc ne uf us, fun v hv => PartialRefinement.le_chainSup _ _ _ _ hv⟩
++  rcases zorn_le_nonempty this with ⟨v, hv⟩
++  suffices ∀ i, i ∈ v.carrier from
++    ⟨v, v.subset_iUnion, fun i => v.isOpen _, fun i => v.closure_subset (this i), ?_⟩
++  · intro i
++    exact v.pred_of_mem (this i)
++  · intro i
++    by_contra! hi
++    rcases exists_gt_t2space v hs i hi with ⟨v', hlt, _⟩
++    exact hv.not_lt hlt
++
++/-- **Shrinking lemma**. A point-finite open cover of a compact subset of a locally compact T2 space
++can be "shrunk" to a new closed cover so that each new closed set is contained in the corresponding
++original open set. See also `exists_subset_iUnion_closure_subset_t2space` for a stronger statement.
++-/
++theorem exists_subset_iUnion_compact_subset_t2space (hs : IsCompact s) (uo : ∀ i, IsOpen (u i))
++    (uf : ∀ x ∈ s, { i | x ∈ u i }.Finite) (us : s ⊆ ⋃ i, u i) :
++    ∃ v : ι → Set X, s ⊆ iUnion v ∧ (∀ i, IsClosed (v i)) ∧ (∀ i, v i ⊆ u i)
++      ∧ ∀ i, IsCompact (v i) := by
++  let ⟨v, hsv, _, hv⟩ := exists_subset_iUnion_closure_subset_t2space hs uo uf us
++  use fun i => closure (v i)
++  refine ⟨?_, ?_, ?_⟩
++  · exact Subset.trans hsv (iUnion_mono fun _ => subset_closure)
++  · simp only [isClosed_closure, implies_true]
++  · simp only
++    exact And.intro (fun i => hv.1 i) (fun i => hv.2 i)
++
++end T2LocallyCompactSpace
+diff --git a/Mathlib/Topology/UrysohnsLemma.lean b/Mathlib/Topology/UrysohnsLemma.lean
+index f645df48176ff6..411f0e25ccac74 100644
+--- a/Mathlib/Topology/UrysohnsLemma.lean
++++ b/Mathlib/Topology/UrysohnsLemma.lean
+@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Yury Kudryashov
+ -/
+ import Mathlib.Analysis.Normed.Affine.AddTorsor
+-import Mathlib.LinearAlgebra.AffineSpace.Ordered
+-import Mathlib.Topology.ContinuousMap.Basic
+ import Mathlib.Analysis.NormedSpace.FunctionSeries
+ import Mathlib.Analysis.SpecificLimits.Basic
++import Mathlib.LinearAlgebra.AffineSpace.Ordered
++import Mathlib.Topology.ContinuousMap.Algebra
+ import Mathlib.Topology.GDelta.Basic
+ 
+ /-!
+@@ -352,6 +352,30 @@ theorem exists_continuous_zero_one_of_isCompact [RegularSpace X] [LocallyCompact
+   exact ⟨⟨c.lim, c.continuous_lim⟩, fun x hx ↦ c.lim_of_mem_C _ (sk.trans interior_subset hx),
+     fun x hx => c.lim_of_nmem_U _ fun h => h hx, c.lim_mem_Icc⟩
+ 
++/-- Urysohn's lemma: if `s` and `t` are two disjoint sets in a regular locally compact topological
++space `X`, with `s` compact and `t` closed, then there exists a continuous
++function `f : X → ℝ` such that
++
++* `f` equals zero on `t`;
++* `f` equals one on `s`;
++* `0 ≤ f x ≤ 1` for all `x`.
++-/
++theorem exists_continuous_zero_one_of_isCompact' [RegularSpace X] [LocallyCompactSpace X]
++    {s t : Set X} (hs : IsCompact s) (ht : IsClosed t) (hd : Disjoint s t) :
++    ∃ f : C(X, ℝ), EqOn f 0 t ∧ EqOn f 1 s ∧ ∀ x, f x ∈ Icc (0 : ℝ) 1 := by
++  obtain ⟨g, hgs, hgt, (hicc : ∀ x, 0 ≤ g x ∧ g x ≤ 1)⟩ := exists_continuous_zero_one_of_isCompact
++    hs ht hd
++  use 1 - g
++  refine ⟨?_, ?_, ?_⟩
++  · intro x hx
++    simp only [ContinuousMap.sub_apply, ContinuousMap.one_apply, Pi.zero_apply]
++    exact sub_eq_zero_of_eq (id (EqOn.symm hgt) hx)
++  · intro x hx
++    simp only [ContinuousMap.sub_apply, ContinuousMap.one_apply, Pi.one_apply, sub_eq_self]
++    exact hgs hx
++  · intro x
++    simpa [and_comm] using hicc x
++
+ /-- Urysohn's lemma: if `s` and `t` are two disjoint sets in a regular locally compact topological
+ space `X`, with `s` compact and `t` closed, then there exists a continuous compactly supported
+ function `f : X → ℝ` such that
+@@ -438,8 +462,8 @@ theorem exists_continuous_one_zero_of_isCompact_of_isGδ [RegularSpace X] [Local
+ compact open set `s` such that `t ⊆ s`, there is a continuous function `f` supported in `s`,
+ `f x = 1` on `t` and `0 ≤ f x ≤ 1`. -/
+ lemma exists_tsupport_one_of_isOpen_isClosed [T2Space X] {s t : Set X}
+-    (hs : IsOpen s) (hscp : IsCompact (closure s)) (ht : IsClosed t) (hst : t ⊆ s) : ∃ f : C(X, ℝ),
+-    tsupport f ⊆ s ∧ EqOn f 1 t ∧ ∀ x, f x ∈ Icc (0 : ℝ) 1 := by
++    (hs : IsOpen s) (hscp : IsCompact (closure s)) (ht : IsClosed t) (hst : t ⊆ s) :
++    ∃ f : C(X, ℝ), tsupport f ⊆ s ∧ EqOn f 1 t ∧ ∀ x, f x ∈ Icc (0 : ℝ) 1 := by
+ -- separate `sᶜ` and `t` by `u` and `v`.
+   rw [← compl_compl s] at hscp
+   obtain ⟨u, v, huIsOpen, hvIsOpen, hscompl_subset_u, ht_subset_v, hDjsjointuv⟩ :=

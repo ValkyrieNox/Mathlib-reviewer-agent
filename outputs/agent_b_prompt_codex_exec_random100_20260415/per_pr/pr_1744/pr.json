@@ -1,0 +1,943 @@
+{
+  "number": 1744,
+  "title": "[Merged by Bors] - feat: port Data.Sign",
+  "state": "CLOSED",
+  "body": "This is now done, but had some difficulties.\r\n\r\n-  A lot of theorems used to be proved by `decide!`, which is not yet implemented.\r\n-  `deriving FinType` does not work yet, manually inserted that instance\r\n- Many proofs relied on `casesm` and `casesm*`, which appear to work differently than they did in lean3 (see also [this zulip thread](https://leanprover.zulipchat.com/#narrow/stream/287929-mathlib4/topic/casesm.20changed.20behaviour.20!4.231744)).\r\n- Lean 4 was unable to infer `DecidableEq` for SignType, manually inserted that instance as well.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-01-21T14:50:18Z",
+  "updatedAt": "2023-02-01T09:32:53Z",
+  "closedAt": "2023-01-31T12:46:03Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "port/Data.Sign",
+  "author": {
+    "login": "LukasMias"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "mathlib-port",
+        "color": "006B75",
+        "description": "This is a port of a theory file from mathlib."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1410272823,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2023-01-31T12:37:53Z",
+        "updatedAt": "2023-01-31T12:37:53Z"
+      },
+      {
+        "databaseId": 1410283661,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/4054153004/jobs/6975630273)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/4054153004/jobs/6975630925)",
+        "createdAt": "2023-01-31T12:46:02Z",
+        "updatedAt": "2023-01-31T12:46:02Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "f5044d65f92b900c530e58a11d1aed9a9cd60a9b",
+          "message": "feat: port Data.Sign",
+          "authoredDate": "2023-01-21T14:49:50Z",
+          "committedDate": "2023-01-21T14:49:50Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 0
+        }
+      },
+      {
+        "commit": {
+          "oid": "61633b5557854a489a396076461e3fa3a20a4b36",
+          "message": "Initial file copy from mathport",
+          "authoredDate": "2023-01-21T14:49:50Z",
+          "committedDate": "2023-01-21T14:49:50Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 512,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "a2cd6cc7f16e670ff4b519e1386fe848c16c9f6a",
+          "message": "automated fixes\n\nMathbin -> Mathlib\n\nfix certain import statements\n\nmove \"by\" to end of line\n\nadd import to Mathlib.lean",
+          "authoredDate": "2023-01-21T14:49:50Z",
+          "committedDate": "2023-01-21T14:49:50Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 17,
+          "deletions": 28,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "91e33684afc4b15548b521b40947422f0d3b1c79",
+          "message": "starting",
+          "authoredDate": "2023-01-21T15:58:58Z",
+          "committedDate": "2023-01-21T15:58:58Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 12,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9a430ce7c213e137cfee85166d6ad45f26fd1307",
+          "message": "more changes",
+          "authoredDate": "2023-01-21T17:49:37Z",
+          "committedDate": "2023-01-21T17:49:37Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 32,
+          "deletions": 21,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9b000e72a5c421a2071d755e45178104f265deb8",
+          "message": "progress",
+          "authoredDate": "2023-01-21T18:44:03Z",
+          "committedDate": "2023-01-21T18:44:03Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 39,
+          "deletions": 44,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "8b6fac4c5c83a4f98b09d2b29d465fec789bb644",
+          "message": "More squiggles removed",
+          "authoredDate": "2023-01-21T19:47:46Z",
+          "committedDate": "2023-01-21T19:47:46Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 21,
+          "deletions": 6,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b5558d825ae1a1ed7525a43360f96d2630d0ed39",
+          "message": "linter fixes",
+          "authoredDate": "2023-01-21T19:57:37Z",
+          "committedDate": "2023-01-21T19:57:37Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 25,
+          "deletions": 20,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "a9f1b7483f4c15b3d774521b381872e5c15a61d0",
+          "message": "one more thm fixed",
+          "authoredDate": "2023-01-21T20:03:33Z",
+          "committedDate": "2023-01-21T20:03:33Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "26baa0071239b517605b67066bdb30a44300a31d",
+          "message": "can replace decide! with cases & decide",
+          "authoredDate": "2023-01-24T18:31:52Z",
+          "committedDate": "2023-01-24T18:31:52Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 12,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1730caa5ddd1b83479461f1ce20e77b61e96bd79",
+          "message": "Merge remote-tracking branch 'origin' into port/Data.Sign",
+          "authoredDate": "2023-01-31T09:44:10Z",
+          "committedDate": "2023-01-31T09:44:10Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 70620,
+          "deletions": 2100,
+          "changedFilesIfAvailable": 534
+        }
+      },
+      {
+        "commit": {
+          "oid": "c4012369fafa68b0461c7e92c8fc0066220f7129",
+          "message": "fixes",
+          "authoredDate": "2023-01-31T11:51:30Z",
+          "committedDate": "2023-01-31T11:51:30Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 39,
+          "deletions": 38,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c9974fc179da04adb4151746b8e0a3ccb75f36fb",
+          "message": "fixed a comment",
+          "authoredDate": "2023-01-31T11:52:47Z",
+          "committedDate": "2023-01-31T11:52:47Z",
+          "author": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "committer": {
+            "name": "Lukas Miaskiwskyi",
+            "email": "lukas.mias@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1762f9defb54985cee347f2d0ba94c65226b1767",
+          "message": "Merge remote-tracking branch 'origin/master' into port/Data.Sign",
+          "authoredDate": "2023-01-31T12:22:58Z",
+          "committedDate": "2023-01-31T12:22:58Z",
+          "author": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "committer": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "additions": 3090,
+          "deletions": 47,
+          "changedFilesIfAvailable": 28
+        }
+      },
+      {
+        "commit": {
+          "oid": "d0f1ba44cd208c49938d38512a532f201033d9a6",
+          "message": "golf proof",
+          "authoredDate": "2023-01-31T12:37:41Z",
+          "committedDate": "2023-01-31T12:37:41Z",
+          "author": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "committer": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 11,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1277105771,
+        "author": {
+          "login": "ericrbg",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "hold up two things chris!",
+        "submittedAt": "2023-01-31T12:44:17Z"
+      },
+      {
+        "databaseId": 1277108096,
+        "author": {
+          "login": "ericrbg",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-01-31T12:44:37Z"
+      },
+      {
+        "databaseId": 1277121643,
+        "author": {
+          "login": "LukasMias",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-01-31T12:52:26Z"
+      },
+      {
+        "databaseId": 1277126191,
+        "author": {
+          "login": "ericrbg",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-01-31T12:55:18Z"
+      },
+      {
+        "databaseId": 1278734494,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-02-01T09:32:53Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4ppYtz",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Sign.lean",
+        "line": 478,
+        "originalLine": 483,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1091870841,
+              "author": {
+                "login": "ericrbg",
+                "isBot": false
+              },
+              "body": "why can't they live in two different universes?",
+              "createdAt": "2023-01-31T12:43:41Z",
+              "updatedAt": "2023-01-31T12:44:17Z",
+              "path": "Mathlib/Data/Sign.lean",
+              "line": 478,
+              "originalLine": 483,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1091881382,
+              "author": {
+                "login": "LukasMias",
+                "isBot": false
+              },
+              "body": "At least in the original lean3 file, alpha and beta both lived in `u_1`: https://leanprover-community.github.io/mathlib_docs/data/sign.html#exists_signed_sum. I will admit I don't know much about universes so I don't know if two different universes are meaningful here, but at the very least the original proof seemed to break without this addition.",
+              "createdAt": "2023-01-31T12:52:25Z",
+              "updatedAt": "2023-01-31T12:52:26Z",
+              "path": "Mathlib/Data/Sign.lean",
+              "line": 478,
+              "originalLine": 483,
+              "replyTo": {
+                "databaseId": 1091870841
+              }
+            },
+            {
+              "databaseId": 1091885037,
+              "author": {
+                "login": "ericrbg",
+                "isBot": false
+              },
+              "body": "if we have to change the proof definitely we should just leave it be, but I do wonder what's the \"best\" statement of this theorem. `beta` can live in `Type`, if we want, as it is a `fintype` and therefore small. cc @YaelDillies who I think wrote this",
+              "createdAt": "2023-01-31T12:55:17Z",
+              "updatedAt": "2023-01-31T12:55:18Z",
+              "path": "Mathlib/Data/Sign.lean",
+              "line": 478,
+              "originalLine": 483,
+              "replyTo": {
+                "databaseId": 1091870841
+              }
+            },
+            {
+              "databaseId": 1092969463,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "This is used in LTE and there everything must be in the same universe (because categories). If you want to generalize the statement, then you would need to first get `β` down to `Type` then back up to `Type v`.",
+              "createdAt": "2023-02-01T09:32:53Z",
+              "updatedAt": "2023-02-01T09:32:53Z",
+              "path": "Mathlib/Data/Sign.lean",
+              "line": 478,
+              "originalLine": 483,
+              "replyTo": {
+                "databaseId": 1091870841
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4ppYvw",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Sign.lean",
+        "line": 393,
+        "originalLine": 398,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1091871032,
+              "author": {
+                "login": "ericrbg",
+                "isBot": false
+              },
+              "body": "this can be removed, it's a lean3 thing",
+              "createdAt": "2023-01-31T12:43:53Z",
+              "updatedAt": "2023-01-31T12:44:17Z",
+              "path": "Mathlib/Data/Sign.lean",
+              "line": 393,
+              "originalLine": 398,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1091871784,
+              "author": {
+                "login": "ericrbg",
+                "isBot": false
+              },
+              "body": "similarly for the other local instance",
+              "createdAt": "2023-01-31T12:44:37Z",
+              "updatedAt": "2023-01-31T12:44:37Z",
+              "path": "Mathlib/Data/Sign.lean",
+              "line": 393,
+              "originalLine": 398,
+              "replyTo": {
+                "databaseId": 1091871032
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-21T14:50:18Z",
+        "actor": {
+          "login": "LukasMias"
+        },
+        "label": {
+          "name": "WIP"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-21T14:50:18Z",
+        "actor": {
+          "login": "LukasMias"
+        },
+        "label": {
+          "name": "mathlib-port"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-21T20:05:45Z",
+        "actor": {
+          "login": "LukasMias"
+        },
+        "label": {
+          "name": "help-wanted"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-01-31T11:54:39Z",
+        "actor": {
+          "login": "LukasMias"
+        },
+        "label": {
+          "name": "help-wanted"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-01-31T11:54:39Z",
+        "actor": {
+          "login": "LukasMias"
+        },
+        "label": {
+          "name": "WIP"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-31T11:54:39Z",
+        "actor": {
+          "login": "LukasMias"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-31T12:38:05Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-01-31T12:38:06Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-01-31T12:46:03Z",
+        "actor": {
+          "login": "bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat: port Data.Sign",
+        "previousTitle": "feat: port Data.Sign"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2023-01-31T12:46:03Z",
+        "actor": {
+          "login": "bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c4ppYtz",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "originalLine": 483,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1091870841,
+            "author": {
+              "login": "ericrbg",
+              "isBot": false
+            },
+            "body": "why can't they live in two different universes?",
+            "createdAt": "2023-01-31T12:43:41Z",
+            "updatedAt": "2023-01-31T12:44:17Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 478,
+            "originalLine": 483,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1091881382,
+            "author": {
+              "login": "LukasMias",
+              "isBot": false
+            },
+            "body": "At least in the original lean3 file, alpha and beta both lived in `u_1`: https://leanprover-community.github.io/mathlib_docs/data/sign.html#exists_signed_sum. I will admit I don't know much about universes so I don't know if two different universes are meaningful here, but at the very least the original proof seemed to break without this addition.",
+            "createdAt": "2023-01-31T12:52:25Z",
+            "updatedAt": "2023-01-31T12:52:26Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 478,
+            "originalLine": 483,
+            "replyTo": {
+              "databaseId": 1091870841
+            }
+          },
+          {
+            "databaseId": 1091885037,
+            "author": {
+              "login": "ericrbg",
+              "isBot": false
+            },
+            "body": "if we have to change the proof definitely we should just leave it be, but I do wonder what's the \"best\" statement of this theorem. `beta` can live in `Type`, if we want, as it is a `fintype` and therefore small. cc @YaelDillies who I think wrote this",
+            "createdAt": "2023-01-31T12:55:17Z",
+            "updatedAt": "2023-01-31T12:55:18Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 478,
+            "originalLine": 483,
+            "replyTo": {
+              "databaseId": 1091870841
+            }
+          },
+          {
+            "databaseId": 1092969463,
+            "author": {
+              "login": "YaelDillies",
+              "isBot": false
+            },
+            "body": "This is used in LTE and there everything must be in the same universe (because categories). If you want to generalize the statement, then you would need to first get `β` down to `Type` then back up to `Type v`.",
+            "createdAt": "2023-02-01T09:32:53Z",
+            "updatedAt": "2023-02-01T09:32:53Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 478,
+            "originalLine": 483,
+            "replyTo": {
+              "databaseId": 1091870841
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1091870841,
+        "author": {
+          "login": "ericrbg",
+          "isBot": false
+        },
+        "body": "why can't they live in two different universes?",
+        "createdAt": "2023-01-31T12:43:41Z",
+        "updatedAt": "2023-01-31T12:44:17Z",
+        "path": "Mathlib/Data/Sign.lean",
+        "line": 478,
+        "originalLine": 483,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1091881382,
+            "author": {
+              "login": "LukasMias",
+              "isBot": false
+            },
+            "body": "At least in the original lean3 file, alpha and beta both lived in `u_1`: https://leanprover-community.github.io/mathlib_docs/data/sign.html#exists_signed_sum. I will admit I don't know much about universes so I don't know if two different universes are meaningful here, but at the very least the original proof seemed to break without this addition.",
+            "createdAt": "2023-01-31T12:52:25Z",
+            "updatedAt": "2023-01-31T12:52:26Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 478,
+            "originalLine": 483,
+            "replyTo": {
+              "databaseId": 1091870841
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1091885037,
+            "author": {
+              "login": "ericrbg",
+              "isBot": false
+            },
+            "body": "if we have to change the proof definitely we should just leave it be, but I do wonder what's the \"best\" statement of this theorem. `beta` can live in `Type`, if we want, as it is a `fintype` and therefore small. cc @YaelDillies who I think wrote this",
+            "createdAt": "2023-01-31T12:55:17Z",
+            "updatedAt": "2023-01-31T12:55:18Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 478,
+            "originalLine": 483,
+            "replyTo": {
+              "databaseId": 1091870841
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1092969463,
+            "author": {
+              "login": "YaelDillies",
+              "isBot": false
+            },
+            "body": "This is used in LTE and there everything must be in the same universe (because categories). If you want to generalize the statement, then you would need to first get `β` down to `Type` then back up to `Type v`.",
+            "createdAt": "2023-02-01T09:32:53Z",
+            "updatedAt": "2023-02-01T09:32:53Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 478,
+            "originalLine": 483,
+            "replyTo": {
+              "databaseId": 1091870841
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1091870841,
+          "author": {
+            "login": "ericrbg",
+            "isBot": false
+          },
+          "body": "why can't they live in two different universes?",
+          "createdAt": "2023-01-31T12:43:41Z",
+          "updatedAt": "2023-01-31T12:44:17Z",
+          "path": "Mathlib/Data/Sign.lean",
+          "line": 478,
+          "originalLine": 483,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1091881382,
+          "author": {
+            "login": "LukasMias",
+            "isBot": false
+          },
+          "body": "At least in the original lean3 file, alpha and beta both lived in `u_1`: https://leanprover-community.github.io/mathlib_docs/data/sign.html#exists_signed_sum. I will admit I don't know much about universes so I don't know if two different universes are meaningful here, but at the very least the original proof seemed to break without this addition.",
+          "createdAt": "2023-01-31T12:52:25Z",
+          "updatedAt": "2023-01-31T12:52:26Z",
+          "path": "Mathlib/Data/Sign.lean",
+          "line": 478,
+          "originalLine": 483,
+          "replyTo": {
+            "databaseId": 1091870841
+          }
+        },
+        {
+          "databaseId": 1091885037,
+          "author": {
+            "login": "ericrbg",
+            "isBot": false
+          },
+          "body": "if we have to change the proof definitely we should just leave it be, but I do wonder what's the \"best\" statement of this theorem. `beta` can live in `Type`, if we want, as it is a `fintype` and therefore small. cc @YaelDillies who I think wrote this",
+          "createdAt": "2023-01-31T12:55:17Z",
+          "updatedAt": "2023-01-31T12:55:18Z",
+          "path": "Mathlib/Data/Sign.lean",
+          "line": 478,
+          "originalLine": 483,
+          "replyTo": {
+            "databaseId": 1091870841
+          }
+        },
+        {
+          "databaseId": 1092969463,
+          "author": {
+            "login": "YaelDillies",
+            "isBot": false
+          },
+          "body": "This is used in LTE and there everything must be in the same universe (because categories). If you want to generalize the statement, then you would need to first get `β` down to `Type` then back up to `Type v`.",
+          "createdAt": "2023-02-01T09:32:53Z",
+          "updatedAt": "2023-02-01T09:32:53Z",
+          "path": "Mathlib/Data/Sign.lean",
+          "line": 478,
+          "originalLine": 483,
+          "replyTo": {
+            "databaseId": 1091870841
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4ppYvw",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 393,
+      "originalLine": 398,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1091871032,
+            "author": {
+              "login": "ericrbg",
+              "isBot": false
+            },
+            "body": "this can be removed, it's a lean3 thing",
+            "createdAt": "2023-01-31T12:43:53Z",
+            "updatedAt": "2023-01-31T12:44:17Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 393,
+            "originalLine": 398,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1091871784,
+            "author": {
+              "login": "ericrbg",
+              "isBot": false
+            },
+            "body": "similarly for the other local instance",
+            "createdAt": "2023-01-31T12:44:37Z",
+            "updatedAt": "2023-01-31T12:44:37Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 393,
+            "originalLine": 398,
+            "replyTo": {
+              "databaseId": 1091871032
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1091871032,
+        "author": {
+          "login": "ericrbg",
+          "isBot": false
+        },
+        "body": "this can be removed, it's a lean3 thing",
+        "createdAt": "2023-01-31T12:43:53Z",
+        "updatedAt": "2023-01-31T12:44:17Z",
+        "path": "Mathlib/Data/Sign.lean",
+        "line": 393,
+        "originalLine": 398,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1091871784,
+            "author": {
+              "login": "ericrbg",
+              "isBot": false
+            },
+            "body": "similarly for the other local instance",
+            "createdAt": "2023-01-31T12:44:37Z",
+            "updatedAt": "2023-01-31T12:44:37Z",
+            "path": "Mathlib/Data/Sign.lean",
+            "line": 393,
+            "originalLine": 398,
+            "replyTo": {
+              "databaseId": 1091871032
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1091871032,
+          "author": {
+            "login": "ericrbg",
+            "isBot": false
+          },
+          "body": "this can be removed, it's a lean3 thing",
+          "createdAt": "2023-01-31T12:43:53Z",
+          "updatedAt": "2023-01-31T12:44:17Z",
+          "path": "Mathlib/Data/Sign.lean",
+          "line": 393,
+          "originalLine": 398,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1091871784,
+          "author": {
+            "login": "ericrbg",
+            "isBot": false
+          },
+          "body": "similarly for the other local instance",
+          "createdAt": "2023-01-31T12:44:37Z",
+          "updatedAt": "2023-01-31T12:44:37Z",
+          "path": "Mathlib/Data/Sign.lean",
+          "line": 393,
+          "originalLine": 398,
+          "replyTo": {
+            "databaseId": 1091871032
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+}

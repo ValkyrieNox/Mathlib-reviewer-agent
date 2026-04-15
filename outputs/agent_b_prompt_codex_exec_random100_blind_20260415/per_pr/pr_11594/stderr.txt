@@ -1,0 +1,726 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_11594
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d911e-8dd0-7673-bbda-2ec29ba174b3
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #11594.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#11594` from the two provided artifacts only. I’ll read `pr.json` for title/body/review context and `pr.diff` for the actual Lean changes, then decide strictly from that evidence.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_11594
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_11594
+ succeeded in 4400ms:
+diff --git a/Mathlib/Analysis/NormedSpace/Real.lean b/Mathlib/Analysis/NormedSpace/Real.lean
+index d82d5d9a9b3183..f195274f41b04c 100644
+--- a/Mathlib/Analysis/NormedSpace/Real.lean
++++ b/Mathlib/Analysis/NormedSpace/Real.lean
+@@ -92,8 +92,7 @@ theorem interior_closedBall (x : E) {r : ℝ} (hr : r ≠ 0) :
+     have hf1 : (1 : ℝ) ∈ f ⁻¹' interior (closedBall x <| dist y x) := by simpa [f]
+     have h1 : (1 : ℝ) ∈ interior (Icc (-1 : ℝ) 1) :=
+       interior_mono this (preimage_interior_subset_interior_preimage hfc hf1)
+-    contrapose h1
+-    simp
++    simp at h1
+   intro c hc
+   rw [mem_Icc, ← abs_le, ← Real.norm_eq_abs, ← mul_le_mul_right hr]
+   simpa [f, dist_eq_norm, norm_smul] using hc
+diff --git a/Mathlib/FieldTheory/Finite/Basic.lean b/Mathlib/FieldTheory/Finite/Basic.lean
+index 51233a09808827..eabc21a364869f 100644
+--- a/Mathlib/FieldTheory/Finite/Basic.lean
++++ b/Mathlib/FieldTheory/Finite/Basic.lean
+@@ -204,13 +204,10 @@ theorem sum_subgroup_pow_eq_zero [CommRing K] [NoZeroDivisors K]
+                   * (Multiset.map (fun i : G => (i.val : K) ^ k) Finset.univ.val).sum = 0 := by
+     rw [sub_mul, mul_comm, ← h_multiset_map_sum, one_mul, sub_self]
+   rw [mul_eq_zero] at hzero
+-  rcases hzero with h | h
+-  · contrapose! ha
+-    ext
+-    rw [← sub_eq_zero]
+-    simp_rw [SubmonoidClass.coe_pow, Units.val_pow_eq_pow_val, OneMemClass.coe_one,
+-      Units.val_one, h]
+-  · exact h
++  refine hzero.resolve_left fun h => ha ?_
++  ext
++  rw [← sub_eq_zero]
++  simp_rw [SubmonoidClass.coe_pow, Units.val_pow_eq_pow_val, OneMemClass.coe_one, Units.val_one, h]
+ 
+ section
+ 
+diff --git a/Mathlib/FieldTheory/Minpoly/Field.lean b/Mathlib/FieldTheory/Minpoly/Field.lean
+index b758ba8368dd26..3a2444901663e5 100644
+--- a/Mathlib/FieldTheory/Minpoly/Field.lean
++++ b/Mathlib/FieldTheory/Minpoly/Field.lean
+@@ -56,8 +56,7 @@ theorem unique {p : A[X]} (pmonic : p.Monic) (hp : Polynomial.aeval x p = 0)
+   have hx : IsIntegral A x := ⟨p, pmonic, hp⟩
+   symm; apply eq_of_sub_eq_zero
+   by_contra hnz
+-  have hd := degree_le_of_ne_zero A x hnz (by simp [hp])
+-  contrapose! hd
++  apply degree_le_of_ne_zero A x hnz (by simp [hp]) |>.not_lt
+   apply degree_sub_lt _ (minpoly.ne_zero hx)
+   · rw [(monic hx).leadingCoeff, pmonic.leadingCoeff]
+   · exact le_antisymm (min A x pmonic hp) (pmin (minpoly A x) (monic hx) (aeval A x))
+@@ -72,9 +71,8 @@ theorem dvd {p : A[X]} (hp : Polynomial.aeval x p = 0) : minpoly A x ∣ p := by
+   have hx : IsIntegral A x := IsAlgebraic.isIntegral ⟨p, hp0, hp⟩
+   rw [← dvd_iff_modByMonic_eq_zero (monic hx)]
+   by_contra hnz
+-  have hd := degree_le_of_ne_zero A x hnz
+-    ((aeval_modByMonic_eq_self_of_root (monic hx) (aeval _ _)).trans hp)
+-  contrapose! hd
++  apply degree_le_of_ne_zero A x hnz
++    ((aeval_modByMonic_eq_self_of_root (monic hx) (aeval _ _)).trans hp) |>.not_lt
+   exact degree_modByMonic_lt _ (monic hx)
+ #align minpoly.dvd minpoly.dvd
+ 
+diff --git a/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean b/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean
+index bdd662dfdc5ae2..f65016272bab65 100644
+--- a/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean
++++ b/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean
+@@ -129,9 +129,8 @@ theorem _root_.IsIntegrallyClosed.minpoly.unique {s : S} {P : R[X]} (hmo : P.Mon
+   have hs : IsIntegral R s := ⟨P, hmo, hP⟩
+   symm; apply eq_of_sub_eq_zero
+   by_contra hnz
+-  have := IsIntegrallyClosed.degree_le_of_ne_zero hs hnz (by simp [hP])
+-  contrapose! this
+-  refine' degree_sub_lt _ (ne_zero hs) _
++  refine IsIntegrallyClosed.degree_le_of_ne_zero hs hnz (by simp [hP]) |>.not_lt ?_
++  refine degree_sub_lt ?_ (ne_zero hs) ?_
+   · exact le_antisymm (min R s hmo hP) (Pmin (minpoly R s) (monic hs) (aeval R s))
+   · rw [(monic hs).leadingCoeff, hmo.leadingCoeff]
+ #align minpoly.is_integrally_closed.minpoly.unique IsIntegrallyClosed.minpoly.unique
+diff --git a/Mathlib/GroupTheory/Perm/Cycle/Type.lean b/Mathlib/GroupTheory/Perm/Cycle/Type.lean
+index 7017c3b171389a..9064cd0311dadc 100644
+--- a/Mathlib/GroupTheory/Perm/Cycle/Type.lean
++++ b/Mathlib/GroupTheory/Perm/Cycle/Type.lean
+@@ -310,9 +310,9 @@ theorem le_card_support_of_mem_cycleType {n : ℕ} {σ : Perm α} (h : n ∈ cyc
+ theorem cycleType_of_card_le_mem_cycleType_add_two {n : ℕ} {g : Perm α}
+     (hn2 : Fintype.card α < n + 2) (hng : n ∈ g.cycleType) : g.cycleType = {n} := by
+   obtain ⟨c, g', rfl, hd, hc, rfl⟩ := mem_cycleType_iff.1 hng
+-  by_cases g'1 : g' = 1
+-  · rw [hd.cycleType, hc.cycleType, coe_singleton, g'1, cycleType_one, add_zero]
+-  contrapose! hn2
++  suffices g'1 : g' = 1 by
++    rw [hd.cycleType, hc.cycleType, coe_singleton, g'1, cycleType_one, add_zero]
++  contrapose! hn2 with g'1
+   apply le_trans _ (c * g').support.card_le_univ
+   rw [hd.card_support_mul]
+   exact add_le_add_left (two_le_card_support_of_ne_one g'1) _
+diff --git a/Mathlib/GroupTheory/SpecificGroups/Alternating.lean b/Mathlib/GroupTheory/SpecificGroups/Alternating.lean
+index 0c29aa9beb0682..41a491e75b4b2f 100644
+--- a/Mathlib/GroupTheory/SpecificGroups/Alternating.lean
++++ b/Mathlib/GroupTheory/SpecificGroups/Alternating.lean
+@@ -291,8 +291,7 @@ theorem isConj_swap_mul_swap_of_cycleType_two {g : Perm (Fin 5)} (ha : g ∈ alt
+   rw [isConj_iff_cycleType_eq, h2]
+   interval_cases h_1 : Multiset.card g.cycleType
+   · exact (h1 (card_cycleType_eq_zero.1 h_1)).elim
+-  · contrapose! ha
+-    simp [h_1]
++  · simp at ha
+   · have h04 : (0 : Fin 5) ≠ 4 := by decide
+     have h13 : (1 : Fin 5) ≠ 3 := by decide
+     rw [Disjoint.cycleType, (isCycle_swap h04).cycleType, (isCycle_swap h13).cycleType,
+@@ -300,8 +299,7 @@ theorem isConj_swap_mul_swap_of_cycleType_two {g : Perm (Fin 5)} (ha : g ∈ alt
+     · rfl
+     · rw [disjoint_iff_disjoint_support, support_swap h04, support_swap h13]
+       decide
+-  · contrapose! ha
+-    decide
++  · contradiction
+ #align alternating_group.is_conj_swap_mul_swap_of_cycle_type_two alternatingGroup.isConj_swap_mul_swap_of_cycleType_two
+ 
+ /-- Shows that $A_5$ is simple by taking an arbitrary non-identity element and showing by casework
+@@ -347,9 +345,9 @@ instance isSimpleGroup_five : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+       exact mul_mem h h
+     · -- The case `n = 4` leads to contradiction, as no element of $A_5$ includes a 4-cycle.
+       have con := mem_alternatingGroup.1 gA
+-      contrapose! con
+-      rw [sign_of_cycleType, cycleType_of_card_le_mem_cycleType_add_two (by decide) ng]
+-      decide
++      rw [sign_of_cycleType, cycleType_of_card_le_mem_cycleType_add_two (by decide) ng] at con
++      have : Odd 5 := by decide
++      simp [this] at con
+     · -- If `n = 5`, then `g` is itself a 5-cycle, conjugate to `finRotate 5`.
+       refine' (isConj_iff_cycleType_eq.2 _).normalClosure_eq_top_of normalClosure_finRotate_five
+       rw [cycleType_of_card_le_mem_cycleType_add_two (by decide) ng, cycleType_finRotate]⟩
+diff --git a/Mathlib/NumberTheory/ArithmeticFunction.lean b/Mathlib/NumberTheory/ArithmeticFunction.lean
+index 9e06e788724325..6b949f6561bdc0 100644
+--- a/Mathlib/NumberTheory/ArithmeticFunction.lean
++++ b/Mathlib/NumberTheory/ArithmeticFunction.lean
+@@ -967,8 +967,7 @@ lemma cardFactors_zero : Ω 0 = 0 := rfl
+ theorem cardFactors_eq_one_iff_prime {n : ℕ} : Ω n = 1 ↔ n.Prime := by
+   refine' ⟨fun h => _, fun h => List.length_eq_one.2 ⟨n, factors_prime h⟩⟩
+   cases' n with n
+-  · contrapose! h
+-    simp
++  · simp at h
+   rcases List.length_eq_one.1 h with ⟨x, hx⟩
+   rw [← prod_factors n.succ_ne_zero, hx, List.prod_singleton]
+   apply prime_of_mem_factors
+diff --git a/Mathlib/NumberTheory/NumberField/Embeddings.lean b/Mathlib/NumberTheory/NumberField/Embeddings.lean
+index c660c7a8c6c852..a07b831b18e75b 100644
+--- a/Mathlib/NumberTheory/NumberField/Embeddings.lean
++++ b/Mathlib/NumberTheory/NumberField/Embeddings.lean
+@@ -547,17 +547,17 @@ theorem _root_.NumberField.is_primitive_element_of_infinitePlace_lt {x : 𝓞 K}
+       contrapose! h
+       exact h₂ h.symm
+     rw [(mk_embedding w).symm, mk_eq_iff] at main
+-    by_cases hw : IsReal w
+-    · rw [conjugate_embedding_eq_of_isReal hw, or_self] at main
++    cases h₃ with
++    | inl hw =>
++      rw [conjugate_embedding_eq_of_isReal hw, or_self] at main
+       exact congr_arg RingHom.toRatAlgHom main
+-    · refine congr_arg RingHom.toRatAlgHom (main.resolve_right fun h' ↦ ?_)
++    | inr hw =>
++      refine congr_arg RingHom.toRatAlgHom (main.resolve_right fun h' ↦ hw.not_le ?_)
+       have : (embedding w x).im = 0 := by
+         erw [← Complex.conj_eq_iff_im, RingHom.congr_fun h' x]
+         exact hψ.symm
+-      contrapose! h
+-      rw [← norm_embedding_eq, ← Complex.re_add_im (embedding w x), this, Complex.ofReal_zero,
+-        zero_mul, add_zero, Complex.norm_eq_abs, Complex.abs_ofReal]
+-      exact h₃.resolve_left hw
++      rwa [← norm_embedding_eq, ← Complex.re_add_im (embedding w x), this, Complex.ofReal_zero,
++        zero_mul, add_zero, Complex.norm_eq_abs, Complex.abs_ofReal] at h
+   · exact fun x ↦ IsAlgClosed.splits_codomain (minpoly ℚ x)
+ 
+ theorem _root_.NumberField.adjoin_eq_top_of_infinitePlace_lt {x : 𝓞 K} {w : InfinitePlace K}
+diff --git a/Mathlib/RingTheory/HahnSeries/Summable.lean b/Mathlib/RingTheory/HahnSeries/Summable.lean
+index 13ddbb28421107..e484def536604a 100644
+--- a/Mathlib/RingTheory/HahnSeries/Summable.lean
++++ b/Mathlib/RingTheory/HahnSeries/Summable.lean
+@@ -431,8 +431,7 @@ def embDomain (s : SummableFamily Γ R α) (f : α ↪ β) : SummableFamily Γ R
+         by_cases hb : b ∈ Set.range f
+         · simp only [Ne.def, Set.mem_setOf_eq, dif_pos hb] at h
+           exact ⟨Classical.choose hb, h, Classical.choose_spec hb⟩
+-        · contrapose! h
+-          simp only [Ne.def, Set.mem_setOf_eq, dif_neg hb, Classical.not_not, zero_coeff])
++        · simp only [Ne.def, Set.mem_setOf_eq, dif_neg hb, zero_coeff, not_true_eq_false] at h)
+ #align hahn_series.summable_family.emb_domain HahnSeries.SummableFamily.embDomain
+ 
+ variable (s : SummableFamily Γ R α) (f : α ↪ β) {a : α} {b : β}
+diff --git a/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean b/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean
+index 1a2870c771e915..74d7991b006e5f 100644
+--- a/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean
++++ b/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean
+@@ -95,9 +95,8 @@ private theorem isRoot_cyclotomic_iff' {n : ℕ} {K : Type*} [Field K] {μ : K}
+   rw [← Finset.prod_sdiff hni, Finset.prod_pair key.ne, hk, hj] at this
+   have hn := (X_pow_sub_one_separable_iff.mpr <| NeZero.natCast_ne n K).squarefree
+   rw [← this, Squarefree] at hn
+-  contrapose! hn
+-  refine' ⟨X - C μ, ⟨(∏ x in n.divisors \ {i, n}, cyclotomic x K) * k * j, by ring⟩, _⟩
+-  simp [Polynomial.isUnit_iff_degree_eq_zero]
++  specialize hn (X - C μ) ⟨(∏ x in n.divisors \ {i, n}, cyclotomic x K) * k * j, by ring⟩
++  simp [Polynomial.isUnit_iff_degree_eq_zero] at hn
+ 
+ theorem isRoot_cyclotomic_iff [NeZero (n : R)] {μ : R} :
+     IsRoot (cyclotomic n R) μ ↔ IsPrimitiveRoot μ n := by
+diff --git a/Mathlib/Topology/Connected/Basic.lean b/Mathlib/Topology/Connected/Basic.lean
+index 68949a355b1fd1..b64f072421ca59 100644
+--- a/Mathlib/Topology/Connected/Basic.lean
++++ b/Mathlib/Topology/Connected/Basic.lean
+@@ -1095,11 +1095,9 @@ theorem isPreconnected_iff_subset_of_disjoint_closed :
+     exact h ⟨y, hys, hyu⟩ ⟨x, hxs, hxv⟩
+   · rw [isPreconnected_closed_iff]
+     intro u v hu hv hs hsu hsv
+-    rw [nonempty_iff_ne_empty]
+-    intro H
+-    specialize h u v hu hv hs H
+-    contrapose H
+-    apply Nonempty.ne_empty
++    by_contra H
++    specialize h u v hu hv hs (Set.not_nonempty_iff_eq_empty.mp H)
++    apply H
+     cases' h with h h
+     · rcases hsv with ⟨x, hxs, hxv⟩
+       exact ⟨x, hxs, ⟨h hxs, hxv⟩⟩
+
+ succeeded in 6399ms:
+{
+  "number": 11594,
+  "title": "[Merged by Bors] - chore: avoid some unused variables",
+  "state": "CLOSED",
+  "body": "These will be caught by the linter in a future lean version.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-03-22T21:27:34Z",
+  "updatedAt": "2024-03-23T22:37:09Z",
+  "closedAt": "2024-03-23T22:37:07Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "unused-vars",
+  "author": {
+    "login": "Ruben-VandeVelde"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "cfe382c4506260d4c187bd84872062dbe2a1e7e6",
+          "message": "chore: avoid some unused variables",
+          "authoredDate": "2024-03-22T21:26:15Z",
+          "committedDate": "2024-03-22T21:26:22Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 32,
+          "deletions": 46,
+          "changedFilesIfAvailable": 11
+        }
+      },
+      {
+        "commit": {
+          "oid": "65b8005bfbff5b79fd71f40d70f2b724694cf9e1",
+          "message": "Merge remote-tracking branch 'origin/master' into unused-vars",
+          "authoredDate": "2024-03-23T21:17:51Z",
+          "committedDate": "2024-03-23T21:17:51Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 1302,
+          "deletions": 971,
+          "changedFilesIfAvailable": 368
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": []
+}
+
+codex
+I have both reads in flight. Next I’m extracting the PR intent from `pr.json` and checking whether the diff preserves the source-facing mathematical API rather than swapping it for a wrapper or a pure compatibility alias.
+codex
+The changes are all proof rewrites, so I’m checking branch-by-branch whether each replacement is a logically equivalent contradiction/elimination step, and whether any branch now relies on a stronger fact than the original proof actually had.
+exec
+/bin/bash -lc "rg -n -C 8 \"isConj_swap_mul_swap_of_cycleType_two|isSimpleGroup_five|is_primitive_element_of_infinitePlace_lt|embDomain|isRoot_cyclotomic_iff'|cycleType_of_card_le_mem_cycleType_add_two|interior_closedBall|cardFactors_eq_one_iff_prime|isPreconnected_iff_subset_of_disjoint_closed\" pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_11594
+exec
+/bin/bash -lc "wc -l pr.diff && sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_11594
+ exited 127 in 2198ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 3701ms:
+224 pr.diff
+diff --git a/Mathlib/Analysis/NormedSpace/Real.lean b/Mathlib/Analysis/NormedSpace/Real.lean
+index d82d5d9a9b3183..f195274f41b04c 100644
+--- a/Mathlib/Analysis/NormedSpace/Real.lean
++++ b/Mathlib/Analysis/NormedSpace/Real.lean
+@@ -92,8 +92,7 @@ theorem interior_closedBall (x : E) {r : ℝ} (hr : r ≠ 0) :
+     have hf1 : (1 : ℝ) ∈ f ⁻¹' interior (closedBall x <| dist y x) := by simpa [f]
+     have h1 : (1 : ℝ) ∈ interior (Icc (-1 : ℝ) 1) :=
+       interior_mono this (preimage_interior_subset_interior_preimage hfc hf1)
+-    contrapose h1
+-    simp
++    simp at h1
+   intro c hc
+   rw [mem_Icc, ← abs_le, ← Real.norm_eq_abs, ← mul_le_mul_right hr]
+   simpa [f, dist_eq_norm, norm_smul] using hc
+diff --git a/Mathlib/FieldTheory/Finite/Basic.lean b/Mathlib/FieldTheory/Finite/Basic.lean
+index 51233a09808827..eabc21a364869f 100644
+--- a/Mathlib/FieldTheory/Finite/Basic.lean
++++ b/Mathlib/FieldTheory/Finite/Basic.lean
+@@ -204,13 +204,10 @@ theorem sum_subgroup_pow_eq_zero [CommRing K] [NoZeroDivisors K]
+                   * (Multiset.map (fun i : G => (i.val : K) ^ k) Finset.univ.val).sum = 0 := by
+     rw [sub_mul, mul_comm, ← h_multiset_map_sum, one_mul, sub_self]
+   rw [mul_eq_zero] at hzero
+-  rcases hzero with h | h
+-  · contrapose! ha
+-    ext
+-    rw [← sub_eq_zero]
+-    simp_rw [SubmonoidClass.coe_pow, Units.val_pow_eq_pow_val, OneMemClass.coe_one,
+-      Units.val_one, h]
+-  · exact h
++  refine hzero.resolve_left fun h => ha ?_
++  ext
++  rw [← sub_eq_zero]
++  simp_rw [SubmonoidClass.coe_pow, Units.val_pow_eq_pow_val, OneMemClass.coe_one, Units.val_one, h]
+ 
+ section
+ 
+diff --git a/Mathlib/FieldTheory/Minpoly/Field.lean b/Mathlib/FieldTheory/Minpoly/Field.lean
+index b758ba8368dd26..3a2444901663e5 100644
+--- a/Mathlib/FieldTheory/Minpoly/Field.lean
++++ b/Mathlib/FieldTheory/Minpoly/Field.lean
+@@ -56,8 +56,7 @@ theorem unique {p : A[X]} (pmonic : p.Monic) (hp : Polynomial.aeval x p = 0)
+   have hx : IsIntegral A x := ⟨p, pmonic, hp⟩
+   symm; apply eq_of_sub_eq_zero
+   by_contra hnz
+-  have hd := degree_le_of_ne_zero A x hnz (by simp [hp])
+-  contrapose! hd
++  apply degree_le_of_ne_zero A x hnz (by simp [hp]) |>.not_lt
+   apply degree_sub_lt _ (minpoly.ne_zero hx)
+   · rw [(monic hx).leadingCoeff, pmonic.leadingCoeff]
+   · exact le_antisymm (min A x pmonic hp) (pmin (minpoly A x) (monic hx) (aeval A x))
+@@ -72,9 +71,8 @@ theorem dvd {p : A[X]} (hp : Polynomial.aeval x p = 0) : minpoly A x ∣ p := by
+   have hx : IsIntegral A x := IsAlgebraic.isIntegral ⟨p, hp0, hp⟩
+   rw [← dvd_iff_modByMonic_eq_zero (monic hx)]
+   by_contra hnz
+-  have hd := degree_le_of_ne_zero A x hnz
+-    ((aeval_modByMonic_eq_self_of_root (monic hx) (aeval _ _)).trans hp)
+-  contrapose! hd
++  apply degree_le_of_ne_zero A x hnz
++    ((aeval_modByMonic_eq_self_of_root (monic hx) (aeval _ _)).trans hp) |>.not_lt
+   exact degree_modByMonic_lt _ (monic hx)
+ #align minpoly.dvd minpoly.dvd
+ 
+diff --git a/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean b/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean
+index bdd662dfdc5ae2..f65016272bab65 100644
+--- a/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean
++++ b/Mathlib/FieldTheory/Minpoly/IsIntegrallyClosed.lean
+@@ -129,9 +129,8 @@ theorem _root_.IsIntegrallyClosed.minpoly.unique {s : S} {P : R[X]} (hmo : P.Mon
+   have hs : IsIntegral R s := ⟨P, hmo, hP⟩
+   symm; apply eq_of_sub_eq_zero
+   by_contra hnz
+-  have := IsIntegrallyClosed.degree_le_of_ne_zero hs hnz (by simp [hP])
+-  contrapose! this
+-  refine' degree_sub_lt _ (ne_zero hs) _
++  refine IsIntegrallyClosed.degree_le_of_ne_zero hs hnz (by simp [hP]) |>.not_lt ?_
++  refine degree_sub_lt ?_ (ne_zero hs) ?_
+   · exact le_antisymm (min R s hmo hP) (Pmin (minpoly R s) (monic hs) (aeval R s))
+   · rw [(monic hs).leadingCoeff, hmo.leadingCoeff]
+ #align minpoly.is_integrally_closed.minpoly.unique IsIntegrallyClosed.minpoly.unique
+diff --git a/Mathlib/GroupTheory/Perm/Cycle/Type.lean b/Mathlib/GroupTheory/Perm/Cycle/Type.lean
+index 7017c3b171389a..9064cd0311dadc 100644
+--- a/Mathlib/GroupTheory/Perm/Cycle/Type.lean
++++ b/Mathlib/GroupTheory/Perm/Cycle/Type.lean
+@@ -310,9 +310,9 @@ theorem le_card_support_of_mem_cycleType {n : ℕ} {σ : Perm α} (h : n ∈ cyc
+ theorem cycleType_of_card_le_mem_cycleType_add_two {n : ℕ} {g : Perm α}
+     (hn2 : Fintype.card α < n + 2) (hng : n ∈ g.cycleType) : g.cycleType = {n} := by
+   obtain ⟨c, g', rfl, hd, hc, rfl⟩ := mem_cycleType_iff.1 hng
+-  by_cases g'1 : g' = 1
+-  · rw [hd.cycleType, hc.cycleType, coe_singleton, g'1, cycleType_one, add_zero]
+-  contrapose! hn2
++  suffices g'1 : g' = 1 by
++    rw [hd.cycleType, hc.cycleType, coe_singleton, g'1, cycleType_one, add_zero]
++  contrapose! hn2 with g'1
+   apply le_trans _ (c * g').support.card_le_univ
+   rw [hd.card_support_mul]
+   exact add_le_add_left (two_le_card_support_of_ne_one g'1) _
+diff --git a/Mathlib/GroupTheory/SpecificGroups/Alternating.lean b/Mathlib/GroupTheory/SpecificGroups/Alternating.lean
+index 0c29aa9beb0682..41a491e75b4b2f 100644
+--- a/Mathlib/GroupTheory/SpecificGroups/Alternating.lean
++++ b/Mathlib/GroupTheory/SpecificGroups/Alternating.lean
+@@ -291,8 +291,7 @@ theorem isConj_swap_mul_swap_of_cycleType_two {g : Perm (Fin 5)} (ha : g ∈ alt
+   rw [isConj_iff_cycleType_eq, h2]
+   interval_cases h_1 : Multiset.card g.cycleType
+   · exact (h1 (card_cycleType_eq_zero.1 h_1)).elim
+-  · contrapose! ha
+-    simp [h_1]
++  · simp at ha
+   · have h04 : (0 : Fin 5) ≠ 4 := by decide
+     have h13 : (1 : Fin 5) ≠ 3 := by decide
+     rw [Disjoint.cycleType, (isCycle_swap h04).cycleType, (isCycle_swap h13).cycleType,
+@@ -300,8 +299,7 @@ theorem isConj_swap_mul_swap_of_cycleType_two {g : Perm (Fin 5)} (ha : g ∈ alt
+     · rfl
+     · rw [disjoint_iff_disjoint_support, support_swap h04, support_swap h13]
+       decide
+-  · contrapose! ha
+-    decide
++  · contradiction
+ #align alternating_group.is_conj_swap_mul_swap_of_cycle_type_two alternatingGroup.isConj_swap_mul_swap_of_cycleType_two
+ 
+ /-- Shows that $A_5$ is simple by taking an arbitrary non-identity element and showing by casework
+@@ -347,9 +345,9 @@ instance isSimpleGroup_five : IsSimpleGroup (alternatingGroup (Fin 5)) :=
+       exact mul_mem h h
+     · -- The case `n = 4` leads to contradiction, as no element of $A_5$ includes a 4-cycle.
+       have con := mem_alternatingGroup.1 gA
+-      contrapose! con
+-      rw [sign_of_cycleType, cycleType_of_card_le_mem_cycleType_add_two (by decide) ng]
+-      decide
++      rw [sign_of_cycleType, cycleType_of_card_le_mem_cycleType_add_two (by decide) ng] at con
++      have : Odd 5 := by decide
++      simp [this] at con
+     · -- If `n = 5`, then `g` is itself a 5-cycle, conjugate to `finRotate 5`.
+       refine' (isConj_iff_cycleType_eq.2 _).normalClosure_eq_top_of normalClosure_finRotate_five
+       rw [cycleType_of_card_le_mem_cycleType_add_two (by decide) ng, cycleType_finRotate]⟩
+diff --git a/Mathlib/NumberTheory/ArithmeticFunction.lean b/Mathlib/NumberTheory/ArithmeticFunction.lean
+index 9e06e788724325..6b949f6561bdc0 100644
+--- a/Mathlib/NumberTheory/ArithmeticFunction.lean
++++ b/Mathlib/NumberTheory/ArithmeticFunction.lean
+@@ -967,8 +967,7 @@ lemma cardFactors_zero : Ω 0 = 0 := rfl
+ theorem cardFactors_eq_one_iff_prime {n : ℕ} : Ω n = 1 ↔ n.Prime := by
+   refine' ⟨fun h => _, fun h => List.length_eq_one.2 ⟨n, factors_prime h⟩⟩
+   cases' n with n
+-  · contrapose! h
+-    simp
++  · simp at h
+   rcases List.length_eq_one.1 h with ⟨x, hx⟩
+   rw [← prod_factors n.succ_ne_zero, hx, List.prod_singleton]
+   apply prime_of_mem_factors
+diff --git a/Mathlib/NumberTheory/NumberField/Embeddings.lean b/Mathlib/NumberTheory/NumberField/Embeddings.lean
+index c660c7a8c6c852..a07b831b18e75b 100644
+--- a/Mathlib/NumberTheory/NumberField/Embeddings.lean
++++ b/Mathlib/NumberTheory/NumberField/Embeddings.lean
+@@ -547,17 +547,17 @@ theorem _root_.NumberField.is_primitive_element_of_infinitePlace_lt {x : 𝓞 K}
+       contrapose! h
+       exact h₂ h.symm
+     rw [(mk_embedding w).symm, mk_eq_iff] at main
+-    by_cases hw : IsReal w
+-    · rw [conjugate_embedding_eq_of_isReal hw, or_self] at main
++    cases h₃ with
++    | inl hw =>
++      rw [conjugate_embedding_eq_of_isReal hw, or_self] at main
+       exact congr_arg RingHom.toRatAlgHom main
+-    · refine congr_arg RingHom.toRatAlgHom (main.resolve_right fun h' ↦ ?_)
++    | inr hw =>
++      refine congr_arg RingHom.toRatAlgHom (main.resolve_right fun h' ↦ hw.not_le ?_)
+       have : (embedding w x).im = 0 := by
+         erw [← Complex.conj_eq_iff_im, RingHom.congr_fun h' x]
+         exact hψ.symm
+-      contrapose! h
+-      rw [← norm_embedding_eq, ← Complex.re_add_im (embedding w x), this, Complex.ofReal_zero,
+-        zero_mul, add_zero, Complex.norm_eq_abs, Complex.abs_ofReal]
+-      exact h₃.resolve_left hw
++      rwa [← norm_embedding_eq, ← Complex.re_add_im (embedding w x), this, Complex.ofReal_zero,
++        zero_mul, add_zero, Complex.norm_eq_abs, Complex.abs_ofReal] at h
+   · exact fun x ↦ IsAlgClosed.splits_codomain (minpoly ℚ x)
+ 
+ theorem _root_.NumberField.adjoin_eq_top_of_infinitePlace_lt {x : 𝓞 K} {w : InfinitePlace K}
+diff --git a/Mathlib/RingTheory/HahnSeries/Summable.lean b/Mathlib/RingTheory/HahnSeries/Summable.lean
+index 13ddbb28421107..e484def536604a 100644
+--- a/Mathlib/RingTheory/HahnSeries/Summable.lean
++++ b/Mathlib/RingTheory/HahnSeries/Summable.lean
+@@ -431,8 +431,7 @@ def embDomain (s : SummableFamily Γ R α) (f : α ↪ β) : SummableFamily Γ R
+         by_cases hb : b ∈ Set.range f
+         · simp only [Ne.def, Set.mem_setOf_eq, dif_pos hb] at h
+           exact ⟨Classical.choose hb, h, Classical.choose_spec hb⟩
+-        · contrapose! h
+-          simp only [Ne.def, Set.mem_setOf_eq, dif_neg hb, Classical.not_not, zero_coeff])
++        · simp only [Ne.def, Set.mem_setOf_eq, dif_neg hb, zero_coeff, not_true_eq_false] at h)
+ #align hahn_series.summable_family.emb_domain HahnSeries.SummableFamily.embDomain
+ 
+ variable (s : SummableFamily Γ R α) (f : α ↪ β) {a : α} {b : β}
+diff --git a/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean b/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean
+index 1a2870c771e915..74d7991b006e5f 100644
+--- a/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean
++++ b/Mathlib/RingTheory/Polynomial/Cyclotomic/Roots.lean
+@@ -95,9 +95,8 @@ private theorem isRoot_cyclotomic_iff' {n : ℕ} {K : Type*} [Field K] {μ : K}
+   rw [← Finset.prod_sdiff hni, Finset.prod_pair key.ne, hk, hj] at this
+   have hn := (X_pow_sub_one_separable_iff.mpr <| NeZero.natCast_ne n K).squarefree
+   rw [← this, Squarefree] at hn
+-  contrapose! hn
+-  refine' ⟨X - C μ, ⟨(∏ x in n.divisors \ {i, n}, cyclotomic x K) * k * j, by ring⟩, _⟩
+-  simp [Polynomial.isUnit_iff_degree_eq_zero]
++  specialize hn (X - C μ) ⟨(∏ x in n.divisors \ {i, n}, cyclotomic x K) * k * j, by ring⟩
++  simp [Polynomial.isUnit_iff_degree_eq_zero] at hn
+ 
+ theorem isRoot_cyclotomic_iff [NeZero (n : R)] {μ : R} :
+     IsRoot (cyclotomic n R) μ ↔ IsPrimitiveRoot μ n := by
+diff --git a/Mathlib/Topology/Connected/Basic.lean b/Mathlib/Topology/Connected/Basic.lean
+index 68949a355b1fd1..b64f072421ca59 100644
+--- a/Mathlib/Topology/Connected/Basic.lean
++++ b/Mathlib/Topology/Connected/Basic.lean
+@@ -1095,11 +1095,9 @@ theorem isPreconnected_iff_subset_of_disjoint_closed :
+     exact h ⟨y, hys, hyu⟩ ⟨x, hxs, hxv⟩
+   · rw [isPreconnected_closed_iff]
+     intro u v hu hv hs hsu hsv
+-    rw [nonempty_iff_ne_empty]
+-    intro H
+-    specialize h u v hu hv hs H
+-    contrapose H
+-    apply Nonempty.ne_empty
++    by_contra H
++    specialize h u v hu hv hs (Set.not_nonempty_iff_eq_empty.mp H)
++    apply H
+     cases' h with h h
+     · rcases hsv with ⟨x, hxs, hxv⟩
+       exact ⟨x, hxs, ⟨h hxs, hxv⟩⟩
+
+codex
+APPROVED
+tokens used
+34,764

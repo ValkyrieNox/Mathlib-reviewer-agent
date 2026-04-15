@@ -1,0 +1,82 @@
+{
+  "pr_id": 1744,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 101.001,
+  "decision": "REVISE",
+  "decision_reason": "From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.",
+  "format_ok": true,
+  "historical_thread_count": 2,
+  "matched_thread_count": 1,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.5,
+  "pr_hit": true,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_01000_to_01999/pr_1744.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_01000_to_01999/pr_1744.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_01000_to_01999/pr_1744.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/evaluation.json",
+  "last_message": "REVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.",
+  "stdout_tail": "REVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.\n",
+  "stderr_tail": "m (x ^ n) = signHom x ^ n\n+  exact map_pow _ _ _\n+#align sign_pow sign_pow\n+\n+end LinearOrderedRing\n+\n+section AddGroup\n+\n+variable [AddGroup α] [Preorder α] [DecidableRel ((· < ·) : α → α → Prop)]\n+\n+theorem Left.sign_neg [CovariantClass α α (· + ·) (· < ·)] (a : α) : sign (-a) = -sign a := by\n+  simp_rw [sign_apply, Left.neg_pos_iff, Left.neg_neg_iff]\n+  split_ifs with h h'\n+  · exact False.elim (lt_asymm h h')\n+  · simp\n+  · simp\n+  · simp\n+#align left.sign_neg Left.sign_neg\n+\n+theorem Right.sign_neg [CovariantClass α α (Function.swap (· + ·)) (· < ·)] (a : α) :\n+    sign (-a) = -sign a := by\n+  simp_rw [sign_apply, Right.neg_pos_iff, Right.neg_neg_iff]\n+  split_ifs with h h'\n+  · exact False.elim (lt_asymm h h')\n+  · simp\n+  · simp\n+  · simp\n+#align right.sign_neg Right.sign_neg\n+\n+end AddGroup\n+\n+section LinearOrderedAddCommGroup\n+open BigOperators\n+\n+variable [LinearOrderedAddCommGroup α]\n+\n+/- I'm not sure why this is necessary, see\n+https://leanprover.zulipchat.com/#narrow/stream/113488-general/topic/Decidable.20vs.20decidable_rel\n+-/\n+attribute [local instance] LinearOrderedAddCommGroup.decidable_lt\n+\n+theorem sign_sum {ι : Type _} {s : Finset ι} {f : ι → α} (hs : s.Nonempty) (t : SignType)\n+    (h : ∀ i ∈ s, sign (f i) = t) : sign (∑ i in s, f i) = t := by\n+  cases t\n+  · simp_rw [zero_eq_zero, sign_eq_zero_iff] at h⊢\n+    exact Finset.sum_eq_zero h\n+  · simp_rw [neg_eq_neg_one, sign_eq_neg_one_iff] at h⊢\n+    exact Finset.sum_neg h hs\n+  · simp_rw [pos_eq_one, sign_eq_one_iff] at h⊢\n+    exact Finset.sum_pos h hs\n+#align sign_sum sign_sum\n+\n+end LinearOrderedAddCommGroup\n+\n+namespace Int\n+\n+theorem sign_eq_sign (n : ℤ) : Int.sign n = SignType.sign n := by\n+  obtain (n | _) | _ := n <;> simp [sign, Int.sign_neg, negSucc_lt_zero]\n+#align int.sign_eq_sign Int.sign_eq_sign\n+\n+end Int\n+\n+open Finset Nat\n+\n+open BigOperators\n+\n+/- Porting note: For all the following theorems, needed to add {α : Type u_1} to the assumptions\n+because lean4 infers α to live in a different universe u_2 otherwise -/\n+private theorem exists_signed_sum_aux {α : Type u_1} [DecidableEq α] (s : Finset α) (f : α → ℤ) :\n+    ∃ (β : Type u_1) (t : Finset β) (sgn : β → SignType) (g : β → α),\n+      (∀ b, g b ∈ s) ∧\n+        (t.card = ∑ a in s, (f a).natAbs) ∧\n+          ∀ a ∈ s, (∑ b in t, if g b = a then (sgn b : ℤ) else 0) = f a := by\n+  refine'\n+    ⟨(Σ _ : { x // x ∈ s }, ℕ), Finset.univ.sigma fun a => range (f a).natAbs,\n+      fun a => sign (f a.1), fun a => a.1, fun a => a.1.2, _, _⟩\n+  · simp [sum_attach (f := fun a => (f a).natAbs)]\n+  · intro x hx\n+    simp [sum_sigma, hx, ← Int.sign_eq_sign, Int.sign_mul_abs, mul_comm (|f _|),\n+      sum_attach (s := s) (f := fun y => if y = x then f y else 0)]\n+\n+/-- We can decompose a sum of absolute value `n` into a sum of `n` signs. -/\n+theorem exists_signed_sum {α : Type u_1} [DecidableEq α] (s : Finset α) (f : α → ℤ) :\n+    ∃ (β : Type u_1) (_ : Fintype β) (sgn : β → SignType) (g : β → α),\n+      (∀ b, g b ∈ s) ∧\n+        (Fintype.card β = ∑ a in s, (f a).natAbs) ∧\n+          ∀ a ∈ s, (∑ b, if g b = a then (sgn b : ℤ) else 0) = f a :=\n+  let ⟨β, t, sgn, g, hg, ht, hf⟩ := exists_signed_sum_aux s f\n+  ⟨t, inferInstance, fun b => sgn b, fun b => g b, fun b => hg b, by simp [ht], fun a ha =>\n+    (@sum_attach _ _ t _ fun b => ite (g b = a) (sgn b : ℤ) 0).trans <| hf _ ha⟩\n+#align exists_signed_sum exists_signed_sum\n\ncodex\nREVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.\ntokens used\n38,616\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 57.001,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 2,
+    "matched_thread_count": 1,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.5,
+    "pr_hit": true,
+    "pr_partial_only": false,
+    "judgment_summary": "One historical thread matches: the generated review captures the redundant-instance cleanup concern, but it does not capture the separate universe-level discussion around `exists_signed_sum`.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The historical thread is about the theorem statement’s universe levels and whether `alpha` and `beta` should live in the same universe. The generated review’s `exists_signed_sum` remark is about removing an explicit proof term wrapper, which is a different concern."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "same_issue",
+        "reason": "The historical thread asks to remove Lean 3-era instance scaffolding. The generated review likewise flags redundant public scaffolding, specifically an extra `DecidableEq` instance after `deriving DecidableEq`, which captures the same underlying cleanup issue."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about the theorem statement’s universe levels and whether `alpha` and `beta` should live in the same universe. The generated review’s `exists_signed_sum` remark is about removing an explicit proof term wrapper, which is a different concern.\"},{\"thread_index\":1,\"verdict\":\"same_issue\",\"reason\":\"The historical thread asks to remove Lean 3-era instance scaffolding. The generated review likewise flags redundant public scaffolding, specifically an extra `DecidableEq` instance after `deriving DecidableEq`, which captures the same underlying cleanup issue.\"}],\"judgment_summary\":\"One historical thread matches: the generated review captures the redundant-instance cleanup concern, but it does not capture the separate universe-level discussion around `exists_signed_sum`.\"}\n",
+    "judge_stderr_tail": "0bf56c389877\n--------\nuser\n{\n  \"task\": \"Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 1744,\n    \"title\": \"[Merged by Bors] - feat: port Data.Sign\"\n  },\n  \"generated_review\": \"REVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Data/Sign.lean\",\n      \"line\": 478,\n      \"original_line\": 483,\n      \"body\": \"why can't they live in two different universes?\\nAt least in the original lean3 file, alpha and beta both lived in `u_1`: https://leanprover-community.github.io/mathlib_docs/data/sign.html#exists_signed_sum. I will admit I don't know much about universes so I don't know if two different universes are meaningful here, but at the very least the original proof seemed to break without this addition.\\nif we have to change the proof definitely we should just leave it be, but I do wonder what's the \\\"best\\\" statement of this theorem. `beta` can live in `Type`, if we want, as it is a `fintype` and therefore small. cc @YaelDillies who I think wrote this\\nThis is used in LTE and there everything must be in the same universe (because categories). If you want to generalize the statement, then you would need to first get `β` down to `Type` then back up to `Type v`.\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Data/Sign.lean\",\n      \"line\": 393,\n      \"original_line\": 398,\n      \"body\": \"this can be removed, it's a lean3 thing\\nsimilarly for the other local instance\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about the theorem statement’s universe levels and whether `alpha` and `beta` should live in the same universe. The generated review’s `exists_signed_sum` remark is about removing an explicit proof term wrapper, which is a different concern.\"},{\"thread_index\":1,\"verdict\":\"same_issue\",\"reason\":\"The historical thread asks to remove Lean 3-era instance scaffolding. The generated review likewise flags redundant public scaffolding, specifically an extra `DecidableEq` instance after `deriving DecidableEq`, which captures the same underlying cleanup issue.\"}],\"judgment_summary\":\"One historical thread matches: the generated review captures the redundant-instance cleanup concern, but it does not capture the separate universe-level discussion around `exists_signed_sum`.\"}\ntokens used\n16,051\n"
+  },
+  "source_record": {
+    "index": 44,
+    "pr_id": 1744,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_01000_to_01999/pr_1744.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_01000_to_01999/pr_1744.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_01000_to_01999/pr_1744.diff",
+    "removed_field_counts": {
+      "comments": 2,
+      "reviews": 5,
+      "reviewThreads": 2,
+      "reviewThreadsEnriched": 2,
+      "timelineItems": 10,
+      "reviewRequestHistory": 0
+    }
+  }
+}

@@ -1,0 +1,752 @@
+{
+  "number": 25216,
+  "title": "[Merged by Bors] - feat(LinearAlgebra): generalize `TensorTensorTensorComm`",
+  "state": "CLOSED",
+  "body": "- Generalize `LinearMap.lflip` to flip heterobasic bilinear maps (`M →ₗ[R] N →ₗ[A] P`).\r\n\r\n- Generalize `LinearMap.lcomp` to be \"more linear\"\r\n\r\n- Generalize `Algebra.TensorProduct.rightComm` to \r\n  ```\r\n  (M ⊗ˢ P)      ⎛ M ⎞ ⊗ˢ P\r\n   ⊗ᴿ       ≅ᴮ  ⎜ ⊗ᴿ⎟\r\n   Q            ⎝ Q ⎠\r\n  ```\r\n  for a diagram of algebras `R → B ← S`, and a `B`-module `M`, `S`-module `P`, `R`-module `Q`.\r\n\r\n- Generalize `Algebra.TensorProduct.tensorTensorTensorComm` to \r\n  ```\r\n  (M ⊗ˢ N)      ⎛ M ⎞ ⊗ˢ ⎛ N ⎞\r\n   ⊗ᴬ       ≅ᴮ  ⎜ ⊗ᴬ⎟    ⎜ ⊗ᴿ⎟\r\n  (P ⊗ᴿ Q)      ⎝ P ⎠    ⎝ Q ⎠\r\n  ```\r\n  for towers of algebras `R → S → B` and `R → A → B`, and a `B`-module `M`, `S`-module `N`, `A`-module `P`, `R`-module `Q`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-05-26T17:28:21Z",
+  "updatedAt": "2025-05-28T09:43:15Z",
+  "closedAt": "2025-05-27T21:50:24Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "erd1/commcommcomm",
+  "author": {
+    "login": "erdOne"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      },
+      {
+        "name": "maintainer-merge",
+        "color": "6BEB7E",
+        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2910324109,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [31773e656d](https://github.com/leanprover-community/mathlib4/pull/25216/commits/31773e656de1a3ce2a2ae505c465f6482867fb80)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ rightComm_symm`\n`+ tensorTensorTensorComm_symm`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-05-26T17:29:29Z",
+        "updatedAt": "2025-05-27T20:41:58Z"
+      },
+      {
+        "databaseId": 2910594648,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "@eric-wieser: No, they are not in the most general form here, see the snippet below for (assuming $$R$$ and $$S$$ commutative) the most general form. But the issue is that we don't have $$R, S$$-linear maps so we can't say that we can lift `M →ₗ[R, S] N →ₗ[R] P` to `M ⊗[R] S →ₗ[R, S] P` so we need to reprove everything by hand. \r\nOr we could instead say $$R \\otimes S$$-linear, but then we want $$R \\otimes S$$ to (at least locally) be an $$S$$-algebra which mathlib has very little API on, and also the imports need to be flipped upside down. I suspect this PR is the best one can do (without redoing everything by hand) given the current setup and I suggest we do this approach for now. \r\n```lean\r\nimport Mathlib\r\n\r\nopen TensorProduct AlgebraTensorModule LinearMap\r\n\r\nsuppress_compilation\r\n\r\nattribute [local instance] SMulCommClass.symm\r\n\r\nopen Function\r\n\r\n@[simps]\r\ndef lflip'.{u_1, u_2, u_3, u_4, u_5, u_6, u_7, u_14} {R : Type u_1} [Semiring R] {S : Type u_2} [Semiring S]\r\n  {R₂ : Type u_3} [Semiring R₂] {S₂ : Type u_4} [Semiring S₂] {M : Type u_5} {N : Type u_6} {P : Type u_7}\r\n  [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P] [Module R M] [Module S N] [Module R₂ P] [Module S₂ P]\r\n  [SMulCommClass S₂ R₂ P] {ρ₁₂ : R →+* R₂} {σ₁₂ : S →+* S₂} {R₀ : Type u_14} [Semiring R₀] [Module R₀ P]\r\n  [SMulCommClass S₂ R₀ P] [SMulCommClass R₂ R₀ P] : (M →ₛₗ[ρ₁₂] N →ₛₗ[σ₁₂] P) →ₗ[R₀] N →ₛₗ[σ₁₂] M →ₛₗ[ρ₁₂] P where\r\n  toFun := .flip\r\n  map_add' _ _ := rfl\r\n  map_smul' _ _ := rfl\r\n\r\n@[simps! apply]\r\nnonrec def mk (R A M N : Type*) [CommSemiring R] [Semiring A]\r\n    [AddCommMonoid M] [Module R M] [Module A M] [SMulCommClass R A M]\r\n    [AddCommMonoid N] [Module R N] : M →ₗ[A] N →ₗ[R] M ⊗[R] N :=\r\n  { TensorProduct.mk R M N with map_smul' := fun _ _ => rfl }\r\n\r\n/-- A tensor product analogue of `mul_right_comm`. -/\r\ndef rightComm (R S R₀ M P Q : Type*)\r\n    [CommSemiring R] [CommSemiring S] [Semiring R₀]\r\n    [AddCommMonoid M] [Module R M] [Module S M] [SMulCommClass R S M] [SMulCommClass S R M]\r\n    [AddCommMonoid P] [Module S P] [AddCommMonoid Q] [Module R Q] \r\n    [Module R₀ M] [SMulCommClass R R₀ M] [SMulCommClass S R₀ M] :\r\n    (M ⊗[S] P) ⊗[R] Q ≃ₗ[R₀] (M ⊗[R] Q) ⊗[S] P where\r\n  __ := TensorProduct.lift\r\n      { toAddHom := TensorProduct.lift <| lflip' ∘ₗ\r\n          { toFun := (mk S R (M ⊗[R] Q) P ∘ₗ mk R S M Q ·)\r\n            map_add' x y := by ext; dsimp; simp only [add_tmul]\r\n            map_smul' r x := by ext; dsimp; simp only [smul_tmul'] }\r\n        map_smul' m x := by ext; induction x <;> simp_all [smul_tmul'] }\r\n  map_smul' m x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [smul_zero, map_zero]\r\n    | add _ _ hx hy => simp only [smul_add, map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [zero_tmul, smul_zero, map_zero, zero_apply]\r\n      | add _ _ hx hy => simp only [smul_add, map_add, add_apply, hx, hy]\r\n      | tmul y z => rfl\r\n  invFun := TensorProduct.lift\r\n      { toAddHom := TensorProduct.lift <| lflip' ∘ₗ\r\n          { toFun := (mk R S (M ⊗[S] P) Q ∘ₗ mk S R M P ·)\r\n            map_add' x y := by ext; dsimp; simp only [add_tmul]\r\n            map_smul' r x := by ext; dsimp; simp only [smul_tmul'] }\r\n        map_smul' m x := by ext; induction x <;> simp_all [smul_tmul'] }\r\n  left_inv x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [map_zero]\r\n    | add _ _ hx hy => simp only [map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [map_zero, zero_apply, zero_tmul]\r\n      | add _ _ hx hy => simp only [map_add, add_apply, add_tmul, hx, hy]\r\n      | tmul y z => rfl\r\n  right_inv x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [map_zero]\r\n    | add _ _ hx hy => simp only [map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [map_zero, zero_apply, zero_tmul]\r\n      | add _ _ hx hy => simp only [map_add, add_apply, add_tmul, hx, hy]\r\n      | tmul y z => rfl\r\n```",
+        "createdAt": "2025-05-26T20:36:38Z",
+        "updatedAt": "2025-05-26T20:39:21Z"
+      },
+      {
+        "databaseId": 2913991923,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: erdOne can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2025-05-27T20:44:19Z",
+        "updatedAt": "2025-05-27T20:44:19Z"
+      },
+      {
+        "databaseId": 2914073973,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "Thanks for the fast reviews!\r\nbors merge",
+        "createdAt": "2025-05-27T21:15:46Z",
+        "updatedAt": "2025-05-27T21:15:55Z"
+      },
+      {
+        "databaseId": 2914074473,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2025-05-27T21:16:02Z",
+        "updatedAt": "2025-05-27T21:16:02Z"
+      },
+      {
+        "databaseId": 2914074576,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by erdOne.",
+        "createdAt": "2025-05-27T21:16:06Z",
+        "updatedAt": "2025-05-27T21:16:06Z"
+      },
+      {
+        "databaseId": 2914213473,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/15285991406/job/42996168811)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/15285991406/job/42996169127)",
+        "createdAt": "2025-05-27T21:50:23Z",
+        "updatedAt": "2025-05-27T21:50:23Z"
+      },
+      {
+        "databaseId": 2915572105,
+        "author": {
+          "login": "kbuzzard",
+          "isBot": false
+        },
+        "body": "!bench",
+        "createdAt": "2025-05-28T09:13:12Z",
+        "updatedAt": "2025-05-28T09:13:12Z"
+      },
+      {
+        "databaseId": 2915572673,
+        "author": {
+          "login": "kbuzzard",
+          "isBot": false
+        },
+        "body": "(does that still work after merging?)",
+        "createdAt": "2025-05-28T09:13:21Z",
+        "updatedAt": "2025-05-28T09:13:30Z"
+      },
+      {
+        "databaseId": 2915673602,
+        "author": {
+          "login": "leanprover-bot",
+          "isBot": true
+        },
+        "body": "Here are the [benchmark results](https://speed.lean-lang.org/mathlib4/run-detail/21ccba8d-d46a-49c0-ac31-b502d17e237a) for commit 31773e656de1a3ce2a2ae505c465f6482867fb80.\nThere were [significant changes](https://speed.lean-lang.org/mathlib4/compare/aa398951-e6b1-4167-a6e2-41766e49b198/to/21ccba8d-d46a-49c0-ac31-b502d17e237a) against commit 5487f2e2296d6ca0795a4c7d1275f6ebe474506d:\n```diff\n  Benchmark                                                Metric         Change\n  ==============================================================================\n- ~Mathlib.Algebra.Category.HopfAlgCat.Monoidal            instructions    57.3%\n- ~Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric   instructions   121.7%\n+ ~Mathlib.CategoryTheory.Monoidal.Internal.Module         instructions   -19.0%\n+ ~Mathlib.LinearAlgebra.QuadraticForm.TensorProduct       instructions    -7.9%\n- ~Mathlib.LinearAlgebra.TensorProduct.Tower               instructions    22.2%\n- ~Mathlib.RingTheory.TensorProduct.Basic                  instructions    15.3%\n```",
+        "createdAt": "2025-05-28T09:42:37Z",
+        "updatedAt": "2025-05-28T09:42:37Z"
+      },
+      {
+        "databaseId": 2915675334,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "|File|Instructions|%|\n|-|-:|:-:|\n|`build`|+91.537⬝10⁹|(+0.05%)|\n|`lint`|+4.427⬝10⁹|(+0.06%)|\n|`Mathlib.RingTheory.TensorProduct.Basic`|+61.704⬝10⁹|(+15.30%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Tower`|+31.355⬝10⁹|(+22.23%)|\n|`Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric`|+19.109⬝10⁹|(+121.70%)|\n|`Mathlib.Algebra.Category.HopfAlgCat.Monoidal`|+12.634⬝10⁹|(+57.33%)|\n|`Mathlib.LinearAlgebra.BilinearMap`|+6.722⬝10⁹|(+10.13%)|\n<details><summary>4 files, Instructions +1.0⬝10⁹</summary>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.Coevaluation`|+1.846⬝10⁹|(+6.13%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Quotient`|+1.581⬝10⁹|(+2.58%)|\n|`Mathlib.Algebra.Category.CoalgCat.ComonEquivalence`|+1.93⬝10⁹|(+1.61%)|\n|`Mathlib.LinearAlgebra.Trace`|+1.56⬝10⁹|(+1.47%)|\n</details>\n\n<details><summary>7 files, Instructions -2.0⬝10⁹</summary>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.CliffordAlgebra.Contraction`|-1.123⬝10⁹|(-1.09%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Graded.External`|-1.177⬝10⁹|(-0.85%)|\n|`Mathlib.Algebra.Lie.Weights.Killing`|-1.222⬝10⁹|(-0.60%)|\n|`Mathlib.LinearAlgebra.ExteriorAlgebra.OfAlternating`|-1.718⬝10⁹|(-3.96%)|\n|`Mathlib.LinearAlgebra.BilinearForm.TensorProduct`|-1.726⬝10⁹|(-2.79%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Associator`|-1.730⬝10⁹|(-3.11%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Basic`|-1.971⬝10⁹|(-1.22%)|\n</details>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.CliffordAlgebra.Even`|-2.813⬝10⁹|(-2.93%)|\n<details><summary>2 files, Instructions -4.0⬝10⁹</summary>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.Algebra.Lie.TraceForm`|-3.222⬝10⁹|(-1.89%)|\n|`Mathlib.LinearAlgebra.QuadraticForm.TensorProduct.Isometries`|-3.256⬝10⁹|(-4.00%)|\n</details>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.QuadraticForm.TensorProduct`|-11.995⬝10⁹|(-7.85%)|\n|`Mathlib.CategoryTheory.Monoidal.Internal.Module`|-12.60⬝10⁹|(-18.99%)|\n[CI run](https://github.com/leanprover-community/mathlib4/actions/runs/15296903457)",
+        "createdAt": "2025-05-28T09:43:14Z",
+        "updatedAt": "2025-05-28T09:43:14Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "8c155530c35deec188aa14b1f2fc5b28de288615",
+          "message": "chore(RingTheory/HopfAlgebra): make tensor product heterobasic",
+          "authoredDate": "2025-05-25T01:27:35Z",
+          "committedDate": "2025-05-25T01:27:35Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 341,
+          "deletions": 257,
+          "changedFilesIfAvailable": 9
+        }
+      },
+      {
+        "commit": {
+          "oid": "b17b30e269231ba1529a2ba477c59a89e0db713a",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:50:09Z",
+          "committedDate": "2025-05-25T01:50:09Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "1e77494f547a6873833a8d6beba8e498529a8430",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:53:02Z",
+          "committedDate": "2025-05-25T01:53:02Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3ce94ac3db847ea8cde932e3761eeb5612e2c9d8",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:55:06Z",
+          "committedDate": "2025-05-25T01:55:06Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "332bbf90438bae2e24eb5e7ee9568850828d7686",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:56:42Z",
+          "committedDate": "2025-05-25T01:56:42Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "00a9d989f7abbe7b3941211409792dd5c32cc7d3",
+          "message": "fix & cleanup",
+          "authoredDate": "2025-05-25T02:09:26Z",
+          "committedDate": "2025-05-25T02:09:26Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 29,
+          "deletions": 62,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "d56632d61ac514eb3e18f2a2c3eb08d63703ef22",
+          "message": "Merge branch 'master' of https://github.com/leanprover-community/mathlib4 into erd1/redoTensorCoalg",
+          "authoredDate": "2025-05-25T02:11:52Z",
+          "committedDate": "2025-05-25T02:11:52Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 1795,
+          "deletions": 1118,
+          "changedFilesIfAvailable": 442
+        }
+      },
+      {
+        "commit": {
+          "oid": "8772c8c509c33d57f53cbede56d0ebc153effeff",
+          "message": "fix",
+          "authoredDate": "2025-05-25T02:59:22Z",
+          "committedDate": "2025-05-25T02:59:22Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 20,
+          "deletions": 20,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7e082d95d0a5cea363fd52d51d6121520ba922bd",
+          "message": "fix",
+          "authoredDate": "2025-05-25T02:59:32Z",
+          "committedDate": "2025-05-25T02:59:32Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "96d8844af7298f2798f313a2e4dcc6f627cebbad",
+          "message": "shake",
+          "authoredDate": "2025-05-25T03:33:53Z",
+          "committedDate": "2025-05-25T03:33:53Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "20c9f79fac8557a6be0873349cbcb8c7a1590801",
+          "message": "Merge branch 'master' of https://github.com/leanprover-community/mathlib4 into erd1/redoTensorCoalg",
+          "authoredDate": "2025-05-26T14:20:25Z",
+          "committedDate": "2025-05-26T14:20:25Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 4456,
+          "deletions": 2665,
+          "changedFilesIfAvailable": 774
+        }
+      },
+      {
+        "commit": {
+          "oid": "1c846887fdbd1f7f79a4b9246199c59d47f87e7e",
+          "message": "fix",
+          "authoredDate": "2025-05-26T15:01:06Z",
+          "committedDate": "2025-05-26T15:01:06Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 55,
+          "deletions": 50,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "6bea9760168b36c0faa9f123aff684061f3d2aef",
+          "message": "fix",
+          "authoredDate": "2025-05-26T17:21:49Z",
+          "committedDate": "2025-05-26T17:21:49Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 9,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "263ccb625dc643e45aa46303a45182a0b0c2c206",
+          "message": "oops",
+          "authoredDate": "2025-05-26T17:23:30Z",
+          "committedDate": "2025-05-26T17:23:30Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e3f424c52c4d8ee6d61e7f0ec12b1e82b19f62cd",
+          "message": "revert",
+          "authoredDate": "2025-05-26T17:25:22Z",
+          "committedDate": "2025-05-26T17:25:22Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 125,
+          "deletions": 128,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "bc7eedd06c958ce46fe2e654f35cfbf08eb4c539",
+          "message": "fix",
+          "authoredDate": "2025-05-26T18:19:38Z",
+          "committedDate": "2025-05-26T18:19:38Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 14,
+          "deletions": 14,
+          "changedFilesIfAvailable": 5
+        }
+      },
+      {
+        "commit": {
+          "oid": "3fa057417f1ecde4f58127724ae9fa97d177f35f",
+          "message": "add diagram and `symm` lemmas",
+          "authoredDate": "2025-05-27T20:13:43Z",
+          "committedDate": "2025-05-27T20:13:43Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 27,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4f99936a1807985e50b23af4fb0d861daa08068a",
+          "message": "no and",
+          "authoredDate": "2025-05-27T20:14:29Z",
+          "committedDate": "2025-05-27T20:14:29Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "2fde836d32456918a585b70eedad54b3e7c7d695",
+          "message": "remove `CompatibleSMul`",
+          "authoredDate": "2025-05-27T20:39:37Z",
+          "committedDate": "2025-05-27T20:39:37Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 10,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "31773e656de1a3ce2a2ae505c465f6482867fb80",
+          "message": "switch simp lemmas",
+          "authoredDate": "2025-05-27T20:40:44Z",
+          "committedDate": "2025-05-27T20:40:44Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2872506114,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-05-27T20:22:22Z"
+      },
+      {
+        "databaseId": 2872583560,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "bors d+\r\n\r\nThanks, this is excellent. The diagrams make it clear that this a good level of generality now!",
+        "submittedAt": "2025-05-27T20:44:17Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5QyRCP",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+        "line": null,
+        "originalLine": 560,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2110137910,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+              "createdAt": "2025-05-27T20:22:22Z",
+              "updatedAt": "2025-05-27T20:22:23Z",
+              "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+              "line": null,
+              "originalLine": 560,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-05-26T17:29:34Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-algebra"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-05-26T18:23:22Z",
+        "actor": {
+          "login": "erdOne"
+        },
+        "requestedReviewer": {
+          "login": "eric-wieser"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-05-26T18:24:07Z",
+        "actor": {
+          "login": "erdOne"
+        },
+        "source": {
+          "number": 25171,
+          "title": "[Merged by Bors] - chore(RingTheory/HopfAlgebra): make tensor product heterobasic",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/25171"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-05-27T20:39:44Z",
+        "actor": {
+          "login": "erdOne"
+        },
+        "beforeCommit": {
+          "oid": "0c69c853c96c5f20c6174b11577dbcc101c35f03"
+        },
+        "afterCommit": {
+          "oid": "2fde836d32456918a585b70eedad54b3e7c7d695"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-05-27T20:44:28Z",
+        "actor": null,
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-05-27T21:16:06Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-05-27T21:50:24Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat(LinearAlgebra): generalize `TensorTensorTensorComm`",
+        "previousTitle": "feat(LinearAlgebra): generalize `TensorTensorTensorComm`"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-05-27T21:50:24Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5QyRCP",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+      "line": null,
+      "originalLine": 560,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2110137910,
+            "author": {
+              "login": "eric-wieser"
+            },
+            "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+            "createdAt": "2025-05-27T20:22:22Z",
+            "updatedAt": "2025-05-27T20:22:23Z",
+            "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+            "line": null,
+            "originalLine": 560,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2110137910,
+        "author": {
+          "login": "eric-wieser"
+        },
+        "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+        "createdAt": "2025-05-27T20:22:22Z",
+        "updatedAt": "2025-05-27T20:22:23Z",
+        "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+        "line": null,
+        "originalLine": 560,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2110137910,
+          "author": {
+            "login": "eric-wieser"
+          },
+          "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+          "createdAt": "2025-05-27T20:22:22Z",
+          "updatedAt": "2025-05-27T20:22:23Z",
+          "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+          "line": null,
+          "originalLine": 560,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "erdOne",
+      "reviewer": "eric-wieser",
+      "createdAt": "2025-05-26T18:23:22Z"
+    }
+  ],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 25171,
+      "title": "[Merged by Bors] - chore(RingTheory/HopfAlgebra): make tensor product heterobasic",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/25171",
+      "actor": "erdOne",
+      "createdAt": "2025-05-26T18:24:07Z"
+    }
+  ]
+}

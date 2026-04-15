@@ -1,0 +1,295 @@
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 92f56b4f6a41cd..f1ad5fe096e163 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -6277,6 +6277,7 @@ import Mathlib.Topology.UniformSpace.ProdApproximation
+ import Mathlib.Topology.UniformSpace.Real
+ import Mathlib.Topology.UniformSpace.Separation
+ import Mathlib.Topology.UniformSpace.Ultra.Basic
++import Mathlib.Topology.UniformSpace.Ultra.Completion
+ import Mathlib.Topology.UniformSpace.Ultra.Constructions
+ import Mathlib.Topology.UniformSpace.UniformApproximation
+ import Mathlib.Topology.UniformSpace.UniformConvergence
+diff --git a/Mathlib/Order/Filter/Map.lean b/Mathlib/Order/Filter/Map.lean
+index c69318d651b2f4..ed2efb56a32590 100644
+--- a/Mathlib/Order/Filter/Map.lean
++++ b/Mathlib/Order/Filter/Map.lean
+@@ -703,7 +703,7 @@ theorem map_eq_comap_of_inverse {f : Filter α} {m : α → β} {n : β → α}
+ theorem comap_equiv_symm (e : α ≃ β) (f : Filter α) : comap e.symm f = map e f :=
+   (map_eq_comap_of_inverse e.self_comp_symm e.symm_comp_self).symm
+ 
+-theorem map_swap_eq_comap_swap {f : Filter (α × β)} : Prod.swap <$> f = comap Prod.swap f :=
++theorem map_swap_eq_comap_swap {f : Filter (α × β)} : map Prod.swap f = comap Prod.swap f :=
+   map_eq_comap_of_inverse Prod.swap_swap_eq Prod.swap_swap_eq
+ 
+ /-- A useful lemma when dealing with uniformities. -/
+diff --git a/Mathlib/Order/Filter/NAry.lean b/Mathlib/Order/Filter/NAry.lean
+index 933e6da7c66463..6d8ab0c1b15dc5 100644
+--- a/Mathlib/Order/Filter/NAry.lean
++++ b/Mathlib/Order/Filter/NAry.lean
+@@ -125,7 +125,7 @@ theorem map₂_pure : map₂ m (pure a) (pure b) = pure (m a b) := by rw [map₂
+ 
+ theorem map₂_swap (m : α → β → γ) (f : Filter α) (g : Filter β) :
+     map₂ m f g = map₂ (fun a b => m b a) g f := by
+-  rw [← map_prod_eq_map₂, prod_comm, map_map, ← map_prod_eq_map₂, Function.comp_def]
++  rw [← map_prod_eq_map₂, prod_comm, map_map, ← map_prod_eq_map₂, Function.comp_def]; rfl
+ 
+ @[simp]
+ theorem map₂_left [NeBot g] : map₂ (fun x _ => x) f g = f := by
+diff --git a/Mathlib/Order/Filter/Prod.lean b/Mathlib/Order/Filter/Prod.lean
+index 78018720c807c4..dcafc75339fa62 100644
+--- a/Mathlib/Order/Filter/Prod.lean
++++ b/Mathlib/Order/Filter/Prod.lean
+@@ -238,9 +238,8 @@ theorem prod_comap_comap_eq.{u, v, w, x} {α₁ : Type u} {α₂ : Type v} {β
+ theorem prod_comm' : f ×ˢ g = comap Prod.swap (g ×ˢ f) := by
+   simp only [prod_eq_inf, comap_comap, Function.comp_def, inf_comm, Prod.swap, comap_inf]
+ 
+-theorem prod_comm : f ×ˢ g = map (fun p : β × α => (p.2, p.1)) (g ×ˢ f) := by
++theorem prod_comm : f ×ˢ g = map Prod.swap (g ×ˢ f) := by
+   rw [prod_comm', ← map_swap_eq_comap_swap]
+-  rfl
+ 
+ theorem mem_prod_iff_left {s : Set (α × β)} :
+     s ∈ f ×ˢ g ↔ ∃ t ∈ f, ∀ᶠ y in g, ∀ x ∈ t, (x, y) ∈ s := by
+@@ -281,6 +280,19 @@ theorem eventually_swap_iff {p : α × β → Prop} :
+     (∀ᶠ x : α × β in f ×ˢ g, p x) ↔ ∀ᶠ y : β × α in g ×ˢ f, p y.swap := by
+   rw [prod_comm]; rfl
+ 
++lemma Eventually.trans_prod {h : Filter γ}
++    [NeBot g] {p : α → β → Prop} {q : β → γ → Prop} {r : α → γ → Prop}
++    (hp : ∀ᶠ xy in f ×ˢ g, p xy.1 xy.2) (hq : ∀ᶠ yz in g ×ˢ h, q yz.1 yz.2)
++    (hpqr : ∀ x y z, p x y → q y z → r x z) :
++    ∀ᶠ xz in f ×ˢ h, r xz.1 xz.2 := by
++  replace hp := hp.curry
++  replace hq := eventually_swap_iff.mp hq |>.curry
++  -- Note: the assumptions are slightly too strong, we can replace them by what `hp` and `hq`
++  -- are at this point if needed
++  refine eventually_prod_iff.mpr ⟨_, hp, _, hq, fun {x} hx {z} hz ↦ ?_⟩
++  rcases (hx.and hz).exists with ⟨y, hpy, hqy⟩
++  exact hpqr x y z hpy hqy
++
+ theorem prod_assoc (f : Filter α) (g : Filter β) (h : Filter γ) :
+     map (Equiv.prodAssoc α β γ) ((f ×ˢ g) ×ˢ h) = f ×ˢ (g ×ˢ h) := by
+   simp_rw [← comap_equiv_symm, prod_eq_inf, comap_inf, comap_comap, inf_assoc,
+diff --git a/Mathlib/Topology/Constructions/SumProd.lean b/Mathlib/Topology/Constructions/SumProd.lean
+index 32a4e92f214c24..973dff5f6bd65b 100644
+--- a/Mathlib/Topology/Constructions/SumProd.lean
++++ b/Mathlib/Topology/Constructions/SumProd.lean
+@@ -333,7 +333,7 @@ theorem Filter.EventuallyLE.prodMap_nhds {α β : Type*} [LE α] [LE β] {f₁ f
+   exact hf.prodMap hg
+ 
+ theorem nhds_swap (x : X) (y : Y) : 𝓝 (x, y) = (𝓝 (y, x)).map Prod.swap := by
+-  rw [nhds_prod_eq, Filter.prod_comm, nhds_prod_eq]; rfl
++  rw [nhds_prod_eq, Filter.prod_comm, nhds_prod_eq]
+ 
+ theorem Filter.Tendsto.prodMk_nhds {γ} {x : X} {y : Y} {f : Filter γ} {mx : γ → X} {my : γ → Y}
+     (hx : Tendsto mx f (𝓝 x)) (hy : Tendsto my f (𝓝 y)) :
+diff --git a/Mathlib/Topology/UniformSpace/Defs.lean b/Mathlib/Topology/UniformSpace/Defs.lean
+index 6896ce14cc551b..b55a0a5be3da5f 100644
+--- a/Mathlib/Topology/UniformSpace/Defs.lean
++++ b/Mathlib/Topology/UniformSpace/Defs.lean
+@@ -214,6 +214,12 @@ def IsSymmetricRel (V : Set (α × α)) : Prop :=
+ @[deprecated (since := "2025-03-05")]
+ alias SymmetricRel := IsSymmetricRel
+ 
++lemma isSymmetricRel_idRel : IsSymmetricRel (idRel : Set (α × α)) := by
++  simp [IsSymmetricRel, idRel, eq_comm]
++
++lemma isSymmetricRel_univ : IsSymmetricRel (Set.univ : Set (α × α)) :=
++  preimage_univ
++
+ /-- The maximal symmetric relation contained in a given relation. -/
+ def symmetrizeRel (V : Set (α × α)) : Set (α × α) :=
+   V ∩ Prod.swap ⁻¹' V
+@@ -260,6 +266,20 @@ lemma IsSymmetricRel.preimage_prodMap {U : Set (β × β)} (ht : IsSymmetricRel
+     IsSymmetricRel (Prod.map f f ⁻¹' U) :=
+   Set.ext fun _ ↦ ht.mk_mem_comm
+ 
++lemma IsSymmetricRel.image_prodMap {U : Set (α × α)} (ht : IsSymmetricRel U) (f : α → β) :
++    IsSymmetricRel (Prod.map f f '' U) := by
++  rw [IsSymmetricRel, ← image_swap_eq_preimage_swap, ← image_comp, ← Prod.map_comp_swap, image_comp,
++      image_swap_eq_preimage_swap, ht]
++
++lemma IsSymmetricRel.prod_subset_comm {s : Set (α × α)} {t u : Set α} (hs : IsSymmetricRel s) :
++    t ×ˢ u ⊆ s ↔ u ×ˢ t ⊆ s := by
++  rw [← hs.eq, ← image_subset_iff, image_swap_prod, hs.eq]
++
++lemma IsSymmetricRel.mem_filter_prod_comm {s : Set (α × α)} {f g : Filter α}
++    (hs : IsSymmetricRel s) :
++    s ∈ f ×ˢ g ↔ s ∈ g ×ˢ f := by
++  rw [← hs.eq, ← mem_map, ← prod_comm, hs.eq]
++
+ /-- This core description of a uniform space is outside of the type class hierarchy. It is useful
+   for constructions of uniform spaces, when the topology is derived from the uniform space. -/
+ structure UniformSpace.Core (α : Type u) where
+@@ -475,7 +495,8 @@ theorem comp_symm_of_uniformity {s : Set (α × α)} (hs : s ∈ 𝓤 α) :
+   ⟨t', ht', ht'₁ _ _, Subset.trans (monotone_id.compRel monotone_id ht'₂) ht₂⟩
+ 
+ theorem uniformity_le_symm : 𝓤 α ≤ @Prod.swap α α <$> 𝓤 α := by
+-  rw [map_swap_eq_comap_swap]; exact tendsto_swap_uniformity.le_comap
++  rw [show Prod.swap <$> 𝓤 α = map Prod.swap (𝓤 α) from rfl,
++    map_swap_eq_comap_swap]; exact tendsto_swap_uniformity.le_comap
+ 
+ theorem uniformity_eq_symm : 𝓤 α = @Prod.swap α α <$> 𝓤 α :=
+   le_antisymm uniformity_le_symm symm_le_uniformity
+diff --git a/Mathlib/Topology/UniformSpace/Ultra/Basic.lean b/Mathlib/Topology/UniformSpace/Ultra/Basic.lean
+index 817f632b3b9bbd..e7337f8389a1cb 100644
+--- a/Mathlib/Topology/UniformSpace/Ultra/Basic.lean
++++ b/Mathlib/Topology/UniformSpace/Ultra/Basic.lean
+@@ -36,7 +36,6 @@ but rather extend the relation properties as needed.
+ * Generalize results about open/closed balls and spheres in `IsUltraUniformity` to
+   combine applications for `MetricSpace.ball` and valued "balls"
+ * Use `IsUltraUniformity` to work with profinite/totally separated spaces
+-* Show that the `UniformSpace.Completion` of an `IsUltraUniformity` is `IsUltraUniformity`
+ 
+ ## References
+ 
+@@ -66,6 +65,9 @@ lemma isTransitiveRel_iff_comp_subset_self {s : Set (X × X)} :
+ lemma isTransitiveRel_empty : IsTransitiveRel (X := X) ∅ := by
+   simp [IsTransitiveRel]
+ 
++lemma isTransitiveRel_idRel : IsTransitiveRel (idRel : Set (X × X)) := by
++  simp [IsTransitiveRel, idRel]
++
+ lemma isTransitiveRel_univ : IsTransitiveRel (X := X) Set.univ := by
+   simp [IsTransitiveRel]
+ 
+@@ -104,6 +106,34 @@ lemma IsTransitiveRel.comp_eq_of_idRel_subset {s : Set (X × X)}
+     s ○ s = s :=
+   le_antisymm h.comp_subset_self (subset_comp_self h')
+ 
++lemma IsTransitiveRel.prod_subset_trans {s : Set (X × X)} {t u v : Set X} (hs : IsTransitiveRel s)
++    (htu : t ×ˢ u ⊆ s) (huv : u ×ˢ v ⊆ s) (hu : u.Nonempty) :
++    t ×ˢ v ⊆ s := by
++  rintro ⟨a, b⟩ hab
++  simp only [mem_prod] at hab
++  obtain ⟨x, hx⟩ := hu
++  exact hs (@htu ⟨a, x⟩ ⟨hab.left, hx⟩) (@huv ⟨x, b⟩ ⟨hx, hab.right⟩)
++
++lemma IsTransitiveRel.mem_filter_prod_trans {s : Set (X × X)} {f g h : Filter X} [g.NeBot]
++    (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :
++    s ∈ f ×ˢ h :=
++  Eventually.trans_prod (by simpa using hfg) (by simpa using hgh) hs
++
++lemma IsTransitiveRel.mem_filter_prod_comm {s : Set (X × X)} {f g h : Filter X} [g.NeBot]
++    (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :
++    s ∈ f ×ˢ h := by
++  rw [mem_prod_iff] at hfg hgh ⊢
++  obtain ⟨t, ht, u, hu, htu⟩ := hfg
++  obtain ⟨v, hv, w, hw, hvw⟩ := hgh
++  replace htu : t ×ˢ (u ∩ v) ⊆ s := by
++    rw [Set.prod_inter]
++    refine inter_subset_left.trans htu
++  replace hvw : (u ∩ v) ×ˢ w ⊆ s := by
++    rw [Set.inter_prod]
++    refine inter_subset_right.trans hvw
++  refine ⟨_, ht, _, hw, hs.prod_subset_trans htu hvw <| g.nonempty_of_mem ?_⟩
++  simp [hu, hv]
++
+ open UniformSpace in
+ lemma IsTransitiveRel.ball_subset_of_mem {V : Set (X × X)} (h : IsTransitiveRel V)
+     {x y : X} (hy : y ∈ ball x V) :
+@@ -133,6 +163,17 @@ lemma IsUltraUniformity.mk_of_hasBasis {ι : Type*} {p : ι → Prop} {s : ι 
+     (fun i hi ↦ ⟨s i, ⟨h_basis.mem_of_mem hi, h_symm i hi, h_trans i hi⟩, subset_rfl⟩)
+     (fun _ hs ↦ hs.1)
+ 
++lemma IsUltraUniformity.mem_nhds_iff_symm_trans [IsUltraUniformity X] {x : X} {s : Set X} :
++    s ∈ 𝓝 x ↔ ∃ V ∈ 𝓤 X, IsSymmetricRel V ∧ IsTransitiveRel V ∧ UniformSpace.ball x V ⊆ s := by
++  rw [UniformSpace.mem_nhds_iff]
++  constructor
++  · rintro ⟨V, V_in, V_sub⟩
++    rw [IsUltraUniformity.hasBasis.mem_iff'] at V_in
++    obtain ⟨U, ⟨U_in, U_sym, U_trans⟩, U_sub⟩ := V_in
++    refine ⟨U, U_in, U_sym, U_trans, (UniformSpace.ball_mono U_sub _).trans V_sub⟩
++  · rintro ⟨V, V_in, _, _, V_sub⟩
++    exact ⟨V, V_in, V_sub⟩
++
+ namespace UniformSpace
+ 
+ lemma _root_.IsTransitiveRel.isOpen_ball_of_mem_uniformity (x : X) {V : Set (X × X)}
+diff --git a/Mathlib/Topology/UniformSpace/Ultra/Completion.lean b/Mathlib/Topology/UniformSpace/Ultra/Completion.lean
+new file mode 100644
+index 00000000000000..925daf7f4e4f4f
+--- /dev/null
++++ b/Mathlib/Topology/UniformSpace/Ultra/Completion.lean
+@@ -0,0 +1,80 @@
++/-
++Copyright (c) 2025 Yakov Pechersky. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Yakov Pechersky
++-/
++import Mathlib.Topology.UniformSpace.Completion
++import Mathlib.Topology.UniformSpace.Ultra.Basic
++import Mathlib.Topology.UniformSpace.Ultra.Constructions
++
++/-!
++# Completions of ultrametric (nonarchimedean) uniform spaces
++
++## Main results
++
++* `IsUltraUniformity.completion_iff`: a hausdorff completion has a nonarchimedean uniformity
++  iff the underlying space has a nonarchimedean uniformity.
++
++-/
++
++variable {X Y : Type*}
++
++open Filter Set Topology Uniformity
++
++lemma IsUltraUniformity.of_isUniformInducing {Y : Type*} [UniformSpace X] [UniformSpace Y]
++    [IsUltraUniformity Y] {f : X → Y} (hf : IsUniformInducing f) :
++    IsUltraUniformity X :=
++  hf.comap_uniformSpace ▸ .comap inferInstance f
++
++lemma IsSymmetricRel.cauchyFilter_gen [UniformSpace X] {s : Set (X × X)} (h : IsSymmetricRel s) :
++    IsSymmetricRel (CauchyFilter.gen s) := by
++  simp [IsSymmetricRel, CauchyFilter.gen, h.mem_filter_prod_comm]
++
++lemma IsTransitiveRel.cauchyFilter_gen [UniformSpace X] {s : Set (X × X)} (hs : IsTransitiveRel s) :
++    IsTransitiveRel (CauchyFilter.gen s) := by
++  simp only [IsTransitiveRel, CauchyFilter.gen, mem_setOf_eq]
++  intro f g h hfg hgh
++  exact hs.mem_filter_prod_comm hfg hgh
++
++instance IsUltraUniformity.cauchyFilter [UniformSpace X] [IsUltraUniformity X] :
++    IsUltraUniformity (CauchyFilter X) := by
++  apply mk_of_hasBasis (CauchyFilter.basis_uniformity IsUltraUniformity.hasBasis)
++  · exact fun _ ⟨_, hU, _⟩ ↦ hU.cauchyFilter_gen
++  · exact fun _ ⟨_, _, hU⟩ ↦ hU.cauchyFilter_gen
++
++lemma IsUltraUniformity.cauchyFilter_iff [UniformSpace X] :
++    IsUltraUniformity (CauchyFilter X) ↔ IsUltraUniformity X :=
++  ⟨fun h ↦ h.of_isUniformInducing CauchyFilter.isUniformInducing_pureCauchy,
++   fun _ ↦ inferInstance⟩
++
++instance IsUltraUniformity.separationQuotient [UniformSpace X] [IsUltraUniformity X] :
++    IsUltraUniformity (SeparationQuotient X) := by
++  have := IsUltraUniformity.hasBasis.map
++    (Prod.map SeparationQuotient.mk (SeparationQuotient.mk (X := X)))
++  rw [← SeparationQuotient.uniformity_eq] at this
++  apply mk_of_hasBasis this
++  · exact fun _ ⟨_, hU, _⟩ ↦ hU.image_prodMap _
++  · refine fun U ⟨hU', _, hU⟩ ↦ ?_
++    rintro x y z
++    simp only [id_eq, Set.mem_image, Prod.exists, Prod.map_apply, Prod.mk.injEq,
++      forall_exists_index, and_imp]
++    rintro a b hab rfl rfl c d hcd hc rfl
++    have hbc : (b, c) ∈ U := by
++      rw [eq_comm, SeparationQuotient.mk_eq_mk, inseparable_iff_ker_uniformity,
++          Filter.mem_ker] at hc
++      exact hc _ hU'
++    exact ⟨a, d, hU (hU hab hbc) hcd, by simp, by simp⟩
++
++lemma IsUltraUniformity.separationQuotient_iff [UniformSpace X] :
++    IsUltraUniformity (SeparationQuotient X) ↔ IsUltraUniformity X :=
++  ⟨fun h ↦ h.of_isUniformInducing SeparationQuotient.isUniformInducing_mk,
++   fun _ ↦ inferInstance⟩
++
++lemma IsUltraUniformity.completion_iff [UniformSpace X] :
++    IsUltraUniformity (UniformSpace.Completion X) ↔ IsUltraUniformity X := by
++  rw [iff_comm, ← cauchyFilter_iff, ← separationQuotient_iff]
++  exact Iff.rfl
++
++instance IsUltraUniformity.completion [UniformSpace X] [IsUltraUniformity X] :
++    IsUltraUniformity (UniformSpace.Completion X) :=
++  completion_iff.2 inferInstance

@@ -1,0 +1,480 @@
+{
+  "summary": {
+    "evaluation_mode": "llm",
+    "historical_thread_count": 15,
+    "matched_thread_count": 1,
+    "partial_thread_count": 0,
+    "matched_finding_count": 1,
+    "partially_matched_finding_count": 0,
+    "unmatched_thread_count": 14,
+    "unmatched_finding_count": 2,
+    "line_window": 25,
+    "recall_proxy": 0.067,
+    "precision_proxy": 0.333,
+    "judge_model": "gpt-5.4"
+  },
+  "matched_threads": [
+    {
+      "thread_index": 5,
+      "path": "Mathlib/Analysis/Calculus/ImplicitContDiff.lean",
+      "line": null,
+      "original_line": 81,
+      "body": "```suggestion\n  rw [implicitFunction, HasStrictFDerivAt.implicitFunctionOfProdDomain_def]\n```\nUnfold often indicates missing definitional rewrite lemmas.\nThanks for the link to that section (Transparency and API design) in the Library Style Guidelines. I probably didn't read it before, or perhaps I glossed over it because I didn't understand it.\r\n\r\nIt seems to be making a plea for the avoidance of uncontrolled definitional reductions in order to keep Lean performant. But use of the tactic `unfold` is not uncontrolled, one specifies explicitly the reduction that one wants. Moreover `count_heartbeats` suggests that the `unfold` version of this lemma is no less performant than the `rw` version.\r\n\r\nOn the other hand the `have` statement on the previous line necessitates the *implicit* unfolding of `HasStrictFDerivAt.implicitFunctionDataOfProdDomain.leftFun` and `.rightFun`. Isn't that worse? (It is actually a close copy of your version currently in Mathlib, where the unfolding is of `IsContDiffImplicitAt.implicitFunctionData.leftFun` and `.rightFun`.)\nWhile you're right that not all arguments in that section applies here, the `_def` pattern appears to be a design preference across much of Mathlib. It lets us use the lemma in a `rw` chain, and one can still use `unfold` if one insists. It's a lemma that I would like to use downstream, even if this particular instance remains as `unfold`. This isn't a major point, and I look forward to seeing this PR land soon, as I'd like to make this a dependency of #34288.\nOk so I was also hoping for guidance on whether we should resolve the question that I asked in my last paragraph by augmenting ProdDomain.lean with\r\n```\r\ntheorem pt_implicitFunctionDataOfProdDomain\r\n    (dfu : HasStrictFDerivAt f f' u) (if₂ : (f' ∘L .inr 𝕜 E₁ E₂).IsInvertible) :\r\n    (dfu.implicitFunctionDataOfProdDomain if₂).pt = u := by\r\n  rfl\r\n\r\ntheorem leftFun_implicitFunctionDataOfProdDomain\r\n    (dfu : HasStrictFDerivAt f f' u) (if₂ : (f' ∘L .inr 𝕜 E₁ E₂).IsInvertible) :\r\n    (dfu.implicitFunctionDataOfProdDomain if₂).leftFun = f := by\r\n  rfl\r\n\r\ntheorem rightFun_implicitFunctionDataOfProdDomain\r\n    (dfu : HasStrictFDerivAt f f' u) (if₂ : (f' ∘L .inr 𝕜 E₁ E₂).IsInvertible) :\r\n    (dfu.implicitFunctionDataOfProdDomain if₂).rightFun = Prod.fst := by\r\n  rfl\r\n```\r\n(Since I removed the @[expose] tags to demonstrate, this has become an issue that causes CI to fail.)\r\n\r\nPerhaps in addition Implicit.lean needs\r\n```\r\ntheorem implicitFunction_def :\r\n    implicitFunction φ = Function.curry φ.toOpenPartialHomeomorph.symm := by\r\n  rfl\r\n```\r\nand ImplicitContDiff.lean\r\n```\r\ntheorem implicitFunction_def\r\n    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :\r\n    cdf.implicitFunction pn if₂ = (cdf.hasStrictFDerivAt pn).implicitFunctionOfProdDomain if₂ := by\r\n  rfl\r\n```\r\nShould some or all of these should be tagged with @[simp]?\r\n\r\nWithout guiding principles I feel a bit lost. Since in addition I appear to be blocking your progress, may I ask again that you take over? (You should have received the invitation to collaborate on the day I first did so.)\nI think you have made good decisions here.",
+      "inferred_slot": "typeclass_instance_design",
+      "llm_judge": {
+        "selected_finding_id": "F-2469d7241b25",
+        "verdict": "same_issue",
+        "confidence": "high",
+        "reason": "The threadâs core concern is that the proof is unfolding definitions directly and should instead use explicit rewrite lemmas (`*_def`/API lemmas) so the proof follows Mathlibâs preferred stable rewrite style. Candidate F-2469 captures that same underlying review issue.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-3b08ecbfa6d1",
+          "title": "new typeclass-related declaration needs explicit design scrutiny",
+          "slot_key": "typeclass_instance_design",
+          "heuristic_score": 7,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 24,
+            "inferred_slot": "typeclass_instance_design",
+            "token_overlap": [
+              "api",
+              "because",
+              "design",
+              "downstream",
+              "needs"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-2469d7241b25",
+          "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+          "slot_key": "simp_rewrite_normal_form",
+          "heuristic_score": 2,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 39,
+            "inferred_slot": "typeclass_instance_design",
+            "token_overlap": [
+              "api",
+              "because",
+              "def",
+              "lemmas",
+              "mathlib",
+              "over",
+              "rewrite",
+              "simp",
+              "style",
+              "unfolding"
+            ]
+          }
+        }
+      ],
+      "selected_finding_title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+      "selected_slot": "simp_rewrite_normal_form",
+      "matched_finding_id": "F-2469d7241b25"
+    }
+  ],
+  "partial_threads": [],
+  "unmatched_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Analysis/Calculus/Implicit.lean",
+      "line": null,
+      "original_line": 474,
+      "body": "It's a bit weird to reference *notation* (e.g., variable names) from another theorem.\n```suggestion\n`HasStrictFDerivAt f (f₁.coprod f₂) x`, we prove that the kernels of `f : E₁ × E₂ → F` and `Prod.fst : E₁ × E₂ → E₁` in\n```",
+      "inferred_slot": "naming",
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The historical thread is a style/documentation concern about referring to notation or variable names from another theorem, whereas the candidate finding is about possible reuse of existing Mathlib API for a declaration. These are semantically different issues.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-29d1ac0df463",
+          "title": "there may already be an existing Mathlib API covering this new declaration",
+          "slot_key": "existing_api_reuse_search",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 343,
+            "inferred_slot": "naming",
+            "token_overlap": [
+              "theorem"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Analysis/Calculus/Implicit.lean",
+      "line": null,
+      "original_line": 464,
+      "body": "```suggestion\nGiven `f : E₁ × E₂ → F` and its two partial derivatives, the second invertible, we may construct an\n`ImplicitFunctionData 𝕜 (E₁ × E₂) F E₁` where the first function is `f`, and the second function is\n`Prod.fst : E₁ × E₂ → E₁`. We may then extract `ψ : E₁ → E₂` with the desired\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The historical thread is a review suggestion about the specific construction/documentation of the implicit function via `ImplicitFunctionData` (using `Prod.fst` and extracting `Ï`), not a general concern about searching for or reusing an existing Mathlib API like `prodFun_apply`.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-29d1ac0df463",
+          "title": "there may already be an existing Mathlib API covering this new declaration",
+          "slot_key": "existing_api_reuse_search",
+          "heuristic_score": 2,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 333,
+            "token_overlap": [
+              "implicitfunctiondata",
+              "may"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Analysis/Calculus/Implicit.lean",
+      "line": null,
+      "original_line": 197,
+      "body": "These theorems are not properly named. But if I were to change this one, for example, to leftFun_implicitFunction then I'd introduce a conflict with the one twelve lines down! Which I called leftFun_implicitFunction_mixed_args in my original 2024 PR but which sgouezel asked me to change.\nThese lemmas should be named `leftFun_implicitFunction`, etc. To eliminate conflict, the ones below this can be renamed to `leftFun_implicitFunction_eq_leftFun`, etc. You may want to do this in two separate PRs, first renaming the lower lemmas (with deprecation), and then renaming the upper lemmas (also with deprecation, but now removing the deprecation notes for the lower lemmas from the first PR).",
+      "inferred_slot": "naming",
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The historical thread is about incorrect theorem naming and resolving a name conflict via renaming/deprecation. The candidate finding is about possible duplication with existing API and reuse of an existing declaration. These are different review concerns.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-29d1ac0df463",
+          "title": "there may already be an existing Mathlib API covering this new declaration",
+          "slot_key": "existing_api_reuse_search",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 66,
+            "inferred_slot": "naming",
+            "token_overlap": [
+              "may"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib.lean",
+      "line": null,
+      "original_line": 1630,
+      "body": "I would name this file `ProdDomain` instead of `OfProdDomain`, to be less verbose.",
+      "inferred_slot": "naming",
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean",
+      "line": 90,
+      "original_line": 73,
+      "body": "```suggestion\n\ntheorem implicitFunctionOfProdDomain_def\n    {dfu : HasStrictFDerivAt f f' u} {if₂ : (f' ∘L .inr 𝕜 E₁ E₂).IsInvertible} :\n    dfu.implicitFunctionOfProdDomain if₂ =\n      fun x ↦ ((dfu.implicitFunctionDataOfProdDomain if₂).implicitFunction (f u) x).2 := rfl\n\n```\nThis helps remove the unfold in `ImplicitContDiff.lean`.\nSo why don't we like `unfold`?\nMathlib's style guide actually has a very good explanation of this, which I've had to learn at some point as well.\r\n\r\nhttps://leanprover-community.github.io/contribute/style.html#transparency-and-api-design",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 6,
+      "path": "Mathlib/Analysis/Calculus/ImplicitContDiff.lean",
+      "line": null,
+      "original_line": 24,
+      "body": "Please elaborate on this point, so that it's clear what this TODO aims to achieve.\nI don't want to get into this! It starts with a search for Faà di Bruno in the existing codebase.\nSince the code is open for all, this line has to be meaningful to others. Please either write a complete sentence / phrase stating the plan or relevance, or remove it.",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The historical thread is about a vague TODO comment in the module documentation needing clarification or removal. Neither candidate concerns documentation clarity or TODO wording; they address proof style and API/typeclass design instead.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-2469d7241b25",
+          "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+          "slot_key": "simp_rewrite_normal_form",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 18,
+            "token_overlap": [
+              "code",
+              "existing"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-3b08ecbfa6d1",
+          "title": "new typeclass-related declaration needs explicit design scrutiny",
+          "slot_key": "typeclass_instance_design",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 81,
+            "token_overlap": []
+          }
+        }
+      ]
+    },
+    {
+      "thread_index": 7,
+      "path": "Mathlib.lean",
+      "line": 1706,
+      "original_line": 1629,
+      "body": "It would be nice to keep all the implicit function stuff in the same folder (say, `Implicit`), in which case please rename `ImplicitContDiff` to `ContDiff`.\nFrom what Yury said on Zulip it sounds like GitHub will track the changes better if this is done in its own PR.\nOh yeah that's fine. Happy to review those PRs.",
+      "inferred_slot": "naming",
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 8,
+      "path": "Mathlib/Analysis/Calculus/ImplicitContDiff.lean",
+      "line": 116,
+      "original_line": 106,
+      "body": "```suggestion\n/-- At the base point `a.1`, the implicit function evaluates to `a.2`. -/\ntheorem implicitFunction_apply_self (h : IsContDiffImplicitAt n f f' a) :\n    h.implicitFunction a.1 = a.2 :=\n  congr_arg Prod.snd <| h.implicitFunctionData.implicitFunction_apply_image.self_of_nhds\n```\nIt is my fault for missing this lemma. Please include it.",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The review thread asks for adding a missing API lemma (`implicitFunction_apply_self`) about the implicit function's value at the base point. Neither candidate concerns that missing lemma; one is about typeclass/API design, and the other is about proof style using `_def` rewrites.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-3b08ecbfa6d1",
+          "title": "new typeclass-related declaration needs explicit design scrutiny",
+          "slot_key": "typeclass_instance_design",
+          "heuristic_score": 4,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 11,
+            "token_overlap": []
+          }
+        },
+        {
+          "finding_id": "F-2469d7241b25",
+          "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+          "slot_key": "simp_rewrite_normal_form",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 74,
+            "token_overlap": []
+          }
+        }
+      ]
+    },
+    {
+      "thread_index": 9,
+      "path": "Mathlib/Analysis/Calculus/ImplicitFunction/OfProdDomain.lean",
+      "line": 127,
+      "original_line": 104,
+      "body": "```suggestion\n  apply Eventually.image_of_prod (r := fun x y ↦ f (x, y) = f u ↔ ψ x = y) hψ\n```\nMinor point: I believe the style these days is to use `↦` instead of `=>`. See other instances throughout the PR.\nI have keratoconus; this symbol is basically indistinguishable from similar ones with very different meanings",
+      "inferred_slot": "typeclass_instance_design",
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 10,
+      "path": "Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean",
+      "line": null,
+      "original_line": 95,
+      "body": "`image` makes it sound like it's about `Set.image`\n```suggestion\ntheorem eventually_apply_eq_iff_implicitFunctionOfProdDomain\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 11,
+      "path": "Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean",
+      "line": 104,
+      "original_line": 102,
+      "body": "It's a bit weird that this is *itself* in the `HasStrictFDerivAt` namespace, but I don't currently have a better suggestion.",
+      "inferred_slot": "file_import_namespace_home",
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 12,
+      "path": "Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean",
+      "line": null,
+      "original_line": 119,
+      "body": "```suggestion\ntheorem eventually_apply_implicitFunctionOfProdDomain\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 13,
+      "path": "Mathlib/Analysis/Calculus/ImplicitContDiff.lean",
+      "line": null,
+      "original_line": 72,
+      "body": "```suggestion\ntheorem eventually_apply_implicitFunction\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The historical thread is a naming suggestion for a theorem (`eventually_apply_implicitFunction`). Neither candidate concerns theorem naming or this specific API rename; they address proof style and typeclass/API design instead.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-2469d7241b25",
+          "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+          "slot_key": "simp_rewrite_normal_form",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 30,
+            "token_overlap": []
+          }
+        },
+        {
+          "finding_id": "F-3b08ecbfa6d1",
+          "title": "new typeclass-related declaration needs explicit design scrutiny",
+          "slot_key": "typeclass_instance_design",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 33,
+            "token_overlap": []
+          }
+        }
+      ]
+    },
+    {
+      "thread_index": 14,
+      "path": "Mathlib/Analysis/Calculus/ImplicitContDiff.lean",
+      "line": null,
+      "original_line": 77,
+      "body": "```suggestion\ntheorem eventually_apply_eq_iff_implicitFunction\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The historical thread is a narrow naming/edit suggestion for a theorem declaration (`eventually_apply_eq_iff_implicitFunction`), not a concern about typeclass/API design or about unfolding definitions in proofs. Neither candidate captures that issue.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-3b08ecbfa6d1",
+          "title": "new typeclass-related declaration needs explicit design scrutiny",
+          "slot_key": "typeclass_instance_design",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 28,
+            "token_overlap": []
+          }
+        },
+        {
+          "finding_id": "F-2469d7241b25",
+          "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+          "slot_key": "simp_rewrite_normal_form",
+          "heuristic_score": 1,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 35,
+            "token_overlap": []
+          }
+        }
+      ]
+    }
+  ],
+  "matched_findings": [
+    {
+      "finding_id": "F-2469d7241b25",
+      "slot_key": "simp_rewrite_normal_form",
+      "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+      "file": "Mathlib/Analysis/Calculus/ImplicitContDiff.lean",
+      "line_hint": 42
+    }
+  ],
+  "partially_matched_findings": [],
+  "unmatched_findings": [
+    {
+      "finding_id": "F-29d1ac0df463",
+      "slot_key": "existing_api_reuse_search",
+      "title": "there may already be an existing Mathlib API covering this new declaration",
+      "file": "Mathlib/Analysis/Calculus/Implicit.lean",
+      "line_hint": 131
+    },
+    {
+      "finding_id": "F-3b08ecbfa6d1",
+      "slot_key": "typeclass_instance_design",
+      "title": "new typeclass-related declaration needs explicit design scrutiny",
+      "file": "Mathlib/Analysis/Calculus/ImplicitContDiff.lean",
+      "line_hint": 105
+    }
+  ]
+}

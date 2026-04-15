@@ -1,0 +1,149 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31567
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d9164-55a1-7701-8e1c-b1837d8a0c10
+--------
+user
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 31567,
+    "title": "[Merged by Bors] - feat: characteristic function of a Gaussian measure"
+  },
+  "generated_review": "APPROVED",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2557555124,
+      "author": "ADedecker",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "Genuine question (once again, I'm not used to this part of the library): why do you choose `μ[fun x ↦ ⟪t, x⟫]` instead of `⟪t, μ[id]⟫`? This is coherent with what is happening in [ProbabilityTheory.isGaussian_iff_charFunDual_eq](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Distributions/Gaussian/Basic.html#ProbabilityTheory.isGaussian_iff_charFunDual_eq) of course."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 2560628230,
+      "author": "EtienneC30",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "Actually I added the other version in #30921. They are both useful. I put this one here because it has the same shape as `charFunDual` which makes it easier to transfer results on Banach spaces to Hilbert spaces, but the other way around is needed in #30921 because `µ[id]` is replaced by a general element `m`."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 0,
+      "database_id": 2564462114,
+      "author": "ADedecker",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "Well the Banach space version could also be changed to use `L (μ[id])` instead of `μ[L]`, right? But anyways I'll leave this discussion to the later PRs."
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 0,
+      "database_id": 2564482971,
+      "author": "sgouezel",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "A difference is that in `μ[fun x ↦ ⟪t, x⟫]` you're integrating a real-valued function, which is always measurable and strongly measurable. While in `µ[id]` the identity is not always strongly measurable (when the space is not second-countable) so you can run into trouble."
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 0,
+      "database_id": 2564490211,
+      "author": "ADedecker",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "Aha, this is a good point, thanks for the answer!"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 1,
+      "database_id": 2557555911,
+      "author": "ADedecker",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 187,
+      "body": "```suggestion\r\n  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,\r\n    charFun_eq_charFunDual_toDualMap]\r\n  rfl\r\n```"
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 1,
+      "database_id": 2560666506,
+      "author": "EtienneC30",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 187,
+      "body": "Nice!"
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 2,
+      "database_id": 2557585890,
+      "author": "ADedecker",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 191,
+      "body": "This result does not need the space to be complete, right? If so, could you reorder the proofs to state it in that context?"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 3,
+      "database_id": 2557591223,
+      "author": "ADedecker",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "In fact I think this result should also be true without completeness by continuity of `charFunDual` in the variable `L`. But we don't know that `toDualMap` has dense range in general, so could you just leave a TODO?"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 3,
+      "database_id": 2560668045,
+      "author": "EtienneC30",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "Oh I didn't know that `toDualMap` had dense range in general. I added the TODO."
+    },
+    {
+      "comment_index": 10,
+      "thread_index": 3,
+      "database_id": 2564455125,
+      "author": "ADedecker",
+      "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+      "line": null,
+      "original_line": 183,
+      "body": "It's actually a direct consequence of the representation theorem: a linear form $$f \\in E'$$ extends trivially (maybe not for Lean) to $$f \\in \\hat{E}'$$, which is represented by a vector $$x\\in \\hat{E}$$. But then you just approximate this by a vector in $$E$$ and you're done."
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+{"comment_results":[{"comment_index":0,"verdict":"no_match","reason":"The generated review is only an approval and does not mention the question about using `μ[fun x ↦ ⟪t, x⟫]` versus `⟪t, μ[id]⟫`."},{"comment_index":1,"verdict":"no_match","reason":"The generated review does not capture the explanation about why one formulation was chosen for transfer between Banach and Hilbert spaces."},{"comment_index":2,"verdict":"no_match","reason":"The generated review does not address the follow-up discussion about whether the Banach space version could also be reformulated."},{"comment_index":3,"verdict":"no_match","reason":"The generated review does not capture the measurability and strong measurability concern distinguishing `μ[fun x ↦ ⟪t, x⟫]` from `µ[id]`."},{"comment_index":4,"verdict":"no_match","reason":"The generated review does not reflect the acknowledgment of the measurability explanation."},{"comment_index":5,"verdict":"no_match","reason":"The generated review does not capture the concrete simplification suggestion for the proof."},{"comment_index":6,"verdict":"no_match","reason":"The generated review does not reflect the positive response to the suggested simplification."},{"comment_index":7,"verdict":"no_match","reason":"The generated review does not mention the concern that the result may not require completeness or the request to reorder proofs."},{"comment_index":8,"verdict":"no_match","reason":"The generated review does not capture the suggestion to weaken the completeness assumption and leave a TODO about dense range of `toDualMap`."},{"comment_index":9,"verdict":"no_match","reason":"The generated review does not capture the statement that a TODO was added regarding dense range of `toDualMap`."},{"comment_index":10,"verdict":"no_match","reason":"The generated review does not capture the mathematical explanation via the representation theorem and approximation argument."}],"judgment_summary":"The generated review is a bare approval with no substantive content, so it does not semantically cover any of the original review comments."}
+tokens used
+18,406

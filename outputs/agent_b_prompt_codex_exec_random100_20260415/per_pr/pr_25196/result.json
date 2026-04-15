@@ -1,0 +1,116 @@
+{
+  "pr_id": 25196,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 152.501,
+  "decision": "REVISE",
+  "decision_reason": "At the core/canonical layer this refactor is heading in the right direction, but the public surface still regresses in two ways: the source-facing lemma `TensorProduct.counit_tmul` now states the implementation-shaped formula `ε (x ⊗ y) = ε y • ε x` instead of the canonical textbook statement `ε x * ε y`, and `hopf_tensor_induction` is added as a public scoped tactic even though it is only proof orchestration and should stay private/local; while touching this, also replace the newly introduced ASCII `fun ... =>` lambdas with the idiomatic `↦` form.",
+  "format_ok": true,
+  "historical_thread_count": 12,
+  "matched_thread_count": 0,
+  "partial_thread_count": 3,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": true,
+  "source_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_25000_to_25999/pr_25196.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_25000_to_25999/pr_25196.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/evaluation.json",
+  "last_message": "REVISE: At the core/canonical layer this refactor is heading in the right direction, but the public surface still regresses in two ways: the source-facing lemma `TensorProduct.counit_tmul` now states the implementation-shaped formula `ε (x ⊗ y) = ε y • ε x` instead of the canonical textbook statement `ε x * ε y`, and `hopf_tensor_induction` is added as a public scoped tactic even though it is only proof orchestration and should stay private/local; while touching this, also replace the newly introduced ASCII `fun ... =>` lambdas with the idiomatic `↦` form.",
+  "stdout_tail": "REVISE: At the core/canonical layer this refactor is heading in the right direction, but the public surface still regresses in two ways: the source-facing lemma `TensorProduct.counit_tmul` now states the implementation-shaped formula `ε (x ⊗ y) = ε y • ε x` instead of the canonical textbook statement `ε x * ε y`, and `hopf_tensor_induction` is added as a public scoped tactic even though it is only proof orchestration and should stay private/local; while touching this, also replace the newly introduced ASCII `fun ... =>` lambdas with the idiomatic `↦` form.\n",
+  "stderr_tail": "f\n+\n+@[simp]\n+lemma comul_tmul (x : A) (y : B) :\n+    comul (x ⊗ₜ y) =\n+      AlgebraTensorModule.tensorTensorTensorComm R R A A B B (comul x ⊗ₜ comul y) := rfl\n+\n+@[simp]\n+lemma counit_tmul (x : A) (y : B) :\n+    counit (R := R) (x ⊗ₜ[R] y) = counit (R := R) y • counit (R := R) x := rfl\n+\n+open Lean.Parser.Tactic in\n+/-- `hopf_tensor_induction x with x₁ x₂` attempts to replace `x` by\n+`x₁ ⊗ₜ x₂` via linearity. This is an implementation detail that is used to set up tensor products\n+of coalgebras, bialgebras, and hopf algebras, and shouldn't be relied on downstream. -/\n+scoped macro \"hopf_tensor_induction \" var:elimTarget \"with \" var₁:ident var₂:ident : tactic =>\n+  `(tactic|\n+    (induction $var with\n+      | zero => simp only [tmul_zero, LinearEquiv.map_zero, LinearMap.map_zero,\n+          zero_tmul, zero_mul, mul_zero]\n+      | add _ _ h₁ h₂ =>\n+        -- avoid the more general `map_add` for performance reasons\n+        simp only [LinearEquiv.map_add, LinearMap.map_add,\n+          tmul_add, add_tmul, add_mul, mul_add, h₁, h₂]\n+      | tmul $var₁ $var₂ => ?_))\n+\n+private lemma coassoc :\n+    TensorProduct.assoc R (A ⊗[R] B) (A ⊗[R] B) (A ⊗[R] B) ∘ₗ\n+      (comul (R := R) (A := (A ⊗[R] B))).rTensor (A ⊗[R] B) ∘ₗ\n+        (comul (R := R) (A := (A ⊗[R] B))) =\n+    (comul (R := R) (A := (A ⊗[R] B))).lTensor (A ⊗[R] B) ∘ₗ\n+      (comul (R := R) (A := (A ⊗[R] B))) := by\n+  ext x y\n+  let F : (A ⊗[R] A ⊗[R] A) ⊗[R] (B ⊗[R] B ⊗[R] B) ≃ₗ[R]\n+    (A ⊗[R] B) ⊗[R] (A ⊗[R] B) ⊗[R] A ⊗[R] B :=\n+    AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _ ≪≫ₗ\n+      AlgebraTensorModule.congr (.refl _ _)\n+        (AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _)\n+  let F' : (A ⊗[R] A ⊗[R] A) ⊗[R] (B ⊗[R] B ⊗[R] B) →ₗ[R]\n+      (A ⊗[R] B) ⊗[R] (A ⊗[R] B) ⊗[R] A ⊗[R] B :=\n+    TensorProduct.mapOfCompatibleSMul _ _ _ _ ∘ₗ\n+        TensorProduct.map .id (TensorProduct.mapOfCompatibleSMul _ _ _ _) ∘ₗ F.toLinearMap\n+  convert congr(F ($(Coalgebra.coassoc_apply x) ⊗ₜ[R] $(Coalgebra.coassoc_apply y))) using 1\n+  · dsimp\n+    hopf_tensor_induction comul (R := R) x with x₁ x₂\n+    hopf_tensor_induction comul (R := R) y with y₁ y₂\n+    dsimp\n+    hopf_tensor_induction comul (R := R) x₁ with x₁₁ x₁₂\n+    hopf_tensor_induction comul (R := R) y₁ with y₁₁ y₁₂\n+    rfl\n+  · dsimp\n+    hopf_tensor_induction comul (R := R) x with x₁ x₂\n+    hopf_tensor_induction comul (R := R) y with y₁ y₂\n+    dsimp\n+    hopf_tensor_induction comul (R := R) x₂ with x₂₁ x₂₂\n+    hopf_tensor_induction comul (R := R) y₂ with y₂₁ y₂₂\n+    rfl\n+\n+noncomputable\n+instance instCoalgebra : Coalgebra R (A ⊗[R] B) where\n+  coassoc := coassoc (R := R)\n+  rTensor_counit_comp_comul := by\n+    ext x y\n+    convert congr((TensorProduct.lid R _).symm\n+      (TensorProduct.lid _ _ $(rTensor_counit_comul (R := R) x) ⊗ₜ[R]\n+        TensorProduct.lid _ _ $(rTensor_counit_comul (R := R) y)))\n+    · dsimp\n+      hopf_tensor_induction comul (R := R) x with x₁ x₂\n+      hopf_tensor_induction comul (R := R) y with y₁ y₂\n+      apply (TensorProduct.lid R _).injective\n+      dsimp\n+      rw [tmul_smul, mul_smul, one_smul, smul_tmul']\n+    · dsimp\n+      simp only [one_smul]\n+  lTensor_counit_comp_comul := by\n+    ext x y\n+    convert congr((TensorProduct.rid R _).symm\n+      (TensorProduct.rid _ _ $(lTensor_counit_comul (R := R) x) ⊗ₜ[R]\n+        TensorProduct.rid _ _ $(lTensor_counit_comul (R := R) y)))\n+    · dsimp\n\ncodex\nREVISE: At the core/canonical layer this refactor is heading in the right direction, but the public surface still regresses in two ways: the source-facing lemma `TensorProduct.counit_tmul` now states the implementation-shaped formula `ε (x ⊗ y) = ε y • ε x` instead of the canonical textbook statement `ε x * ε y`, and `hopf_tensor_induction` is added as a public scoped tactic even though it is only proof orchestration and should stay private/local; while touching this, also replace the newly introduced ASCII `fun ... =>` lambdas with the idiomatic `↦` form.\ntokens used\n68,825\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 47.502,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 12,
+    "matched_thread_count": 0,
+    "partial_thread_count": 3,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": true,
+    "judgment_summary": "The generated review matches the historical discussion only on the general concern that `hopf_tensor_induction` is implementation-detail proof machinery that should not become part of the downstream-facing API, but even there it is stronger than the original threads. It does not match the other historical threads, including the indentation-only `counit_tmul` thread, so its `counit_tmul` complaint is not supported by these review comments.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The generated review does not address the 'Alphabet' naming/order comment."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "partial_overlap",
+        "reason": "Both discuss the tensor-induction machinery, but the historical thread is about whether a more principled induction principle is preferable and how brittle it would be, while the generated review focuses on keeping `hopf_tensor_induction` out of the public API."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "The historical thread is only about indentation of `counit_tmul`, not its mathematical statement or API shape."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "The historical concern is clarifying a name/comment around an equality, unrelated to the generated review's concerns."
+      },
+      {
+        "thread_index": 4,
+        "verdict": "no_match",
+        "reason": "The historical thread is about a variable swap and PR scoping, which the generated review does not capture."
+      },
+      {
+        "thread_index": 5,
+        "verdict": "no_match",
+        "reason": "The historical thread is about a possible `distrib_simp` simp-set and performance, unrelated to the generated review."
+      },
+      {
+        "thread_index": 6,
+        "verdict": "no_match",
+        "reason": "The historical thread is about broadening macro syntax to accept arbitrary ring terms, not about public API exposure or `counit_tmul`."
+      },
+      {
+        "thread_index": 7,
+        "verdict": "no_match",
+        "reason": "The historical thread is about improving the docstring for `expand_comul`, which is not captured by the generated review."
+      },
+      {
+        "thread_index": 8,
+        "verdict": "partial_overlap",
+        "reason": "This is the closest match: both are concerned with `hopf_tensor_induction` as implementation-detail proof infrastructure that should not be relied on downstream. But the historical thread accepts a public scoped tactic with naming/docstring caveats, whereas the generated review pushes the stronger claim that it should stay private/local."
+      },
+      {
+        "thread_index": 9,
+        "verdict": "no_match",
+        "reason": "The historical thread is about namespace placement of `antipode_def`, unrelated to the generated review."
+      },
+      {
+        "thread_index": 10,
+        "verdict": "partial_overlap",
+        "reason": "The historical thread wants the tactic/docstring to signal that it is an implementation detail and should not be relied on downstream. The generated review captures that general concern, but strengthens it into a demand to keep the tactic private/local."
+      },
+      {
+        "thread_index": 11,
+        "verdict": "no_match",
+        "reason": "The historical thread is about adding a performance-related comment and specific simp lemmas, not about the issues raised in the generated review."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25196/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review does not address the 'Alphabet' naming/order comment.\"},{\"thread_index\":1,\"verdict\":\"partial_overlap\",\"reason\":\"Both discuss the tensor-induction machinery, but the historical thread is about whether a more principled induction principle is preferable and how brittle it would be, while the generated review focuses on keeping `hopf_tensor_induction` out of the public API.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread is only about indentation of `counit_tmul`, not its mathematical statement or API shape.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical concern is clarifying a name/comment around an equality, unrelated to the generated review's concerns.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about a variable swap and PR scoping, which the generated review does not capture.\"},{\"thread_index\":5,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about a possible `distrib_simp` simp-set and performance, unrelated to the generated review.\"},{\"thread_index\":6,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about broadening macro syntax to accept arbitrary ring terms, not about public API exposure or `counit_tmul`.\"},{\"thread_index\":7,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about improving the docstring for `expand_comul`, which is not captured by the generated review.\"},{\"thread_index\":8,\"verdict\":\"partial_overlap\",\"reason\":\"This is the closest match: both are concerned with `hopf_tensor_induction` as implementation-detail proof infrastructure that should not be relied on downstream. But the historical thread accepts a public scoped tactic with naming/docstring caveats, whereas the generated review pushes the stronger claim that it should stay private/local.\"},{\"thread_index\":9,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about namespace placement of `antipode_def`, unrelated to the generated review.\"},{\"thread_index\":10,\"verdict\":\"partial_overlap\",\"reason\":\"The historical thread wants the tactic/docstring to signal that it is an implementation detail and should not be relied on downstream. The generated review captures that general concern, but strengthens it into a demand to keep the tactic private/local.\"},{\"thread_index\":11,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about adding a performance-related comment and specific simp lemmas, not about the issues raised in the generated review.\"}],\"judgment_summary\":\"The generated review matches the historical discussion only on the general concern that `hopf_tensor_induction` is implementation-detail proof machinery that should not become part of the downstream-facing API, but even there it is stronger than the original threads. It does not match the other historical threads, including the indentation-only `counit_tmul` thread, so its `counit_tmul` complaint is not supported by these review comments.\"}\n",
+    "judge_stderr_tail": "   \"path\": \"Mathlib/RingTheory/Coalgebra/TensorProduct.lean\",\n      \"line\": null,\n      \"original_line\": 65,\n      \"body\": \"```suggestion\\r\\ntensor products of coalgebras, bialgebras, and hopf algebras, and shouldn't be relied on downstream. -/\\r\\n```\\r\\nperhaps with line wrapping\"\n    },\n    {\n      \"thread_index\": 11,\n      \"path\": \"Mathlib/RingTheory/Coalgebra/TensorProduct.lean\",\n      \"line\": null,\n      \"original_line\": 72,\n      \"body\": \"```suggestion\\r\\n      | add _ _ h₁ h₂ =>\\r\\n        -- avoid the more general `map_add` for performance reasons\\r\\n        simp only [LinearEquiv.map_add, LinearMap.map_add,\\r\\n          tmul_add, add_tmul, add_mul, mul_add, h₁, h₂]\\r\\n```\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review does not address the 'Alphabet' naming/order comment.\"},{\"thread_index\":1,\"verdict\":\"partial_overlap\",\"reason\":\"Both discuss the tensor-induction machinery, but the historical thread is about whether a more principled induction principle is preferable and how brittle it would be, while the generated review focuses on keeping `hopf_tensor_induction` out of the public API.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread is only about indentation of `counit_tmul`, not its mathematical statement or API shape.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical concern is clarifying a name/comment around an equality, unrelated to the generated review's concerns.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about a variable swap and PR scoping, which the generated review does not capture.\"},{\"thread_index\":5,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about a possible `distrib_simp` simp-set and performance, unrelated to the generated review.\"},{\"thread_index\":6,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about broadening macro syntax to accept arbitrary ring terms, not about public API exposure or `counit_tmul`.\"},{\"thread_index\":7,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about improving the docstring for `expand_comul`, which is not captured by the generated review.\"},{\"thread_index\":8,\"verdict\":\"partial_overlap\",\"reason\":\"This is the closest match: both are concerned with `hopf_tensor_induction` as implementation-detail proof infrastructure that should not be relied on downstream. But the historical thread accepts a public scoped tactic with naming/docstring caveats, whereas the generated review pushes the stronger claim that it should stay private/local.\"},{\"thread_index\":9,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about namespace placement of `antipode_def`, unrelated to the generated review.\"},{\"thread_index\":10,\"verdict\":\"partial_overlap\",\"reason\":\"The historical thread wants the tactic/docstring to signal that it is an implementation detail and should not be relied on downstream. The generated review captures that general concern, but strengthens it into a demand to keep the tactic private/local.\"},{\"thread_index\":11,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about adding a performance-related comment and specific simp lemmas, not about the issues raised in the generated review.\"}],\"judgment_summary\":\"The generated review matches the historical discussion only on the general concern that `hopf_tensor_induction` is implementation-detail proof machinery that should not become part of the downstream-facing API, but even there it is stronger than the original threads. It does not match the other historical threads, including the indentation-only `counit_tmul` thread, so its `counit_tmul` complaint is not supported by these review comments.\"}\ntokens used\n19,142\n"
+  }
+}

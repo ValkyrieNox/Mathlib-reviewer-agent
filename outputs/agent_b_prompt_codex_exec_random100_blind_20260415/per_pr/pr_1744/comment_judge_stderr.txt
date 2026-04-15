@@ -1,0 +1,290 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d9161-0c1f-7b11-a5d9-7414d44a2cbf
+--------
+user
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 1744,
+    "title": "[Merged by Bors] - feat: port Data.Sign"
+  },
+  "generated_review": "REVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1091870841,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "why can't they live in two different universes?"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 1091881382,
+      "author": "LukasMias",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "At least in the original lean3 file, alpha and beta both lived in `u_1`: https://leanprover-community.github.io/mathlib_docs/data/sign.html#exists_signed_sum. I will admit I don't know much about universes so I don't know if two different universes are meaningful here, but at the very least the original proof seemed to break without this addition."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 0,
+      "database_id": 1091885037,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "if we have to change the proof definitely we should just leave it be, but I do wonder what's the \"best\" statement of this theorem. `beta` can live in `Type`, if we want, as it is a `fintype` and therefore small. cc @YaelDillies who I think wrote this"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 0,
+      "database_id": 1092969463,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "This is used in LTE and there everything must be in the same universe (because categories). If you want to generalize the statement, then you would need to first get `β` down to `Type` then back up to `Type v`."
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 1,
+      "database_id": 1091871032,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 393,
+      "original_line": 398,
+      "body": "this can be removed, it's a lean3 thing"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 1,
+      "database_id": 1091871784,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 393,
+      "original_line": 398,
+      "body": "similarly for the other local instance"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+exec
+/bin/bash -lc 'rg -n "DecidableEq|local instance|exists_signed_sum|maxHeartbeats|sum_attach" -S Mathlib/Data/Sign.lean pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "grep -RIn \"DecidableEq\\|local instance\\|exists_signed_sum\\|maxHeartbeats\\|sum_attach\" Mathlib/Data/Sign.lean pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744
+ exited 2 in 0ms:
+grep: Mathlib/Data/Sign.lean: No such file or directory
+pr.diff:45:+  deriving DecidableEq, Inhabited
+pr.diff:108:+instance decidableEq : DecidableEq SignType := fun a b => by
+pr.diff:112:+set_option maxHeartbeats 0
+pr.diff:411:+attribute [local instance] LinearOrderedRing.decidable_lt
+pr.diff:469:+attribute [local instance] LinearOrderedAddCommGroup.decidable_lt
+pr.diff:498:+private theorem exists_signed_sum_aux {α : Type u_1} [DecidableEq α] (s : Finset α) (f : α → ℤ) :
+pr.diff:506:+  · simp [sum_attach (f := fun a => (f a).natAbs)]
+pr.diff:509:+      sum_attach (s := s) (f := fun y => if y = x then f y else 0)]
+pr.diff:512:+theorem exists_signed_sum {α : Type u_1} [DecidableEq α] (s : Finset α) (f : α → ℤ) :
+pr.diff:517:+  let ⟨β, t, sgn, g, hg, ht, hf⟩ := exists_signed_sum_aux s f
+pr.diff:519:+    (@sum_attach _ _ t _ fun b => ite (g b = a) (sgn b : ℤ) 0).trans <| hf _ ha⟩
+pr.diff:520:+#align exists_signed_sum exists_signed_sum
+pr.diff:523:+theorem exists_signed_sum' {α : Type u_1} [Nonempty α] [DecidableEq α] (s : Finset α) (f : α → ℤ)
+pr.diff:528:+  obtain ⟨β, _, sgn, g, hg, hβ, hf⟩ := exists_signed_sum s f
+pr.diff:536:+#align exists_signed_sum' exists_signed_sum'
+
+exec
+/bin/bash -lc "sed -n '360,500p' Mathlib/Data/Sign.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744
+ exited 2 in 0ms:
+sed: can't read Mathlib/Data/Sign.lean: No such file or directory
+
+exec
+/bin/bash -lc "find . -maxdepth 3 \\( -name 'Sign.lean' -o -name 'pr.diff' \\) | sort" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744
+ succeeded in 0ms:
+./pr.diff
+
+exec
+/bin/bash -lc "sed -n '90,130p' pr.diff && printf '\\n---\\n' && sed -n '400,475p' pr.diff && printf '\\n---\\n' && sed -n '495,525p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_1744
+ succeeded in 0ms:
++    match x with
++    | neg => -y
++    | zero => zero
++    | pos => y⟩
++
++/-- The less-than relation on signs. -/
++inductive Le : SignType → SignType → Prop
++  | of_neg (a) : Le neg a
++  | zero : Le zero zero
++  | of_pos (a) : Le a pos
++#align sign_type.le SignType.Le
++
++instance : LE SignType :=
++  ⟨Le⟩
++
++instance Le.decidableRel : DecidableRel Le := fun a b => by
++  cases a <;> cases b <;> first | exact isTrue (by constructor)| exact isFalse (by rintro ⟨_⟩)
++
++instance decidableEq : DecidableEq SignType := fun a b => by
++  cases a <;> cases b <;> first | exact isTrue (by constructor)| exact isFalse (by rintro ⟨_⟩)
++
++
++set_option maxHeartbeats 0
++-- Porting note: This takes too long, likely fixed by lean4#2003
++/- We can define a `Field` instance on `SignType`, but it's not mathematically sensible,
++so we only define the `CommGroupWithZero`. -/
++instance : CommGroupWithZero SignType where
++  zero := 0
++  one := 1
++  mul := (· * ·)
++  inv := id
++  mul_zero a := by cases a <;> rfl
++  zero_mul a := by cases a <;> rfl
++  mul_one a := by cases a <;> rfl
++  one_mul a := by cases a <;> rfl
++  mul_inv_cancel a ha := by cases a <;> trivial
++  mul_comm a b := by cases a <;> cases b <;> rfl
++  mul_assoc a b c := by cases a <;> cases b <;> cases c <;> rfl
++  exists_pair_ne := ⟨0, 1, by rintro ⟨_⟩⟩
++  inv_zero := rfl
++
+
+---
++  sign_pos zero_lt_one
++#align sign_one sign_one
++
++end OrderedSemiring
++
++section LinearOrderedRing
++
++variable [LinearOrderedRing α] {a b : α}
++
++/- I'm not sure why this is necessary, see https://leanprover.zulipchat.com/#narrow/stream/
++113488-general/topic/type.20class.20inference.20issues/near/276937942 -/
++attribute [local instance] LinearOrderedRing.decidable_lt
++
++theorem sign_mul (x y : α) : sign (x * y) = sign x * sign y := by
++  rcases lt_trichotomy x 0 with (hx | hx | hx) <;> rcases lt_trichotomy y 0 with (hy | hy | hy) <;>
++    simp [hx, hy, mul_pos_of_neg_of_neg, mul_neg_of_neg_of_pos, mul_neg_of_pos_of_neg]
++#align sign_mul sign_mul
++
++/-- `sign` as a `MonoidWithZeroHom` for a nontrivial ordered semiring. Note that linearity
++is required; consider ℂ with the order `z ≤ w` iff they have the same imaginary part and
++`z - w ≤ 0` in the reals; then `1 + i` and `1 - i` are incomparable to zero, and thus we have:
++`0 * 0 = sign (1 + i) * sign (1 - i) ≠ sign 2 = 1`. (`Complex.orderedCommRing`) -/
++def signHom : α →*₀ SignType where
++  toFun := sign
++  map_zero' := sign_zero
++  map_one' := sign_one
++  map_mul' := sign_mul
++#align sign_hom signHom
++
++theorem sign_pow (x : α) (n : ℕ) : sign (x ^ n) = sign x ^ n := by
++  change signHom (x ^ n) = signHom x ^ n
++  exact map_pow _ _ _
++#align sign_pow sign_pow
++
++end LinearOrderedRing
++
++section AddGroup
++
++variable [AddGroup α] [Preorder α] [DecidableRel ((· < ·) : α → α → Prop)]
++
++theorem Left.sign_neg [CovariantClass α α (· + ·) (· < ·)] (a : α) : sign (-a) = -sign a := by
++  simp_rw [sign_apply, Left.neg_pos_iff, Left.neg_neg_iff]
++  split_ifs with h h'
++  · exact False.elim (lt_asymm h h')
++  · simp
++  · simp
++  · simp
++#align left.sign_neg Left.sign_neg
++
++theorem Right.sign_neg [CovariantClass α α (Function.swap (· + ·)) (· < ·)] (a : α) :
++    sign (-a) = -sign a := by
++  simp_rw [sign_apply, Right.neg_pos_iff, Right.neg_neg_iff]
++  split_ifs with h h'
++  · exact False.elim (lt_asymm h h')
++  · simp
++  · simp
++  · simp
++#align right.sign_neg Right.sign_neg
++
++end AddGroup
++
++section LinearOrderedAddCommGroup
++open BigOperators
++
++variable [LinearOrderedAddCommGroup α]
++
++/- I'm not sure why this is necessary, see
++https://leanprover.zulipchat.com/#narrow/stream/113488-general/topic/Decidable.20vs.20decidable_rel
++-/
++attribute [local instance] LinearOrderedAddCommGroup.decidable_lt
++
++theorem sign_sum {ι : Type _} {s : Finset ι} {f : ι → α} (hs : s.Nonempty) (t : SignType)
++    (h : ∀ i ∈ s, sign (f i) = t) : sign (∑ i in s, f i) = t := by
++  cases t
++  · simp_rw [zero_eq_zero, sign_eq_zero_iff] at h⊢
++    exact Finset.sum_eq_zero h
+
+---
++
++/- Porting note: For all the following theorems, needed to add {α : Type u_1} to the assumptions
++because lean4 infers α to live in a different universe u_2 otherwise -/
++private theorem exists_signed_sum_aux {α : Type u_1} [DecidableEq α] (s : Finset α) (f : α → ℤ) :
++    ∃ (β : Type u_1) (t : Finset β) (sgn : β → SignType) (g : β → α),
++      (∀ b, g b ∈ s) ∧
++        (t.card = ∑ a in s, (f a).natAbs) ∧
++          ∀ a ∈ s, (∑ b in t, if g b = a then (sgn b : ℤ) else 0) = f a := by
++  refine'
++    ⟨(Σ _ : { x // x ∈ s }, ℕ), Finset.univ.sigma fun a => range (f a).natAbs,
++      fun a => sign (f a.1), fun a => a.1, fun a => a.1.2, _, _⟩
++  · simp [sum_attach (f := fun a => (f a).natAbs)]
++  · intro x hx
++    simp [sum_sigma, hx, ← Int.sign_eq_sign, Int.sign_mul_abs, mul_comm (|f _|),
++      sum_attach (s := s) (f := fun y => if y = x then f y else 0)]
++
++/-- We can decompose a sum of absolute value `n` into a sum of `n` signs. -/
++theorem exists_signed_sum {α : Type u_1} [DecidableEq α] (s : Finset α) (f : α → ℤ) :
++    ∃ (β : Type u_1) (_ : Fintype β) (sgn : β → SignType) (g : β → α),
++      (∀ b, g b ∈ s) ∧
++        (Fintype.card β = ∑ a in s, (f a).natAbs) ∧
++          ∀ a ∈ s, (∑ b, if g b = a then (sgn b : ℤ) else 0) = f a :=
++  let ⟨β, t, sgn, g, hg, ht, hf⟩ := exists_signed_sum_aux s f
++  ⟨t, inferInstance, fun b => sgn b, fun b => g b, fun b => hg b, by simp [ht], fun a ha =>
++    (@sum_attach _ _ t _ fun b => ite (g b = a) (sgn b : ℤ) 0).trans <| hf _ ha⟩
++#align exists_signed_sum exists_signed_sum
++
++/-- We can decompose a sum of absolute value less than `n` into a sum of at most `n` signs. -/
++theorem exists_signed_sum' {α : Type u_1} [Nonempty α] [DecidableEq α] (s : Finset α) (f : α → ℤ)
++  (n : ℕ) (h : (∑ i in s, (f i).natAbs) ≤ n) :
++    ∃ (β : Type u_1) (_ : Fintype β) (sgn : β → SignType) (g : β → α),
+
+codex
+{"comment_results":[{"comment_index":0,"verdict":"no_match","reason":"The original comment is about the theorem’s universe polymorphism, while the generated review does not discuss universes or the statement shape."},{"comment_index":1,"verdict":"no_match","reason":"The original comment concerns matching the Lean 3 universe setup and whether changing universes is meaningful; the generated review does not address that concern."},{"comment_index":2,"verdict":"no_match","reason":"The original comment is about the best universe-generality of `exists_signed_sum`; the generated review instead focuses on proof-term scaffolding and unrelated API cleanliness issues."},{"comment_index":3,"verdict":"no_match","reason":"The original comment explains a downstream same-universe requirement in LTE/categories; the generated review does not mention this compatibility concern."},{"comment_index":4,"verdict":"partial_overlap","reason":"Both comments object to removable porting scaffolding, but the original targets a specific local instance, while the generated review targets different redundant scaffolding (`DecidableEq` and `@sum_attach`)."},{"comment_index":5,"verdict":"partial_overlap","reason":"This is again about removing a specific extra local instance; the generated review is related at the level of cleanup/redundancy, but it does not capture that exact issue."}],"judgment_summary":"The generated review misses the universe-related review thread entirely and only partially overlaps with the later cleanup comments by flagging different redundant scaffolding rather than the specific removable local instances mentioned in the original review."}
+tokens used
+22,988

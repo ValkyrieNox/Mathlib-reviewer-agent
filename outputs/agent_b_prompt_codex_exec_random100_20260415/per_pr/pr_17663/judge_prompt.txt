@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 17663,
+    "title": "[Merged by Bors] - feat: generalize results from EuclideanSpace to PiLp"
+  },
+  "generated_review": "REVISE: The new `PiLp` results are the right core/canonical abstraction, but the `EuclideanSpace` bridge/view layer is not yet API-faithful: in `Mathlib/Analysis/InnerProductSpace/PiL2.lean` the old `@[simps!]` definitions of `EuclideanSpace.projₗ` and `EuclideanSpace.proj` were replaced by bare `abbrev`s, which appears to drop the specialized Euclidean simp/public API that the PR explicitly says it is keeping “for convenience”, and in `Mathlib/Analysis/InnerProductSpace/Calculus.lean` the Euclidean theorems now expose `PiLp.proj` in their statements instead of the Euclidean-facing projection; if this compatibility layer is meant to remain public, it should preserve the Euclidean-facing surface and use `PiLp` only underneath.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Analysis/Normed/Lp/PiLp.lean",
+      "line": null,
+      "original_line": 129,
+      "body": "```suggestion\r\n  (LinearMap.proj i : (∀ i, β i) →ₗ[𝕜] β i) ∘ₗ (WithLp.linearEquiv p 𝕜 (∀ i, β i)).toLinearMap\r\n```"
+    }
+  ]
+}

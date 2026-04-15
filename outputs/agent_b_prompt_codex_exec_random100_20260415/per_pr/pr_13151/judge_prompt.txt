@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 13151,
+    "title": "[Merged by Bors] - refactor(RingTheory/OreLocalization): Ore localization of modules"
+  },
+  "generated_review": "REVISE: In `Mathlib/RingTheory/OreLocalization/Basic.lean`, `numeratorHom_inj` looks handedness-swapped after the right-to-left refactor: the new proof reduces the fraction equality to `u * (r₂ - r₁) = 0`, so the required assumption is that elements of `S` are left non-zero-divisors, but the statement now assumes `S ≤ nonZeroDivisorsRight R`; unless that predicate is defined contravariantly here, the theorem and proof no longer match the side of multiplication used by the new left Ore conventions.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/RingTheory/OreLocalization/Basic.lean",
+      "line": 98,
+      "original_line": 97,
+      "body": "Can we make the notation `X[S⁻¹]` work?\r\n\r\nIt also seems that many docstrings below need some updating.\nTurns out the notation already works. I just thought it didn't."
+    }
+  ]
+}

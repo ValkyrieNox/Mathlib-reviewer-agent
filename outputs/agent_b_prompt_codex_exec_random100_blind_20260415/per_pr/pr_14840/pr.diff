@@ -1,0 +1,273 @@
+diff --git a/Mathlib.lean b/Mathlib.lean
+index bf6f7aaa42b224..5104d2eb987ec7 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -4066,6 +4066,7 @@ import Mathlib.Tactic.Linter
+ import Mathlib.Tactic.Linter.GlobalAttributeIn
+ import Mathlib.Tactic.Linter.HashCommandLinter
+ import Mathlib.Tactic.Linter.Lint
++import Mathlib.Tactic.Linter.MinImports
+ import Mathlib.Tactic.Linter.OldObtain
+ import Mathlib.Tactic.Linter.RefineLinter
+ import Mathlib.Tactic.Linter.Style
+diff --git a/Mathlib/Tactic.lean b/Mathlib/Tactic.lean
+index 88634322a05ae0..f5a60db3990c87 100644
+--- a/Mathlib/Tactic.lean
++++ b/Mathlib/Tactic.lean
+@@ -119,6 +119,7 @@ import Mathlib.Tactic.Linter
+ import Mathlib.Tactic.Linter.GlobalAttributeIn
+ import Mathlib.Tactic.Linter.HashCommandLinter
+ import Mathlib.Tactic.Linter.Lint
++import Mathlib.Tactic.Linter.MinImports
+ import Mathlib.Tactic.Linter.OldObtain
+ import Mathlib.Tactic.Linter.RefineLinter
+ import Mathlib.Tactic.Linter.Style
+diff --git a/Mathlib/Tactic/Linter/MinImports.lean b/Mathlib/Tactic/Linter/MinImports.lean
+new file mode 100644
+index 00000000000000..7b9cd7c823da33
+--- /dev/null
++++ b/Mathlib/Tactic/Linter/MinImports.lean
+@@ -0,0 +1,110 @@
++/-
++Copyright (c) 2024 Damiano Testa. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Damiano Testa
++-/
++import ImportGraph.Imports
++import Mathlib.Tactic.MinImports
++
++/-! # The `minImports` linter
++
++The `minImports` linter incrementally computes the minimal imports needed for each file to build.
++Whenever it detects that a new command requires an increase in the (transitive) imports that it
++computed so far, it emits a warning mentioning the bigger minimal imports.
++
++Unlike the related `#min_imports` command, the linter takes into account notation and tactic
++information.
++It also works incrementally, accumulating increasing import information.
++This is better suited, for instance, to split files.
++-/
++
++open Lean Elab Command
++
++/-!
++#  The "minImports" linter
++
++The "minImports" linter tracks information about minimal imports over several commands.
++-/
++
++namespace Mathlib.Linter
++
++/-- `minImportsRef` keeps track of cumulative imports across multiple commands. -/
++initialize minImportsRef : IO.Ref NameSet ← IO.mkRef {}
++
++/-- `#reset_min_imports` sets to empty the current list of cumulative imports. -/
++elab "#reset_min_imports" : command => minImportsRef.set {}
++
++/--
++The `minImports` linter incrementally computes the minimal imports needed for each file to build.
++Whenever it detects that a new command requires an increase in the (transitive) imports that it
++computed so far, it emits a warning mentioning the bigger minimal imports.
++
++Unlike the related `#min_imports` command, the linter takes into account notation and tactic
++information.
++It also works incrementally, providing information that it better suited, for instance, to split
++files.
++ -/
++register_option linter.minImports : Bool := {
++  defValue := false
++  descr := "enable the minImports linter"
++}
++
++namespace MinImports
++
++open Mathlib.Command.MinImports
++
++/-- Gets the value of the `linter.minImports` option. -/
++def getLinterHash (o : Options) : Bool := Linter.getLinterValue linter.minImports o
++
++@[inherit_doc Mathlib.Linter.linter.minImports]
++def minImportsLinter : Linter where run := withSetOptionIn fun stx => do
++    unless linter.minImports.get (← getOptions) do
++      return
++    if (← MonadState.get).messages.hasErrors then
++      return
++    if stx == (← `(command| set_option $(mkIdent `linter.minImports) true)) then return
++    let importsSoFar ← minImportsRef.get
++    -- when the linter reaches the end of the file or `#exit`, it gives a report
++    if #[``Parser.Command.eoi, ``Lean.Parser.Command.exit].contains stx.getKind  then
++      let explicitImportsInFile : NameSet :=
++        .fromArray (((← getEnv).imports.map (·.module)).erase `Init) Name.quickCmp
++      let newImps := importsSoFar.diff explicitImportsInFile
++      let currentlyUnneededImports := explicitImportsInFile.diff importsSoFar
++      -- we read the current file, to do a custom parsing of the imports:
++      -- this is a hack to obtain some `Syntax` information for the `import X` commands
++      let fil ← IO.FS.readFile (← getFileName)
++      for i in currentlyUnneededImports do
++        -- looking for the position of 'import i', so we split at ' i' and
++        -- compute the length of the string until '...import| i'
++        match fil.splitOn (" " ++ i.toString) with
++          | a::_::_ =>
++            let al := a.length
++            -- create a syntax covering the range that should be occupied by import `i`
++            let impPos : Syntax := .ofRange ⟨⟨al + 1⟩, ⟨al + i.toString.length + 1⟩⟩
++            logWarningAt impPos m!"unneeded import '{i}'"
++          | _ => dbg_trace f!"'{i}' not found"  -- this should be unreachable
++      -- if the linter found new imports that should be added (likely to *reduce* the dependencies)
++      if !newImps.isEmpty then
++        -- format the imports prepending `import ` to each module name
++        let withImport := (newImps.toArray.qsort Name.lt).map (s!"import {·}")
++        -- create a syntax node supported, likely on the first imported module name
++        let firstImport : Syntax := match fil.splitOn "import " with
++          | a::_::_ => .ofRange ⟨⟨a.length⟩, ⟨a.length + "import".length⟩⟩
++          | _ => .ofRange ⟨⟨0⟩, ⟨19⟩⟩
++        logWarningAt firstImport m!"-- missing imports\n{"\n".intercalate withImport.toList}"
++    let id ← getId stx
++    let newImports := getIrredundantImports (← getEnv) (← getAllImports stx id)
++    let tot := (newImports.append importsSoFar)
++    let redundant := (← getEnv).findRedundantImports tot.toArray
++    let currImports := tot.diff redundant
++    let currImpArray := currImports.toArray.qsort Name.lt
++    if currImpArray != #[] &&
++       currImpArray ≠ importsSoFar.toArray.qsort Name.lt then
++      minImportsRef.modify fun _ => currImports
++      Linter.logLint linter.minImports stx m!"Imports increased to\n{currImpArray}"
++
++initialize addLinter minImportsLinter
++
++end MinImports
++
++end Mathlib.Linter
+diff --git a/Mathlib/Tactic/MinImports.lean b/Mathlib/Tactic/MinImports.lean
+index 13b16eddbe4838..5091265b9ec4b4 100644
+--- a/Mathlib/Tactic/MinImports.lean
++++ b/Mathlib/Tactic/MinImports.lean
+@@ -78,6 +78,24 @@ def getAttrs (env : Environment) (stx : Syntax) : NameSet :=
+       | .error .. => pure ()
+   return new
+ 
++/-- `previousInstName nm` takes as input a name `nm`, assuming that it is the name of an
++auto-generated "nameless" `instance`.
++If `nm` ends in `..._n`, where `n` is a number, it returns the same name, but with `_n` replaced
++by `_(n-1)`, unless `n ≤ 1`, in which case it simply removes the `_n` suffix.
++-/
++def previousInstName : Name → Name
++  | nm@(.str init tail) =>
++    let last := tail.takeRightWhile (· != '_')
++    let newTail := match last.toNat? with
++                    | some (n + 2) => s!"_{n + 1}"
++                    | _ => ""
++    let newTailPrefix := tail.dropRightWhile (· != '_')
++    if newTailPrefix.isEmpty then nm else
++    let newTail :=
++      (if newTailPrefix.back == '_' then newTailPrefix.dropRight 1 else newTailPrefix) ++ newTail
++    .str init newTail
++  | nm => nm
++
+ /--`getAllImports cmd id` takes a `Syntax` input `cmd` and returns the `NameSet` of all the
+ module names that are implied by
+ * the `SyntaxNodeKinds`,
+@@ -93,7 +111,14 @@ def getAllImports (cmd id : Syntax) (dbg? : Bool := false) :
+   let env ← getEnv
+   let id1 ← getId cmd
+   let ns ← getCurrNamespace
+-  let nm ← liftCoreM do (realizeGlobalConstNoOverload id1 <|> return ns ++ id1.getId)
++  let id2 := mkIdentFrom id1 (previousInstName id1.getId)
++  let nm ← liftCoreM do (
++    -- try the visible name or the current "nameless" `instance` name
++    realizeGlobalConstNoOverload id1 <|>
++    -- otherwise, guess what the previous "nameless" `instance` name was
++    realizeGlobalConstNoOverload id2 <|>
++    -- failing everything, use the current namespace followed by the visible name
++    return ns ++ id1.getId)
+   -- We collect the implied declaration names, the `SyntaxNodeKinds` and the attributes.
+   let ts := getVisited env nm
+               |>.append (getVisited env id.getId)
+diff --git a/test/MinImports.lean b/test/MinImports.lean
+index 13a3c81322775c..174943a1933b99 100644
+--- a/test/MinImports.lean
++++ b/test/MinImports.lean
+@@ -1,10 +1,11 @@
+-import Mathlib.Tactic.MinImports
+-import Mathlib.Tactic.ExtractGoal
+-import Mathlib.Tactic.Lemma
+-import Mathlib.Data.Nat.Notation
+-import Mathlib.Data.Int.Notation
++import Mathlib.Tactic.Linter.MinImports
+ import Mathlib.Tactic.NormNum.Basic
+-import Mathlib.Tactic.FunProp
++import Mathlib.Tactic.FunProp.Attr
++
++open Lean.Elab.Command Mathlib.Command.MinImports in
++run_cmd liftTermElabM do
++  guard ([`A, `A.B.C_3, `A.B.C_2, `A.B.C_1, `A.B.C_0, `A.B.C].map previousInstName
++      == [`A, `A.B.C_2, `A.B.C_1, `A.B.C,   `A.B.C,   `A.B.C])
+ 
+ /-- info: import Mathlib.Tactic.FunProp.Attr -/
+ #guard_msgs in
+@@ -28,6 +29,11 @@ instance : Semiring Nat := inferInstance
+ #min_imports in
+ instance withName : Semiring Nat := inferInstance
+ 
++/-- info: import Mathlib.Algebra.Ring.Nat -/
++#guard_msgs in
++#min_imports in
++noncomputable instance : Semiring Nat := inferInstance
++
+ /--
+ info: ℤ : Type
+ ---
+@@ -69,3 +75,53 @@ import Mathlib.Data.Nat.Notation
+ #guard_msgs in
+ #min_imports in
+ lemma hi (n : ℕ) : n = n := by extract_goal; rfl
++
++/--
++warning: Imports increased to
++[Init.Guard, Lean.Parser.Term, Mathlib.Data.Int.Notation]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++#guard_msgs in
++-- no new imports needed here, so no message
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++set_option linter.minImports false in
++#reset_min_imports
++
++/--
++warning: Imports increased to
++[Init.Guard, Lean.Parser.Term, Mathlib.Data.Int.Notation]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++-- again, the imports pick-up, after the reset
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++-- finally, we leave the linter "on", to give it a chance to parse `eoi`
++-- and to silence it, we make sure to put in a command for each import
++
++set_option linter.minImports true
++
++/--
++warning: Imports increased to
++[Mathlib.Tactic.Linter.MinImports]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++#reset_min_imports
++
++/--
++warning: Imports increased to
++[Mathlib.Tactic.FunProp.Attr, Mathlib.Tactic.Linter.MinImports, Mathlib.Tactic.NormNum.Basic]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++run_cmd
++  let _ ← `(declModifiers|@[fun_prop])
++  let _ ← `(tactic|apply @Mathlib.Meta.NormNum.evalNatDvd <;> extract_goal)

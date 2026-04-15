@@ -1,0 +1,960 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10118
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9067-b0eb-7c90-a2a5-2a210846a4ae
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #10118.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, using the diff as primary evidence and the PR metadata for context before deciding whether the Lean changes should be approved.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10118
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10118
+ succeeded in 1254ms:
+{
+  "number": 10118,
+  "title": "[Merged by Bors] - feat(NormedSpace): Move toSpanNonzeroSingleton to new file and add LinearIsometryEquiv",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-01-30T02:50:10Z",
+  "updatedAt": "2024-02-08T23:39:42Z",
+  "closedAt": "2024-02-08T23:39:39Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "mcdoll/toSpanUnitSingleton",
+  "author": {
+    "login": "mcdoll"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-analysis",
+        "color": "33DBEC",
+        "description": "Analysis (normed *, calculus)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1926375076,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: mcdoll can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-02-05T07:30:02Z",
+        "updatedAt": "2024-02-05T07:30:02Z"
+      },
+      {
+        "databaseId": 1934211912,
+        "author": {
+          "login": "mcdoll",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2024-02-08T14:15:47Z",
+        "updatedAt": "2024-02-08T14:15:47Z"
+      },
+      {
+        "databaseId": 1934271080,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Build failed (retrying...):\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/7831310429/job/21367335240)",
+        "createdAt": "2024-02-08T14:45:00Z",
+        "updatedAt": "2024-02-08T14:45:00Z"
+      },
+      {
+        "databaseId": 1934277084,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Build failed (retrying...):\n  * Build",
+        "createdAt": "2024-02-08T14:48:12Z",
+        "updatedAt": "2024-02-08T14:48:12Z"
+      },
+      {
+        "databaseId": 1934317999,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Canceled.",
+        "createdAt": "2024-02-08T15:08:08Z",
+        "updatedAt": "2024-02-08T15:08:08Z"
+      },
+      {
+        "databaseId": 1935051194,
+        "author": {
+          "login": "mcdoll",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2024-02-08T22:44:39Z",
+        "updatedAt": "2024-02-08T22:44:39Z"
+      },
+      {
+        "databaseId": 1935100966,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/7836949891/job/21385645306)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/7836949891/job/21385644935)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/7836949891/job/21385645170)",
+        "createdAt": "2024-02-08T23:39:38Z",
+        "updatedAt": "2024-02-08T23:39:38Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "8f33cddb6ced4eee3c1c4ba12f6d88791ebb467d",
+          "message": "initial commit",
+          "authoredDate": "2024-01-30T02:47:55Z",
+          "committedDate": "2024-01-30T02:47:55Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "additions": 127,
+          "deletions": 83,
+          "changedFilesIfAvailable": 5
+        }
+      },
+      {
+        "commit": {
+          "oid": "766fcd70fbd7639812ca6e6b61c7fe49187a55d2",
+          "message": "fixed imports",
+          "authoredDate": "2024-01-30T03:28:04Z",
+          "committedDate": "2024-01-30T03:28:04Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "additions": 1,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7e6bc2bce8d5080b7a58bf6a83ab7173ed63894b",
+          "message": "fix",
+          "authoredDate": "2024-01-30T11:02:50Z",
+          "committedDate": "2024-01-30T11:02:50Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "cd4a2432786b679655d26045c1809333df52d84f",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: sgouezel <sebastien.gouezel@univ-rennes1.fr>",
+          "authoredDate": "2024-02-05T07:32:52Z",
+          "committedDate": "2024-02-05T07:32:52Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e50aa7e3ed8531cd0583b39f693bca47000a0918",
+          "message": "Update Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+          "authoredDate": "2024-02-05T07:33:53Z",
+          "committedDate": "2024-02-05T07:33:53Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6d75911f5b7fd43c786535b2f4a7e5272e0dedac",
+          "message": "Update Mathlib/Analysis/NormedSpace/Span.lean\n\nCo-authored-by: Junyan Xu <junyanxu.math@gmail.com>",
+          "authoredDate": "2024-02-08T15:08:06Z",
+          "committedDate": "2024-02-08T15:08:06Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+
+ succeeded in 1448ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 48c9e1dc49c3e6..b065d8a8bd23d9 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -863,6 +863,7 @@ import Mathlib.Analysis.NormedSpace.QuaternionExponential
+ import Mathlib.Analysis.NormedSpace.Ray
+ import Mathlib.Analysis.NormedSpace.Real
+ import Mathlib.Analysis.NormedSpace.RieszLemma
++import Mathlib.Analysis.NormedSpace.Span
+ import Mathlib.Analysis.NormedSpace.Spectrum
+ import Mathlib.Analysis.NormedSpace.SphereNormEquiv
+ import Mathlib.Analysis.NormedSpace.Star.Basic
+diff --git a/Mathlib/Analysis/NormedSpace/ContinuousLinearMap.lean b/Mathlib/Analysis/NormedSpace/ContinuousLinearMap.lean
+index 897089c084b7c5..5a3ccf558a6a2e 100644
+--- a/Mathlib/Analysis/NormedSpace/ContinuousLinearMap.lean
++++ b/Mathlib/Analysis/NormedSpace/ContinuousLinearMap.lean
+@@ -3,8 +3,8 @@ Copyright (c) 2019 Jan-David Salchow. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Jan-David Salchow, Sébastien Gouëzel, Jean Lo
+ -/
+-import Mathlib.Analysis.NormedSpace.Basic
+ import Mathlib.Topology.Algebra.Module.Basic
++import Mathlib.Analysis.Normed.MulAction
+ 
+ #align_import analysis.normed_space.continuous_linear_map from "leanprover-community/mathlib"@"fe18deda804e30c594e75a6e5fe0f7d14695289f"
+ 
+@@ -216,81 +216,3 @@ noncomputable def ContinuousLinearEquiv.ofHomothety (f : E ≃ₛₗ[σ] F) (a :
+ #align continuous_linear_equiv.of_homothety ContinuousLinearEquiv.ofHomothety
+ 
+ end Seminormed
+-
+-/-! ## The span of a single vector -/
+-
+-namespace ContinuousLinearMap
+-
+-variable (𝕜)
+-
+-section Seminormed
+-
+-variable [NormedDivisionRing 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] [BoundedSMul 𝕜 E]
+-
+-theorem toSpanSingleton_homothety (x : E) (c : 𝕜) :
+-    ‖LinearMap.toSpanSingleton 𝕜 E x c‖ = ‖x‖ * ‖c‖ := by
+-  rw [mul_comm]
+-  exact norm_smul _ _
+-#align continuous_linear_map.to_span_singleton_homothety ContinuousLinearMap.toSpanSingleton_homothety
+-
+-end Seminormed
+-
+-end ContinuousLinearMap
+-
+-namespace ContinuousLinearEquiv
+-
+-variable (𝕜)
+-
+-section Seminormed
+-variable [NormedDivisionRing 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] [BoundedSMul 𝕜 E]
+-
+-theorem toSpanNonzeroSingleton_homothety (x : E) (h : x ≠ 0) (c : 𝕜) :
+-    ‖LinearEquiv.toSpanNonzeroSingleton 𝕜 E x h c‖ = ‖x‖ * ‖c‖ :=
+-  ContinuousLinearMap.toSpanSingleton_homothety _ _ _
+-#align continuous_linear_equiv.to_span_nonzero_singleton_homothety ContinuousLinearEquiv.toSpanNonzeroSingleton_homothety
+-
+-end Seminormed
+-
+-section Normed
+-variable [NormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+-
+-/-- Given a nonzero element `x` of a normed space `E₁` over a field `𝕜`, the natural
+-    continuous linear equivalence from `E₁` to the span of `x`.-/
+-noncomputable def toSpanNonzeroSingleton (x : E) (h : x ≠ 0) : 𝕜 ≃L[𝕜] 𝕜 ∙ x :=
+-  ofHomothety (LinearEquiv.toSpanNonzeroSingleton 𝕜 E x h) ‖x‖ (norm_pos_iff.mpr h)
+-    (toSpanNonzeroSingleton_homothety 𝕜 x h)
+-#align continuous_linear_equiv.to_span_nonzero_singleton ContinuousLinearEquiv.toSpanNonzeroSingleton
+-
+-/-- Given a nonzero element `x` of a normed space `E₁` over a field `𝕜`, the natural continuous
+-    linear map from the span of `x` to `𝕜`.-/
+-noncomputable def coord (x : E) (h : x ≠ 0) : (𝕜 ∙ x) →L[𝕜] 𝕜 :=
+-  (toSpanNonzeroSingleton 𝕜 x h).symm
+-#align continuous_linear_equiv.coord ContinuousLinearEquiv.coord
+-
+-@[simp]
+-theorem coe_toSpanNonzeroSingleton_symm {x : E} (h : x ≠ 0) :
+-    ⇑(toSpanNonzeroSingleton 𝕜 x h).symm = coord 𝕜 x h :=
+-  rfl
+-#align continuous_linear_equiv.coe_to_span_nonzero_singleton_symm ContinuousLinearEquiv.coe_toSpanNonzeroSingleton_symm
+-
+-@[simp]
+-theorem coord_toSpanNonzeroSingleton {x : E} (h : x ≠ 0) (c : 𝕜) :
+-    coord 𝕜 x h (toSpanNonzeroSingleton 𝕜 x h c) = c :=
+-  (toSpanNonzeroSingleton 𝕜 x h).symm_apply_apply c
+-#align continuous_linear_equiv.coord_to_span_nonzero_singleton ContinuousLinearEquiv.coord_toSpanNonzeroSingleton
+-
+-@[simp]
+-theorem toSpanNonzeroSingleton_coord {x : E} (h : x ≠ 0) (y : 𝕜 ∙ x) :
+-    toSpanNonzeroSingleton 𝕜 x h (coord 𝕜 x h y) = y :=
+-  (toSpanNonzeroSingleton 𝕜 x h).apply_symm_apply y
+-#align continuous_linear_equiv.to_span_nonzero_singleton_coord ContinuousLinearEquiv.toSpanNonzeroSingleton_coord
+-
+-@[simp]
+-theorem coord_self (x : E) (h : x ≠ 0) :
+-    (coord 𝕜 x h) (⟨x, Submodule.mem_span_singleton_self x⟩ : 𝕜 ∙ x) = 1 :=
+-  LinearEquiv.coord_self 𝕜 E x h
+-#align continuous_linear_equiv.coord_self ContinuousLinearEquiv.coord_self
+-
+-end Normed
+-
+-end ContinuousLinearEquiv
+diff --git a/Mathlib/Analysis/NormedSpace/OperatorNorm.lean b/Mathlib/Analysis/NormedSpace/OperatorNorm.lean
+index e7238a02513eb5..03e2aa8c8a087d 100644
+--- a/Mathlib/Analysis/NormedSpace/OperatorNorm.lean
++++ b/Mathlib/Analysis/NormedSpace/OperatorNorm.lean
+@@ -5,8 +5,7 @@ Authors: Jan-David Salchow, Sébastien Gouëzel, Jean Lo
+ -/
+ import Mathlib.Algebra.Algebra.Tower
+ import Mathlib.Analysis.Asymptotics.Asymptotics
+-import Mathlib.Analysis.NormedSpace.ContinuousLinearMap
+-import Mathlib.Analysis.NormedSpace.LinearIsometry
++import Mathlib.Analysis.NormedSpace.Span
+ import Mathlib.Analysis.LocallyConvex.WithSeminorms
+ import Mathlib.Topology.Algebra.Module.StrongTopology
+ import Mathlib.Tactic.SuppressCompilation
+@@ -2202,7 +2201,7 @@ theorem coord_norm (x : E) (h : x ≠ 0) : ‖coord 𝕜 x h‖ = ‖x‖⁻¹ :
+   have hx : 0 < ‖x‖ := norm_pos_iff.mpr h
+   haveI : Nontrivial (𝕜 ∙ x) := Submodule.nontrivial_span_singleton h
+   exact ContinuousLinearMap.homothety_norm _ fun y =>
+-    homothety_inverse _ hx _ (toSpanNonzeroSingleton_homothety 𝕜 x h) _
++    homothety_inverse _ hx _ (LinearEquiv.toSpanNonzeroSingleton_homothety 𝕜 x h) _
+ #align continuous_linear_equiv.coord_norm ContinuousLinearEquiv.coord_norm
+ 
+ end
+diff --git a/Mathlib/Analysis/NormedSpace/Span.lean b/Mathlib/Analysis/NormedSpace/Span.lean
+new file mode 100644
+index 00000000000000..9bc3d57e6a3b52
+--- /dev/null
++++ b/Mathlib/Analysis/NormedSpace/Span.lean
+@@ -0,0 +1,119 @@
++/-
++Copyright (c) 2024 Moritz Doll. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Moritz Doll
++-/
++
++import Mathlib.Analysis.NormedSpace.LinearIsometry
++import Mathlib.Analysis.NormedSpace.ContinuousLinearMap
++import Mathlib.Analysis.NormedSpace.Basic
++
++/-!
++# The span of a single vector
++
++The equivalence of `𝕜` and `𝕜 • x` for `x ≠ 0` are defined as continuous linear equivalence and
++isometry.
++
++## Main definitions
++
++* `ContinuousLinearEquiv.toSpanNonzeroSingleton`: The continuous linear equivalence between `𝕜` and
++`𝕜 • x` for `x ≠ 0`.
++* `LinearIsometryEquiv.toSpanUnitSingleton`: For `‖x‖ = 1` the continuous linear equivalence is a
++linear isometry equivalence.
++
++-/
++
++variable {𝕜 E : Type*}
++
++namespace LinearMap
++
++variable (𝕜)
++
++section Seminormed
++
++variable [NormedDivisionRing 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] [BoundedSMul 𝕜 E]
++
++theorem toSpanSingleton_homothety (x : E) (c : 𝕜) :
++    ‖LinearMap.toSpanSingleton 𝕜 E x c‖ = ‖x‖ * ‖c‖ := by
++  rw [mul_comm]
++  exact norm_smul _ _
++#align continuous_linear_map.to_span_singleton_homothety LinearMap.toSpanSingleton_homothety
++
++end Seminormed
++
++end LinearMap
++
++namespace ContinuousLinearEquiv
++
++variable (𝕜)
++
++section Seminormed
++variable [NormedDivisionRing 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] [BoundedSMul 𝕜 E]
++
++theorem _root_.LinearEquiv.toSpanNonzeroSingleton_homothety (x : E) (h : x ≠ 0) (c : 𝕜) :
++    ‖LinearEquiv.toSpanNonzeroSingleton 𝕜 E x h c‖ = ‖x‖ * ‖c‖ :=
++  LinearMap.toSpanSingleton_homothety _ _ _
++#align continuous_linear_equiv.to_span_nonzero_singleton_homothety LinearEquiv.toSpanNonzeroSingleton_homothety
++
++end Seminormed
++
++section Normed
++variable [NormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
++
++/-- Given a nonzero element `x` of a normed space `E₁` over a field `𝕜`, the natural
++    continuous linear equivalence from `E₁` to the span of `x`.-/
++noncomputable def toSpanNonzeroSingleton (x : E) (h : x ≠ 0) : 𝕜 ≃L[𝕜] 𝕜 ∙ x :=
++  ofHomothety (LinearEquiv.toSpanNonzeroSingleton 𝕜 E x h) ‖x‖ (norm_pos_iff.mpr h)
++    (LinearEquiv.toSpanNonzeroSingleton_homothety 𝕜 x h)
++#align continuous_linear_equiv.to_span_nonzero_singleton ContinuousLinearEquiv.toSpanNonzeroSingleton
++
++/-- Given a nonzero element `x` of a normed space `E₁` over a field `𝕜`, the natural continuous
++    linear map from the span of `x` to `𝕜`.-/
++noncomputable def coord (x : E) (h : x ≠ 0) : (𝕜 ∙ x) →L[𝕜] 𝕜 :=
++  (toSpanNonzeroSingleton 𝕜 x h).symm
++#align continuous_linear_equiv.coord ContinuousLinearEquiv.coord
++
++@[simp]
++theorem coe_toSpanNonzeroSingleton_symm {x : E} (h : x ≠ 0) :
++    ⇑(toSpanNonzeroSingleton 𝕜 x h).symm = coord 𝕜 x h :=
++  rfl
++#align continuous_linear_equiv.coe_to_span_nonzero_singleton_symm ContinuousLinearEquiv.coe_toSpanNonzeroSingleton_symm
++
++@[simp]
++theorem coord_toSpanNonzeroSingleton {x : E} (h : x ≠ 0) (c : 𝕜) :
++    coord 𝕜 x h (toSpanNonzeroSingleton 𝕜 x h c) = c :=
++  (toSpanNonzeroSingleton 𝕜 x h).symm_apply_apply c
++#align continuous_linear_equiv.coord_to_span_nonzero_singleton ContinuousLinearEquiv.coord_toSpanNonzeroSingleton
++
++@[simp]
++theorem toSpanNonzeroSingleton_coord {x : E} (h : x ≠ 0) (y : 𝕜 ∙ x) :
++    toSpanNonzeroSingleton 𝕜 x h (coord 𝕜 x h y) = y :=
++  (toSpanNonzeroSingleton 𝕜 x h).apply_symm_apply y
++#align continuous_linear_equiv.to_span_nonzero_singleton_coord ContinuousLinearEquiv.toSpanNonzeroSingleton_coord
++
++@[simp]
++theorem coord_self (x : E) (h : x ≠ 0) :
++    (coord 𝕜 x h) (⟨x, Submodule.mem_span_singleton_self x⟩ : 𝕜 ∙ x) = 1 :=
++  LinearEquiv.coord_self 𝕜 E x h
++#align continuous_linear_equiv.coord_self ContinuousLinearEquiv.coord_self
++
++end Normed
++
++end ContinuousLinearEquiv
++
++namespace LinearIsometryEquiv
++
++variable [NormedDivisionRing 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] [BoundedSMul 𝕜 E]
++
++/-- Given a unit element `x` of a normed space `E` over a field `𝕜`, the natural
++    linear isometry equivalence from `E` to the span of `x`.-/
++noncomputable def toSpanUnitSingleton (x : E) (hx : ‖x‖ = 1) :
++    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where
++  toLinearEquiv := LinearEquiv.toSpanNonzeroSingleton 𝕜 E x (by aesop)
++  norm_map' := by
++    intro
++    rw [LinearEquiv.toSpanNonzeroSingleton_homothety, hx, one_mul]
++
++@[simp] theorem toSpanUnitSingleton_apply (x : E) (hx : ‖x‖ = 1) (r : 𝕜) :
++    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ : 𝕜 ∙ x) := by
++  rfl
+diff --git a/Mathlib/Data/IsROrC/Basic.lean b/Mathlib/Data/IsROrC/Basic.lean
+index 48d7f2455d21de..d73925dba2835c 100644
+--- a/Mathlib/Data/IsROrC/Basic.lean
++++ b/Mathlib/Data/IsROrC/Basic.lean
+
+codex
+I have both reads in flight. Next step is to extract the PR intent from `pr.json` and compare it against the exact Lean surface changes in `pr.diff`, with attention to whether the rewrite preserves the source-facing mathematical layer or wrongly promotes a bridge/package layer.
+codex
+I’ve identified the structural change: the old span-of-singleton API was split into a new `Span.lean`, and one lemma was re-rooted onto `LinearEquiv` while a new `LinearIsometryEquiv.toSpanUnitSingleton` was added. I’m checking whether that move is a clean owner-abstraction improvement or whether it introduces a mismatched public layer or an incorrect strengthening.
+exec
+/bin/bash -lc "sed -n '260,420p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10118
+exec
+/bin/bash -lc "sed -n '220,360p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10118
+ succeeded in 1704ms:
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "dc17fa2e4cecd85252dde0c234b0278d53e2434f",
+          "message": "Merge remote-tracking branch 'origin' into mcdoll/toSpanUnitSingleton",
+          "authoredDate": "2024-02-08T15:08:52Z",
+          "committedDate": "2024-02-08T15:08:52Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "additions": 24090,
+          "deletions": 11088,
+          "changedFilesIfAvailable": 1195
+        }
+      },
+      {
+        "commit": {
+          "oid": "afe38c2de3f40585439467ec7799ec429e6fc68d",
+          "message": "shake",
+          "authoredDate": "2024-02-08T22:00:30Z",
+          "committedDate": "2024-02-08T22:00:30Z",
+          "author": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "committer": {
+            "name": "Moritz Doll",
+            "email": "moritz.doll@googlemail.com"
+          },
+          "additions": 3,
+          "deletions": 1,
+          "changedFilesIfAvailable": 3
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1862034416,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "bors d+\r\nThanks!",
+        "submittedAt": "2024-02-05T07:30:00Z"
+      },
+      {
+        "databaseId": 1862042506,
+        "author": {
+          "login": "mcdoll",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-02-05T07:33:46Z"
+      },
+      {
+        "databaseId": 1862044273,
+        "author": {
+          "login": "mcdoll",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-02-05T07:35:00Z"
+      },
+      {
+        "databaseId": 1870379977,
+        "author": {
+          "login": "alreadydone",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-02-08T14:30:05Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c44RaTq",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+        "line": null,
+        "originalLine": 31,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1477761015,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "??",
+              "createdAt": "2024-02-05T07:27:22Z",
+              "updatedAt": "2024-02-05T07:30:00Z",
+              "path": "Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+              "line": null,
+              "originalLine": 31,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1477767190,
+              "author": {
+                "login": "mcdoll",
+                "isBot": false
+              },
+              "body": "Ups, probably a rogue change from another branch. I'm sorry",
+              "createdAt": "2024-02-05T07:35:00Z",
+              "updatedAt": "2024-02-05T07:35:00Z",
+              "path": "Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+              "line": null,
+              "originalLine": 31,
+              "replyTo": {
+                "databaseId": 1477761015
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c44RakE",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+        "line": null,
+        "originalLine": 110,
+
+ succeeded in 2202ms:
++++ b/Mathlib/Data/IsROrC/Basic.lean
+@@ -6,6 +6,7 @@ Authors: Frédéric Dupuis
+ import Mathlib.Data.Real.Sqrt
+ import Mathlib.Analysis.NormedSpace.Star.Basic
+ import Mathlib.Analysis.NormedSpace.ContinuousLinearMap
++import Mathlib.Analysis.NormedSpace.Basic
+ 
+ #align_import data.is_R_or_C.basic from "leanprover-community/mathlib"@"baa88307f3e699fa7054ef04ec79fa4f056169cb"
+ 
+diff --git a/Mathlib/LinearAlgebra/Span.lean b/Mathlib/LinearAlgebra/Span.lean
+index 773a2575495e3f..78a53604015a3d 100644
+--- a/Mathlib/LinearAlgebra/Span.lean
++++ b/Mathlib/LinearAlgebra/Span.lean
+@@ -1099,12 +1099,14 @@ def toSpanNonzeroSingleton : R ≃ₗ[R] R ∙ x :=
+     (LinearEquiv.ofEq (range <| toSpanSingleton R M x) (R ∙ x) (span_singleton_eq_range R M x).symm)
+ #align linear_equiv.to_span_nonzero_singleton LinearEquiv.toSpanNonzeroSingleton
+ 
++@[simp] theorem toSpanNonzeroSingleton_apply (t : R) :
++    LinearEquiv.toSpanNonzeroSingleton R M x h t =
++      (⟨t • x, Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)⟩ : R ∙ x) := by
++  rfl
++
+ theorem toSpanNonzeroSingleton_one :
+     LinearEquiv.toSpanNonzeroSingleton R M x h 1 =
+-      (⟨x, Submodule.mem_span_singleton_self x⟩ : R ∙ x) := by
+-  apply SetLike.coe_eq_coe.mp
+-  have : ↑(toSpanNonzeroSingleton R M x h 1) = toSpanSingleton R M x 1 := rfl
+-  rw [this, toSpanSingleton_one, Submodule.coe_mk]
++      (⟨x, Submodule.mem_span_singleton_self x⟩ : R ∙ x) := by simp
+ #align linear_equiv.to_span_nonzero_singleton_one LinearEquiv.toSpanNonzeroSingleton_one
+ 
+ /-- Given a nonzero element `x` of a torsion-free module `M` over a ring `R`, the natural
+
+codex
+The remaining metadata confirms there was review activity specifically on the new `Span.lean`. I’m reading that thread because it may identify the intended owner abstraction for the added `LinearIsometryEquiv` API and whether the final diff actually matches that intent.
+exec
+/bin/bash -lc "sed -n '360,480p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10118
+ succeeded in 1146ms:
+        "originalLine": 110,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1477762577,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where\r\n```\r\n",
+              "createdAt": "2024-02-05T07:29:13Z",
+              "updatedAt": "2024-02-08T14:29:08Z",
+              "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+              "line": null,
+              "originalLine": 110,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c44RamL",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+        "line": null,
+        "originalLine": 117,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1477762793,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ :  𝕜 ∙ x) := by\r\n```",
+              "createdAt": "2024-02-05T07:29:29Z",
+              "updatedAt": "2024-02-05T07:30:01Z",
+              "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+              "line": null,
+              "originalLine": 117,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c44RbKW",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+        "line": null,
+        "originalLine": 31,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1477766120,
+              "author": {
+                "login": "mcdoll",
+                "isBot": false
+              },
+              "body": "```suggestion\r\nvariable {R R₂ R₃ R₄ E E₂ E₃ E₄ F 𝓕 : Type*} [Semiring R] [Semiring R₂] [Semiring R₃] [Semiring R₄]\r\n```",
+              "createdAt": "2024-02-05T07:33:38Z",
+              "updatedAt": "2024-02-05T07:33:46Z",
+              "path": "Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+              "line": null,
+              "originalLine": 31,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c44eQ36",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+        "line": null,
+        "originalLine": 117,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1483070202,
+              "author": {
+                "login": "alreadydone",
+                "isBot": false
+              },
+              "body": "nit\r\n```suggestion\r\n    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where\r\n  toLinearEquiv := LinearEquiv.toSpanNonzeroSingleton 𝕜 E x (by aesop)\r\n  norm_map' := by\r\n    intro\r\n    rw [LinearEquiv.toSpanNonzeroSingleton_homothety, hx, one_mul]\r\n\r\n@[simp] theorem toSpanUnitSingleton_apply (x : E) (hx : ‖x‖ = 1) (r : 𝕜) :\r\n    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ : 𝕜 ∙ x) := by\r\n```",
+              "createdAt": "2024-02-08T14:30:05Z",
+              "updatedAt": "2024-02-08T14:30:05Z",
+              "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+              "line": null,
+              "originalLine": 117,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-01-30T02:50:10Z",
+        "actor": {
+          "login": "mcdoll"
+        },
+        "label": {
+          "name": "awaiting-CI"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-01-30T02:50:10Z",
+        "actor": {
+          "login": "mcdoll"
+
+codex
+APPROVED
+tokens used
+49,246

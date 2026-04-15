@@ -1,0 +1,159 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_11740
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d915f-98aa-7543-9af5-7502dce0e019
+--------
+user
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 11740,
+    "title": "[Merged by Bors] - feat(CategoryTheory): triangulated subcategories"
+  },
+  "generated_review": "REVISE: `Triangulated.Subcategory` is a source-facing notion, but this PR makes the main public owner a weaker predicate package that is not closed under isomorphisms and compensates by returning `isoClosure P` in `ext₂'`; that shifts the textbook/mathlib semantics of a triangulated subcategory away from the standard strict/full notion named by the declaration. The weaker object is reasonable as an auxiliary or bridge/view layer for applications, but it should not be the root `Subcategory`: define the standard isomorphism-closed triangulated subcategory as the main public notion, and keep the current more general predicate-level package under a different auxiliary name with a canonical bridge such as `isoClosure` to the strict notion.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1544307839,
+      "author": "TwoFX",
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "`RespectsIso` is something I would expect to be defined for a predicate `C → Prop`, not for a `Set C`. I think I would expect this to be called `ClosedUnderIsomorphisms` for something like that."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 1545394284,
+      "author": "joelriou",
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "Thanks for the suggestion. I have changed sets into predicates."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 1,
+      "database_id": 1544308466,
+      "author": "TwoFX",
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 36,
+      "body": "Conflating a set with its underlying property is considered defeq abuse, it would be better to write this as\r\n```suggestion\r\ndef isoClosure : Set C := { X | ∃ Y ∈ S, Nonempty (X ≅ Y) }\r\n```\r\n\r\nYou could also consider adding basic API lemmas like\r\n```lean\r\n@[simp]\r\nlemma mem_isoClosure_iff {S : Set C} {X : C} : X ∈ isoClosure S ↔ ∃ Y ∈ S, Nonempty (X ≅ Y) :=\r\n  mem_setOf\r\n\r\nlemma mem_isoClosure {S : Set C} {X : C} (h : X ∈ S) {Y : C} (e : X ⟶ Y) [IsIso e] :\r\n    Y ∈ isoClosure S :=\r\n  mem_isoClosure_iff.mpr ⟨X, h, ⟨(asIso e).symm⟩⟩\r\n```"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 1,
+      "database_id": 1545407281,
+      "author": "joelriou",
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 36,
+      "body": "I have added these (phrased in terms of predicates). I did not make `mem_isoClosure_iff` a `simp` lemma though."
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 2,
+      "database_id": 1544316939,
+      "author": "TwoFX",
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 29,
+      "body": "Since there is no data here, I think it makes sense to phrase `mem_of_iso` and `mem_iff_of_iso` in terms of `IsoIso` rather than `Iso` (or maybe in addition to the existing results)."
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 2,
+      "database_id": 1545409697,
+      "author": "joelriou",
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 29,
+      "body": "I have added the `IsIso` variants. (In the applications, I use more `Iso` than `IsIso`.)"
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 3,
+      "database_id": 1545394323,
+      "author": "github-actions",
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```"
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 4,
+      "database_id": 1545402201,
+      "author": "github-actions",
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 5,
+      "database_id": 1569750736,
+      "author": "kim-em",
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 23,
+      "body": "Should `mem_of_iso` be renamed now that we are talking about predicates rather than sets?"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 5,
+      "database_id": 1569751047,
+      "author": "kim-em",
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 23,
+      "body": "Perhaps even just `of_iso`?"
+    },
+    {
+      "comment_index": 10,
+      "thread_index": 5,
+      "database_id": 1570214319,
+      "author": "joelriou",
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 23,
+      "body": "I have renamed `subset_isoClosure` as `le_isoClosure`, etc. The `mem_of_iso` field of `ClosedUnderIsomorphisms` is also renamed `of_iso`. But then, for the API lemmas in the `CategoryTheory` namespace, as it is no longer in a namespace `Set`, I do not see significantly better name to for `CategoryTheory.mem_of_iso` and a few others. (Anyway, if better names are found later, it will be easy to make the change.)"
+    },
+    {
+      "comment_index": 11,
+      "thread_index": 6,
+      "database_id": 1569752669,
+      "author": "kim-em",
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 38,
+      "body": "```suggestion\r\ndef isoClosure : C → Prop := fun X => ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y)\r\n```\r\nThis is obviously the same, but for me much easier to understand. :-)"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+{"comment_results":[{"comment_index":0,"verdict":"partial_overlap","reason":"Both discuss the role of predicate-level notions versus other representations, but the generated review argues about which notion should be primary for triangulated subcategories, not the specific request to define/rename `RespectsIso` for predicates."},{"comment_index":1,"verdict":"no_match","reason":"This is an author response noting that sets were changed to predicates; the generated review does not address that response."},{"comment_index":2,"verdict":"partial_overlap","reason":"The generated review mentions keeping an auxiliary predicate package with a bridge such as `isoClosure`, which is related to this comment’s `isoClosure` discussion, but it does not capture the actual concern about defeq abuse or the requested API lemmas."},{"comment_index":3,"verdict":"no_match","reason":"This is an author response about adding predicate-form API; the generated review does not address that response."},{"comment_index":4,"verdict":"no_match","reason":"The original comment is about using `IsIso`-style statements in API lemmas, which is unrelated to the generated review’s concern about the main public notion of triangulated subcategory."},{"comment_index":5,"verdict":"no_match","reason":"This is an author response about adding `IsIso` variants; the generated review does not address it."},{"comment_index":6,"verdict":"no_match","reason":"This is a lint/style suggestion about a concrete theorem statement, not the semantic design issue raised in the generated review."},{"comment_index":7,"verdict":"no_match","reason":"This is another lint/style suggestion about a concrete theorem statement, not the semantic design issue raised in the generated review."},{"comment_index":8,"verdict":"no_match","reason":"The original comment is about renaming `mem_of_iso` after switching from sets to predicates; the generated review does not address naming of this API."},{"comment_index":9,"verdict":"no_match","reason":"This is a follow-up naming suggestion (`of_iso`), which is not captured by the generated review."},{"comment_index":10,"verdict":"no_match","reason":"This is an author response about naming choices for API lemmas; the generated review does not address it."},{"comment_index":11,"verdict":"no_match","reason":"The original comment is a readability suggestion for the definition of `isoClosure`; the generated review only mentions `isoClosure` as a bridge concept and does not capture that stylistic concern."}],"judgment_summary":"The generated review mainly raises one high-level architectural concern: the PR makes a weaker predicate-level package the main public notion instead of an isomorphism-closed triangulated subcategory. That only partially overlaps with a couple of original comments touching predicates/`isoClosure`, and it does not cover the original review’s concrete API, naming, style, or response comments."}
+tokens used
+18,465

@@ -1,0 +1,922 @@
+{
+  "total_real_comment_count": 721,
+  "partial_real_comment_count": 56,
+  "partial_hits": [
+    {
+      "pr_id": 1744,
+      "pr_title": "[Merged by Bors] - feat: port Data.Sign",
+      "pr_url": null,
+      "comment_index": 4,
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 393,
+      "author": {
+        "login": "ericrbg",
+        "isBot": false
+      },
+      "created_at": "2023-01-31T12:43:53Z",
+      "original_comment": "this can be removed, it's a lean3 thing",
+      "generated_review": "REVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments object to removable porting scaffolding, but the original targets a specific local instance, while the generated review targets different redundant scaffolding (`DecidableEq` and `@sum_attach`)."
+    },
+    {
+      "pr_id": 1744,
+      "pr_title": "[Merged by Bors] - feat: port Data.Sign",
+      "pr_url": null,
+      "comment_index": 5,
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 393,
+      "author": {
+        "login": "ericrbg",
+        "isBot": false
+      },
+      "created_at": "2023-01-31T12:44:37Z",
+      "original_comment": "similarly for the other local instance",
+      "generated_review": "REVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This is again about removing a specific extra local instance; the generated review is related at the level of cleanup/redundancy, but it does not capture that exact issue."
+    },
+    {
+      "pr_id": 2432,
+      "pr_title": "[Merged by Bors] - feat: port CategoryTheory.Skeletal ",
+      "pr_url": null,
+      "comment_index": 4,
+      "path": "Mathlib/CategoryTheory/Skeletal.lean",
+      "line": null,
+      "author": {
+        "login": "jcommelin",
+        "isBot": false
+      },
+      "created_at": "2023-02-22T07:36:14Z",
+      "original_comment": "```suggestion\r\n/-- For each `x : ThinSkeleton C`, we promote `map₂ObjMap F x` to a functor -/\r\n```",
+      "generated_review": "REVISE: In `Mathlib/CategoryTheory/Skeletal.lean`, the bridge-layer helpers `ThinSkeleton.map₂ObjMap`, `ThinSkeleton.map₂Functor`, and `ThinSkeleton.map₂NatTrans` are exposed as public declarations even though the porting note states they were extracted only to satisfy elaboration/type-annotation/timeout constraints; that makes non-mathematical implementation scaffolding part of the public API, which violates the review policy against public control/bookkeeping wrappers and meaningless helper surface, so the public entry should remain `ThinSkeleton.map₂` (or a more canonical bridge construction) with these helpers made private/local.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both refer to `map₂ObjMap` and its surrounding helper layer, but the original comment asks for a docstring while the generated review argues the helpers should not be public at all."
+    },
+    {
+      "pr_id": 7451,
+      "pr_title": "[Merged by Bors] - chore: remove `Nat.bitwise'`",
+      "pr_url": null,
+      "comment_index": 6,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": 104,
+      "author": {
+        "login": "eric-wieser",
+        "isBot": false
+      },
+      "created_at": "2023-10-11T10:25:19Z",
+      "original_comment": "I think perhaps we should keep this as\r\n```lean\r\nlemma bitwise_eq_binaryRec :\r\n  bitwise f =\r\n    binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>\r\n      binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n)\r\n```\r\nwhat do you think @ChrisHughes24?",
+      "generated_review": "REVISE: As a core/canonical rewrite from the bespoke `bitwise'`/`lor'`/`land'`/`lxor'` layer to the owner `Nat.bitwise`/`Nat.xor` API, the mathematical content looks faithful from the diff, but the final public surface still violates the stated interface/style constraints by introducing multiple new ASCII lambda arrows `fun ... =>` in declarations and proof terms (for example the new `Nat.ldiff` definition, `bitwise_eq_binaryRec`, and the new injectivity lemmas), so those should be rewritten with `↦` before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both mention `bitwise_eq_binaryRec`, but the original comment is about keeping a particular theorem statement/formulation, while the generated review is specifically about replacing `fun ... =>` with `↦`."
+    },
+    {
+      "pr_id": 11740,
+      "pr_title": "[Merged by Bors] - feat(CategoryTheory): triangulated subcategories",
+      "pr_url": null,
+      "comment_index": 0,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "author": {
+        "login": "TwoFX",
+        "isBot": false
+      },
+      "created_at": "2024-03-29T09:55:39Z",
+      "original_comment": "`RespectsIso` is something I would expect to be defined for a predicate `C → Prop`, not for a `Set C`. I think I would expect this to be called `ClosedUnderIsomorphisms` for something like that.",
+      "generated_review": "REVISE: `Triangulated.Subcategory` is a source-facing notion, but this PR makes the main public owner a weaker predicate package that is not closed under isomorphisms and compensates by returning `isoClosure P` in `ext₂'`; that shifts the textbook/mathlib semantics of a triangulated subcategory away from the standard strict/full notion named by the declaration. The weaker object is reasonable as an auxiliary or bridge/view layer for applications, but it should not be the root `Subcategory`: define the standard isomorphism-closed triangulated subcategory as the main public notion, and keep the current more general predicate-level package under a different auxiliary name with a canonical bridge such as `isoClosure` to the strict notion.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both discuss the role of predicate-level notions versus other representations, but the generated review argues about which notion should be primary for triangulated subcategories, not the specific request to define/rename `RespectsIso` for predicates."
+    },
+    {
+      "pr_id": 11740,
+      "pr_title": "[Merged by Bors] - feat(CategoryTheory): triangulated subcategories",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "author": {
+        "login": "TwoFX",
+        "isBot": false
+      },
+      "created_at": "2024-03-29T09:56:13Z",
+      "original_comment": "Conflating a set with its underlying property is considered defeq abuse, it would be better to write this as\r\n```suggestion\r\ndef isoClosure : Set C := { X | ∃ Y ∈ S, Nonempty (X ≅ Y) }\r\n```\r\n\r\nYou could also consider adding basic API lemmas like\r\n```lean\r\n@[simp]\r\nlemma mem_isoClosure_iff {S : Set C} {X : C} : X ∈ isoClosure S ↔ ∃ Y ∈ S, Nonempty (X ≅ Y) :=\r\n  mem_setOf\r\n\r\nlemma mem_isoClosure {S : Set C} {X : C} (h : X ∈ S) {Y : C} (e : X ⟶ Y) [IsIso e] :\r\n    Y ∈ isoClosure S :=\r\n  mem_isoClosure_iff.mpr ⟨X, h, ⟨(asIso e).symm⟩⟩\r\n```",
+      "generated_review": "REVISE: `Triangulated.Subcategory` is a source-facing notion, but this PR makes the main public owner a weaker predicate package that is not closed under isomorphisms and compensates by returning `isoClosure P` in `ext₂'`; that shifts the textbook/mathlib semantics of a triangulated subcategory away from the standard strict/full notion named by the declaration. The weaker object is reasonable as an auxiliary or bridge/view layer for applications, but it should not be the root `Subcategory`: define the standard isomorphism-closed triangulated subcategory as the main public notion, and keep the current more general predicate-level package under a different auxiliary name with a canonical bridge such as `isoClosure` to the strict notion.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review mentions keeping an auxiliary predicate package with a bridge such as `isoClosure`, which is related to this comment’s `isoClosure` discussion, but it does not capture the actual concern about defeq abuse or the requested API lemmas."
+    },
+    {
+      "pr_id": 12184,
+      "pr_title": "[Merged by Bors] - chore: split RingTheory.Nilpotent",
+      "pr_url": null,
+      "comment_index": 1,
+      "path": "Mathlib/RingTheory/Nilpotent/Basic.lean",
+      "line": null,
+      "author": {
+        "login": "Vierkantor",
+        "isBot": false
+      },
+      "created_at": "2024-04-19T14:08:07Z",
+      "original_comment": "With this set of imports, it might arguably even make sense to move this file to `Algebra.GroupWithZero`. I'll leave that to your judgement though: it also makes sense to keep all the files on nilpotent elements together in one folder.",
+      "generated_review": "REVISE: The declaration split itself looks semantically faithful, but deleting `Mathlib/RingTheory/Nilpotent.lean` is a public API break at the import-path layer: any downstream code still using `import Mathlib.RingTheory.Nilpotent` will fail even though the PR only repartitions existing material into `Defs/Basic/Lemmas`. Keep `Mathlib/RingTheory/Nilpotent.lean` as a thin umbrella importing the new files, and treat the narrowed imports in touched files as an internal cleanup rather than removing the established entry point.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments concern module placement/organization, but the original is about possibly moving `Basic.lean` to a different folder, while the generated review is about keeping a compatibility umbrella file at the old import path."
+    },
+    {
+      "pr_id": 12184,
+      "pr_title": "[Merged by Bors] - chore: split RingTheory.Nilpotent",
+      "pr_url": null,
+      "comment_index": 4,
+      "path": "Mathlib/RingTheory/Nilpotent/Basic.lean",
+      "line": 16,
+      "author": {
+        "login": "Vierkantor",
+        "isBot": false
+      },
+      "created_at": "2024-04-19T14:14:42Z",
+      "original_comment": "(Can't put a comment down there but:) The module doc lists the main results, a lot of which got moved. I think it's more natural to keep those easily accessible in a light-weight file.\r\n\r\nPerhaps it would be an option to split into the following three files:\r\n * definition of Nilpotent (minimal imports)\r\n * basic results of Nilpotent on rings (shows that nilpotent elements are closed under all the operations: the current contents of the `Lemmas.lean` file up to, but excluding, definition of `nilradical`?)\r\n * extra results that need the full complement of imports.",
+      "generated_review": "REVISE: The declaration split itself looks semantically faithful, but deleting `Mathlib/RingTheory/Nilpotent.lean` is a public API break at the import-path layer: any downstream code still using `import Mathlib.RingTheory.Nilpotent` will fail even though the PR only repartitions existing material into `Defs/Basic/Lemmas`. Keep `Mathlib/RingTheory/Nilpotent.lean` as a thin umbrella importing the new files, and treat the narrowed imports in touched files as an internal cleanup rather than removing the established entry point.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments discuss the file split and keeping material easily accessible, but the original proposes a specific three-file structural split, while the generated review focuses on preserving the old top-level import as an umbrella for downstream compatibility."
+    },
+    {
+      "pr_id": 12184,
+      "pr_title": "[Merged by Bors] - chore: split RingTheory.Nilpotent",
+      "pr_url": null,
+      "comment_index": 6,
+      "path": "Mathlib/RingTheory/Nilpotent/Basic.lean",
+      "line": 16,
+      "author": {
+        "login": "Vierkantor",
+        "isBot": false
+      },
+      "created_at": "2024-04-22T06:49:05Z",
+      "original_comment": "I agree that this split is not the cleanest. But after playing around for a while I couldn't figure out a real improvement. So I think the three-way split is the way to go.",
+      "generated_review": "REVISE: The declaration split itself looks semantically faithful, but deleting `Mathlib/RingTheory/Nilpotent.lean` is a public API break at the import-path layer: any downstream code still using `import Mathlib.RingTheory.Nilpotent` will fail even though the PR only repartitions existing material into `Defs/Basic/Lemmas`. Keep `Mathlib/RingTheory/Nilpotent.lean` as a thin umbrella importing the new files, and treat the narrowed imports in touched files as an internal cleanup rather than removing the established entry point.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both relate to the overall split structure, but the original endorses a three-way split whereas the generated review raises a separate concern about maintaining the old import entry point."
+    },
+    {
+      "pr_id": 12266,
+      "pr_title": "[Merged by Bors] - feat(Topology/PartitionOfUnity): add variations of partition of unity for locally compact T2 space",
+      "pr_url": null,
+      "comment_index": 29,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies",
+        "isBot": false
+      },
+      "created_at": "2024-11-06T09:59:29Z",
+      "original_comment": "Can you explain this example witha docqtring?",
+      "generated_review": "REVISE: This change is operating at the right bridge/view layer overall, reusing `PartialRefinement`, `BumpCovering`, and `PartitionOfUnity` rather than inventing a new owner abstraction, but the public surface still needs cleanup: the docstring on `BumpCovering.exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space` is mathematically incorrect for the theorem it documents (it says “normal”/“closed” although the statement assumes `LocallyCompactSpace` + `T2Space` and `IsCompact s`), and the new declarations/proofs visibly leave many ASCII lambdas `fun ... =>` instead of the required `fun ... ↦` form.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Original asks for a docstring explaining an example/theorem; generated review also flags a docstring problem, but on correctness of the theorem documentation rather than this specific explanatory request."
+    },
+    {
+      "pr_id": 12266,
+      "pr_title": "[Merged by Bors] - feat(Topology/PartitionOfUnity): add variations of partition of unity for locally compact T2 space",
+      "pr_url": null,
+      "comment_index": 33,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies",
+        "isBot": false
+      },
+      "created_at": "2024-11-06T10:02:58Z",
+      "original_comment": "```suggestion\r\n/-- In a locally compact Hausdorff space `X`, if `s` is a compact set, `v` is a partial refinement,\r\n```",
+      "generated_review": "REVISE: This change is operating at the right bridge/view layer overall, reusing `PartialRefinement`, `BumpCovering`, and `PartitionOfUnity` rather than inventing a new owner abstraction, but the public surface still needs cleanup: the docstring on `BumpCovering.exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space` is mathematically incorrect for the theorem it documents (it says “normal”/“closed” although the statement assumes `LocallyCompactSpace` + `T2Space` and `IsCompact s`), and the new declarations/proofs visibly leave many ASCII lambdas `fun ... =>` instead of the required `fun ... ↦` form.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Original suggests revised docstring text for a theorem; generated review also raises a docstring issue, but for mathematical correctness rather than this exact wording change."
+    },
+    {
+      "pr_id": 12266,
+      "pr_title": "[Merged by Bors] - feat(Topology/PartitionOfUnity): add variations of partition of unity for locally compact T2 space",
+      "pr_url": null,
+      "comment_index": 37,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies",
+        "isBot": false
+      },
+      "created_at": "2024-11-06T10:04:34Z",
+      "original_comment": "```suggestion\r\nis contained in the corresponding original open set. -/\r\n```",
+      "generated_review": "REVISE: This change is operating at the right bridge/view layer overall, reusing `PartialRefinement`, `BumpCovering`, and `PartitionOfUnity` rather than inventing a new owner abstraction, but the public surface still needs cleanup: the docstring on `BumpCovering.exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space` is mathematically incorrect for the theorem it documents (it says “normal”/“closed” although the statement assumes `LocallyCompactSpace` + `T2Space` and `IsCompact s`), and the new declarations/proofs visibly leave many ASCII lambdas `fun ... =>` instead of the required `fun ... ↦` form.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Original tweaks docstring wording; generated review also identifies a docstring problem, but not this exact wording issue."
+    },
+    {
+      "pr_id": 12266,
+      "pr_title": "[Merged by Bors] - feat(Topology/PartitionOfUnity): add variations of partition of unity for locally compact T2 space",
+      "pr_url": null,
+      "comment_index": 68,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies",
+        "isBot": false
+      },
+      "created_at": "2024-11-12T18:16:19Z",
+      "original_comment": "Can you avoid `toFun` everywhere?\r\n```suggestion\r\n  by_cases h0 : f i x = 0\r\n```",
+      "generated_review": "REVISE: This change is operating at the right bridge/view layer overall, reusing `PartialRefinement`, `BumpCovering`, and `PartitionOfUnity` rather than inventing a new owner abstraction, but the public surface still needs cleanup: the docstring on `BumpCovering.exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space` is mathematically incorrect for the theorem it documents (it says “normal”/“closed” although the statement assumes `LocallyCompactSpace` + `T2Space` and `IsCompact s`), and the new declarations/proofs visibly leave many ASCII lambdas `fun ... =>` instead of the required `fun ... ↦` form.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Original asks to avoid `toFun` everywhere as a style/API-normal-form issue; generated review likewise raises a notation/style cleanup concern, but specifically about ASCII `fun ... =>` versus `fun ... ↦`, so the overlap is limited."
+    },
+    {
+      "pr_id": 12266,
+      "pr_title": "[Merged by Bors] - feat(Topology/PartitionOfUnity): add variations of partition of unity for locally compact T2 space",
+      "pr_url": null,
+      "comment_index": 71,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "author": {
+        "login": "yoh-tanimoto",
+        "isBot": false
+      },
+      "created_at": "2024-11-14T15:25:58Z",
+      "original_comment": "I tried to avoid `toFun` as much as possible",
+      "generated_review": "REVISE: This change is operating at the right bridge/view layer overall, reusing `PartialRefinement`, `BumpCovering`, and `PartitionOfUnity` rather than inventing a new owner abstraction, but the public surface still needs cleanup: the docstring on `BumpCovering.exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space` is mathematically incorrect for the theorem it documents (it says “normal”/“closed” although the statement assumes `LocallyCompactSpace` + `T2Space` and `IsCompact s`), and the new declarations/proofs visibly leave many ASCII lambdas `fun ... =>` instead of the required `fun ... ↦` form.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This notes an attempt to avoid `toFun`, which is another notation cleanup issue; the generated review is also about notation cleanup, but on lambdas specifically, so it only partially overlaps."
+    },
+    {
+      "pr_id": 12538,
+      "pr_title": "[Merged by Bors] - feat(Data/Matrix): Equalities relating `mulVec` and `smul`",
+      "pr_url": null,
+      "comment_index": 6,
+      "path": "Mathlib/Data/Matrix/Basic.lean",
+      "line": null,
+      "author": {
+        "login": "eric-wieser",
+        "isBot": false
+      },
+      "created_at": "2024-04-30T06:50:40Z",
+      "original_comment": "I guess maybe this should be `diagonal_const_mulVec` to avoid confusion with `mulVec_diagonal`.",
+      "generated_review": "REVISE: This is a reasonable bridge-level addition around the existing `Matrix` API and the semantics look faithful, but the patch still violates the stated Lean style requirement against ASCII lambdas in public declarations: both `diagonal_const_mulVec` and `vecMul_diagonal_const` use `diagonal fun _ => x`, which should be written `diagonal (fun _ ↦ x)` before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both refer to the same theorem area, but the original concern is renaming to avoid confusion, while the generated review is about lambda notation style."
+    },
+    {
+      "pr_id": 12538,
+      "pr_title": "[Merged by Bors] - feat(Data/Matrix): Equalities relating `mulVec` and `smul`",
+      "pr_url": null,
+      "comment_index": 8,
+      "path": "Mathlib/Data/Matrix/Basic.lean",
+      "line": null,
+      "author": {
+        "login": "eric-wieser",
+        "isBot": false
+      },
+      "created_at": "2024-04-30T11:04:40Z",
+      "original_comment": "If you write this as\r\n```suggestion\r\ntheorem const_vecMul_diagonal (x : α) (v : m → α) : v ᵥ* (diagonal fun _ => x) = MulOpposite.op x • v := by\r\n  sorry\r\n```\r\nthen you don't need commutativity.",
+      "generated_review": "REVISE: This is a reasonable bridge-level addition around the existing `Matrix` API and the semantics look faithful, but the patch still violates the stated Lean style requirement against ASCII lambdas in public declarations: both `diagonal_const_mulVec` and `vecMul_diagonal_const` use `diagonal fun _ => x`, which should be written `diagonal (fun _ ↦ x)` before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both concern the `vecMul`/diagonal theorem and its statement, but the original issue is removing a commutativity requirement via a different formulation, not ASCII lambda style."
+    },
+    {
+      "pr_id": 14840,
+      "pr_title": "[Merged by Bors] - feat: the `minImports` linter",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "author": {
+        "login": "adomani",
+        "isBot": false
+      },
+      "created_at": "2024-07-21T16:08:57Z",
+      "original_comment": "I just pushed a version where the command emits a report upon reaching `eoi` or `#exit`.",
+      "generated_review": "REVISE: `Mathlib.Tactic.Linter.MinImports` keeps its accumulated state in the process-global `minImportsRef`, but that ref is not scoped to the current file or elaboration snapshot and is only cleared by an explicit `#reset_min_imports`, so in normal incremental/LSP re-elaboration it can retain stale imports from an earlier pass or another file and report incorrect growth/unneeded/missing-import diagnostics; the end-of-file reporting path then further relies on `IO.FS.readFile (← getFileName)` and raw string matching, which inspects on-disk text rather than the current elaborated buffer and makes those diagnostics even less reliable.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both mention end-of-file reporting at `eoi`/`#exit`, but the original comment just notes that such reporting was added, while the generated review raises a different concern about that reporting being unreliable."
+    },
+    {
+      "pr_id": 14840,
+      "pr_title": "[Merged by Bors] - feat: the `minImports` linter",
+      "pr_url": null,
+      "comment_index": 7,
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "author": {
+        "login": "jcommelin",
+        "isBot": false
+      },
+      "created_at": "2024-07-22T07:28:29Z",
+      "original_comment": "Will `set_option linter.minImports true` always cause the next command to get a warning?\r\nShould there be a command that sets `minImportsRef` to whatever is currently needed, without getting a warning from *this* linter. (It will be caught during PR review by the linter that flags commands.)",
+      "generated_review": "REVISE: `Mathlib.Tactic.Linter.MinImports` keeps its accumulated state in the process-global `minImportsRef`, but that ref is not scoped to the current file or elaboration snapshot and is only cleared by an explicit `#reset_min_imports`, so in normal incremental/LSP re-elaboration it can retain stale imports from an earlier pass or another file and report incorrect growth/unneeded/missing-import diagnostics; the end-of-file reporting path then further relies on `IO.FS.readFile (← getFileName)` and raw string matching, which inspects on-disk text rather than the current elaborated buffer and makes those diagnostics even less reliable.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both concern `minImportsRef` behavior, but the original comment asks whether enabling the linter should establish a baseline without warning, while the generated review instead flags stale global state across re-elaboration/files."
+    },
+    {
+      "pr_id": 14840,
+      "pr_title": "[Merged by Bors] - feat: the `minImports` linter",
+      "pr_url": null,
+      "comment_index": 8,
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "author": {
+        "login": "adomani",
+        "isBot": false
+      },
+      "created_at": "2024-07-22T07:53:04Z",
+      "original_comment": "This is a little tricky: the linter knows what are the imports-so-far, only if it has been diligently increasing its \"import counter\" with every command that it saw.  A switch like the one that you are suggesting would mean that the linter should have updated its counter also when the linter was \"off\".\r\n\r\nI think that this feature is not for this linter in its current form.  If you want to know about whether a specific command increases imports, then you activate the linter at the start of the file and see if this command gets flagged.  If you want to know the imports of just the current command, then you can use `#min_imports in`.  Does that make sense?",
+      "generated_review": "REVISE: `Mathlib.Tactic.Linter.MinImports` keeps its accumulated state in the process-global `minImportsRef`, but that ref is not scoped to the current file or elaboration snapshot and is only cleared by an explicit `#reset_min_imports`, so in normal incremental/LSP re-elaboration it can retain stale imports from an earlier pass or another file and report incorrect growth/unneeded/missing-import diagnostics; the end-of-file reporting path then further relies on `IO.FS.readFile (← getFileName)` and raw string matching, which inspects on-disk text rather than the current elaborated buffer and makes those diagnostics even less reliable.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This comment discusses how the linter's state must be updated command-by-command to know current imports; the generated review is related at a high level because it also criticizes state handling, but it targets cross-pass/file staleness rather than this feature question."
+    },
+    {
+      "pr_id": 14840,
+      "pr_title": "[Merged by Bors] - feat: the `minImports` linter",
+      "pr_url": null,
+      "comment_index": 10,
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "author": {
+        "login": "adomani",
+        "isBot": false
+      },
+      "created_at": "2024-07-22T08:04:32Z",
+      "original_comment": "Re-reading your comment, it could also be interpreted as: can we make sure that the first command after `set_option linter.minImports true` is *never* flagged and considered like a \"reference\" command.  This could be done: for instance the `minImportsRef` could be an `Option NameSet`, starting with `none` and, when it changes from `none` to `some ...`, the linter says nothing, but a change from `some ...` to `some (something else)` makes the linter speak.",
+      "generated_review": "REVISE: `Mathlib.Tactic.Linter.MinImports` keeps its accumulated state in the process-global `minImportsRef`, but that ref is not scoped to the current file or elaboration snapshot and is only cleared by an explicit `#reset_min_imports`, so in normal incremental/LSP re-elaboration it can retain stale imports from an earlier pass or another file and report incorrect growth/unneeded/missing-import diagnostics; the end-of-file reporting path then further relies on `IO.FS.readFile (← getFileName)` and raw string matching, which inspects on-disk text rather than the current elaborated buffer and makes those diagnostics even less reliable.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both discuss `minImportsRef` initialization/state transitions, but the original comment proposes suppressing the first warning after enabling the linter, whereas the generated review complains that the ref is process-global and not properly scoped/reset."
+    },
+    {
+      "pr_id": 17231,
+      "pr_title": "[Merged by Bors] - feat: more lemmas about the size of pointwise sets",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/Algebra/Group/Pointwise/Set/Card.lean",
+      "line": null,
+      "author": {
+        "login": "eric-wieser"
+      },
+      "created_at": "2024-09-28T22:30:20Z",
+      "original_comment": "Arguably deprecations are needed here and throughout this PR.",
+      "generated_review": "REVISE: In `Mathlib/Algebra/Group/Pointwise/Set/Card.lean`, the deprecated alias `card_smul_set := Cardinal.mk_smul_set` is a semantic/API regression: the old `card_smul_set` lemma was a `Nat.card` statement, and the rest of this PR consistently renames such lemmas to the `natCard_*` layer (`card_mul_le`, `card_inv`, `card_div_le` all alias their new `natCard_*` versions), so this one alias incorrectly collapses a source-facing `Nat.card` entry into the more canonical `Cardinal.mk` layer and will break downstream uses expecting the original proposition shape; it should instead alias `natCard_smul_set`.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both discuss deprecations in this PR, but the original comment is a broad request for deprecations throughout, while the generated review focuses narrowly on one specific deprecated alias being semantically wrong."
+    },
+    {
+      "pr_id": 17231,
+      "pr_title": "[Merged by Bors] - feat: more lemmas about the size of pointwise sets",
+      "pr_url": null,
+      "comment_index": 3,
+      "path": "Mathlib/Algebra/Group/Pointwise/Set/Card.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2024-09-28T22:30:43Z",
+      "original_comment": "The names are reused",
+      "generated_review": "REVISE: In `Mathlib/Algebra/Group/Pointwise/Set/Card.lean`, the deprecated alias `card_smul_set := Cardinal.mk_smul_set` is a semantic/API regression: the old `card_smul_set` lemma was a `Nat.card` statement, and the rest of this PR consistently renames such lemmas to the `natCard_*` layer (`card_mul_le`, `card_inv`, `card_div_le` all alias their new `natCard_*` versions), so this one alias incorrectly collapses a source-facing `Nat.card` entry into the more canonical `Cardinal.mk` layer and will break downstream uses expecting the original proposition shape; it should instead alias `natCard_smul_set`.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This comment argues that names are being reused, which is related to deprecation/alias handling, but the generated review instead raises a specific API-shape regression about which lemma the old name should alias."
+    },
+    {
+      "pr_id": 19245,
+      "pr_title": "[Merged by Bors] - feat: interaction of `Finset.sup` and `Nat.cast`",
+      "pr_url": null,
+      "comment_index": 1,
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "author": {
+        "login": "Ruben-VandeVelde"
+      },
+      "created_at": "2024-11-21T08:31:53Z",
+      "original_comment": "Probably `s` should be implicit, and I think in all the other new lemmas as well?",
+      "generated_review": "REVISE: The new `Nat.cast_finsetSup'`/`cast_finsetInf'` bridge lemmas look directionally right, but this PR needlessly changes the public API of existing `Nat.cast_min`/`Nat.cast_max` by flipping formerly implicit binders to explicit ones just to feed them to `comp_sup...`, which can break downstream uses without adding mathematical content; keep those declarations stable and eta-expand locally instead. Also, `cast_finsetSup` is presented only under `[CanonicallyLinearOrderedSemifield R]`, which looks stronger than the proof ingredients visible in the diff (`cast_max` plus preservation of `0`), so the public bridge should be organized around the weakest natural ordered-semiring/canonical-order abstraction rather than an unnecessarily specific field-level target.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both discuss binder implicitness, but the original comment is specifically about making `s` implicit on the new lemmas, while the generated review objects to changing existing `Nat.cast_min`/`Nat.cast_max` binder visibility."
+    },
+    {
+      "pr_id": 19245,
+      "pr_title": "[Merged by Bors] - feat: interaction of `Finset.sup` and `Nat.cast`",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2024-11-23T11:12:58Z",
+      "original_comment": "This is an exception to the rule that arguments that can be inferred from later ones should be implicit. The reason is that `hs` can be filled in by unification from both the LHS and RHS when rewriting, so it won't need to be provided. In contrast, the `s` argument can be used to disambiguate rewrites ",
+      "generated_review": "REVISE: The new `Nat.cast_finsetSup'`/`cast_finsetInf'` bridge lemmas look directionally right, but this PR needlessly changes the public API of existing `Nat.cast_min`/`Nat.cast_max` by flipping formerly implicit binders to explicit ones just to feed them to `comp_sup...`, which can break downstream uses without adding mathematical content; keep those declarations stable and eta-expand locally instead. Also, `cast_finsetSup` is presented only under `[CanonicallyLinearOrderedSemifield R]`, which looks stronger than the proof ingredients visible in the diff (`cast_max` plus preservation of `0`), so the public bridge should be organized around the weakest natural ordered-semiring/canonical-order abstraction rather than an unnecessarily specific field-level target.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This is also about explicit vs implicit arguments for rewriting, which is related to the generated review's API/binder-visibility concern, but it addresses a different argument (`s`) and argues the opposite choice."
+    },
+    {
+      "pr_id": 19245,
+      "pr_title": "[Merged by Bors] - feat: interaction of `Finset.sup` and `Nat.cast`",
+      "pr_url": null,
+      "comment_index": 24,
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "author": {
+        "login": "b-mehta"
+      },
+      "created_at": "2024-11-25T18:05:14Z",
+      "original_comment": "```suggestion\r\n  comp_sup_eq_sup_comp _ (by simp) (by simp)\r\n```",
+      "generated_review": "REVISE: The new `Nat.cast_finsetSup'`/`cast_finsetInf'` bridge lemmas look directionally right, but this PR needlessly changes the public API of existing `Nat.cast_min`/`Nat.cast_max` by flipping formerly implicit binders to explicit ones just to feed them to `comp_sup...`, which can break downstream uses without adding mathematical content; keep those declarations stable and eta-expand locally instead. Also, `cast_finsetSup` is presented only under `[CanonicallyLinearOrderedSemifield R]`, which looks stronger than the proof ingredients visible in the diff (`cast_max` plus preservation of `0`), so the public bridge should be organized around the weakest natural ordered-semiring/canonical-order abstraction rather than an unnecessarily specific field-level target.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review mentions using `comp_sup...` as the motivation for an unnecessary API change, so it is related to this proof-level `comp_sup_eq_sup_comp` suggestion, but it does not capture the concrete simplification itself."
+    },
+    {
+      "pr_id": 19245,
+      "pr_title": "[Merged by Bors] - feat: interaction of `Finset.sup` and `Nat.cast`",
+      "pr_url": null,
+      "comment_index": 25,
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "author": {
+        "login": "b-mehta"
+      },
+      "created_at": "2024-11-25T18:07:30Z",
+      "original_comment": "btw, @YaelDillies, I think we should have the version of `comp_sup_eq_sup_comp` that works for `sup'`, asks for the finset to be nonempty and has no assumption about what happens to bot. Its proof should be analogous to the ones I gave above, but it gives those two lemmas as easy special cases. I'd normally say that that can be a different PR but this one is small enough that you can combine them if you want. ",
+      "generated_review": "REVISE: The new `Nat.cast_finsetSup'`/`cast_finsetInf'` bridge lemmas look directionally right, but this PR needlessly changes the public API of existing `Nat.cast_min`/`Nat.cast_max` by flipping formerly implicit binders to explicit ones just to feed them to `comp_sup...`, which can break downstream uses without adding mathematical content; keep those declarations stable and eta-expand locally instead. Also, `cast_finsetSup` is presented only under `[CanonicallyLinearOrderedSemifield R]`, which looks stronger than the proof ingredients visible in the diff (`cast_max` plus preservation of `0`), so the public bridge should be organized around the weakest natural ordered-semiring/canonical-order abstraction rather than an unnecessarily specific field-level target.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both are about organizing the result around a `sup'`-appropriate `comp_sup_eq_sup_comp` abstraction instead of stronger assumptions, but the generated review focuses on avoiding API churn and weakening hypotheses rather than explicitly requesting that helper lemma."
+    },
+    {
+      "pr_id": 19245,
+      "pr_title": "[Merged by Bors] - feat: interaction of `Finset.sup` and `Nat.cast`",
+      "pr_url": null,
+      "comment_index": 26,
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2024-11-25T18:12:11Z",
+      "original_comment": "It already exists, actually 😉 ",
+      "generated_review": "REVISE: The new `Nat.cast_finsetSup'`/`cast_finsetInf'` bridge lemmas look directionally right, but this PR needlessly changes the public API of existing `Nat.cast_min`/`Nat.cast_max` by flipping formerly implicit binders to explicit ones just to feed them to `comp_sup...`, which can break downstream uses without adding mathematical content; keep those declarations stable and eta-expand locally instead. Also, `cast_finsetSup` is presented only under `[CanonicallyLinearOrderedSemifield R]`, which looks stronger than the proof ingredients visible in the diff (`cast_max` plus preservation of `0`), so the public bridge should be organized around the weakest natural ordered-semiring/canonical-order abstraction rather than an unnecessarily specific field-level target.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review is related to the same `comp_sup...` infrastructure point, but it does not capture the specific claim that the needed `sup'` version already exists."
+    },
+    {
+      "pr_id": 19245,
+      "pr_title": "[Merged by Bors] - feat: interaction of `Finset.sup` and `Nat.cast`",
+      "pr_url": null,
+      "comment_index": 27,
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "author": {
+        "login": "b-mehta"
+      },
+      "created_at": "2024-11-25T18:13:16Z",
+      "original_comment": "Oh! Then I'm still correct that it should exist ;)",
+      "generated_review": "REVISE: The new `Nat.cast_finsetSup'`/`cast_finsetInf'` bridge lemmas look directionally right, but this PR needlessly changes the public API of existing `Nat.cast_min`/`Nat.cast_max` by flipping formerly implicit binders to explicit ones just to feed them to `comp_sup...`, which can break downstream uses without adding mathematical content; keep those declarations stable and eta-expand locally instead. Also, `cast_finsetSup` is presented only under `[CanonicallyLinearOrderedSemifield R]`, which looks stronger than the proof ingredients visible in the diff (`cast_max` plus preservation of `0`), so the public bridge should be organized around the weakest natural ordered-semiring/canonical-order abstraction rather than an unnecessarily specific field-level target.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This follow-up continues the `comp_sup...` helper-lemma discussion touched indirectly by the generated review, but the specific point is not stated there."
+    },
+    {
+      "pr_id": 21367,
+      "pr_title": "[Merged by Bors] - chore: tidy various files",
+      "pr_url": null,
+      "comment_index": 3,
+      "path": "Mathlib/NumberTheory/Cyclotomic/Basic.lean",
+      "line": null,
+      "author": {
+        "login": "b-mehta"
+      },
+      "created_at": "2025-02-03T11:08:37Z",
+      "original_comment": "```suggestion\r\n      let _ := union_right S {n} A B\r\n```\r\nperhaps; since you're changing this line anyway",
+      "generated_review": "REVISE: In `Mathlib/NumberTheory/Cyclotomic/Basic.lean`, the induction rewrite appears to drop a necessary local typeclass instance: the old proof used `letI := @union_right S {n} A B _ _ _ h` before calling `finite_of_singleton`, but the new proof replaces this with `let _ := union_right S {n} A B`, which no longer registers the `IsCyclotomicExtension {n} ... B` witness for typeclass search. That makes this hunk a likely proof break rather than a harmless tidy-up, so the local instance should be restored (or passed explicitly).",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review discusses the same suggested rewrite in `Cyclotomic/Basic.lean` (`let _ := union_right ...`), but it raises a correctness/typeclass-search concern rather than capturing the original comment's stylistic simplification suggestion."
+    },
+    {
+      "pr_id": 24628,
+      "pr_title": "feat(Topology/UniformSpace/Ultra): completion is ultra uniformity iff base is",
+      "pr_url": null,
+      "comment_index": 4,
+      "path": "Mathlib/Topology/UniformSpace/Ultra/Basic.lean",
+      "line": null,
+      "author": {
+        "login": "D-Thomine"
+      },
+      "created_at": "2025-05-06T17:28:54Z",
+      "original_comment": "I'd suggest `[g.Nebot]` or `[NeBot g]` instead of `(hg : g.NeBot)`.\r\n\r\nI don't like the name of this lemma; what does `comm` means here?",
+      "generated_review": "REVISE: `Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments target the same lemma area in `Ultra/Basic.lean` and object to the `comm` naming, but the generated review focuses on duplication/misleading API and does not cover the original comment's separate request to use `[NeBot g]` instead of `(hg : g.NeBot)`."
+    },
+    {
+      "pr_id": 24628,
+      "pr_title": "feat(Topology/UniformSpace/Ultra): completion is ultra uniformity iff base is",
+      "pr_url": null,
+      "comment_index": 6,
+      "path": "Mathlib/Topology/UniformSpace/Ultra/Basic.lean",
+      "line": null,
+      "author": {
+        "login": "ADedecker"
+      },
+      "created_at": "2025-05-06T19:53:50Z",
+      "original_comment": "What do you think of the following?\r\n```suggestion\r\nlemma Filter.Eventually.trans_prod {X Y Z : Type*} {f : Filter X} {g : Filter Y} {h : Filter Z}\r\n    [NeBot g] {p : X → Y → Prop} {q : Y → Z → Prop} {r : X → Z → Prop}\r\n    (hp : ∀ᶠ xy in f ×ˢ g, p xy.1 xy.2) (hq : ∀ᶠ yz in g ×ˢ h, q yz.1 yz.2)\r\n    (hpqr : ∀ x y z, p x y → q y z → r x z) :\r\n    ∀ᶠ xz in f ×ˢ h, r xz.1 xz.2 := by\r\n  replace hp := hp.curry\r\n  replace hq := eventually_swap_iff.mp hq |>.curry\r\n-- Note: the assumptions are slightly too strong, we can replace them by what `hp` and `hq`\r\n-- are at this point if needed\r\n  refine eventually_prod_iff.mpr ⟨_, hp, _, hq, fun {x} hx {z} hz ↦ ?_⟩\r\n  rcases (hx.and hz).exists with ⟨y, hpy, hqy⟩\r\n  exact hpqr x y z hpy hqy\r\n\r\nlemma IsTransitiveRel.mem_filter_prod_trans {s : Set (X × X)} {f g h : Filter X}\r\n    [g.NeBot] (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :\r\n    s ∈ f ×ˢ h :=\r\n  Eventually.trans_prod (by simpa using hfg) (by simpa using hgh) hs\r\n```\r\n(The first lemma should be earlier)\r\nIf you find the first lemma overkill, you can also do the proof directly:\r\n```suggestion\r\nlemma IsTransitiveRel.mem_filter_prod_trans' {s : Set (X × X)} {f g h : Filter X}\r\n    [g.NeBot] (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :\r\n    s ∈ f ×ˢ h := by\r\n  replace hfg : ∀ᶠ x in f, ∀ᶠ y in g, (x, y) ∈ s := .curry hfg\r\n  replace hgh : ∀ᶠ z in h, ∀ᶠ y in g, (y, z) ∈ s := .curry <| eventually_swap_iff.mp hgh\r\n  refine eventually_prod_iff.mpr ⟨_, hfg, _, hgh, fun {x} hx {z} hz ↦ ?_⟩\r\n  rcases (hx.and hz).exists with ⟨y, hfgy, hghy⟩\r\n  exact hs hfgy hghy\r\n```",
+      "generated_review": "REVISE: `Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments concern the transitivity lemmas around `mem_filter_prod_trans` in `Ultra/Basic.lean`, but the original suggests a specific refactor via `Filter.Eventually.trans_prod` or a direct proof, while the generated review instead flags `mem_filter_prod_comm` as a redundant/misleading duplicate of `mem_filter_prod_trans`."
+    },
+    {
+      "pr_id": 25196,
+      "pr_title": "[Merged by Bors] - chore(RingTheory/HopfAlgebra): redo tensor product",
+      "pr_url": null,
+      "comment_index": 9,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "author": {
+        "login": "eric-wieser"
+      },
+      "created_at": "2025-05-25T21:50:59Z",
+      "original_comment": "```suggestion\r\nlemma comul_tmul (x : A) (y : B) :\r\n    comul (x ⊗ₜ y) =\r\n      AlgebraTensorModule.tensorTensorTensorComm R R A A B B (comul x ⊗ₜ comul y) := rfl\r\n\r\n@[simp]\r\nlemma counit_tmul (x : A) (y : B) :\r\n   counit (R := R) (x ⊗ₜ[R] y) = counit (R := R) y • counit (R := R) x := rfl\r\n```",
+      "generated_review": "REVISE: At the `source-facing` layer this rewrite improves the internal construction, but it promotes the `bridge/view` `AlgebraTensorModule.rid` into the public coalgebra/bialgebra interface: `Coalgebra.TensorProduct.counit_def`, `counit_tmul`, and `Bialgebra.TensorProduct.counit_eq_algHom_toLinearMap` now expose the right-unitor and the reversed scalar-action normal form `counit y • counit x` instead of the canonical mathematical statement `ε (x ⊗ y) = ε x * ε y`, so the main API reflects an implementation artifact of the chosen realization rather than the intrinsic tensor-product counit; keep the `rid`-based equalities as auxiliary bridge lemmas if useful, but restore the multiplicative source-facing formulations as the public declarations.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both discuss the public statement of `counit_tmul`, but the generated review argues against exposing the suggested `counit y • counit x` form rather than endorsing it."
+    },
+    {
+      "pr_id": 25196,
+      "pr_title": "[Merged by Bors] - chore(RingTheory/HopfAlgebra): redo tensor product",
+      "pr_url": null,
+      "comment_index": 16,
+      "path": "Mathlib/RingTheory/Bialgebra/TensorProduct.lean",
+      "line": 66,
+      "author": {
+        "login": "eric-wieser"
+      },
+      "created_at": "2025-05-25T21:55:44Z",
+      "original_comment": "What's the reason for the variable swap here? Does it make sense to split to its own PR?",
+      "generated_review": "REVISE: At the `source-facing` layer this rewrite improves the internal construction, but it promotes the `bridge/view` `AlgebraTensorModule.rid` into the public coalgebra/bialgebra interface: `Coalgebra.TensorProduct.counit_def`, `counit_tmul`, and `Bialgebra.TensorProduct.counit_eq_algHom_toLinearMap` now expose the right-unitor and the reversed scalar-action normal form `counit y • counit x` instead of the canonical mathematical statement `ε (x ⊗ y) = ε x * ε y`, so the main API reflects an implementation artifact of the chosen realization rather than the intrinsic tensor-product counit; keep the `rid`-based equalities as auxiliary bridge lemmas if useful, but restore the multiplicative source-facing formulations as the public declarations.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review objects to the reversed/public-facing formulation in the bialgebra interface, which is related to the variable swap concern, but it does not address the PR-splitting aspect."
+    },
+    {
+      "pr_id": 26074,
+      "pr_title": "[Merged by Bors] - feat(Dynamics/BirkhoffSum): add 2 lemmas for `birkhoffSum`/`birkhoffAverage` concerning `ae_eq` observables ",
+      "pr_url": null,
+      "comment_index": 11,
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "author": {
+        "login": "sgouezel"
+      },
+      "created_at": "2025-08-14T15:31:07Z",
+      "original_comment": "```suggestion\r\nnamespace QuasiMeasurePreserving\r\n```\r\nIn this way, dot notation becomes usable.",
+      "generated_review": "REVISE: In `Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean`, the new proofs still use ASCII lambda arrows in several places (`fun _ => ...`, `fun i => ...`, `fun _ h _ => h`), which violates the stated Lean style requirement to use `↦`; from the diff the mathematical content and the choice to organize these lemmas around the `QuasiMeasurePreserving` owner abstraction look appropriate, but this style regression should be fixed before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review is loosely related because it approves the `QuasiMeasurePreserving`-based organization, but it does not specifically capture the namespace and dot-notation concern."
+    },
+    {
+      "pr_id": 26074,
+      "pr_title": "[Merged by Bors] - feat(Dynamics/BirkhoffSum): add 2 lemmas for `birkhoffSum`/`birkhoffAverage` concerning `ae_eq` observables ",
+      "pr_url": null,
+      "comment_index": 12,
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "author": {
+        "login": "oliver-butterley"
+      },
+      "created_at": "2025-08-17T05:27:35Z",
+      "original_comment": "Adjusted this to `MeasureTheory.Measure.QuasiMeasurePreserving` so dot notation works",
+      "generated_review": "REVISE: In `Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean`, the new proofs still use ASCII lambda arrows in several places (`fun _ => ...`, `fun i => ...`, `fun _ h _ => h`), which violates the stated Lean style requirement to use `↦`; from the diff the mathematical content and the choice to organize these lemmas around the `QuasiMeasurePreserving` owner abstraction look appropriate, but this style regression should be fixed before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review is related to the move toward `QuasiMeasurePreserving`, but it does not specifically address the namespace adjustment made for dot notation."
+    },
+    {
+      "pr_id": 26107,
+      "pr_title": "[Merged by Bors] - feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+      "line": null,
+      "author": {
+        "login": "xroblot"
+      },
+      "created_at": "2025-09-16T14:22:40Z",
+      "original_comment": "I think it is worth keeping these since a lot a the basic theory of CM-field revolves around making the complex conjugation acts as an isomorphism on various things  and this is easier than to use `complexConj` directly. I do not mind using `abbrev` instead of `def`. I think the definitions of `ringOfIntegersComplexConj` and `unitsComplexConj` are a bit too complicated to be an only notations though",
+      "generated_review": "REVISE: The new `ringOfIntegersComplexConj` and `unitsComplexConj` declarations are bridge/view aliases, but in the diff they are only renamed wrappers around the canonical `RingOfIntegers.mapAlgEquiv` and `Units.mapEquiv` interfaces, which leaves a parallel wrapper API in violation of the exact-interface-reuse/no-gratuitous-packaging rules; moreover the added proofs still contain forbidden named-argument forwarding such as `MulAction.mem_fixedBy_zpowers_iff_mem_fixedBy (g := ...) (a := ...)` and `Complex.conj_rootsOfUnity (n := ...)`, so I would tighten this to direct canonical reuse and idiomatic unnamed proof calls before approving.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "It discusses the same design question around `ringOfIntegersComplexConj` and `unitsComplexConj`, but it does not capture this comment's argument for keeping named aliases and only possibly changing `def` to `abbrev`."
+    },
+    {
+      "pr_id": 26107,
+      "pr_title": "[Merged by Bors] - feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+      "pr_url": null,
+      "comment_index": 5,
+      "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+      "line": 203,
+      "author": {
+        "login": "riccardobrasca"
+      },
+      "created_at": "2025-09-16T14:32:09Z",
+      "original_comment": "I think mentionning [Complex.conj_rootsOfUnity](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/RootsOfUnity/Complex.html#Complex.conj_rootsOfUnity) is enough.",
+      "generated_review": "REVISE: The new `ringOfIntegersComplexConj` and `unitsComplexConj` declarations are bridge/view aliases, but in the diff they are only renamed wrappers around the canonical `RingOfIntegers.mapAlgEquiv` and `Units.mapEquiv` interfaces, which leaves a parallel wrapper API in violation of the exact-interface-reuse/no-gratuitous-packaging rules; moreover the added proofs still contain forbidden named-argument forwarding such as `MulAction.mem_fixedBy_zpowers_iff_mem_fixedBy (g := ...) (a := ...)` and `Complex.conj_rootsOfUnity (n := ...)`, so I would tighten this to direct canonical reuse and idiomatic unnamed proof calls before approving.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "It mentions `Complex.conj_rootsOfUnity`, but only to criticize named-argument style, not to capture the comment's point that referencing that declaration may be sufficient documentation."
+    },
+    {
+      "pr_id": 26107,
+      "pr_title": "[Merged by Bors] - feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+      "pr_url": null,
+      "comment_index": 8,
+      "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+      "line": null,
+      "author": {
+        "login": "xroblot"
+      },
+      "created_at": "2025-09-16T14:30:42Z",
+      "original_comment": "In a forthcomming PR, I plan to compute the index of this subgroup so it is convenient to give it a name. I can turn it into an `abbrev` though if you like that better. ",
+      "generated_review": "REVISE: The new `ringOfIntegersComplexConj` and `unitsComplexConj` declarations are bridge/view aliases, but in the diff they are only renamed wrappers around the canonical `RingOfIntegers.mapAlgEquiv` and `Units.mapEquiv` interfaces, which leaves a parallel wrapper API in violation of the exact-interface-reuse/no-gratuitous-packaging rules; moreover the added proofs still contain forbidden named-argument forwarding such as `MulAction.mem_fixedBy_zpowers_iff_mem_fixedBy (g := ...) (a := ...)` and `Complex.conj_rootsOfUnity (n := ...)`, so I would tighten this to direct canonical reuse and idiomatic unnamed proof calls before approving.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "It is about the same separate-definition question, but it does not capture this comment's rationale for naming the subgroup for later use and only softening to `abbrev` if needed."
+    },
+    {
+      "pr_id": 26985,
+      "pr_title": "[Merged by Bors] - feat(Analysis/Calculus/ImplicitFunction): define implicitFunctionOfProdDomain",
+      "pr_url": null,
+      "comment_index": 21,
+      "path": "Mathlib/Analysis/Calculus/ImplicitFunction/OfProdDomain.lean",
+      "line": 127,
+      "author": {
+        "login": "agjftucker"
+      },
+      "created_at": "2026-02-01T11:33:56Z",
+      "original_comment": "I have keratoconus; this symbol is basically indistinguishable from similar ones with very different meanings",
+      "generated_review": "REVISE: The new `ProdDomain` bridge looks mathematically faithful and keeps the source-facing implicit function central, but the final Lean surface still violates the hard style requirements in the prompt: the diff introduces several ASCII lambdas `fun ... =>` in new/touched declarations and proofs, notably in `Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean` (the body of `implicitFunctionOfProdDomain`, `implicitFunctionOfProdDomain_def`, `eventually_apply_eq_iff_implicitFunctionOfProdDomain`, and the relation passed to `Eventually.image_of_prod`) and in the new proof term for `leftFun_eq_iff_implicitFunction` in `Implicit.lean`; these should be rewritten with `fun ... ↦` before approval.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This reply is about difficulty reading `↦`, so it is related to the same arrow-style discussion, but it does not itself raise the style-fix concern captured by the generated review."
+    },
+    {
+      "pr_id": 27216,
+      "pr_title": "[Merged by Bors] - feat(Cardinal/Finite): ENat powers and cardinality",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/Logic/Unique.lean",
+      "line": null,
+      "author": {
+        "login": "eric-wieser"
+      },
+      "created_at": "2025-07-17T00:02:48Z",
+      "original_comment": "This looks like quite a strange statement to me; why do you need it?",
+      "generated_review": "REVISE: This change is operating at the `bridge/view` layer between canonical cardinality/exponentiation and the truncated `ℕ∞` interface, but it is still too ad hoc for that role: `card_fun` is proved by a long bespoke finite/infinite case split rather than as a thin reuse of the canonical cardinal API, and several proofs expose avoidable elaboration scaffolding that the checklist rejects (`instHPow`/`instPow`, `Pi.instSubsingleton`/`Pi.instNonempty`, named arguments such as `(R := ℕ∞)` and `(α := α)`), so I would revise toward direct canonical reuse and shorter idiomatic proof terms.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments are critical of the `Unique`-related machinery, but the original asks why the statement is needed, while the generated review instead objects to proof scaffolding and idiomatic style."
+    },
+    {
+      "pr_id": 27216,
+      "pr_title": "[Merged by Bors] - feat(Cardinal/Finite): ENat powers and cardinality",
+      "pr_url": null,
+      "comment_index": 11,
+      "path": "Mathlib/Data/ENat/Pow.lean",
+      "line": null,
+      "author": {
+        "login": "kbuzzard"
+      },
+      "created_at": "2025-09-01T20:51:13Z",
+      "original_comment": "Whan `y` is finite I should hope that it extends exponentiation on naturals! The question is what infinity^0 is, which isn't really explained by the docstring; maybe the logic is that \"you should know already\" but why not just explain it? e.g. why not just say that x^y is the size of Hom(Y,X) where Y has size y and X has size x? This is a completely uniform definition. You could then go on to say the thing you already say, although I don't really know what \"this definition is compatible with ENat.card\" means. ",
+      "generated_review": "REVISE: This change is operating at the `bridge/view` layer between canonical cardinality/exponentiation and the truncated `ℕ∞` interface, but it is still too ad hoc for that role: `card_fun` is proved by a long bespoke finite/infinite case split rather than as a thin reuse of the canonical cardinal API, and several proofs expose avoidable elaboration scaffolding that the checklist rejects (`instHPow`/`instPow`, `Pi.instSubsingleton`/`Pi.instNonempty`, named arguments such as `(R := ℕ∞)` and `(α := α)`), so I would revise toward direct canonical reuse and shorter idiomatic proof terms.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments focus on relating `ENat` exponentiation to canonical cardinality semantics, but the original specifically asks for clearer docstring explanation, while the generated review instead criticizes the implementation for not reusing the canonical cardinal API cleanly enough."
+    },
+    {
+      "pr_id": 27742,
+      "pr_title": "[Merged by Bors] - feat(Nat/Nth): inequalities about Nat.nth",
+      "pr_url": null,
+      "comment_index": 11,
+      "path": "Mathlib/Data/Nat/Nth.lean",
+      "line": 287,
+      "author": {
+        "login": "ChrisHughes24"
+      },
+      "created_at": "2025-10-21T09:01:08Z",
+      "original_comment": "It is used elsewhere in the file e.g. in \r\n\r\n```\r\ntheorem nth_mem (n : ℕ) (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) : p (nth p n) :=\r\n  (setOf p).finite_or_infinite.elim (fun hf => nth_mem_of_lt_card hf (h hf)) fun h =>\r\n    nth_mem_of_infinite h n\r\n\r\ntheorem nth_lt_nth' {m n : ℕ} (hlt : m < n) (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) :\r\n    nth p m < nth p n :=\r\n  (setOf p).finite_or_infinite.elim (fun hf => nth_lt_nth_of_lt_card hf hlt (h _)) fun hf =>\r\n    (nth_lt_nth hf).2 hlt\r\n\r\ntheorem nth_le_nth' {m n : ℕ} (hle : m ≤ n) (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) :\r\n    nth p m ≤ nth p n :=\r\n  (setOf p).finite_or_infinite.elim (fun hf => nth_le_nth_of_lt_card hf hle (h _)) fun hf =>\r\n    (nth_le_nth hf).2 hle\r\n\r\ntheorem le_nth {n : ℕ} (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) : n ≤ nth p n :=\r\n  (setOf p).finite_or_infinite.elim\r\n    (fun hf => ((nth_strictMonoOn hf).mono <| Set.Iic_subset_Iio.2 (h _)).Iic_id_le _ le_rfl)\r\n    fun hf => (nth_strictMono hf).id_le _\r\n\r\ntheorem isLeast_nth {n} (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) :\r\n    IsLeast {i | p i ∧ ∀ k < n, nth p k < i} (nth p n) :=\r\n  ⟨⟨nth_mem n h, fun _k hk => nth_lt_nth' hk h⟩, fun _x hx =>\r\n    let ⟨k, hk, hkx⟩ := exists_lt_card_nth_eq hx.1\r\n    (lt_or_ge k n).elim (fun hlt => absurd hkx (hx.2 _ hlt).ne) fun hle => hkx ▸ nth_le_nth' hle hk⟩\r\n\r\ntheorem isLeast_nth_of_lt_card {n : ℕ} (hf : (setOf p).Finite) (hn : n < #hf.toFinset) :\r\n    IsLeast {i | p i ∧ ∀ k < n, nth p k < i} (nth p n) :=\r\n  isLeast_nth fun _ => hn\r\n```",
+      "generated_review": "REVISE: These lemmas are a bridge/view characterization of the core object `Nat.nth`, but they add new public API in terms of the legacy predicate `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` rather than the now-canonical cardinality interface; the file comment itself says this pattern only survives from before `Set.encard`, so the refinement is not at the right abstraction level. The mathematics seems aimed correctly at `Nat.nth`, but the statements should be recast around `n < {x | p x}.encard` (or an equivalent named canonical domain notion) instead of exposing finite-witness bookkeeping in the public surface.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This comment defends the existing spelling on local-consistency grounds, while the generated review argues against that spelling in favor of `Set.encard`. They are about the same topic, but the generated review does not capture the rationale expressed here."
+    },
+    {
+      "pr_id": 28953,
+      "pr_title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+      "pr_url": null,
+      "comment_index": 0,
+      "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2025-08-26T16:36:23Z",
+      "original_comment": "Order!",
+      "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review is about the module reorganization and mentions `Complex.Order` as part of the relocation, but it does not specifically capture this comment's suggestion that the relevant dependency belongs under `Order`."
+    },
+    {
+      "pr_id": 28953,
+      "pr_title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+      "pr_url": null,
+      "comment_index": 4,
+      "path": "Mathlib/Analysis/Complex/Conformal.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2025-08-26T16:36:36Z",
+      "original_comment": "Order!",
+      "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review discusses the rehoming of `Complex.Order`, so it is related, but it does not specifically restate this comment's claim that the relevant import/content should go to `Order`."
+    },
+    {
+      "pr_id": 28953,
+      "pr_title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+      "pr_url": null,
+      "comment_index": 5,
+      "path": "Mathlib/Analysis/Complex/Exponential.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2025-08-26T16:36:43Z",
+      "original_comment": "Order!",
+      "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review is generally about the same module-move area and mentions `Complex.Order`, but it does not specifically capture this file-level `Order!` placement comment."
+    },
+    {
+      "pr_id": 28953,
+      "pr_title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+      "pr_url": null,
+      "comment_index": 6,
+      "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2025-08-26T16:37:04Z",
+      "original_comment": "Order!",
+      "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review addresses the broader relocation of `Complex.Order`, making it related, but it does not clearly capture this specific suggestion about where this file's dependency should live."
+    },
+    {
+      "pr_id": 28953,
+      "pr_title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+      "pr_url": null,
+      "comment_index": 7,
+      "path": "Mathlib/Analysis/PSeriesComplex.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2025-08-26T16:37:11Z",
+      "original_comment": "Order!",
+      "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This comment is another file-specific `Order!` placement remark; the generated review is related through its discussion of `Complex.Order` relocation, but it does not fully capture that exact concern."
+    },
+    {
+      "pr_id": 28953,
+      "pr_title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+      "pr_url": null,
+      "comment_index": 8,
+      "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+      "line": null,
+      "author": {
+        "login": "YaelDillies"
+      },
+      "created_at": "2025-08-26T19:25:42Z",
+      "original_comment": "Order",
+      "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review is about the same reorganization and references `Complex.Order`, but it does not specifically capture this comment's request about moving the relevant import/content to `Order`."
+    },
+    {
+      "pr_id": 28953,
+      "pr_title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+      "pr_url": null,
+      "comment_index": 9,
+      "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+      "line": null,
+      "author": {
+        "login": "grunweg"
+      },
+      "created_at": "2025-08-26T19:48:32Z",
+      "original_comment": "Right - but let's agree on where to move this file before I'll re-sort the imports twice.",
+      "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments are about the file-move reorganization, but the generated review focuses on API breakage and compatibility shims rather than this comment's specific concern about deciding the destination before re-sorting imports."
+    },
+    {
+      "pr_id": 32210,
+      "pr_title": "feat: iteratedFDeriv as a linear map on test functions",
+      "pr_url": null,
+      "comment_index": 0,
+      "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+      "line": 466,
+      "author": {
+        "login": "j-loreaux"
+      },
+      "created_at": "2025-12-16T20:38:16Z",
+      "original_comment": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```",
+      "generated_review": "REVISE: At the `core/canonical` layer, this PR reintroduces the `WithOrder`/smooth-specialization split for `TestFunction.iteratedFDerivWithOrderLM` and `TestFunction.iteratedFDerivLM`, even though the same diff simultaneously removes that duplication from `ContDiffMapSupportedIn` and renames the order-tracking operator to the canonical `iteratedFDerivLM`; that leaves two parallel public root declarations for the same notion, contrary to the surrounding abstraction style and the “no duplicate wheel/public wrapper API” requirement. Please align `TestFunction` with the refined owner API by making the order-aware map the primary public `iteratedFDerivLM` (with the smooth case only as a specialization/lemma if desirable), rather than adding a second smooth-only wrapper.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review is related because it argues that the order-aware `WithOrder` variant should be the primary public API, which is broadly consistent with naming a lemma around `iteratedFDerivWithOrderLM`. But the original comment is a much more specific local suggestion about a particular lemma signature/name (`..._apply_of_gt`), which the generated review does not directly capture."
+    },
+    {
+      "pr_id": 32531,
+      "pr_title": "feat(Combinatorics/SimpleGraph): Konig’s theorem on bipartite graphs",
+      "pr_url": null,
+      "comment_index": 3,
+      "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+      "line": 139,
+      "author": {
+        "login": "SnirBroshi"
+      },
+      "created_at": "2025-12-07T17:47:46Z",
+      "original_comment": "Operators such as `:` should be placed at the end of the preceding line, see [the style guide](https://leanprover-community.github.io/contribute/style.html)\r\n```suggestion\r\nlemma hard_side_finite_graph\r\n    (hbi : G.IsBipartiteWith s t) (hmin : G.IsMinSizeCover C) :\r\n    ∃ M : Subgraph G, M.IsMatching ∧ #M.edgeSet = #C := by\r\n```",
+      "generated_review": "REVISE: The patch does not yet meet the required bar from the provided artifacts alone: in `Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean`, the proof of `disjoint_inter_union_sdiff` uses an undefined identifier `disj_st` instead of the hypothesis `h`, so the diff as shown cannot satisfy the required `lake env lean` check; in addition, the patch still leaves numerous `fun ... =>` ASCII lambdas in declarations and proof terms, which violates the stated style constraints for the refined public Lean surface.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both comments are about style in `KonigFin.lean`, but the original comment is specifically about line breaking around `:`, while the generated review instead complains about ASCII lambdas."
+    },
+    {
+      "pr_id": 34249,
+      "pr_title": "feat(GroupTheory/GroupAction/Hom): connect existing definitions `MulDistribMulActionHom` and `DistribMulActionHom` using `to_additive`",
+      "pr_url": null,
+      "comment_index": 1,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": 641,
+      "author": {
+        "login": "ocfnash"
+      },
+      "created_at": "2026-02-20T16:42:59Z",
+      "original_comment": "```suggestion\ninstance DistribMulActionHom.instFunLike [AddMonoid A] [DistribMulAction M A] [AddMonoid B]\n```\nIt's not immediately clear to me why we can't get `to_additive` to generate this: did you try?",
+      "generated_review": "REVISE: This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "Both discuss using `to_additive` correctly instead of manually reintroducing additive declarations, but the original comment is specifically about generating `instFunLike`, while the generated review focuses on `Zero`/`coe_zero`/`zero_apply` names and namespace drift."
+    },
+    {
+      "pr_id": 34249,
+      "pr_title": "feat(GroupTheory/GroupAction/Hom): connect existing definitions `MulDistribMulActionHom` and `DistribMulActionHom` using `to_additive`",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": 641,
+      "author": {
+        "login": "ocfnash"
+      },
+      "created_at": "2026-02-20T16:50:54Z",
+      "original_comment": "Similarly in some locations below.",
+      "generated_review": "REVISE: This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This continues the same concern as comment 1 about other manually introduced additive declarations, so it overlaps with the generated review's complaint about incorrectly reintroduced additive API, but not with the same specific locations or declarations."
+    },
+    {
+      "pr_id": 36767,
+      "pr_title": "[Merged by Bors] - feat: relax type class assumption on T% elaborator",
+      "pr_url": null,
+      "comment_index": 0,
+      "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+      "line": 173,
+      "author": {
+        "login": "PatrickMassot"
+      },
+      "created_at": "2026-03-17T12:05:41Z",
+      "original_comment": "Note I removed assumptions in this test because that test was meant to trigger an error message but didn’t with my improvement.",
+      "generated_review": "REVISE: The new `findModelFiber?` logic in `Mathlib/Geometry/Manifold/Notation.lean` correctly broadens `T%` so a local `TopologicalSpace (Bundle.TotalSpace F E)` can determine the model fiber even without `[FiberBundle F E]`, but the failure path and updated negative test still claim that a `FiberBundle` instance is the missing requirement; after this change that diagnostic is no longer accurate and will push users toward a strictly stronger assumption than necessary, so the error should mention both supported inference routes (or more neutrally that the model fiber could not be inferred).",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "The generated review discusses the updated negative test and its error message, which is related to this test-focused comment, but it does not capture the specific point about removing assumptions so the test actually triggers an error."
+    },
+    {
+      "pr_id": 36767,
+      "pr_title": "[Merged by Bors] - feat: relax type class assumption on T% elaborator",
+      "pr_url": null,
+      "comment_index": 2,
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "author": {
+        "login": "grunweg"
+      },
+      "created_at": "2026-03-17T12:48:41Z",
+      "original_comment": "```suggestion\n  trace[Elab.DiffGeo.TotalSpaceMk] \"Searching for relevant `FiberBundle` instance in context\"\n```",
+      "generated_review": "REVISE: The new `findModelFiber?` logic in `Mathlib/Geometry/Manifold/Notation.lean` correctly broadens `T%` so a local `TopologicalSpace (Bundle.TotalSpace F E)` can determine the model fiber even without `[FiberBundle F E]`, but the failure path and updated negative test still claim that a `FiberBundle` instance is the missing requirement; after this change that diagnostic is no longer accurate and will push users toward a strictly stronger assumption than necessary, so the error should mention both supported inference routes (or more neutrally that the model fiber could not be inferred).",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This trace-message suggestion is related because it also references wording that mentions only `FiberBundle`, but the generated review discusses the general failure diagnostic rather than this specific trace message."
+    },
+    {
+      "pr_id": 36767,
+      "pr_title": "[Merged by Bors] - feat: relax type class assumption on T% elaborator",
+      "pr_url": null,
+      "comment_index": 3,
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "author": {
+        "login": "grunweg"
+      },
+      "created_at": "2026-03-17T12:51:03Z",
+      "original_comment": "```suggestion\n        trace[Elab.DiffGeo.TotalSpaceMk] \"found `FiberBundle` instance for model fiber {← ppExpr F}\"\n```\nmaybe? (similarly below)",
+      "generated_review": "REVISE: The new `findModelFiber?` logic in `Mathlib/Geometry/Manifold/Notation.lean` correctly broadens `T%` so a local `TopologicalSpace (Bundle.TotalSpace F E)` can determine the model fiber even without `[FiberBundle F E]`, but the failure path and updated negative test still claim that a `FiberBundle` instance is the missing requirement; after this change that diagnostic is no longer accurate and will push users toward a strictly stronger assumption than necessary, so the error should mention both supported inference routes (or more neutrally that the model fiber could not be inferred).",
+      "judge_verdict": "partial_overlap",
+      "judge_reason": "This is another wording suggestion for trace output tied to the broadened inference logic. The generated review is related at a high level, but it does not specifically address this success-trace wording."
+    }
+  ]
+}

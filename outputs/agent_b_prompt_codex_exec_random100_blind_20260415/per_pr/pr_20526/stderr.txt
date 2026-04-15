@@ -1,0 +1,931 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9149-2556-7882-bf47-dedb34d79cdd
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #20526.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll judge the patch strictly from those artifacts and the review policy.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+ succeeded in 3699ms:
+{
+  "number": 20526,
+  "title": "[Merged by Bors] - chore(Subalgebra/Unitization): move unrelated defs/lemmas earlier",
+  "state": "CLOSED",
+  "body": "The `Subobject.toNonUnitalSubobject` and `NonUnitalSubobject.toSubobject` functions (for `Subobject` = `Subsemiring`, `Subring`, `Subalgebra`, `StarSubalgebra`) were in `Algebra.Algebra.Subalgebra.Unitization` instead of where `Subobject` is defined. This PR moves them there, at the cost of importing `NonUnitalSubobject` when defining `Subobject` (which seems like a fine trade-off).\n\n\n---\n<!-- The text above the `---` will become the commit message when your\nPR is merged. Please leave a blank newline before the `---`, otherwise\nGitHub will format the text above it as a title.\n\nFor details on the \"pull request lifecycle\" in mathlib, please see:\nhttps://leanprover-community.github.io/contribute/index.html\n\nIn particular, note that most reviewers will only notice your PR\nif it passes the continuous integration checks.\nPlease ask for help on https://leanprover.zulipchat.com if needed.\n\nTo indicate co-authors, include lines at the bottom of the commit message\n(that is, before the `---`) using the following format:\n\nCo-authored-by: Author Name <author@email.com>\n\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\n(that is, before the `---`) using the following format:\n\nMoves:\n- Vector.* -> List.Vector.*\n- ...\n\nDeletions:\n- Nat.bit1_add_bit1\n- ...\n\nAny other comments you want to keep out of the PR commit should go\nbelow the `---`, and placed outside this HTML comment, or else they\nwill be invisible to reviewers.\n\nIf this PR depends on other PRs, please list them below this comment,\nusing the following format:\n- [ ] depends on: #abc [optional extra text]\n- [ ] depends on: #xyz [optional extra text]\n\n-->\nMotivation: The current situation made #16094 have an immense import increase.\n\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\n",
+  "createdAt": "2025-01-06T20:04:25Z",
+  "updatedAt": "2025-01-12T21:03:15Z",
+  "closedAt": "2025-01-12T21:03:11Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "split_subalgebra_unitization",
+  "author": {
+    "login": "YaelDillies"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      },
+      {
+        "name": "maintainer-merge",
+        "color": "6BEB7E",
+        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "ae081e969e52c06774117ea71c2428c691d821d6",
+          "message": "chore(Subalgebra/Unitization): move unrelated defs/lemmas earlier\nThe `Subobject.toNonUnitalSubobject` and `NonUnitalSubobject.toSubobject` functions (for `Subobject` = `Subsemiring`, `Subring`, `Subalgebra`, `StarSubalgebra`) were in `Algebra.Algebra.Subalgebra.Unitization` instead of where `Subobject` is defined. This PR moves them there, at the cost of importing `NonUnitalSubobject` when defining `Subobject` (which seems like a fine trade-off).",
+          "authoredDate": "2025-01-06T20:04:16Z",
+          "committedDate": "2025-01-06T20:04:16Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 142,
+          "deletions": 182,
+          "changedFilesIfAvailable": 7
+        }
+      },
+      {
+        "commit": {
+          "oid": "f0e440e4e3298edba1c89d989a014979f76a3df9",
+          "message": "restore lost decls",
+          "authoredDate": "2025-01-07T08:12:52Z",
+          "committedDate": "2025-01-07T08:12:52Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 17,
+          "deletions": 7,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "d0976fbd8352c974f781dfb3a6a7cf6197b8a56e",
+          "message": "use where",
+          "authoredDate": "2025-01-08T11:26:38Z",
+          "committedDate": "2025-01-08T11:26:38Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 3,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "13fc2c2e1f4a5a2e4a0f2d02c32d7f520688e8d7",
+          "message": "Merge branch 'master' into split_subalgebra_unitization",
+          "authoredDate": "2025-01-10T13:50:07Z",
+          "committedDate": "2025-01-10T13:50:07Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 9423,
+          "deletions": 5363,
+          "changedFilesIfAvailable": 755
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 16094,
+      "title": "[Merged by Bors] - feat(Algebra/Ring): generalise and extend material about sums of squares and semireal rings",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/16094",
+      "actor": "YaelDillies",
+      "createdAt": "2025-01-06T20:05:47Z"
+    }
+  ]
+}
+
+ succeeded in 4302ms:
+diff --git a/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean b/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean
+index edf843664e6246..20dfa0a99eb8fe 100644
+--- a/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean
++++ b/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean
+@@ -5,6 +5,7 @@ Authors: Kenny Lau, Yury Kudryashov
+ -/
+ import Mathlib.RingTheory.SimpleRing.Basic
+ import Mathlib.Algebra.Algebra.Operations
++import Mathlib.Algebra.Algebra.NonUnitalSubalgebra
+ 
+ /-!
+ # Subalgebras over Commutative Semiring
+@@ -146,6 +147,14 @@ protected theorem prod_mem {R : Type u} {A : Type v} [CommSemiring R] [CommSemir
+     (∏ x ∈ t, f x) ∈ S :=
+   prod_mem h
+ 
++/-- Turn a `Subalgebra` into a `NonUnitalSubalgebra` by forgetting that it contains `1`. -/
++def toNonUnitalSubalgebra (S : Subalgebra R A) : NonUnitalSubalgebra R A where
++  __ := S
++  smul_mem' r _x hx := S.smul_mem hx r
++
++lemma one_mem_toNonUnitalSubalgebra (S : Subalgebra R A) : (1 : A) ∈ S.toNonUnitalSubalgebra :=
++  S.one_mem
++
+ instance {R A : Type*} [CommRing R] [Ring A] [Algebra R A] : SubringClass (Subalgebra R A) A :=
+   { Subalgebra.SubsemiringClass with
+     neg_mem := fun {S x} hx => neg_one_smul R x ▸ S.smul_mem hx _ }
+@@ -1245,3 +1254,20 @@ theorem comap_map_eq_self_of_injective
+ end Subalgebra
+ 
+ end MapComap
++
++variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
++
++/-- Turn a non-unital subalgebra containing `1` into a subalgebra. -/
++def NonUnitalSubalgebra.toSubalgebra (S : NonUnitalSubalgebra R A) (h1 : (1 : A) ∈ S) :
++    Subalgebra R A :=
++  { S with
++    one_mem' := h1
++    algebraMap_mem' := fun r =>
++      (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1 }
++
++lemma Subalgebra.toNonUnitalSubalgebra_toSubalgebra (S : Subalgebra R A) :
++    S.toNonUnitalSubalgebra.toSubalgebra S.one_mem = S := by cases S; rfl
++
++lemma NonUnitalSubalgebra.toSubalgebra_toNonUnitalSubalgebra (S : NonUnitalSubalgebra R A)
++    (h1 : (1 : A) ∈ S) : (NonUnitalSubalgebra.toSubalgebra S h1).toNonUnitalSubalgebra = S := by
++  cases S; rfl
+diff --git a/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean b/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean
+index e1bf0603035cdc..1cfc8f8284e795 100644
+--- a/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean
++++ b/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean
+@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Jireh Loreaux
+ -/
+ import Mathlib.Algebra.Algebra.Unitization
+-import Mathlib.Algebra.Star.NonUnitalSubalgebra
+ import Mathlib.Algebra.Star.Subalgebra
+ import Mathlib.GroupTheory.GroupAction.Ring
+ 
+@@ -46,54 +45,6 @@ this map to be injective it suffices that the range omits `1`. In this setting w
+ 
+ /-! ## Subalgebras -/
+ 
+-section Subalgebra
+-
+-variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
+-
+-/-- Turn a `Subalgebra` into a `NonUnitalSubalgebra` by forgetting that it contains `1`. -/
+-def Subalgebra.toNonUnitalSubalgebra (S : Subalgebra R A) : NonUnitalSubalgebra R A :=
+-  { S with
+-    smul_mem' := fun r _x hx => S.smul_mem hx r }
+-
+-theorem Subalgebra.one_mem_toNonUnitalSubalgebra (S : Subalgebra R A) :
+-    (1 : A) ∈ S.toNonUnitalSubalgebra :=
+-  S.one_mem
+-
+-/-- Turn a non-unital subalgebra containing `1` into a subalgebra. -/
+-def NonUnitalSubalgebra.toSubalgebra (S : NonUnitalSubalgebra R A) (h1 : (1 : A) ∈ S) :
+-    Subalgebra R A :=
+-  { S with
+-    one_mem' := h1
+-    algebraMap_mem' := fun r =>
+-      (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1 }
+-
+-theorem Subalgebra.toNonUnitalSubalgebra_toSubalgebra (S : Subalgebra R A) :
+-    S.toNonUnitalSubalgebra.toSubalgebra S.one_mem = S := by cases S; rfl
+-
+-theorem NonUnitalSubalgebra.toSubalgebra_toNonUnitalSubalgebra (S : NonUnitalSubalgebra R A)
+-    (h1 : (1 : A) ∈ S) : (NonUnitalSubalgebra.toSubalgebra S h1).toNonUnitalSubalgebra = S := by
+-  cases S; rfl
+-
+-open Submodule in
+-lemma Algebra.adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :
+-    Subalgebra.toSubmodule (adjoin R (s : Set A)) = span R {1} ⊔ s.toSubmodule := by
+-  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union, ← NonUnitalAlgebra.adjoin_eq_span,
+-      NonUnitalAlgebra.adjoin_eq]
+-
+-variable (R)
+-
+-lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :
+-    adjoin R s ≤ (Algebra.adjoin R s).toNonUnitalSubalgebra :=
+-  adjoin_le Algebra.subset_adjoin
+-
+-lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :
+-    adjoin R (NonUnitalAlgebra.adjoin R s : Set A) = adjoin R s :=
+-  le_antisymm
+-    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)
+-    (adjoin_le <| (NonUnitalAlgebra.subset_adjoin R).trans subset_adjoin)
+-
+-end Subalgebra
+-
+ namespace Unitization
+ 
+ variable {R A C : Type*} [CommSemiring R] [NonUnitalSemiring A]
+@@ -200,59 +151,6 @@ end NonUnitalSubalgebra
+ 
+ /-! ## Subsemirings -/
+ 
+-section Subsemiring
+-
+-variable {R : Type*} [NonAssocSemiring R]
+-
+-/-- Turn a `Subsemiring` into a `NonUnitalSubsemiring` by forgetting that it contains `1`. -/
+-def Subsemiring.toNonUnitalSubsemiring (S : Subsemiring R) : NonUnitalSubsemiring R :=
+-  { S with }
+-
+-theorem Subsemiring.toNonUnitalSubsemiring_injective :
+-    Function.Injective (toNonUnitalSubsemiring : Subsemiring R → _) :=
+-  fun S₁ S₂ h => SetLike.ext'_iff.2 (
+-    show (S₁.toNonUnitalSubsemiring : Set R) = S₂ from SetLike.ext'_iff.1 h)
+-
+-@[simp]
+-theorem Subsemiring.toNonUnitalSubsemiring_inj {S₁ S₂ : Subsemiring R} :
+-    S₁.toNonUnitalSubsemiring = S₂.toNonUnitalSubsemiring ↔ S₁ = S₂ :=
+-  toNonUnitalSubsemiring_injective.eq_iff
+-
+-@[simp]
+-theorem Subsemiring.mem_toNonUnitalSubsemiring {S : Subsemiring R}
+-    {x : R} : x ∈ S.toNonUnitalSubsemiring ↔ x ∈ S := Iff.rfl
+-
+-@[simp]
+-theorem Subsemiring.coe_toNonUnitalSubsemiring (S : Subsemiring R) :
+-  (S.toNonUnitalSubsemiring : Set R) = S := rfl
+-
+-theorem Subsemiring.one_mem_toNonUnitalSubsemiring (S : Subsemiring R) :
+-    (1 : R) ∈ S.toNonUnitalSubsemiring :=
+-  S.one_mem
+-
+-@[simp]
+-theorem Submonoid.subsemiringClosure_toNonUnitalSubsemiring {M : Submonoid R} :
+-    M.subsemiringClosure.toNonUnitalSubsemiring = .closure M := by
+-  refine Eq.symm (NonUnitalSubsemiring.closure_eq_of_le ?_ (fun _ hx => ?_))
+-  · simp [Submonoid.subsemiringClosure_coe]
+-  · simp [Submonoid.subsemiringClosure_mem] at hx
+-    induction hx using AddSubmonoid.closure_induction <;> aesop
+-
+-/-- Turn a non-unital subsemiring containing `1` into a subsemiring. -/
+-def NonUnitalSubsemiring.toSubsemiring (S : NonUnitalSubsemiring R) (h1 : (1 : R) ∈ S) :
+-    Subsemiring R :=
+-  { S with
+-    one_mem' := h1 }
+-
+-theorem Subsemiring.toNonUnitalSubsemiring_toSubsemiring (S : Subsemiring R) :
+-    S.toNonUnitalSubsemiring.toSubsemiring S.one_mem = S := by cases S; rfl
+-
+-theorem NonUnitalSubsemiring.toSubsemiring_toNonUnitalSubsemiring (S : NonUnitalSubsemiring R)
+-    (h1 : (1 : R) ∈ S) : (NonUnitalSubsemiring.toSubsemiring S h1).toNonUnitalSubsemiring = S := by
+-  cases S; rfl
+-
+-end Subsemiring
+-
+ namespace NonUnitalSubsemiring
+ 
+ variable {R S : Type*} [Semiring R] [SetLike S R] [hSR : NonUnitalSubsemiringClass S R] (s : S)
+@@ -275,31 +173,6 @@ end NonUnitalSubsemiring
+ 
+ /-! ## Subrings -/
+ 
+-section Subring
+-
+--- TODO: Maybe we could use `NonAssocRing` here but right now `Subring` takes a `Ring` argument.
+-variable {R : Type*} [Ring R]
+-
+-/-- Turn a `Subring` into a `NonUnitalSubring` by forgetting that it contains `1`. -/
+-def Subring.toNonUnitalSubring (S : Subring R) : NonUnitalSubring R :=
+-  { S with }
+-
+-theorem Subring.one_mem_toNonUnitalSubring (S : Subring R) : (1 : R) ∈ S.toNonUnitalSubring :=
+-  S.one_mem
+-
+-/-- Turn a non-unital subring containing `1` into a subring. -/
+-def NonUnitalSubring.toSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) : Subring R :=
+-  { S with
+-    one_mem' := h1 }
+-
+-theorem Subring.toNonUnitalSubring_toSubring (S : Subring R) :
+-    S.toNonUnitalSubring.toSubring S.one_mem = S := by cases S; rfl
+-
+-theorem NonUnitalSubring.toSubring_toNonUnitalSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) :
+-    (NonUnitalSubring.toSubring S h1).toNonUnitalSubring = S := by cases S; rfl
+-
+-end Subring
+-
+ namespace NonUnitalSubring
+ 
+ variable {R S : Type*} [Ring R] [SetLike S R] [hSR : NonUnitalSubringClass S R] (s : S)
+@@ -322,59 +195,6 @@ end NonUnitalSubring
+ 
+ /-! ## Star subalgebras -/
+ 
+-section StarSubalgebra
+-
+-variable {R A : Type*} [CommSemiring R] [StarRing R] [Semiring A] [StarRing A]
+-variable [Algebra R A] [StarModule R A]
+-
+-/-- Turn a `StarSubalgebra` into a `NonUnitalStarSubalgebra` by forgetting that it contains `1`. -/
+-def StarSubalgebra.toNonUnitalStarSubalgebra (S : StarSubalgebra R A) :
+-    NonUnitalStarSubalgebra R A :=
+-  { S with
+-    carrier := S.carrier
+-    smul_mem' := fun r _x hx => S.smul_mem hx r }
+-
+-theorem StarSubalgebra.one_mem_toNonUnitalStarSubalgebra (S : StarSubalgebra R A) :
+-    (1 : A) ∈ S.toNonUnitalStarSubalgebra :=
+-  S.one_mem'
+-
+-/-- Turn a non-unital star subalgebra containing `1` into a `StarSubalgebra`. -/
+-def NonUnitalStarSubalgebra.toStarSubalgebra (S : NonUnitalStarSubalgebra R A) (h1 : (1 : A) ∈ S) :
+-    StarSubalgebra R A :=
+-  { S with
+-    carrier := S.carrier
+-    one_mem' := h1
+-    algebraMap_mem' := fun r =>
+-      (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1 }
+-
+-theorem StarSubalgebra.toNonUnitalStarSubalgebra_toStarSubalgebra (S : StarSubalgebra R A) :
+-    S.toNonUnitalStarSubalgebra.toStarSubalgebra S.one_mem' = S := by cases S; rfl
+-
+-theorem NonUnitalStarSubalgebra.toStarSubalgebra_toNonUnitalStarSubalgebra
+-    (S : NonUnitalStarSubalgebra R A) (h1 : (1 : A) ∈ S) :
+-    (S.toStarSubalgebra h1).toNonUnitalStarSubalgebra = S := by
+-  cases S; rfl
+-
+-open Submodule in
+-lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra_eq_span (s : NonUnitalStarSubalgebra R A) :
+-    Subalgebra.toSubmodule (adjoin R (s : Set A)).toSubalgebra = span R {1} ⊔ s.toSubmodule := by
+-  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union,
+-    ← NonUnitalStarAlgebra.adjoin_eq_span, NonUnitalStarAlgebra.adjoin_eq]
+-
+-variable (R)
+-
+-lemma NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin (s : Set A) :
+-    adjoin R s ≤ (StarAlgebra.adjoin R s).toNonUnitalStarSubalgebra :=
+-  adjoin_le <| StarAlgebra.subset_adjoin R s
+-
+-lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra (s : Set A) :
+-    adjoin R (NonUnitalStarAlgebra.adjoin R s : Set A) = adjoin R s :=
+-  le_antisymm
+-    (adjoin_le <| NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin R s)
+
+codex
+I have both reads in progress. Next step is to extract the PR intent from `pr.json` and then inspect whether the diff preserves the source-facing mathematical API rather than replacing it with a wrapper or alias.
+codex
+The visible part shows a pure relocation/refactor theme, but I need the rest of the diff to check whether any moved declarations were accidentally dropped, specialized, or renamed in a way that changes the public API layer.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+ succeeded in 6798ms:
+-    (adjoin_le <| (NonUnitalStarAlgebra.subset_adjoin R s).trans <| subset_adjoin R _)
+-
+-end StarSubalgebra
+-
+ namespace Unitization
+ 
+ variable {R A C : Type*} [CommSemiring R] [NonUnitalSemiring A] [StarRing R] [StarRing A]
+diff --git a/Mathlib/Algebra/Ring/Subring/Defs.lean b/Mathlib/Algebra/Ring/Subring/Defs.lean
+index 321e09cc9aa051..4ac441db39d991 100644
+--- a/Mathlib/Algebra/Ring/Subring/Defs.lean
++++ b/Mathlib/Algebra/Ring/Subring/Defs.lean
+@@ -166,6 +166,9 @@ instance : SubringClass (Subring R) R where
+ 
+ initialize_simps_projections Subring (carrier → coe, as_prefix coe)
+ 
++/-- Turn a `Subring` into a `NonUnitalSubring` by forgetting that it contains `1`. -/
++def toNonUnitalSubring (S : Subring R) : NonUnitalSubring R where __ := S
++
+ @[simp]
+ theorem mem_toSubsemiring {s : Subring R} {x : R} : x ∈ s.toSubsemiring ↔ x ∈ s := Iff.rfl
+ 
+@@ -182,6 +185,8 @@ theorem mk_le_mk {S S' : Subsemiring R} (h₁ h₂) :
+     (⟨S, h₁⟩ : Subring R) ≤ (⟨S', h₂⟩ : Subring R) ↔ S ≤ S' :=
+   Iff.rfl
+ 
++lemma one_mem_toNonUnitalSubring (S : Subring R) : 1 ∈ S.toNonUnitalSubring := S.one_mem
++
+ /-- Two subrings are equal if they have the same elements. -/
+ @[ext]
+ theorem ext {S T : Subring R} (h : ∀ x, x ∈ S ↔ x ∈ T) : S = T :=
+@@ -363,6 +368,17 @@ theorem coe_toAddSubgroup (s : Subring R) : (s.toAddSubgroup : Set R) = s :=
+ 
+ end Subring
+ 
++/-- Turn a non-unital subring containing `1` into a subring. -/
++def NonUnitalSubring.toSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) : Subring R where
++  __ := S
++  one_mem' := h1
++
++lemma Subring.toNonUnitalSubring_toSubring (S : Subring R) :
++    S.toNonUnitalSubring.toSubring S.one_mem = S := by cases S; rfl
++
++lemma NonUnitalSubring.toSubring_toNonUnitalSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) :
++    (NonUnitalSubring.toSubring S h1).toNonUnitalSubring = S := by cases S; rfl
++
+ theorem AddSubgroup.int_mul_mem {G : AddSubgroup R} (k : ℤ) {g : R} (h : g ∈ G) :
+     (k : R) * g ∈ G := by
+   convert AddSubgroup.zsmul_mem G h k using 1
+diff --git a/Mathlib/Algebra/Ring/Subsemiring/Basic.lean b/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
+index 801d3c6d69cf12..e38a8720a241af 100644
+--- a/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
++++ b/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
+@@ -399,6 +399,13 @@ theorem subsemiringClosure_toAddSubmonoid :
+     M.subsemiringClosure.toAddSubmonoid = AddSubmonoid.closure (M : Set R) :=
+   rfl
+ 
++@[simp] lemma subsemiringClosure_toNonUnitalSubsemiring (M : Submonoid R) :
++    M.subsemiringClosure.toNonUnitalSubsemiring = .closure M := by
++  refine Eq.symm (NonUnitalSubsemiring.closure_eq_of_le ?_ fun _ hx ↦ ?_)
++  · simp [Submonoid.subsemiringClosure_coe]
++  · simp [Submonoid.subsemiringClosure_mem] at hx
++    induction hx using AddSubmonoid.closure_induction <;> aesop
++
+ /-- The `Subsemiring` generated by a multiplicative submonoid coincides with the
+ `Subsemiring.closure` of the submonoid itself . -/
+ theorem subsemiringClosure_eq_closure : M.subsemiringClosure = Subsemiring.closure (M : Set R) := by
+diff --git a/Mathlib/Algebra/Ring/Subsemiring/Defs.lean b/Mathlib/Algebra/Ring/Subsemiring/Defs.lean
+index ada342ff44bd31..3d0186346b217a 100644
+--- a/Mathlib/Algebra/Ring/Subsemiring/Defs.lean
++++ b/Mathlib/Algebra/Ring/Subsemiring/Defs.lean
+@@ -139,13 +139,23 @@ instance : SubsemiringClass (Subsemiring R) R where
+ 
+ initialize_simps_projections Subsemiring (carrier → coe, as_prefix coe)
+ 
++/-- Turn a `Subsemiring` into a `NonUnitalSubsemiring` by forgetting that it contains `1`. -/
++def toNonUnitalSubsemiring (S : Subsemiring R) : NonUnitalSubsemiring R where __ := S
++
+ @[simp]
+ theorem mem_toSubmonoid {s : Subsemiring R} {x : R} : x ∈ s.toSubmonoid ↔ x ∈ s :=
+   Iff.rfl
+ 
++@[simp]
++lemma mem_toNonUnitalSubsemiring {S : Subsemiring R} {x : R} :
++    x ∈ S.toNonUnitalSubsemiring ↔ x ∈ S := .rfl
++
+ theorem mem_carrier {s : Subsemiring R} {x : R} : x ∈ s.carrier ↔ x ∈ s :=
+   Iff.rfl
+ 
++@[simp]
++lemma coe_toNonUnitalSubsemiring (S : Subsemiring R) : (S.toNonUnitalSubsemiring : Set R) = S := rfl
++
+ /-- Two subsemirings are equal if they have the same elements. -/
+ @[ext]
+ theorem ext {S T : Subsemiring R} (h : ∀ x, x ∈ S ↔ x ∈ T) : S = T :=
+@@ -167,6 +177,19 @@ theorem toAddSubmonoid_injective :
+     Function.Injective (toAddSubmonoid : Subsemiring R → AddSubmonoid R)
+   | _, _, h => ext (SetLike.ext_iff.mp h :)
+ 
++lemma toNonUnitalSubsemiring_injective :
++    Function.Injective (toNonUnitalSubsemiring : Subsemiring R → _) :=
++  fun S₁ S₂ h => SetLike.ext'_iff.2 (
++    show (S₁.toNonUnitalSubsemiring : Set R) = S₂ from SetLike.ext'_iff.1 h)
++
++@[simp]
++lemma toNonUnitalSubsemiring_inj {S₁ S₂ : Subsemiring R} :
++    S₁.toNonUnitalSubsemiring = S₂.toNonUnitalSubsemiring ↔ S₁ = S₂ :=
++  toNonUnitalSubsemiring_injective.eq_iff
++
++lemma one_mem_toNonUnitalSubsemiring (S : Subsemiring R) : (1 : R) ∈ S.toNonUnitalSubsemiring :=
++  S.one_mem
++
+ /-- Construct a `Subsemiring R` from a set `s`, a submonoid `sm`, and an additive
+ submonoid `sa` such that `x ∈ s ↔ x ∈ sm ↔ x ∈ sa`. -/
+ @[simps coe]
+@@ -345,3 +368,15 @@ theorem eqLocusS_same (f : R →+* S) : f.eqLocusS f = ⊤ :=
+   SetLike.ext fun _ => eq_self_iff_true _
+ 
+ end RingHom
++
++/-- Turn a non-unital subsemiring containing `1` into a subsemiring. -/
++def NonUnitalSubsemiring.toSubsemiring (S : NonUnitalSubsemiring R) (h1 : 1 ∈ S) :
++    Subsemiring R where
++  __ := S
++  one_mem' := h1
++
++lemma Subsemiring.toNonUnitalSubsemiring_toSubsemiring (S : Subsemiring R) :
++    S.toNonUnitalSubsemiring.toSubsemiring S.one_mem = S := rfl
++
++lemma NonUnitalSubsemiring.toSubsemiring_toNonUnitalSubsemiring (S : NonUnitalSubsemiring R) (h1) :
++    (NonUnitalSubsemiring.toSubsemiring S h1).toNonUnitalSubsemiring = S := rfl
+diff --git a/Mathlib/Algebra/Star/Subalgebra.lean b/Mathlib/Algebra/Star/Subalgebra.lean
+index 8761b250d94cbb..815b95c21f2f49 100644
+--- a/Mathlib/Algebra/Star/Subalgebra.lean
++++ b/Mathlib/Algebra/Star/Subalgebra.lean
+@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kim Morrison, Jireh Loreaux
+ -/
+ import Mathlib.Algebra.Star.Center
++import Mathlib.Algebra.Star.NonUnitalSubalgebra
+ import Mathlib.Algebra.Star.StarAlgHom
+ import Mathlib.Algebra.Algebra.Subalgebra.Basic
+ import Mathlib.Algebra.Star.Pointwise
+@@ -73,6 +74,14 @@ instance algebra (s : StarSubalgebra R A) : Algebra R s :=
+ instance starModule (s : StarSubalgebra R A) : StarModule R s where
+   star_smul r a := Subtype.ext (star_smul r (a : A))
+ 
++/-- Turn a `StarSubalgebra` into a `NonUnitalStarSubalgebra` by forgetting that it contains `1`. -/
++def toNonUnitalStarSubalgebra (S : StarSubalgebra R A) : NonUnitalStarSubalgebra R A where
++  __ := S
++  smul_mem' r _x hx := S.smul_mem hx r
++
++lemma one_mem_toNonUnitalStarSubalgebra (S : StarSubalgebra R A) :
++    1 ∈ S.toNonUnitalStarSubalgebra := S.one_mem'
++
+ theorem mem_carrier {s : StarSubalgebra R A} {x : A} : x ∈ s.carrier ↔ x ∈ s :=
+   Iff.rfl
+ 
+@@ -436,6 +445,12 @@ lemma adjoin_eq_span (s : Set A) :
+     Subalgebra.toSubmodule (adjoin R s).toSubalgebra = span R (Submonoid.closure (s ∪ star s)) := by
+   rw [adjoin_toSubalgebra, Algebra.adjoin_eq_span]
+ 
++open Submodule in
++lemma adjoin_nonUnitalStarSubalgebra_eq_span (s : NonUnitalStarSubalgebra R A) :
++    (adjoin R (s : Set A)).toSubalgebra.toSubmodule = span R {1} ⊔ s.toSubmodule := by
++  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union,
++    ← NonUnitalStarAlgebra.adjoin_eq_span, NonUnitalStarAlgebra.adjoin_eq]
++
+ theorem _root_.Subalgebra.starClosure_eq_adjoin (S : Subalgebra R A) :
+     S.starClosure = adjoin R (S : Set A) :=
+   le_antisymm (Subalgebra.starClosure_le_iff.2 <| subset_adjoin R (S : Set A))
+@@ -562,10 +577,10 @@ instance adjoinCommRingOfIsStarNormal (R : Type u) {A : Type v} [CommRing R] [St
+     CommRing (adjoin R ({x} : Set A)) :=
+   { (adjoin R ({x} : Set A)).toSubalgebra.toRing with mul_comm := mul_comm }
+ 
+-/-! ### Complete lattice structure -/
+-
+ end StarAlgebra
+ 
++/-! ### Complete lattice structure -/
++
+ namespace StarSubalgebra
+ 
+ variable {F R A B : Type*} [CommSemiring R] [StarRing R]
+@@ -803,3 +818,34 @@ theorem StarAlgEquiv.restrictScalars_injective :
+     show f.restrictScalars R x = g.restrictScalars R x from DFunLike.congr_fun h x
+ 
+ end RestrictScalars
++
++variable {R A : Type*} [CommSemiring R] [StarRing R] [Semiring A] [StarRing A] [Algebra R A]
++  [StarModule R A]
++
++/-- Turn a non-unital star subalgebra containing `1` into a `StarSubalgebra`. -/
++def NonUnitalStarSubalgebra.toStarSubalgebra (S : NonUnitalStarSubalgebra R A) (h1 : 1 ∈ S) :
++    StarSubalgebra R A where
++  __ := S
++  one_mem' := h1
++  algebraMap_mem' r :=
++    (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1
++
++lemma StarSubalgebra.toNonUnitalStarSubalgebra_toStarSubalgebra (S : StarSubalgebra R A) :
++    S.toNonUnitalStarSubalgebra.toStarSubalgebra S.one_mem' = S := by cases S; rfl
++
++lemma NonUnitalStarSubalgebra.toStarSubalgebra_toNonUnitalStarSubalgebra
++    (S : NonUnitalStarSubalgebra R A) (h1 : (1 : A) ∈ S) :
++    (S.toStarSubalgebra h1).toNonUnitalStarSubalgebra = S := by
++  cases S; rfl
++
++variable (R)
++
++lemma NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin (s : Set A) :
++    adjoin R s ≤ (StarAlgebra.adjoin R s).toNonUnitalStarSubalgebra :=
++  adjoin_le <| StarAlgebra.subset_adjoin R s
++
++lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra (s : Set A) :
++    adjoin R (NonUnitalStarAlgebra.adjoin R s : Set A) = adjoin R s :=
++  le_antisymm
++    (adjoin_le <| NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin R s)
++    (adjoin_le <| (NonUnitalStarAlgebra.subset_adjoin R s).trans <| subset_adjoin R _)
+diff --git a/Mathlib/RingTheory/Adjoin/Basic.lean b/Mathlib/RingTheory/Adjoin/Basic.lean
+index 7d4037bf5b2d61..01f1f94e0dfda1 100644
+--- a/Mathlib/RingTheory/Adjoin/Basic.lean
++++ b/Mathlib/RingTheory/Adjoin/Basic.lean
+@@ -393,6 +393,11 @@ theorem pow_smul_mem_adjoin_smul (r : R) (s : Set A) {x : A} (hx : x ∈ adjoin
+     ∃ n₀ : ℕ, ∀ n ≥ n₀, r ^ n • x ∈ adjoin R (r • s) :=
+   pow_smul_mem_of_smul_subset_of_mem_adjoin r s _ subset_adjoin hx (Subalgebra.algebraMap_mem _ _)
+ 
++lemma adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :
++    Subalgebra.toSubmodule (adjoin R (s : Set A)) = span R {1} ⊔ s.toSubmodule := by
++  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union, ← NonUnitalAlgebra.adjoin_eq_span,
++      NonUnitalAlgebra.adjoin_eq]
++
+ end CommSemiring
+ 
+ section Ring
+@@ -542,6 +547,20 @@ theorem Algebra.restrictScalars_adjoin_of_algEquiv
+ 
+ end
+ 
++section CommSemiring
++variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]
++
++lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :
++    adjoin R s ≤ (Algebra.adjoin R s).toNonUnitalSubalgebra := adjoin_le Algebra.subset_adjoin
++
++lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :
++    adjoin R (NonUnitalAlgebra.adjoin R s : Set A) = adjoin R s :=
++  le_antisymm
++    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)
++    (adjoin_le <| (NonUnitalAlgebra.subset_adjoin R).trans subset_adjoin)
++
++end CommSemiring
++
+ namespace Subalgebra
+ 
+ variable [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]
+diff --git a/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean b/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
+index 9e88d03fbe726d..130db30e6a031e 100644
+--- a/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
++++ b/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
+@@ -3,7 +3,6 @@ Copyright (c) 2021 Kim Morrison. All rights reserved.
+
+exec
+/bin/bash -lc "sed -n '521,760p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+ succeeded in 4299ms:
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kim Morrison, Heather Macbeth
+ -/
+-import Mathlib.Algebra.Algebra.Subalgebra.Unitization
+ import Mathlib.Analysis.RCLike.Basic
+ import Mathlib.Topology.Algebra.StarSubalgebra
+ import Mathlib.Topology.ContinuousMap.ContinuousMapZero
+@@ -44,6 +43,7 @@ on non-compact spaces.
+ 
+ -/
+ 
++assert_not_exists Unitization
+ 
+ noncomputable section
+ 
+
+codex
+I found one concrete thing to verify carefully: a moved `Algebra.adjoin` lemma now appears under stronger `Ring` assumptions than the deleted version had. I’m checking whether that is just local context noise in the diff or an actual public generality regression.
+exec
+/bin/bash -lc 'rg -n "adjoin_nonUnitalSubalgebra|adjoin_le_algebra_adjoin|section CommSemiring|section Ring" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+ exited 127 in 6401ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc 'grep -nE "adjoin_nonUnitalSubalgebra|adjoin_le_algebra_adjoin|section CommSemiring|section Ring" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+ succeeded in 4499ms:
+94:-lemma Algebra.adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :
+101:-lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :
+105:-lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :
+108:-    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)
+487:+lemma adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :
+494: section Ring
+499:+section CommSemiring
+502:+lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :
+505:+lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :
+508:+    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)
+
+exec
+/bin/bash -lc "sed -n '470,512p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526
+ succeeded in 6500ms:
++lemma NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin (s : Set A) :
++    adjoin R s ≤ (StarAlgebra.adjoin R s).toNonUnitalStarSubalgebra :=
++  adjoin_le <| StarAlgebra.subset_adjoin R s
++
++lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra (s : Set A) :
++    adjoin R (NonUnitalStarAlgebra.adjoin R s : Set A) = adjoin R s :=
++  le_antisymm
++    (adjoin_le <| NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin R s)
++    (adjoin_le <| (NonUnitalStarAlgebra.subset_adjoin R s).trans <| subset_adjoin R _)
+diff --git a/Mathlib/RingTheory/Adjoin/Basic.lean b/Mathlib/RingTheory/Adjoin/Basic.lean
+index 7d4037bf5b2d61..01f1f94e0dfda1 100644
+--- a/Mathlib/RingTheory/Adjoin/Basic.lean
++++ b/Mathlib/RingTheory/Adjoin/Basic.lean
+@@ -393,6 +393,11 @@ theorem pow_smul_mem_adjoin_smul (r : R) (s : Set A) {x : A} (hx : x ∈ adjoin
+     ∃ n₀ : ℕ, ∀ n ≥ n₀, r ^ n • x ∈ adjoin R (r • s) :=
+   pow_smul_mem_of_smul_subset_of_mem_adjoin r s _ subset_adjoin hx (Subalgebra.algebraMap_mem _ _)
+ 
++lemma adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :
++    Subalgebra.toSubmodule (adjoin R (s : Set A)) = span R {1} ⊔ s.toSubmodule := by
++  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union, ← NonUnitalAlgebra.adjoin_eq_span,
++      NonUnitalAlgebra.adjoin_eq]
++
+ end CommSemiring
+ 
+ section Ring
+@@ -542,6 +547,20 @@ theorem Algebra.restrictScalars_adjoin_of_algEquiv
+ 
+ end
+ 
++section CommSemiring
++variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]
++
++lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :
++    adjoin R s ≤ (Algebra.adjoin R s).toNonUnitalSubalgebra := adjoin_le Algebra.subset_adjoin
++
++lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :
++    adjoin R (NonUnitalAlgebra.adjoin R s : Set A) = adjoin R s :=
++  le_antisymm
++    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)
++    (adjoin_le <| (NonUnitalAlgebra.subset_adjoin R).trans subset_adjoin)
++
++end CommSemiring
++
+
+codex
+REVISE: In `Mathlib/RingTheory/Adjoin/Basic.lean`, the moved bridge-layer lemmas `NonUnitalAlgebra.adjoin_le_algebra_adjoin` and `Algebra.adjoin_nonUnitalSubalgebra` now sit under `variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]`, whereas the deleted versions in `Subalgebra/Unitization` only required `[Semiring A] [Algebra R A]`; that is a real public API regression in mathematical generality caused solely by relocation, and it also introduces unused `B` parameters, so these lemmas should be restored at their original semiring-level abstraction with no extraneous context.
+tokens used
+33,587

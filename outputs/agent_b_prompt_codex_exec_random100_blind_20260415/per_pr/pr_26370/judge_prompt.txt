@@ -1,0 +1,71 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 26370,
+    "title": "[Merged by Bors] - chore(Archive): golf and generalise ascending-descending sequences"
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Set/Monotone.lean",
+      "line": null,
+      "original_line": 132,
+      "body": "Would you like to re-use `f` as well? (Or even pull out `s` as an additional variable?)\nThe changes in this file are now made in #26373 (and I did both your suggestions there!)"
+    },
+    {
+      "thread_index": 1,
+      "path": "Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean",
+      "line": 126,
+      "original_line": 111,
+      "body": "My personal style would be to use `| inl h => ...` or focusing dots: this is subjective, up to you."
+    },
+    {
+      "thread_index": 2,
+      "path": "Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean",
+      "line": null,
+      "original_line": 96,
+      "body": "Golf into one line, as in `fun hj \\mapsto lt_irrefl _ (this _ hj)`? (Does that make sense mathematically?)\ndone"
+    },
+    {
+      "thread_index": 3,
+      "path": "Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean",
+      "line": null,
+      "original_line": 93,
+      "body": "Does golfing this into one line make sense?\ndone"
+    },
+    {
+      "thread_index": 4,
+      "path": "Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean",
+      "line": 89,
+      "original_line": 79,
+      "body": "You could convert this to a nested have (untested):\r\n```suggestion\r\n    have (x) (hx : x \\in t) : x < j := (hti.2 hx).trans_lt hij\nSomething like this should work, but I prefer it as is for the readability of \"everything in t is below j\""
+    },
+    {
+      "thread_index": 5,
+      "path": "Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean",
+      "line": null,
+      "original_line": 94,
+      "body": "```suggestion\r\n    · exact fun x hx ↦ (this x hx).le\r\n```"
+    },
+    {
+      "thread_index": 6,
+      "path": "Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean",
+      "line": null,
+      "original_line": 97,
+      "body": "```suggestion\r\n  have : j ∉ t := fun hj ↦ lt_irrefl _ (this _ hj)\r\n```"
+    }
+  ]
+}

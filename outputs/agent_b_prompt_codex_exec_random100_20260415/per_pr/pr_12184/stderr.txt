@@ -1,0 +1,2103 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9058-cff4-74b3-8abd-37b1c06c7c8d
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #12184.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing `pr.json` and `pr.diff` as the only allowed artifacts, then I’ll decide strictly from the diff and PR metadata whether the Lean refinement should be approved or revised.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+ succeeded in 453ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 0ef9d459bff4fc..b0f845f886231b 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -3443,7 +3443,9 @@ import Mathlib.RingTheory.MvPowerSeries.Basic
+ import Mathlib.RingTheory.MvPowerSeries.Inverse
+ import Mathlib.RingTheory.MvPowerSeries.Trunc
+ import Mathlib.RingTheory.Nakayama
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Basic
++import Mathlib.RingTheory.Nilpotent.Defs
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.RingTheory.Noetherian
+ import Mathlib.RingTheory.NonUnitalSubring.Basic
+ import Mathlib.RingTheory.NonUnitalSubsemiring.Basic
+diff --git a/Mathlib/Algebra/CharP/Reduced.lean b/Mathlib/Algebra/CharP/Reduced.lean
+index 8cea7bec738293..3f63093cfd7872 100644
+--- a/Mathlib/Algebra/CharP/Reduced.lean
++++ b/Mathlib/Algebra/CharP/Reduced.lean
+@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kenny Lau, Joey van Langen, Casper Putz
+ -/
+ import Mathlib.Algebra.CharP.ExpChar
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Defs
+ 
+ #align_import algebra.char_p.basic from "leanprover-community/mathlib"@"47a1a73351de8dd6c8d3d32b569c8e434b03ca47"
+ 
+diff --git a/Mathlib/Algebra/Lie/Nilpotent.lean b/Mathlib/Algebra/Lie/Nilpotent.lean
+index 168eb0f334dd44..9c0042693b4905 100644
+--- a/Mathlib/Algebra/Lie/Nilpotent.lean
++++ b/Mathlib/Algebra/Lie/Nilpotent.lean
+@@ -10,7 +10,7 @@ import Mathlib.Algebra.Lie.Normalizer
+ import Mathlib.LinearAlgebra.Eigenspace.Basic
+ import Mathlib.Order.Filter.AtTopBot
+ import Mathlib.RingTheory.Artinian
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.Tactic.Monotonicity
+ 
+ #align_import algebra.lie.nilpotent from "leanprover-community/mathlib"@"6b0169218d01f2837d79ea2784882009a0da1aa1"
+diff --git a/Mathlib/Algebra/Squarefree/Basic.lean b/Mathlib/Algebra/Squarefree/Basic.lean
+index 49b4ffbcc7afb7..d36faa704c74c4 100644
+--- a/Mathlib/Algebra/Squarefree/Basic.lean
++++ b/Mathlib/Algebra/Squarefree/Basic.lean
+@@ -3,6 +3,7 @@ Copyright (c) 2020 Aaron Anderson. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Aaron Anderson
+ -/
++import Mathlib.RingTheory.Nilpotent.Basic
+ import Mathlib.RingTheory.UniqueFactorizationDomain
+ 
+ #align_import algebra.squarefree from "leanprover-community/mathlib"@"00d163e35035c3577c1c79fa53b68de17781ffc1"
+diff --git a/Mathlib/AlgebraicGeometry/PrimeSpectrum/Basic.lean b/Mathlib/AlgebraicGeometry/PrimeSpectrum/Basic.lean
+index 8a6a759fd3511b..4b204d37e394f3 100644
+--- a/Mathlib/AlgebraicGeometry/PrimeSpectrum/Basic.lean
++++ b/Mathlib/AlgebraicGeometry/PrimeSpectrum/Basic.lean
+@@ -8,7 +8,7 @@ import Mathlib.RingTheory.Ideal.Over
+ import Mathlib.RingTheory.Ideal.Prod
+ import Mathlib.RingTheory.Ideal.MinimalPrime
+ import Mathlib.RingTheory.Localization.Away.Basic
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.Topology.Sets.Closeds
+ import Mathlib.Topology.Sober
+ 
+diff --git a/Mathlib/AlgebraicGeometry/Properties.lean b/Mathlib/AlgebraicGeometry/Properties.lean
+index 368a5b4e534124..6ca36e325269d4 100644
+--- a/Mathlib/AlgebraicGeometry/Properties.lean
++++ b/Mathlib/AlgebraicGeometry/Properties.lean
+@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Andrew Yang
+ -/
+ import Mathlib.AlgebraicGeometry.AffineScheme
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.Topology.Sheaves.SheafCondition.Sites
+ import Mathlib.Algebra.Category.Ring.Constructions
+ import Mathlib.RingTheory.LocalProperties
+diff --git a/Mathlib/Dynamics/Newton.lean b/Mathlib/Dynamics/Newton.lean
+index a2200e54f10166..4afaa0cde22e9e 100644
+--- a/Mathlib/Dynamics/Newton.lean
++++ b/Mathlib/Dynamics/Newton.lean
+@@ -5,7 +5,7 @@ Authors: Antoine Chambert-Loir, Oliver Nash
+ -/
+ import Mathlib.Algebra.Polynomial.AlgebraMap
+ import Mathlib.Algebra.Polynomial.Identities
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.RingTheory.Polynomial.Nilpotent
+ import Mathlib.RingTheory.Polynomial.Tower
+ 
+diff --git a/Mathlib/LinearAlgebra/Eigenspace/Basic.lean b/Mathlib/LinearAlgebra/Eigenspace/Basic.lean
+index b319936b9e6adc..44d04cc222267b 100644
+--- a/Mathlib/LinearAlgebra/Eigenspace/Basic.lean
++++ b/Mathlib/LinearAlgebra/Eigenspace/Basic.lean
+@@ -6,6 +6,7 @@ Authors: Alexander Bentkamp
+ import Mathlib.Algebra.Algebra.Spectrum
+ import Mathlib.LinearAlgebra.GeneralLinearGroup
+ import Mathlib.LinearAlgebra.FiniteDimensional
++import Mathlib.RingTheory.Nilpotent.Basic
+ 
+ #align_import linear_algebra.eigenspace.basic from "leanprover-community/mathlib"@"6b0169218d01f2837d79ea2784882009a0da1aa1"
+ 
+diff --git a/Mathlib/RingTheory/Finiteness.lean b/Mathlib/RingTheory/Finiteness.lean
+index 2e160d4aa962b5..d6700487fbe66d 100644
+--- a/Mathlib/RingTheory/Finiteness.lean
++++ b/Mathlib/RingTheory/Finiteness.lean
+@@ -5,10 +5,11 @@ Authors: Johan Commelin
+ -/
+ import Mathlib.Algebra.Algebra.RestrictScalars
+ import Mathlib.Algebra.Algebra.Subalgebra.Basic
++import Mathlib.LinearAlgebra.Quotient
+ import Mathlib.LinearAlgebra.StdBasis
+ import Mathlib.GroupTheory.Finiteness
+ import Mathlib.RingTheory.Ideal.Operations
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Defs
+ 
+ #align_import ring_theory.finiteness from "leanprover-community/mathlib"@"c813ed7de0f5115f956239124e9b30f3a621966f"
+ 
+diff --git a/Mathlib/RingTheory/LocalProperties.lean b/Mathlib/RingTheory/LocalProperties.lean
+index e8dc56b9ef0350..e990522edcce2d 100644
+--- a/Mathlib/RingTheory/LocalProperties.lean
++++ b/Mathlib/RingTheory/LocalProperties.lean
+@@ -8,7 +8,7 @@ import Mathlib.RingTheory.Localization.AtPrime
+ import Mathlib.RingTheory.Localization.Away.Basic
+ import Mathlib.RingTheory.Localization.Integer
+ import Mathlib.RingTheory.Localization.Submodule
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.RingTheory.RingHomProperties
+ import Mathlib.Data.Set.Subsingleton
+ 
+diff --git a/Mathlib/RingTheory/Nilpotent.lean b/Mathlib/RingTheory/Nilpotent.lean
+deleted file mode 100644
+index 0c10ab45df5657..00000000000000
+--- a/Mathlib/RingTheory/Nilpotent.lean
++++ /dev/null
+@@ -1,488 +0,0 @@
+-/-
+-Copyright (c) 2021 Oliver Nash. All rights reserved.
+-Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Oliver Nash
+--/
+-import Mathlib.Algebra.Algebra.Bilinear
+-import Mathlib.Algebra.GeomSum
+-import Mathlib.Algebra.GroupPower.Ring
+-import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+-import Mathlib.Data.Nat.Choose.Sum
+-import Mathlib.LinearAlgebra.Matrix.ToLin
+-import Mathlib.LinearAlgebra.Quotient
+-import Mathlib.RingTheory.Ideal.Operations
+-
+-#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
+-
+-/-!
+-# Nilpotent elements
+-
+-## Main definitions
+-
+-  * `IsNilpotent`
+-  * `isNilpotent_neg_iff`
+-  * `Commute.isNilpotent_add`
+-  * `Commute.isNilpotent_mul_left`
+-  * `Commute.isNilpotent_mul_right`
+-  * `Commute.isNilpotent_sub`
+-
+--/
+-
+-universe u v
+-
+-open BigOperators Function Set
+-
+-variable {R S : Type*} {x y : R}
+-
+-/-- An element is said to be nilpotent if some natural-number-power of it equals zero.
+-
+-Note that we require only the bare minimum assumptions for the definition to make sense. Even
+-`MonoidWithZero` is too strong since nilpotency is important in the study of rings that are only
+-power-associative. -/
+-def IsNilpotent [Zero R] [Pow R ℕ] (x : R) : Prop :=
+-  ∃ n : ℕ, x ^ n = 0
+-#align is_nilpotent IsNilpotent
+-
+-theorem IsNilpotent.mk [Zero R] [Pow R ℕ] (x : R) (n : ℕ) (e : x ^ n = 0) : IsNilpotent x :=
+-  ⟨n, e⟩
+-#align is_nilpotent.mk IsNilpotent.mk
+-
+-@[simp] lemma isNilpotent_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] : IsNilpotent x :=
+-  ⟨0, Subsingleton.elim _ _⟩
+-
+-@[simp] theorem IsNilpotent.zero [MonoidWithZero R] : IsNilpotent (0 : R) :=
+-  ⟨1, pow_one 0⟩
+-#align is_nilpotent.zero IsNilpotent.zero
+-
+-theorem not_isNilpotent_one [MonoidWithZero R] [Nontrivial R] :
+-    ¬ IsNilpotent (1 : R) := fun ⟨_, H⟩ ↦ zero_ne_one (H.symm.trans (one_pow _))
+-
+-theorem IsNilpotent.neg [Ring R] (h : IsNilpotent x) : IsNilpotent (-x) := by
+-  obtain ⟨n, hn⟩ := h
+-  use n
+-  rw [neg_pow, hn, mul_zero]
+-#align is_nilpotent.neg IsNilpotent.neg
+-
+-lemma IsNilpotent.pow_succ (n : ℕ) {S : Type*} [MonoidWithZero S] {x : S}
+-    (hx : IsNilpotent x) : IsNilpotent (x ^ n.succ) := by
+-  obtain ⟨N,hN⟩ := hx
+-  use N
+-  rw [← pow_mul, Nat.succ_mul, pow_add, hN, mul_zero]
+-
+-theorem  IsNilpotent.of_pow [MonoidWithZero R] {x : R} {m : ℕ}
+-    (h : IsNilpotent (x ^ m)) : IsNilpotent x := by
+-  obtain ⟨n, h⟩ := h
+-  use m*n
+-  rw [← h, pow_mul x m n]
+-
+-lemma IsNilpotent.pow_of_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+-    (hx : IsNilpotent x) (hn : n ≠ 0) : IsNilpotent (x ^ n) := by
+-  cases n with
+-  | zero => contradiction
+-  | succ => exact  IsNilpotent.pow_succ _ hx
+-
+-@[simp]
+-lemma IsNilpotent.pow_iff_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+-    (hn : n ≠ 0) : IsNilpotent (x ^ n) ↔ IsNilpotent x :=
+- ⟨fun h => of_pow h, fun h => pow_of_pos h hn⟩
+-
+-@[simp]
+-theorem isNilpotent_neg_iff [Ring R] : IsNilpotent (-x) ↔ IsNilpotent x :=
+-  ⟨fun h => neg_neg x ▸ h.neg, fun h => h.neg⟩
+-#align is_nilpotent_neg_iff isNilpotent_neg_iff
+-
+-lemma IsNilpotent.smul [MonoidWithZero R] [MonoidWithZero S] [MulActionWithZero R S]
+-    [SMulCommClass R S S] [IsScalarTower R S S] {a : S} (ha : IsNilpotent a) (t : R) :
+-    IsNilpotent (t • a) := by
+-  obtain ⟨k, ha⟩ := ha
+-  use k
+-  rw [smul_pow, ha, smul_zero]
+-
+-theorem IsNilpotent.map [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+-    [FunLike F R S] [MonoidWithZeroHomClass F R S] (hr : IsNilpotent r) (f : F) :
+-    IsNilpotent (f r) := by
+-  use hr.choose
+-  rw [← map_pow, hr.choose_spec, map_zero]
+-#align is_nilpotent.map IsNilpotent.map
+-
+-lemma IsNilpotent.map_iff [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+-    [FunLike F R S] [MonoidWithZeroHomClass F R S] {f : F} (hf : Function.Injective f) :
+-    IsNilpotent (f r) ↔ IsNilpotent r :=
+-  ⟨fun ⟨k, hk⟩ ↦ ⟨k, (map_eq_zero_iff f hf).mp <| by rwa [map_pow]⟩, fun h ↦ h.map f⟩
+-
+-theorem IsUnit.isNilpotent_mul_unit_of_commute_iff [MonoidWithZero R] {r u : R}
+-    (hu : IsUnit u) (h_comm : Commute r u) :
+-    IsNilpotent (r * u) ↔ IsNilpotent r :=
+-  exists_congr fun n ↦ by rw [h_comm.mul_pow, (hu.pow n).mul_left_eq_zero]
+-
+-theorem IsUnit.isNilpotent_unit_mul_of_commute_iff [MonoidWithZero R] {r u : R}
+-    (hu : IsUnit u) (h_comm : Commute r u) :
+-    IsNilpotent (u * r) ↔ IsNilpotent r :=
+
+ succeeded in 551ms:
+{
+  "number": 12184,
+  "title": "[Merged by Bors] - chore: split RingTheory.Nilpotent",
+  "state": "CLOSED",
+  "body": "`Mathlib.RingTheory.Nilpotent` has a few very simple definitions (`Mathlib.Data.Nat.Lattice` is sufficient to state them), but needs some pretty heavy imports (ideals, linear algebra) towards the end. This change moves the heavier parts into a new file.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n- [x] depends on: #12090\r\n\r\nI have no strong feelings where the split goes, exactly. We could also keep\r\n\r\n* `Prime.isRadical` (`Mathlib.Algebra.Associated`)\r\n* `Commute.isNilpotent_{add,sum,sub}` (`Mathlib.Data.Nat.Choose.Sum`)\r\n* `isNilpotent_mul_{left,right}_iff` (`Mathlib.Algebra.GroupWithZero.NonZeroDivisors`)\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-04-16T13:14:01Z",
+  "updatedAt": "2024-04-23T15:16:44Z",
+  "closedAt": "2024-04-23T15:16:40Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "split-nilpotent",
+  "author": {
+    "login": "Ruben-VandeVelde"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2066627594,
+        "author": null,
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#12090~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2024-04-19T13:46:49Z",
+        "updatedAt": "2024-04-19T13:46:49Z"
+      },
+      {
+        "databaseId": 2068614189,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: Ruben-VandeVelde can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-04-22T06:49:13Z",
+        "updatedAt": "2024-04-22T06:49:13Z"
+      },
+      {
+        "databaseId": 2072473130,
+        "author": {
+          "login": "Ruben-VandeVelde",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2024-04-23T14:29:12Z",
+        "updatedAt": "2024-04-23T14:29:12Z"
+      },
+      {
+        "databaseId": 2072660778,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/8802232085/job/24157438096)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/8802232085/job/24157437143)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/8802232085/job/24157437432)",
+        "createdAt": "2024-04-23T15:16:40Z",
+        "updatedAt": "2024-04-23T15:16:40Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "41ed3f55544ff31ee64133a3735d498ff2ef3797",
+          "message": "chore: split RingTheory.Nilpotent",
+          "authoredDate": "2024-04-16T10:17:40Z",
+          "committedDate": "2024-04-16T11:15:32Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 207,
+          "deletions": 179,
+          "changedFilesIfAvailable": 13
+        }
+      },
+      {
+        "commit": {
+          "oid": "8be47e9b22b69cc9fafd0b8dcf8c91327cdf83b8",
+          "message": "Merge remote-tracking branch 'origin/master' into split-nilpotent",
+          "authoredDate": "2024-04-19T13:53:31Z",
+          "committedDate": "2024-04-19T13:53:31Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 11832,
+          "deletions": 5323,
+          "changedFilesIfAvailable": 596
+        }
+      },
+      {
+        "commit": {
+          "oid": "57e8889c5af96b0435dcc765bbc36aaa3f0f16fc",
+          "message": "more split",
+          "authoredDate": "2024-04-19T18:48:01Z",
+          "committedDate": "2024-04-19T19:10:48Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 316,
+          "deletions": 273,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "9ced4529f0f75a971bfdc102da8aa05be6ae4df2",
+          "message": "fix",
+          "authoredDate": "2024-04-19T19:14:52Z",
+          "committedDate": "2024-04-19T19:14:52Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "67c74ec33310a811afbe84073e94666fbe67542d",
+          "message": "Update Mathlib/RingTheory/Finiteness.lean\n\nCo-authored-by: Anne Baanen <Vierkantor@users.noreply.github.com>",
+          "authoredDate": "2024-04-19T19:19:25Z",
+          "committedDate": "2024-04-19T19:19:25Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d05b72e0d726046bfda53d073930a6e7fa6bed9a",
+          "message": "shake",
+          "authoredDate": "2024-04-19T20:11:40Z",
+          "committedDate": "2024-04-19T20:11:40Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 4,
+          "deletions": 3,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "20aa11548025f04ceebd9f4fda7edcb05ffa7d8d",
+          "message": "fix shake",
+          "authoredDate": "2024-04-19T20:41:11Z",
+          "committedDate": "2024-04-19T20:41:20Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "48ff6ea38ce3de0f3845cfaf598bb04d3d5c0a13",
+          "message": "Merge remote-tracking branch 'origin/master' into split-nilpotent",
+          "authoredDate": "2024-04-20T17:27:33Z",
+          "committedDate": "2024-04-20T17:27:33Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+
+ succeeded in 608ms:
+ 1284 pr.json
+ 1257 pr.diff
+ 2541 total
+
+codex
+The PR metadata says this is intended as a file split, so I’m checking whether the diff is actually semantics-preserving or whether any declarations moved across the new `Basic`/`Defs`/`Lemmas` boundaries in a way that changes the public API or import expectations.
+exec
+/bin/bash -lc "rg -n '"'^diff --git '"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "rg -n '"'^('"\\+|-)((def|theorem|lemma|abbrev|instance|class|structure) )|"'^('"\\+|-)import Mathlib\\.RingTheory\\.Nilpotent|"'^'"\\+module|"'^'"\\+namespace|"'^'"\\+open|"'^'"\\+/#align|"'^'"\\+\\@\\[simp\\]' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+exec
+/bin/bash -lc "sed -n '261,620p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+ exited 127 in 144ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 241ms:
+-  h_comm ▸ hu.isNilpotent_mul_unit_of_commute_iff h_comm
+-
+-theorem IsNilpotent.isUnit_sub_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r - 1) := by
+-  obtain ⟨n, hn⟩ := hnil
+-  refine ⟨⟨r - 1, -∑ i in Finset.range n, r ^ i, ?_, ?_⟩, rfl⟩
+-  · simp [mul_geom_sum, hn]
+-  · simp [geom_sum_mul, hn]
+-
+-theorem IsNilpotent.isUnit_one_sub [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 - r) := by
+-  rw [← IsUnit.neg_iff, neg_sub]
+-  exact isUnit_sub_one hnil
+-
+-theorem IsNilpotent.isUnit_add_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r + 1) := by
+-  rw [← IsUnit.neg_iff, neg_add']
+-  exact isUnit_sub_one hnil.neg
+-
+-theorem IsNilpotent.isUnit_one_add [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 + r) :=
+-  add_comm r 1 ▸ isUnit_add_one hnil
+-
+-theorem IsNilpotent.isUnit_add_left_of_commute [Ring R] {r u : R}
+-    (hnil : IsNilpotent r) (hu : IsUnit u) (h_comm : Commute r u) :
+-    IsUnit (u + r) := by
+-  rw [← Units.isUnit_mul_units _ hu.unit⁻¹, add_mul, IsUnit.mul_val_inv]
+-  replace h_comm : Commute r (↑hu.unit⁻¹) := Commute.units_inv_right h_comm
+-  refine IsNilpotent.isUnit_one_add ?_
+-  exact (hu.unit⁻¹.isUnit.isNilpotent_mul_unit_of_commute_iff h_comm).mpr hnil
+-
+-theorem IsNilpotent.isUnit_add_right_of_commute [Ring R] {r u : R}
+-    (hnil : IsNilpotent r) (hu : IsUnit u) (h_comm : Commute r u) :
+-    IsUnit (r + u) :=
+-  add_comm r u ▸ hnil.isUnit_add_left_of_commute hu h_comm
+-
+-section NilpotencyClass
+-
+-section ZeroPow
+-
+-variable [Zero R] [Pow R ℕ]
+-
+-variable (x) in
+-/-- If `x` is nilpotent, the nilpotency class is the smallest natural number `k` such that
+-`x ^ k = 0`. If `x` is not nilpotent, the nilpotency class takes the junk value `0`. -/
+-noncomputable def nilpotencyClass : ℕ := sInf {k | x ^ k = 0}
+-
+-@[simp] lemma nilpotencyClass_eq_zero_of_subsingleton [Subsingleton R] :
+-    nilpotencyClass x = 0 := by
+-  let s : Set ℕ := {k | x ^ k = 0}
+-  suffices s = univ by change sInf _ = 0; simp [s] at this; simp [this]
+-  exact eq_univ_iff_forall.mpr fun k ↦ Subsingleton.elim _ _
+-
+-lemma isNilpotent_of_pos_nilpotencyClass (hx : 0 < nilpotencyClass x) :
+-    IsNilpotent x := by
+-  let s : Set ℕ := {k | x ^ k = 0}
+-  change s.Nonempty
+-  change 0 < sInf s at hx
+-  by_contra contra
+-  simp [not_nonempty_iff_eq_empty.mp contra] at hx
+-
+-lemma pow_nilpotencyClass (hx : IsNilpotent x) : x ^ (nilpotencyClass x) = 0 :=
+-  Nat.sInf_mem hx
+-
+-end ZeroPow
+-
+-section MonoidWithZero
+-
+-variable [MonoidWithZero R]
+-
+-lemma nilpotencyClass_eq_succ_iff {k : ℕ} :
+-    nilpotencyClass x = k + 1 ↔ x ^ (k + 1) = 0 ∧ x ^ k ≠ 0 := by
+-  let s : Set ℕ := {k | x ^ k = 0}
+-  have : ∀ k₁ k₂ : ℕ, k₁ ≤ k₂ → k₁ ∈ s → k₂ ∈ s := fun k₁ k₂ h_le hk₁ ↦ pow_eq_zero_of_le h_le hk₁
+-  simp [s, nilpotencyClass, Nat.sInf_upward_closed_eq_succ_iff this]
+-
+-@[simp] lemma nilpotencyClass_zero [Nontrivial R] :
+-    nilpotencyClass (0 : R) = 1 :=
+-  nilpotencyClass_eq_succ_iff.mpr <| by constructor <;> simp
+-
+-@[simp] lemma pos_nilpotencyClass_iff [Nontrivial R] :
+-    0 < nilpotencyClass x ↔ IsNilpotent x := by
+-  refine ⟨isNilpotent_of_pos_nilpotencyClass, fun hx ↦ Nat.pos_of_ne_zero fun hx' ↦ ?_⟩
+-  replace hx := pow_nilpotencyClass hx
+-  rw [hx', pow_zero] at hx
+-  exact one_ne_zero hx
+-
+-lemma pow_pred_nilpotencyClass [Nontrivial R] (hx : IsNilpotent x) :
+-    x ^ (nilpotencyClass x - 1) ≠ 0 :=
+-  (nilpotencyClass_eq_succ_iff.mp <| Nat.eq_add_of_sub_eq (pos_nilpotencyClass_iff.mpr hx) rfl).2
+-
+-lemma eq_zero_of_nilpotencyClass_eq_one (hx : nilpotencyClass x = 1) :
+-    x = 0 := by
+-  have : IsNilpotent x := isNilpotent_of_pos_nilpotencyClass (hx ▸ one_pos)
+-  rw [← pow_nilpotencyClass this, hx, pow_one]
+-
+-@[simp] lemma nilpotencyClass_eq_one [Nontrivial R] :
+-    nilpotencyClass x = 1 ↔ x = 0 :=
+-  ⟨eq_zero_of_nilpotencyClass_eq_one, fun hx ↦ hx ▸ nilpotencyClass_zero⟩
+-
+-end MonoidWithZero
+-
+-end NilpotencyClass
+-
+-/-- A structure that has zero and pow is reduced if it has no nonzero nilpotent elements. -/
+-@[mk_iff]
+-class IsReduced (R : Type*) [Zero R] [Pow R ℕ] : Prop where
+-  /-- A reduced structure has no nonzero nilpotent elements. -/
+-  eq_zero : ∀ x : R, IsNilpotent x → x = 0
+-#align is_reduced IsReduced
+-
+-instance (priority := 900) isReduced_of_noZeroDivisors [MonoidWithZero R] [NoZeroDivisors R] :
+-    IsReduced R :=
+-  ⟨fun _ ⟨_, hn⟩ => pow_eq_zero hn⟩
+-#align is_reduced_of_no_zero_divisors isReduced_of_noZeroDivisors
+-
+-instance (priority := 900) isReduced_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] :
+-    IsReduced R :=
+-  ⟨fun _ _ => Subsingleton.elim _ _⟩
+-#align is_reduced_of_subsingleton isReduced_of_subsingleton
+-
+-theorem IsNilpotent.eq_zero [Zero R] [Pow R ℕ] [IsReduced R] (h : IsNilpotent x) : x = 0 :=
+-  IsReduced.eq_zero x h
+-#align is_nilpotent.eq_zero IsNilpotent.eq_zero
+-
+-@[simp]
+-theorem isNilpotent_iff_eq_zero [MonoidWithZero R] [IsReduced R] : IsNilpotent x ↔ x = 0 :=
+-  ⟨fun h => h.eq_zero, fun h => h.symm ▸ IsNilpotent.zero⟩
+-#align is_nilpotent_iff_eq_zero isNilpotent_iff_eq_zero
+-
+-theorem isReduced_of_injective [MonoidWithZero R] [MonoidWithZero S] {F : Type*}
+-    [FunLike F R S] [MonoidWithZeroHomClass F R S]
+-    (f : F) (hf : Function.Injective f) [IsReduced S] :
+-    IsReduced R := by
+-  constructor
+-  intro x hx
+-  apply hf
+-  rw [map_zero]
+-  exact (hx.map f).eq_zero
+-#align is_reduced_of_injective isReduced_of_injective
+-
+-theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S F} [CommSemiring R] [CommRing S]
+-    [FunLike F R S] [RingHomClass F R S] {f : F} (hf : Function.Surjective f) :
+-    (RingHom.ker f).IsRadical ↔ IsReduced S := by
+-  simp_rw [isReduced_iff, hf.forall, IsNilpotent, ← map_pow, ← RingHom.mem_ker]
+-  rfl
+-#align ring_hom.ker_is_radical_iff_reduced_of_surjective RingHom.ker_isRadical_iff_reduced_of_surjective
+-
+-instance [Zero R] [Pow R ℕ] [Zero S] [Pow S ℕ] [IsReduced R] [IsReduced S] : IsReduced (R × S) where
+-  eq_zero _ := fun ⟨n, hn⟩ ↦ have hn := Prod.ext_iff.1 hn
+-    Prod.ext (IsReduced.eq_zero _ ⟨n, hn.1⟩) (IsReduced.eq_zero _ ⟨n, hn.2⟩)
+-
+-instance (ι) (R : ι → Type*) [∀ i, Zero (R i)] [∀ i, Pow (R i) ℕ]
+-    [∀ i, IsReduced (R i)] : IsReduced (∀ i, R i) where
+-  eq_zero _ := fun ⟨n, hn⟩ ↦ funext fun i ↦ IsReduced.eq_zero _ ⟨n, congr_fun hn i⟩
+-
+-/-- An element `y` in a monoid is radical if for any element `x`, `y` divides `x` whenever it
+-  divides a power of `x`. -/
+-def IsRadical [Dvd R] [Pow R ℕ] (y : R) : Prop :=
+-  ∀ (n : ℕ) (x), y ∣ x ^ n → y ∣ x
+-#align is_radical IsRadical
+-
+-theorem Prime.isRadical [CommMonoidWithZero R] {y : R} (hy : Prime y) : IsRadical y :=
+-  fun _ _ ↦ hy.dvd_of_dvd_pow
+-
+-theorem zero_isRadical_iff [MonoidWithZero R] : IsRadical (0 : R) ↔ IsReduced R := by
+-  simp_rw [isReduced_iff, IsNilpotent, exists_imp, ← zero_dvd_iff]
+-  exact forall_swap
+-#align zero_is_radical_iff zero_isRadical_iff
+-
+-theorem isRadical_iff_span_singleton [CommSemiring R] :
+-    IsRadical y ↔ (Ideal.span ({y} : Set R)).IsRadical := by
+-  simp_rw [IsRadical, ← Ideal.mem_span_singleton]
+-  exact forall_swap.trans (forall_congr' fun r => exists_imp.symm)
+-#align is_radical_iff_span_singleton isRadical_iff_span_singleton
+-
+-theorem isRadical_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+-    IsRadical y ↔ ∀ x, y ∣ x ^ k → y ∣ x :=
+-  ⟨(· k), k.pow_imp_self_of_one_lt hk _ fun _ _ h ↦ .inl (dvd_mul_of_dvd_left h _)⟩
+-#align is_radical_iff_pow_one_lt isRadical_iff_pow_one_lt
+-
+-theorem isReduced_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+-    IsReduced R ↔ ∀ x : R, x ^ k = 0 → x = 0 := by
+-  simp_rw [← zero_isRadical_iff, isRadical_iff_pow_one_lt k hk, zero_dvd_iff]
+-#align is_reduced_iff_pow_one_lt isReduced_iff_pow_one_lt
+-
+-theorem IsRadical.of_dvd [CancelCommMonoidWithZero R] {x y : R} (hy : IsRadical y) (h0 : y ≠ 0)
+-    (hxy : x ∣ y) : IsRadical x := (isRadical_iff_pow_one_lt 2 one_lt_two).2 <| by
+-  obtain ⟨z, rfl⟩ := hxy
+-  refine fun w dvd ↦ ((mul_dvd_mul_iff_right <| right_ne_zero_of_mul h0).mp <| hy 2 _ ?_)
+-  rw [mul_pow, sq z]; exact mul_dvd_mul dvd (dvd_mul_left z z)
+-
+-namespace Commute
+-
+-section Semiring
+-
+-variable [Semiring R] (h_comm : Commute x y)
+-
+-theorem add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero {m n k : ℕ}
+-    (hx : x ^ m = 0) (hy : y ^ n = 0) (h : m + n ≤ k + 1) :
+-    (x + y) ^ k = 0 := by
+-  rw [h_comm.add_pow']
+-  apply Finset.sum_eq_zero
+-  rintro ⟨i, j⟩ hij
+-  suffices x ^ i * y ^ j = 0 by simp only [this, nsmul_eq_mul, mul_zero]
+-  by_cases hi : m ≤ i
+-  rw [pow_eq_zero_of_le hi hx, zero_mul]
+-  rw [pow_eq_zero_of_le ?_ hy, mul_zero]
+-  linarith [Finset.mem_antidiagonal.mp hij]
+-
+-theorem add_pow_add_eq_zero_of_pow_eq_zero {m n : ℕ}
+-    (hx : x ^ m = 0) (hy : y ^ n = 0) :
+-    (x + y) ^ (m + n - 1) = 0 :=
+-  h_comm.add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero hx hy <| by rw [← Nat.sub_le_iff_le_add]
+-
+-theorem isNilpotent_add (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x + y) := by
+-  obtain ⟨n, hn⟩ := hx
+-  obtain ⟨m, hm⟩ := hy
+-  exact ⟨_, add_pow_add_eq_zero_of_pow_eq_zero h_comm hn hm⟩
+-#align commute.is_nilpotent_add Commute.isNilpotent_add
+-
+-protected lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+-    (hnp : ∀ i ∈ s, IsNilpotent (f i)) (h_comm : ∀ i j, i ∈ s → j ∈ s → Commute (f i) (f j)) :
+-    IsNilpotent (∑ i in s, f i) := by
+-  classical
+-  induction s using Finset.induction with
+-  | empty => simp
+-  | @insert j s hj ih => ?_
+-  rw [Finset.sum_insert hj]
+-  apply Commute.isNilpotent_add
+-  · exact Commute.sum_right _ _ _ (fun i hi ↦ h_comm _ _ (by simp) (by simp [hi]))
+-  · apply hnp; simp
+-  · exact ih (fun i hi ↦ hnp i (by simp [hi]))
+-      (fun i j hi hj ↦ h_comm i j (by simp [hi]) (by simp [hj]))
+-
+-theorem isNilpotent_mul_left (h : IsNilpotent x) : IsNilpotent (x * y) := by
+-  obtain ⟨n, hn⟩ := h
+-  use n
+-  rw [h_comm.mul_pow, hn, zero_mul]
+-#align commute.is_nilpotent_mul_left Commute.isNilpotent_mul_left
+-
+-protected lemma isNilpotent_mul_left_iff (hy : y ∈ nonZeroDivisorsLeft R) :
+-    IsNilpotent (x * y) ↔ IsNilpotent x := by
+-  refine' ⟨_, h_comm.isNilpotent_mul_left⟩
+-  rintro ⟨k, hk⟩
+-  rw [mul_pow h_comm] at hk
+-  exact ⟨k, (nonZeroDivisorsLeft R).pow_mem hy k _ hk⟩
+-
+-theorem isNilpotent_mul_right (h : IsNilpotent y) : IsNilpotent (x * y) := by
+-  rw [h_comm.eq]
+-  exact h_comm.symm.isNilpotent_mul_left h
+-#align commute.is_nilpotent_mul_right Commute.isNilpotent_mul_right
+-
+-protected lemma isNilpotent_mul_right_iff (hx : x ∈ nonZeroDivisorsRight R) :
+-    IsNilpotent (x * y) ↔ IsNilpotent y := by
+-  refine' ⟨_, h_comm.isNilpotent_mul_right⟩
+-  rintro ⟨k, hk⟩
+-  rw [mul_pow h_comm] at hk
+-  exact ⟨k, (nonZeroDivisorsRight R).pow_mem hx k _ hk⟩
+-
+-end Semiring
+-
+-section Ring
+-
+-variable [Ring R] (h_comm : Commute x y)
+-
+-theorem isNilpotent_sub (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x - y) := by
+-  rw [← neg_right_iff] at h_comm
+-  rw [← isNilpotent_neg_iff] at hy
+-  rw [sub_eq_add_neg]
+-  exact h_comm.isNilpotent_add hx hy
+-#align commute.is_nilpotent_sub Commute.isNilpotent_sub
+-
+-end Ring
+-
+-end Commute
+-
+-section CommSemiring
+-
+-variable [CommSemiring R] {x y : R}
+-
+-lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+-    (hnp : ∀ i ∈ s, IsNilpotent (f i)) :
+-    IsNilpotent (∑ i in s, f i) :=
+-  Commute.isNilpotent_sum hnp fun _ _ _ _ ↦ Commute.all _ _
+-
+-/-- The nilradical of a commutative semiring is the ideal of nilpotent elements. -/
+-def nilradical (R : Type*) [CommSemiring R] : Ideal R :=
+-  (0 : Ideal R).radical
+-#align nilradical nilradical
+-
+-theorem mem_nilradical : x ∈ nilradical R ↔ IsNilpotent x :=
+-  Iff.rfl
+-#align mem_nilradical mem_nilradical
+-
+-theorem nilradical_eq_sInf (R : Type*) [CommSemiring R] :
+-    nilradical R = sInf { J : Ideal R | J.IsPrime } :=
+-  (Ideal.radical_eq_sInf ⊥).trans <| by simp_rw [and_iff_right bot_le]
+-#align nilradical_eq_Inf nilradical_eq_sInf
+-
+-theorem nilpotent_iff_mem_prime : IsNilpotent x ↔ ∀ J : Ideal R, J.IsPrime → x ∈ J := by
+-  rw [← mem_nilradical, nilradical_eq_sInf, Submodule.mem_sInf]
+-  rfl
+-#align nilpotent_iff_mem_prime nilpotent_iff_mem_prime
+-
+-theorem nilradical_le_prime (J : Ideal R) [H : J.IsPrime] : nilradical R ≤ J :=
+-  (nilradical_eq_sInf R).symm ▸ sInf_le H
+-#align nilradical_le_prime nilradical_le_prime
+-
+-@[simp]
+-theorem nilradical_eq_zero (R : Type*) [CommSemiring R] [IsReduced R] : nilradical R = 0 :=
+-  Ideal.ext fun _ => isNilpotent_iff_eq_zero
+-#align nilradical_eq_zero nilradical_eq_zero
+-
+-end CommSemiring
+-
+-namespace LinearMap
+-
+-variable (R) {A : Type v} [CommSemiring R] [Semiring A] [Algebra R A]
+-
+-@[simp]
+-theorem isNilpotent_mulLeft_iff (a : A) : IsNilpotent (mulLeft R a) ↔ IsNilpotent a := by
+-  constructor <;> rintro ⟨n, hn⟩ <;> use n <;>
+-      simp only [mulLeft_eq_zero_iff, pow_mulLeft] at hn ⊢ <;>
+-    exact hn
+-#align linear_map.is_nilpotent_mul_left_iff LinearMap.isNilpotent_mulLeft_iff
+-
+-@[simp]
+-theorem isNilpotent_mulRight_iff (a : A) : IsNilpotent (mulRight R a) ↔ IsNilpotent a := by
+-  constructor <;> rintro ⟨n, hn⟩ <;> use n <;>
+-      simp only [mulRight_eq_zero_iff, pow_mulRight] at hn ⊢ <;>
+-    exact hn
+-#align linear_map.is_nilpotent_mul_right_iff LinearMap.isNilpotent_mulRight_iff
+-
+-variable {R}
+-variable {ι M : Type*} [Fintype ι] [DecidableEq ι] [AddCommMonoid M] [Module R M]
+-
+-@[simp]
+-lemma isNilpotent_toMatrix_iff (b : Basis ι R M) (f : M →ₗ[R] M) :
+-    IsNilpotent (toMatrix b b f) ↔ IsNilpotent f := by
+-  refine' exists_congr fun k ↦ _
+-  rw [toMatrix_pow]
+-  exact (toMatrix b b).map_eq_zero_iff
+-
+-end LinearMap
+-
+-namespace Module.End
+-
+-variable {M : Type v} [Ring R] [AddCommGroup M] [Module R M]
+-variable {f : Module.End R M} {p : Submodule R M} (hp : p ≤ p.comap f)
+-
+-theorem IsNilpotent.mapQ (hnp : IsNilpotent f) : IsNilpotent (p.mapQ p f hp) := by
+-  obtain ⟨k, hk⟩ := hnp
+-  use k
+-  simp [← p.mapQ_pow, hk]
+-#align module.End.is_nilpotent.mapq Module.End.IsNilpotent.mapQ
+-
+-end Module.End
+-
+-lemma NoZeroSMulDivisors.isReduced (R M : Type*)
+-    [MonoidWithZero R] [Zero M] [MulActionWithZero R M] [Nontrivial M] [NoZeroSMulDivisors R M] :
+-    IsReduced R := by
+-  refine ⟨fun x ⟨k, hk⟩ ↦ ?_⟩
+-  induction' k with k ih
+
+codex
+I’ve confirmed the old monolithic file is being deleted and replaced, and now I’m checking the exact declaration moves and any changed imports in downstream files for subtle API regressions rather than compile-only effects.
+exec
+/bin/bash -lc "grep -n '"'^diff --git '"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+exec
+/bin/bash -lc "grep -nE '"'^('"\\+|-)((def|theorem|lemma|abbrev|instance|class|structure|noncomputable def|protected lemma) )|"'^('"\\+|-)import Mathlib\\.RingTheory\\.Nilpotent|"'^'"\\+@\\[simp\\]' pr.diff | sed -n '1,260p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+exec
+/bin/bash -lc "sed -n '621,1040p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+ succeeded in 301ms:
+1:diff --git a/Mathlib.lean b/Mathlib.lean
+16:diff --git a/Mathlib/Algebra/CharP/Reduced.lean b/Mathlib/Algebra/CharP/Reduced.lean
+29:diff --git a/Mathlib/Algebra/Lie/Nilpotent.lean b/Mathlib/Algebra/Lie/Nilpotent.lean
+42:diff --git a/Mathlib/Algebra/Squarefree/Basic.lean b/Mathlib/Algebra/Squarefree/Basic.lean
+54:diff --git a/Mathlib/AlgebraicGeometry/PrimeSpectrum/Basic.lean b/Mathlib/AlgebraicGeometry/PrimeSpectrum/Basic.lean
+67:diff --git a/Mathlib/AlgebraicGeometry/Properties.lean b/Mathlib/AlgebraicGeometry/Properties.lean
+80:diff --git a/Mathlib/Dynamics/Newton.lean b/Mathlib/Dynamics/Newton.lean
+93:diff --git a/Mathlib/LinearAlgebra/Eigenspace/Basic.lean b/Mathlib/LinearAlgebra/Eigenspace/Basic.lean
+105:diff --git a/Mathlib/RingTheory/Finiteness.lean b/Mathlib/RingTheory/Finiteness.lean
+122:diff --git a/Mathlib/RingTheory/LocalProperties.lean b/Mathlib/RingTheory/LocalProperties.lean
+135:diff --git a/Mathlib/RingTheory/Nilpotent.lean b/Mathlib/RingTheory/Nilpotent.lean
+629:diff --git a/Mathlib/RingTheory/Nilpotent/Basic.lean b/Mathlib/RingTheory/Nilpotent/Basic.lean
+843:diff --git a/Mathlib/RingTheory/Nilpotent/Defs.lean b/Mathlib/RingTheory/Nilpotent/Defs.lean
+1088:diff --git a/Mathlib/RingTheory/Nilpotent/Lemmas.lean b/Mathlib/RingTheory/Nilpotent/Lemmas.lean
+1217:diff --git a/Mathlib/RingTheory/Noetherian.lean b/Mathlib/RingTheory/Noetherian.lean
+1230:diff --git a/Mathlib/RingTheory/Polynomial/Nilpotent.lean b/Mathlib/RingTheory/Polynomial/Nilpotent.lean
+1245:diff --git a/Mathlib/RingTheory/QuotientNilpotent.lean b/Mathlib/RingTheory/QuotientNilpotent.lean
+
+ succeeded in 351ms:
+9:-import Mathlib.RingTheory.Nilpotent
+10:+import Mathlib.RingTheory.Nilpotent.Basic
+11:+import Mathlib.RingTheory.Nilpotent.Defs
+12:+import Mathlib.RingTheory.Nilpotent.Lemmas
+24:-import Mathlib.RingTheory.Nilpotent
+25:+import Mathlib.RingTheory.Nilpotent.Defs
+37:-import Mathlib.RingTheory.Nilpotent
+38:+import Mathlib.RingTheory.Nilpotent.Lemmas
+50:+import Mathlib.RingTheory.Nilpotent.Basic
+62:-import Mathlib.RingTheory.Nilpotent
+63:+import Mathlib.RingTheory.Nilpotent.Lemmas
+75:-import Mathlib.RingTheory.Nilpotent
+76:+import Mathlib.RingTheory.Nilpotent.Lemmas
+88:-import Mathlib.RingTheory.Nilpotent
+89:+import Mathlib.RingTheory.Nilpotent.Lemmas
+101:+import Mathlib.RingTheory.Nilpotent.Basic
+117:-import Mathlib.RingTheory.Nilpotent
+118:+import Mathlib.RingTheory.Nilpotent.Defs
+130:-import Mathlib.RingTheory.Nilpotent
+131:+import Mathlib.RingTheory.Nilpotent.Lemmas
+182:-def IsNilpotent [Zero R] [Pow R ℕ] (x : R) : Prop :=
+186:-theorem IsNilpotent.mk [Zero R] [Pow R ℕ] (x : R) (n : ℕ) (e : x ^ n = 0) : IsNilpotent x :=
+197:-theorem not_isNilpotent_one [MonoidWithZero R] [Nontrivial R] :
+200:-theorem IsNilpotent.neg [Ring R] (h : IsNilpotent x) : IsNilpotent (-x) := by
+206:-lemma IsNilpotent.pow_succ (n : ℕ) {S : Type*} [MonoidWithZero S] {x : S}
+212:-theorem  IsNilpotent.of_pow [MonoidWithZero R] {x : R} {m : ℕ}
+218:-lemma IsNilpotent.pow_of_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+225:-lemma IsNilpotent.pow_iff_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+230:-theorem isNilpotent_neg_iff [Ring R] : IsNilpotent (-x) ↔ IsNilpotent x :=
+234:-lemma IsNilpotent.smul [MonoidWithZero R] [MonoidWithZero S] [MulActionWithZero R S]
+241:-theorem IsNilpotent.map [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+248:-lemma IsNilpotent.map_iff [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+253:-theorem IsUnit.isNilpotent_mul_unit_of_commute_iff [MonoidWithZero R] {r u : R}
+258:-theorem IsUnit.isNilpotent_unit_mul_of_commute_iff [MonoidWithZero R] {r u : R}
+263:-theorem IsNilpotent.isUnit_sub_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r - 1) := by
+269:-theorem IsNilpotent.isUnit_one_sub [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 - r) := by
+273:-theorem IsNilpotent.isUnit_add_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r + 1) := by
+277:-theorem IsNilpotent.isUnit_one_add [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 + r) :=
+280:-theorem IsNilpotent.isUnit_add_left_of_commute [Ring R] {r u : R}
+288:-theorem IsNilpotent.isUnit_add_right_of_commute [Ring R] {r u : R}
+302:-noncomputable def nilpotencyClass : ℕ := sInf {k | x ^ k = 0}
+310:-lemma isNilpotent_of_pos_nilpotencyClass (hx : 0 < nilpotencyClass x) :
+318:-lemma pow_nilpotencyClass (hx : IsNilpotent x) : x ^ (nilpotencyClass x) = 0 :=
+327:-lemma nilpotencyClass_eq_succ_iff {k : ℕ} :
+344:-lemma pow_pred_nilpotencyClass [Nontrivial R] (hx : IsNilpotent x) :
+348:-lemma eq_zero_of_nilpotencyClass_eq_one (hx : nilpotencyClass x = 1) :
+363:-class IsReduced (R : Type*) [Zero R] [Pow R ℕ] : Prop where
+368:-instance (priority := 900) isReduced_of_noZeroDivisors [MonoidWithZero R] [NoZeroDivisors R] :
+373:-instance (priority := 900) isReduced_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] :
+378:-theorem IsNilpotent.eq_zero [Zero R] [Pow R ℕ] [IsReduced R] (h : IsNilpotent x) : x = 0 :=
+383:-theorem isNilpotent_iff_eq_zero [MonoidWithZero R] [IsReduced R] : IsNilpotent x ↔ x = 0 :=
+387:-theorem isReduced_of_injective [MonoidWithZero R] [MonoidWithZero S] {F : Type*}
+398:-theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S F} [CommSemiring R] [CommRing S]
+405:-instance [Zero R] [Pow R ℕ] [Zero S] [Pow S ℕ] [IsReduced R] [IsReduced S] : IsReduced (R × S) where
+409:-instance (ι) (R : ι → Type*) [∀ i, Zero (R i)] [∀ i, Pow (R i) ℕ]
+415:-def IsRadical [Dvd R] [Pow R ℕ] (y : R) : Prop :=
+419:-theorem Prime.isRadical [CommMonoidWithZero R] {y : R} (hy : Prime y) : IsRadical y :=
+422:-theorem zero_isRadical_iff [MonoidWithZero R] : IsRadical (0 : R) ↔ IsReduced R := by
+427:-theorem isRadical_iff_span_singleton [CommSemiring R] :
+433:-theorem isRadical_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+438:-theorem isReduced_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+443:-theorem IsRadical.of_dvd [CancelCommMonoidWithZero R] {x y : R} (hy : IsRadical y) (h0 : y ≠ 0)
+455:-theorem add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero {m n k : ℕ}
+467:-theorem add_pow_add_eq_zero_of_pow_eq_zero {m n : ℕ}
+472:-theorem isNilpotent_add (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x + y) := by
+478:-protected lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+492:-theorem isNilpotent_mul_left (h : IsNilpotent x) : IsNilpotent (x * y) := by
+498:-protected lemma isNilpotent_mul_left_iff (hy : y ∈ nonZeroDivisorsLeft R) :
+505:-theorem isNilpotent_mul_right (h : IsNilpotent y) : IsNilpotent (x * y) := by
+510:-protected lemma isNilpotent_mul_right_iff (hx : x ∈ nonZeroDivisorsRight R) :
+523:-theorem isNilpotent_sub (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x - y) := by
+538:-lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+544:-def nilradical (R : Type*) [CommSemiring R] : Ideal R :=
+548:-theorem mem_nilradical : x ∈ nilradical R ↔ IsNilpotent x :=
+552:-theorem nilradical_eq_sInf (R : Type*) [CommSemiring R] :
+557:-theorem nilpotent_iff_mem_prime : IsNilpotent x ↔ ∀ J : Ideal R, J.IsPrime → x ∈ J := by
+562:-theorem nilradical_le_prime (J : Ideal R) [H : J.IsPrime] : nilradical R ≤ J :=
+567:-theorem nilradical_eq_zero (R : Type*) [CommSemiring R] [IsReduced R] : nilradical R = 0 :=
+578:-theorem isNilpotent_mulLeft_iff (a : A) : IsNilpotent (mulLeft R a) ↔ IsNilpotent a := by
+585:-theorem isNilpotent_mulRight_iff (a : A) : IsNilpotent (mulRight R a) ↔ IsNilpotent a := by
+595:-lemma isNilpotent_toMatrix_iff (b : Basis ι R M) (f : M →ₗ[R] M) :
+608:-theorem IsNilpotent.mapQ (hnp : IsNilpotent f) : IsNilpotent (p.mapQ p f hp) := by
+616:-lemma NoZeroSMulDivisors.isReduced (R M : Type*)
+647:+import Mathlib.RingTheory.Nilpotent.Defs
+674:+theorem IsNilpotent.neg [Ring R] (h : IsNilpotent x) : IsNilpotent (-x) := by
+680:+@[simp]
+681:+theorem isNilpotent_neg_iff [Ring R] : IsNilpotent (-x) ↔ IsNilpotent x :=
+685:+lemma IsNilpotent.smul [MonoidWithZero R] [MonoidWithZero S] [MulActionWithZero R S]
+692:+theorem IsNilpotent.isUnit_sub_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r - 1) := by
+698:+theorem IsNilpotent.isUnit_one_sub [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 - r) := by
+702:+theorem IsNilpotent.isUnit_add_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r + 1) := by
+706:+theorem IsNilpotent.isUnit_one_add [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 + r) :=
+709:+theorem IsNilpotent.isUnit_add_left_of_commute [Ring R] {r u : R}
+717:+theorem IsNilpotent.isUnit_add_right_of_commute [Ring R] {r u : R}
+722:+instance [Zero R] [Pow R ℕ] [Zero S] [Pow S ℕ] [IsReduced R] [IsReduced S] : IsReduced (R × S) where
+726:+theorem Prime.isRadical [CommMonoidWithZero R] {y : R} (hy : Prime y) : IsRadical y :=
+729:+theorem zero_isRadical_iff [MonoidWithZero R] : IsRadical (0 : R) ↔ IsReduced R := by
+734:+theorem isReduced_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+739:+theorem IsRadical.of_dvd [CancelCommMonoidWithZero R] {x y : R} (hy : IsRadical y) (h0 : y ≠ 0)
+751:+theorem add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero {m n k : ℕ}
+763:+theorem add_pow_add_eq_zero_of_pow_eq_zero {m n : ℕ}
+768:+theorem isNilpotent_add (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x + y) := by
+774:+protected lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+788:+protected lemma isNilpotent_mul_left_iff (hy : y ∈ nonZeroDivisorsLeft R) :
+795:+protected lemma isNilpotent_mul_right_iff (hx : x ∈ nonZeroDivisorsRight R) :
+808:+theorem isNilpotent_sub (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x - y) := by
+823:+lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+830:+lemma NoZeroSMulDivisors.isReduced (R M : Type*)
+885:+def IsNilpotent [Zero R] [Pow R ℕ] (x : R) : Prop :=
+889:+theorem IsNilpotent.mk [Zero R] [Pow R ℕ] (x : R) (n : ℕ) (e : x ^ n = 0) : IsNilpotent x :=
+893:+@[simp] lemma isNilpotent_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] : IsNilpotent x :=
+896:+@[simp] theorem IsNilpotent.zero [MonoidWithZero R] : IsNilpotent (0 : R) :=
+900:+theorem not_isNilpotent_one [MonoidWithZero R] [Nontrivial R] :
+903:+lemma IsNilpotent.pow_succ (n : ℕ) {S : Type*} [MonoidWithZero S] {x : S}
+909:+theorem  IsNilpotent.of_pow [MonoidWithZero R] {x : R} {m : ℕ}
+915:+lemma IsNilpotent.pow_of_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+921:+@[simp]
+922:+lemma IsNilpotent.pow_iff_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+926:+theorem IsNilpotent.map [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+933:+lemma IsNilpotent.map_iff [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+938:+theorem IsUnit.isNilpotent_mul_unit_of_commute_iff [MonoidWithZero R] {r u : R}
+943:+theorem IsUnit.isNilpotent_unit_mul_of_commute_iff [MonoidWithZero R] {r u : R}
+957:+noncomputable def nilpotencyClass : ℕ := sInf {k | x ^ k = 0}
+959:+@[simp] lemma nilpotencyClass_eq_zero_of_subsingleton [Subsingleton R] :
+965:+lemma isNilpotent_of_pos_nilpotencyClass (hx : 0 < nilpotencyClass x) :
+973:+lemma pow_nilpotencyClass (hx : IsNilpotent x) : x ^ (nilpotencyClass x) = 0 :=
+982:+lemma nilpotencyClass_eq_succ_iff {k : ℕ} :
+988:+@[simp] lemma nilpotencyClass_zero [Nontrivial R] :
+992:+@[simp] lemma pos_nilpotencyClass_iff [Nontrivial R] :
+999:+lemma pow_pred_nilpotencyClass [Nontrivial R] (hx : IsNilpotent x) :
+1003:+lemma eq_zero_of_nilpotencyClass_eq_one (hx : nilpotencyClass x = 1) :
+1008:+@[simp] lemma nilpotencyClass_eq_one [Nontrivial R] :
+1018:+class IsReduced (R : Type*) [Zero R] [Pow R ℕ] : Prop where
+1023:+instance (priority := 900) isReduced_of_noZeroDivisors [MonoidWithZero R] [NoZeroDivisors R] :
+1028:+instance (priority := 900) isReduced_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] :
+1033:+theorem IsNilpotent.eq_zero [Zero R] [Pow R ℕ] [IsReduced R] (h : IsNilpotent x) : x = 0 :=
+1037:+@[simp]
+1038:+theorem isNilpotent_iff_eq_zero [MonoidWithZero R] [IsReduced R] : IsNilpotent x ↔ x = 0 :=
+1042:+theorem isReduced_of_injective [MonoidWithZero R] [MonoidWithZero S] {F : Type*}
+1053:+instance (ι) (R : ι → Type*) [∀ i, Zero (R i)] [∀ i, Pow (R i) ℕ]
+1059:+def IsRadical [Dvd R] [Pow R ℕ] (y : R) : Prop :=
+1063:+theorem isRadical_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+1074:+theorem isNilpotent_mul_left (h : IsNilpotent x) : IsNilpotent (x * y) := by
+1080:+theorem isNilpotent_mul_right (h : IsNilpotent y) : IsNilpotent (x * y) := by
+1102:+import Mathlib.RingTheory.Nilpotent.Defs
+1118:+theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S F} [CommSemiring R] [CommRing S]
+1125:+theorem isRadical_iff_span_singleton [CommSemiring R] :
+1146:+def nilradical (R : Type*) [CommSemiring R] : Ideal R :=
+1150:+theorem mem_nilradical : x ∈ nilradical R ↔ IsNilpotent x :=
+1154:+theorem nilradical_eq_sInf (R : Type*) [CommSemiring R] :
+1159:+theorem nilpotent_iff_mem_prime : IsNilpotent x ↔ ∀ J : Ideal R, J.IsPrime → x ∈ J := by
+1164:+theorem nilradical_le_prime (J : Ideal R) [H : J.IsPrime] : nilradical R ≤ J :=
+1168:+@[simp]
+1169:+theorem nilradical_eq_zero (R : Type*) [CommSemiring R] [IsReduced R] : nilradical R = 0 :=
+1179:+@[simp]
+1180:+theorem isNilpotent_mulLeft_iff (a : A) : IsNilpotent (mulLeft R a) ↔ IsNilpotent a := by
+1186:+@[simp]
+1187:+theorem isNilpotent_mulRight_iff (a : A) : IsNilpotent (mulRight R a) ↔ IsNilpotent a := by
+1196:+@[simp]
+1197:+lemma isNilpotent_toMatrix_iff (b : Basis ι R M) (f : M →ₗ[R] M) :
+1210:+theorem IsNilpotent.mapQ (hnp : IsNilpotent f) : IsNilpotent (p.mapQ p f hp) := by
+1225:-import Mathlib.RingTheory.Nilpotent
+1226:+import Mathlib.RingTheory.Nilpotent.Lemmas
+1238:-import Mathlib.RingTheory.Nilpotent
+1239:+import Mathlib.RingTheory.Nilpotent.Lemmas
+1241:+import Mathlib.RingTheory.Nilpotent.Basic
+1253:-import Mathlib.RingTheory.Nilpotent
+1254:+import Mathlib.RingTheory.Nilpotent.Lemmas
+
+ succeeded in 649ms:
+-  · rw [Nat.zero_eq, pow_zero] at hk
+-    exact eq_zero_of_zero_eq_one hk.symm x
+-  · obtain ⟨m : M, hm : m ≠ 0⟩ := exists_ne (0 : M)
+-    have : x ^ (k + 1) • m = 0 := by simp only [hk, zero_smul]
+-    rw [pow_succ', mul_smul] at this
+-    rcases eq_zero_or_eq_zero_of_smul_eq_zero this with rfl | hx
+-    · rfl
+-    · exact ih <| (eq_zero_or_eq_zero_of_smul_eq_zero hx).resolve_right hm
+diff --git a/Mathlib/RingTheory/Nilpotent/Basic.lean b/Mathlib/RingTheory/Nilpotent/Basic.lean
+new file mode 100644
+index 00000000000000..9df3a61daff1ea
+--- /dev/null
++++ b/Mathlib/RingTheory/Nilpotent/Basic.lean
+@@ -0,0 +1,208 @@
++/-
++Copyright (c) 2021 Oliver Nash. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Oliver Nash
++-/
++import Mathlib.Algebra.Associated
++import Mathlib.Algebra.GeomSum
++import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
++import Mathlib.Algebra.Module.Basic
++import Mathlib.Algebra.SMulWithZero
++import Mathlib.Data.Nat.Choose.Sum
++import Mathlib.Data.Nat.Lattice
++import Mathlib.RingTheory.Nilpotent.Defs
++
++#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
++
++/-!
++# Nilpotent elements
++
++This file develops the basic theory of nilpotent elements. In particular it shows that the
++nilpotent elements are closed under many operations.
++
++For the definition of `nilradical`, see `Mathlib.RingTheory.Nilpotent.Lemmas`.
++
++
++## Main definitions
++
++  * `isNilpotent_neg_iff`
++  * `Commute.isNilpotent_add`
++  * `Commute.isNilpotent_sub`
++
++-/
++
++universe u v
++
++open BigOperators Function Set
++
++variable {R S : Type*} {x y : R}
++
++theorem IsNilpotent.neg [Ring R] (h : IsNilpotent x) : IsNilpotent (-x) := by
++  obtain ⟨n, hn⟩ := h
++  use n
++  rw [neg_pow, hn, mul_zero]
++#align is_nilpotent.neg IsNilpotent.neg
++
++@[simp]
++theorem isNilpotent_neg_iff [Ring R] : IsNilpotent (-x) ↔ IsNilpotent x :=
++  ⟨fun h => neg_neg x ▸ h.neg, fun h => h.neg⟩
++#align is_nilpotent_neg_iff isNilpotent_neg_iff
++
++lemma IsNilpotent.smul [MonoidWithZero R] [MonoidWithZero S] [MulActionWithZero R S]
++    [SMulCommClass R S S] [IsScalarTower R S S] {a : S} (ha : IsNilpotent a) (t : R) :
++    IsNilpotent (t • a) := by
++  obtain ⟨k, ha⟩ := ha
++  use k
++  rw [smul_pow, ha, smul_zero]
++
++theorem IsNilpotent.isUnit_sub_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r - 1) := by
++  obtain ⟨n, hn⟩ := hnil
++  refine ⟨⟨r - 1, -∑ i in Finset.range n, r ^ i, ?_, ?_⟩, rfl⟩
++  · simp [mul_geom_sum, hn]
++  · simp [geom_sum_mul, hn]
++
++theorem IsNilpotent.isUnit_one_sub [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 - r) := by
++  rw [← IsUnit.neg_iff, neg_sub]
++  exact isUnit_sub_one hnil
++
++theorem IsNilpotent.isUnit_add_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r + 1) := by
++  rw [← IsUnit.neg_iff, neg_add']
++  exact isUnit_sub_one hnil.neg
++
++theorem IsNilpotent.isUnit_one_add [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 + r) :=
++  add_comm r 1 ▸ isUnit_add_one hnil
++
++theorem IsNilpotent.isUnit_add_left_of_commute [Ring R] {r u : R}
++    (hnil : IsNilpotent r) (hu : IsUnit u) (h_comm : Commute r u) :
++    IsUnit (u + r) := by
++  rw [← Units.isUnit_mul_units _ hu.unit⁻¹, add_mul, IsUnit.mul_val_inv]
++  replace h_comm : Commute r (↑hu.unit⁻¹) := Commute.units_inv_right h_comm
++  refine IsNilpotent.isUnit_one_add ?_
++  exact (hu.unit⁻¹.isUnit.isNilpotent_mul_unit_of_commute_iff h_comm).mpr hnil
++
++theorem IsNilpotent.isUnit_add_right_of_commute [Ring R] {r u : R}
++    (hnil : IsNilpotent r) (hu : IsUnit u) (h_comm : Commute r u) :
++    IsUnit (r + u) :=
++  add_comm r u ▸ hnil.isUnit_add_left_of_commute hu h_comm
++
++instance [Zero R] [Pow R ℕ] [Zero S] [Pow S ℕ] [IsReduced R] [IsReduced S] : IsReduced (R × S) where
++  eq_zero _ := fun ⟨n, hn⟩ ↦ have hn := Prod.ext_iff.1 hn
++    Prod.ext (IsReduced.eq_zero _ ⟨n, hn.1⟩) (IsReduced.eq_zero _ ⟨n, hn.2⟩)
++
++theorem Prime.isRadical [CommMonoidWithZero R] {y : R} (hy : Prime y) : IsRadical y :=
++  fun _ _ ↦ hy.dvd_of_dvd_pow
++
++theorem zero_isRadical_iff [MonoidWithZero R] : IsRadical (0 : R) ↔ IsReduced R := by
++  simp_rw [isReduced_iff, IsNilpotent, exists_imp, ← zero_dvd_iff]
++  exact forall_swap
++#align zero_is_radical_iff zero_isRadical_iff
++
++theorem isReduced_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
++    IsReduced R ↔ ∀ x : R, x ^ k = 0 → x = 0 := by
++  simp_rw [← zero_isRadical_iff, isRadical_iff_pow_one_lt k hk, zero_dvd_iff]
++#align is_reduced_iff_pow_one_lt isReduced_iff_pow_one_lt
++
++theorem IsRadical.of_dvd [CancelCommMonoidWithZero R] {x y : R} (hy : IsRadical y) (h0 : y ≠ 0)
++    (hxy : x ∣ y) : IsRadical x := (isRadical_iff_pow_one_lt 2 one_lt_two).2 <| by
++  obtain ⟨z, rfl⟩ := hxy
++  refine fun w dvd ↦ ((mul_dvd_mul_iff_right <| right_ne_zero_of_mul h0).mp <| hy 2 _ ?_)
++  rw [mul_pow, sq z]; exact mul_dvd_mul dvd (dvd_mul_left z z)
++
++namespace Commute
++
++section Semiring
++
++variable [Semiring R] (h_comm : Commute x y)
++
++theorem add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero {m n k : ℕ}
++    (hx : x ^ m = 0) (hy : y ^ n = 0) (h : m + n ≤ k + 1) :
++    (x + y) ^ k = 0 := by
++  rw [h_comm.add_pow']
++  apply Finset.sum_eq_zero
++  rintro ⟨i, j⟩ hij
++  suffices x ^ i * y ^ j = 0 by simp only [this, nsmul_eq_mul, mul_zero]
++  by_cases hi : m ≤ i
++  rw [pow_eq_zero_of_le hi hx, zero_mul]
++  rw [pow_eq_zero_of_le ?_ hy, mul_zero]
++  linarith [Finset.mem_antidiagonal.mp hij]
++
++theorem add_pow_add_eq_zero_of_pow_eq_zero {m n : ℕ}
++    (hx : x ^ m = 0) (hy : y ^ n = 0) :
++    (x + y) ^ (m + n - 1) = 0 :=
++  h_comm.add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero hx hy <| by rw [← Nat.sub_le_iff_le_add]
++
++theorem isNilpotent_add (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x + y) := by
++  obtain ⟨n, hn⟩ := hx
++  obtain ⟨m, hm⟩ := hy
++  exact ⟨_, add_pow_add_eq_zero_of_pow_eq_zero h_comm hn hm⟩
++#align commute.is_nilpotent_add Commute.isNilpotent_add
++
++protected lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
++    (hnp : ∀ i ∈ s, IsNilpotent (f i)) (h_comm : ∀ i j, i ∈ s → j ∈ s → Commute (f i) (f j)) :
++    IsNilpotent (∑ i in s, f i) := by
++  classical
++  induction s using Finset.induction with
++  | empty => simp
++  | @insert j s hj ih => ?_
++  rw [Finset.sum_insert hj]
++  apply Commute.isNilpotent_add
++  · exact Commute.sum_right _ _ _ (fun i hi ↦ h_comm _ _ (by simp) (by simp [hi]))
++  · apply hnp; simp
++  · exact ih (fun i hi ↦ hnp i (by simp [hi]))
++      (fun i j hi hj ↦ h_comm i j (by simp [hi]) (by simp [hj]))
++
++protected lemma isNilpotent_mul_left_iff (hy : y ∈ nonZeroDivisorsLeft R) :
++    IsNilpotent (x * y) ↔ IsNilpotent x := by
++  refine' ⟨_, h_comm.isNilpotent_mul_left⟩
++  rintro ⟨k, hk⟩
++  rw [mul_pow h_comm] at hk
++  exact ⟨k, (nonZeroDivisorsLeft R).pow_mem hy k _ hk⟩
++
++protected lemma isNilpotent_mul_right_iff (hx : x ∈ nonZeroDivisorsRight R) :
++    IsNilpotent (x * y) ↔ IsNilpotent y := by
++  refine' ⟨_, h_comm.isNilpotent_mul_right⟩
++  rintro ⟨k, hk⟩
++  rw [mul_pow h_comm] at hk
++  exact ⟨k, (nonZeroDivisorsRight R).pow_mem hx k _ hk⟩
++
++end Semiring
++
++section Ring
++
++variable [Ring R] (h_comm : Commute x y)
++
++theorem isNilpotent_sub (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x - y) := by
++  rw [← neg_right_iff] at h_comm
++  rw [← isNilpotent_neg_iff] at hy
++  rw [sub_eq_add_neg]
++  exact h_comm.isNilpotent_add hx hy
++#align commute.is_nilpotent_sub Commute.isNilpotent_sub
++
++end Ring
++
++end Commute
++
++section CommSemiring
++
++variable [CommSemiring R] {x y : R}
++
++lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
++    (hnp : ∀ i ∈ s, IsNilpotent (f i)) :
++    IsNilpotent (∑ i in s, f i) :=
++  Commute.isNilpotent_sum hnp fun _ _ _ _ ↦ Commute.all _ _
++
++end CommSemiring
++
++lemma NoZeroSMulDivisors.isReduced (R M : Type*)
++    [MonoidWithZero R] [Zero M] [MulActionWithZero R M] [Nontrivial M] [NoZeroSMulDivisors R M] :
++    IsReduced R := by
++  refine ⟨fun x ⟨k, hk⟩ ↦ ?_⟩
++  induction' k with k ih
++  · rw [Nat.zero_eq, pow_zero] at hk
++    exact eq_zero_of_zero_eq_one hk.symm x
++  · obtain ⟨m : M, hm : m ≠ 0⟩ := exists_ne (0 : M)
++    have : x ^ (k + 1) • m = 0 := by simp only [hk, zero_smul]
++    rw [pow_succ', mul_smul] at this
++    rcases eq_zero_or_eq_zero_of_smul_eq_zero this with rfl | hx
++    · rfl
++    · exact ih <| (eq_zero_or_eq_zero_of_smul_eq_zero hx).resolve_right hm
+diff --git a/Mathlib/RingTheory/Nilpotent/Defs.lean b/Mathlib/RingTheory/Nilpotent/Defs.lean
+new file mode 100644
+index 00000000000000..888e2be35cbd9c
+--- /dev/null
++++ b/Mathlib/RingTheory/Nilpotent/Defs.lean
+@@ -0,0 +1,239 @@
++/-
++Copyright (c) 2021 Oliver Nash. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Oliver Nash
++-/
++import Mathlib.Data.Nat.Lattice
++
++#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
++
++/-!
++# Definition of nilpotent elements
++
++This file defines the notion of a nilpotent element and proves the immediate consequences.
++For results that require further theory, see `Mathlib.RingTheory.Nilpotent.Basic`
++and `Mathlib.RingTheory.Nilpotent.Lemmas`.
++
++## Main definitions
++
++  * `IsNilpotent`
++  * `Commute.isNilpotent_mul_left`
++  * `Commute.isNilpotent_mul_right`
++  * `nilpotencyClass`
++
++-/
++
++universe u v
++
++open Function Set
++
++variable {R S : Type*} {x y : R}
++
++/-- An element is said to be nilpotent if some natural-number-power of it equals zero.
++
++Note that we require only the bare minimum assumptions for the definition to make sense. Even
++`MonoidWithZero` is too strong since nilpotency is important in the study of rings that are only
++power-associative. -/
++def IsNilpotent [Zero R] [Pow R ℕ] (x : R) : Prop :=
++  ∃ n : ℕ, x ^ n = 0
++#align is_nilpotent IsNilpotent
++
++theorem IsNilpotent.mk [Zero R] [Pow R ℕ] (x : R) (n : ℕ) (e : x ^ n = 0) : IsNilpotent x :=
++  ⟨n, e⟩
++#align is_nilpotent.mk IsNilpotent.mk
++
++@[simp] lemma isNilpotent_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] : IsNilpotent x :=
++  ⟨0, Subsingleton.elim _ _⟩
++
++@[simp] theorem IsNilpotent.zero [MonoidWithZero R] : IsNilpotent (0 : R) :=
++  ⟨1, pow_one 0⟩
++#align is_nilpotent.zero IsNilpotent.zero
++
++theorem not_isNilpotent_one [MonoidWithZero R] [Nontrivial R] :
++    ¬ IsNilpotent (1 : R) := fun ⟨_, H⟩ ↦ zero_ne_one (H.symm.trans (one_pow _))
++
++lemma IsNilpotent.pow_succ (n : ℕ) {S : Type*} [MonoidWithZero S] {x : S}
++    (hx : IsNilpotent x) : IsNilpotent (x ^ n.succ) := by
++  obtain ⟨N,hN⟩ := hx
++  use N
++  rw [← pow_mul, Nat.succ_mul, pow_add, hN, mul_zero]
++
++theorem  IsNilpotent.of_pow [MonoidWithZero R] {x : R} {m : ℕ}
++    (h : IsNilpotent (x ^ m)) : IsNilpotent x := by
++  obtain ⟨n, h⟩ := h
++  use m*n
++  rw [← h, pow_mul x m n]
++
++lemma IsNilpotent.pow_of_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
++    (hx : IsNilpotent x) (hn : n ≠ 0) : IsNilpotent (x ^ n) := by
++  cases n with
++  | zero => contradiction
++  | succ => exact  IsNilpotent.pow_succ _ hx
++
++@[simp]
++lemma IsNilpotent.pow_iff_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
++    (hn : n ≠ 0) : IsNilpotent (x ^ n) ↔ IsNilpotent x :=
++ ⟨fun h => of_pow h, fun h => pow_of_pos h hn⟩
++
++theorem IsNilpotent.map [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
++    [FunLike F R S] [MonoidWithZeroHomClass F R S] (hr : IsNilpotent r) (f : F) :
++    IsNilpotent (f r) := by
++  use hr.choose
++  rw [← map_pow, hr.choose_spec, map_zero]
++#align is_nilpotent.map IsNilpotent.map
++
++lemma IsNilpotent.map_iff [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
++    [FunLike F R S] [MonoidWithZeroHomClass F R S] {f : F} (hf : Function.Injective f) :
++    IsNilpotent (f r) ↔ IsNilpotent r :=
++  ⟨fun ⟨k, hk⟩ ↦ ⟨k, (map_eq_zero_iff f hf).mp <| by rwa [map_pow]⟩, fun h ↦ h.map f⟩
++
++theorem IsUnit.isNilpotent_mul_unit_of_commute_iff [MonoidWithZero R] {r u : R}
++    (hu : IsUnit u) (h_comm : Commute r u) :
++    IsNilpotent (r * u) ↔ IsNilpotent r :=
++  exists_congr fun n ↦ by rw [h_comm.mul_pow, (hu.pow n).mul_left_eq_zero]
++
++theorem IsUnit.isNilpotent_unit_mul_of_commute_iff [MonoidWithZero R] {r u : R}
++    (hu : IsUnit u) (h_comm : Commute r u) :
++    IsNilpotent (u * r) ↔ IsNilpotent r :=
++  h_comm ▸ hu.isNilpotent_mul_unit_of_commute_iff h_comm
++
++section NilpotencyClass
++
++section ZeroPow
++
++variable [Zero R] [Pow R ℕ]
++
++variable (x) in
++/-- If `x` is nilpotent, the nilpotency class is the smallest natural number `k` such that
++`x ^ k = 0`. If `x` is not nilpotent, the nilpotency class takes the junk value `0`. -/
++noncomputable def nilpotencyClass : ℕ := sInf {k | x ^ k = 0}
++
++@[simp] lemma nilpotencyClass_eq_zero_of_subsingleton [Subsingleton R] :
++    nilpotencyClass x = 0 := by
++  let s : Set ℕ := {k | x ^ k = 0}
++  suffices s = univ by change sInf _ = 0; simp [s] at this; simp [this]
++  exact eq_univ_iff_forall.mpr fun k ↦ Subsingleton.elim _ _
++
++lemma isNilpotent_of_pos_nilpotencyClass (hx : 0 < nilpotencyClass x) :
++    IsNilpotent x := by
++  let s : Set ℕ := {k | x ^ k = 0}
++  change s.Nonempty
++  change 0 < sInf s at hx
++  by_contra contra
++  simp [not_nonempty_iff_eq_empty.mp contra] at hx
++
++lemma pow_nilpotencyClass (hx : IsNilpotent x) : x ^ (nilpotencyClass x) = 0 :=
++  Nat.sInf_mem hx
++
++end ZeroPow
++
++section MonoidWithZero
++
++variable [MonoidWithZero R]
++
++lemma nilpotencyClass_eq_succ_iff {k : ℕ} :
++    nilpotencyClass x = k + 1 ↔ x ^ (k + 1) = 0 ∧ x ^ k ≠ 0 := by
++  let s : Set ℕ := {k | x ^ k = 0}
++  have : ∀ k₁ k₂ : ℕ, k₁ ≤ k₂ → k₁ ∈ s → k₂ ∈ s := fun k₁ k₂ h_le hk₁ ↦ pow_eq_zero_of_le h_le hk₁
++  simp [s, nilpotencyClass, Nat.sInf_upward_closed_eq_succ_iff this]
++
++@[simp] lemma nilpotencyClass_zero [Nontrivial R] :
++    nilpotencyClass (0 : R) = 1 :=
++  nilpotencyClass_eq_succ_iff.mpr <| by constructor <;> simp
++
++@[simp] lemma pos_nilpotencyClass_iff [Nontrivial R] :
++    0 < nilpotencyClass x ↔ IsNilpotent x := by
++  refine ⟨isNilpotent_of_pos_nilpotencyClass, fun hx ↦ Nat.pos_of_ne_zero fun hx' ↦ ?_⟩
++  replace hx := pow_nilpotencyClass hx
++  rw [hx', pow_zero] at hx
++  exact one_ne_zero hx
++
++lemma pow_pred_nilpotencyClass [Nontrivial R] (hx : IsNilpotent x) :
++    x ^ (nilpotencyClass x - 1) ≠ 0 :=
++  (nilpotencyClass_eq_succ_iff.mp <| Nat.eq_add_of_sub_eq (pos_nilpotencyClass_iff.mpr hx) rfl).2
++
++lemma eq_zero_of_nilpotencyClass_eq_one (hx : nilpotencyClass x = 1) :
++    x = 0 := by
++  have : IsNilpotent x := isNilpotent_of_pos_nilpotencyClass (hx ▸ one_pos)
++  rw [← pow_nilpotencyClass this, hx, pow_one]
++
++@[simp] lemma nilpotencyClass_eq_one [Nontrivial R] :
++    nilpotencyClass x = 1 ↔ x = 0 :=
++  ⟨eq_zero_of_nilpotencyClass_eq_one, fun hx ↦ hx ▸ nilpotencyClass_zero⟩
++
++end MonoidWithZero
++
++end NilpotencyClass
++
++/-- A structure that has zero and pow is reduced if it has no nonzero nilpotent elements. -/
++@[mk_iff]
++class IsReduced (R : Type*) [Zero R] [Pow R ℕ] : Prop where
++  /-- A reduced structure has no nonzero nilpotent elements. -/
++  eq_zero : ∀ x : R, IsNilpotent x → x = 0
++#align is_reduced IsReduced
++
++instance (priority := 900) isReduced_of_noZeroDivisors [MonoidWithZero R] [NoZeroDivisors R] :
++    IsReduced R :=
++  ⟨fun _ ⟨_, hn⟩ => pow_eq_zero hn⟩
++#align is_reduced_of_no_zero_divisors isReduced_of_noZeroDivisors
++
++instance (priority := 900) isReduced_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] :
++    IsReduced R :=
++  ⟨fun _ _ => Subsingleton.elim _ _⟩
++#align is_reduced_of_subsingleton isReduced_of_subsingleton
++
++theorem IsNilpotent.eq_zero [Zero R] [Pow R ℕ] [IsReduced R] (h : IsNilpotent x) : x = 0 :=
++  IsReduced.eq_zero x h
++#align is_nilpotent.eq_zero IsNilpotent.eq_zero
++
++@[simp]
++theorem isNilpotent_iff_eq_zero [MonoidWithZero R] [IsReduced R] : IsNilpotent x ↔ x = 0 :=
++  ⟨fun h => h.eq_zero, fun h => h.symm ▸ IsNilpotent.zero⟩
++#align is_nilpotent_iff_eq_zero isNilpotent_iff_eq_zero
+
+exec
+/bin/bash -lc "sed -n '1041,1270p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+exec
+/bin/bash -lc "grep -nE '"'^('"\\+|-)#align|"'^('"\\+|-)@\\[simp\\]|"'^('"\\+|-)\\s*lemma |"'^('"\\+|-)\\s*theorem ' pr.diff | sed -n '1,360p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+exec
+/bin/bash -lc "grep -nE '"'^'"\\+import ' pr.diff | sed -n '1,200p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12184
+ succeeded in 751ms:
++
++theorem isReduced_of_injective [MonoidWithZero R] [MonoidWithZero S] {F : Type*}
++    [FunLike F R S] [MonoidWithZeroHomClass F R S]
++    (f : F) (hf : Function.Injective f) [IsReduced S] :
++    IsReduced R := by
++  constructor
++  intro x hx
++  apply hf
++  rw [map_zero]
++  exact (hx.map f).eq_zero
++#align is_reduced_of_injective isReduced_of_injective
++
++instance (ι) (R : ι → Type*) [∀ i, Zero (R i)] [∀ i, Pow (R i) ℕ]
++    [∀ i, IsReduced (R i)] : IsReduced (∀ i, R i) where
++  eq_zero _ := fun ⟨n, hn⟩ ↦ funext fun i ↦ IsReduced.eq_zero _ ⟨n, congr_fun hn i⟩
++
++/-- An element `y` in a monoid is radical if for any element `x`, `y` divides `x` whenever it
++  divides a power of `x`. -/
++def IsRadical [Dvd R] [Pow R ℕ] (y : R) : Prop :=
++  ∀ (n : ℕ) (x), y ∣ x ^ n → y ∣ x
++#align is_radical IsRadical
++
++theorem isRadical_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
++    IsRadical y ↔ ∀ x, y ∣ x ^ k → y ∣ x :=
++  ⟨(· k), k.pow_imp_self_of_one_lt hk _ fun _ _ h ↦ .inl (dvd_mul_of_dvd_left h _)⟩
++#align is_radical_iff_pow_one_lt isRadical_iff_pow_one_lt
++
++namespace Commute
++
++section Semiring
++
++variable [Semiring R] (h_comm : Commute x y)
++
++theorem isNilpotent_mul_left (h : IsNilpotent x) : IsNilpotent (x * y) := by
++  obtain ⟨n, hn⟩ := h
++  use n
++  rw [h_comm.mul_pow, hn, zero_mul]
++#align commute.is_nilpotent_mul_left Commute.isNilpotent_mul_left
++
++theorem isNilpotent_mul_right (h : IsNilpotent y) : IsNilpotent (x * y) := by
++  rw [h_comm.eq]
++  exact h_comm.symm.isNilpotent_mul_left h
++#align commute.is_nilpotent_mul_right Commute.isNilpotent_mul_right
++
++end Semiring
++
++end Commute
+diff --git a/Mathlib/RingTheory/Nilpotent/Lemmas.lean b/Mathlib/RingTheory/Nilpotent/Lemmas.lean
+new file mode 100644
+index 00000000000000..ae27d90b0334f8
+--- /dev/null
++++ b/Mathlib/RingTheory/Nilpotent/Lemmas.lean
+@@ -0,0 +1,123 @@
++/-
++Copyright (c) 2021 Oliver Nash. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Oliver Nash
++-/
++import Mathlib.LinearAlgebra.Matrix.ToLin
++import Mathlib.LinearAlgebra.Quotient
++import Mathlib.RingTheory.Ideal.Operations
++import Mathlib.RingTheory.Nilpotent.Defs
++
++#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
++
++/-!
++# Nilpotent elements
++
++This file contains results about nilpotent elements that involve ring theory.
++-/
++
++universe u v
++
++open BigOperators Function Set
++
++variable {R S : Type*} {x y : R}
++
++theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S F} [CommSemiring R] [CommRing S]
++    [FunLike F R S] [RingHomClass F R S] {f : F} (hf : Function.Surjective f) :
++    (RingHom.ker f).IsRadical ↔ IsReduced S := by
++  simp_rw [isReduced_iff, hf.forall, IsNilpotent, ← map_pow, ← RingHom.mem_ker]
++  rfl
++#align ring_hom.ker_is_radical_iff_reduced_of_surjective RingHom.ker_isRadical_iff_reduced_of_surjective
++
++theorem isRadical_iff_span_singleton [CommSemiring R] :
++    IsRadical y ↔ (Ideal.span ({y} : Set R)).IsRadical := by
++  simp_rw [IsRadical, ← Ideal.mem_span_singleton]
++  exact forall_swap.trans (forall_congr' fun r => exists_imp.symm)
++#align is_radical_iff_span_singleton isRadical_iff_span_singleton
++
++namespace Commute
++
++section Semiring
++
++variable [Semiring R] (h_comm : Commute x y)
++
++end Semiring
++
++end Commute
++
++section CommSemiring
++
++variable [CommSemiring R] {x y : R}
++
++/-- The nilradical of a commutative semiring is the ideal of nilpotent elements. -/
++def nilradical (R : Type*) [CommSemiring R] : Ideal R :=
++  (0 : Ideal R).radical
++#align nilradical nilradical
++
++theorem mem_nilradical : x ∈ nilradical R ↔ IsNilpotent x :=
++  Iff.rfl
++#align mem_nilradical mem_nilradical
++
++theorem nilradical_eq_sInf (R : Type*) [CommSemiring R] :
++    nilradical R = sInf { J : Ideal R | J.IsPrime } :=
++  (Ideal.radical_eq_sInf ⊥).trans <| by simp_rw [and_iff_right bot_le]
++#align nilradical_eq_Inf nilradical_eq_sInf
++
++theorem nilpotent_iff_mem_prime : IsNilpotent x ↔ ∀ J : Ideal R, J.IsPrime → x ∈ J := by
++  rw [← mem_nilradical, nilradical_eq_sInf, Submodule.mem_sInf]
++  rfl
++#align nilpotent_iff_mem_prime nilpotent_iff_mem_prime
++
++theorem nilradical_le_prime (J : Ideal R) [H : J.IsPrime] : nilradical R ≤ J :=
++  (nilradical_eq_sInf R).symm ▸ sInf_le H
++#align nilradical_le_prime nilradical_le_prime
++
++@[simp]
++theorem nilradical_eq_zero (R : Type*) [CommSemiring R] [IsReduced R] : nilradical R = 0 :=
++  Ideal.ext fun _ => isNilpotent_iff_eq_zero
++#align nilradical_eq_zero nilradical_eq_zero
++
++end CommSemiring
++
++namespace LinearMap
++
++variable (R) {A : Type v} [CommSemiring R] [Semiring A] [Algebra R A]
++
++@[simp]
++theorem isNilpotent_mulLeft_iff (a : A) : IsNilpotent (mulLeft R a) ↔ IsNilpotent a := by
++  constructor <;> rintro ⟨n, hn⟩ <;> use n <;>
++      simp only [mulLeft_eq_zero_iff, pow_mulLeft] at hn ⊢ <;>
++    exact hn
++#align linear_map.is_nilpotent_mul_left_iff LinearMap.isNilpotent_mulLeft_iff
++
++@[simp]
++theorem isNilpotent_mulRight_iff (a : A) : IsNilpotent (mulRight R a) ↔ IsNilpotent a := by
++  constructor <;> rintro ⟨n, hn⟩ <;> use n <;>
++      simp only [mulRight_eq_zero_iff, pow_mulRight] at hn ⊢ <;>
++    exact hn
++#align linear_map.is_nilpotent_mul_right_iff LinearMap.isNilpotent_mulRight_iff
++
++variable {R}
++variable {ι M : Type*} [Fintype ι] [DecidableEq ι] [AddCommMonoid M] [Module R M]
++
++@[simp]
++lemma isNilpotent_toMatrix_iff (b : Basis ι R M) (f : M →ₗ[R] M) :
++    IsNilpotent (toMatrix b b f) ↔ IsNilpotent f := by
++  refine' exists_congr fun k ↦ _
++  rw [toMatrix_pow]
++  exact (toMatrix b b).map_eq_zero_iff
++
++end LinearMap
++
++namespace Module.End
++
++variable {M : Type v} [Ring R] [AddCommGroup M] [Module R M]
++variable {f : Module.End R M} {p : Submodule R M} (hp : p ≤ p.comap f)
++
++theorem IsNilpotent.mapQ (hnp : IsNilpotent f) : IsNilpotent (p.mapQ p f hp) := by
++  obtain ⟨k, hk⟩ := hnp
++  use k
++  simp [← p.mapQ_pow, hk]
++#align module.End.is_nilpotent.mapq Module.End.IsNilpotent.mapQ
++
++end Module.End
+diff --git a/Mathlib/RingTheory/Noetherian.lean b/Mathlib/RingTheory/Noetherian.lean
+index 88f5ba7e556161..69537b57b051b5 100644
+--- a/Mathlib/RingTheory/Noetherian.lean
++++ b/Mathlib/RingTheory/Noetherian.lean
+@@ -5,7 +5,7 @@ Authors: Mario Carneiro, Kevin Buzzard
+ -/
+ import Mathlib.Order.Filter.EventuallyConst
+ import Mathlib.RingTheory.Finiteness
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ 
+ #align_import ring_theory.noetherian from "leanprover-community/mathlib"@"210657c4ea4a4a7b234392f70a3a2a83346dfa90"
+ 
+diff --git a/Mathlib/RingTheory/Polynomial/Nilpotent.lean b/Mathlib/RingTheory/Polynomial/Nilpotent.lean
+index 17b8d0fffde87d..7c388936fb558e 100644
+--- a/Mathlib/RingTheory/Polynomial/Nilpotent.lean
++++ b/Mathlib/RingTheory/Polynomial/Nilpotent.lean
+@@ -7,8 +7,9 @@ import Mathlib.Algebra.Polynomial.AlgebraMap
+ import Mathlib.Algebra.Polynomial.Div
+ import Mathlib.Algebra.Polynomial.Identities
+ import Mathlib.RingTheory.Ideal.QuotientOperations
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.RingTheory.Polynomial.Tower
++import Mathlib.RingTheory.Nilpotent.Basic
+ 
+ /-!
+ # Nilpotency in polynomial rings.
+diff --git a/Mathlib/RingTheory/QuotientNilpotent.lean b/Mathlib/RingTheory/QuotientNilpotent.lean
+index eafb00b2886ea7..cf89cfdac39d8e 100644
+--- a/Mathlib/RingTheory/QuotientNilpotent.lean
++++ b/Mathlib/RingTheory/QuotientNilpotent.lean
+@@ -3,7 +3,7 @@ Copyright (c) 2021 Oliver Nash. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Oliver Nash
+ -/
+-import Mathlib.RingTheory.Nilpotent
++import Mathlib.RingTheory.Nilpotent.Lemmas
+ import Mathlib.RingTheory.Ideal.QuotientOperations
+ 
+ #align_import ring_theory.quotient_nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
+
+ succeeded in 1002ms:
+155:-#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
+184:-#align is_nilpotent IsNilpotent
+186:-theorem IsNilpotent.mk [Zero R] [Pow R ℕ] (x : R) (n : ℕ) (e : x ^ n = 0) : IsNilpotent x :=
+188:-#align is_nilpotent.mk IsNilpotent.mk
+190:-@[simp] lemma isNilpotent_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] : IsNilpotent x :=
+193:-@[simp] theorem IsNilpotent.zero [MonoidWithZero R] : IsNilpotent (0 : R) :=
+195:-#align is_nilpotent.zero IsNilpotent.zero
+197:-theorem not_isNilpotent_one [MonoidWithZero R] [Nontrivial R] :
+200:-theorem IsNilpotent.neg [Ring R] (h : IsNilpotent x) : IsNilpotent (-x) := by
+204:-#align is_nilpotent.neg IsNilpotent.neg
+206:-lemma IsNilpotent.pow_succ (n : ℕ) {S : Type*} [MonoidWithZero S] {x : S}
+212:-theorem  IsNilpotent.of_pow [MonoidWithZero R] {x : R} {m : ℕ}
+218:-lemma IsNilpotent.pow_of_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+224:-@[simp]
+225:-lemma IsNilpotent.pow_iff_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+229:-@[simp]
+230:-theorem isNilpotent_neg_iff [Ring R] : IsNilpotent (-x) ↔ IsNilpotent x :=
+232:-#align is_nilpotent_neg_iff isNilpotent_neg_iff
+234:-lemma IsNilpotent.smul [MonoidWithZero R] [MonoidWithZero S] [MulActionWithZero R S]
+241:-theorem IsNilpotent.map [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+246:-#align is_nilpotent.map IsNilpotent.map
+248:-lemma IsNilpotent.map_iff [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+253:-theorem IsUnit.isNilpotent_mul_unit_of_commute_iff [MonoidWithZero R] {r u : R}
+258:-theorem IsUnit.isNilpotent_unit_mul_of_commute_iff [MonoidWithZero R] {r u : R}
+263:-theorem IsNilpotent.isUnit_sub_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r - 1) := by
+269:-theorem IsNilpotent.isUnit_one_sub [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 - r) := by
+273:-theorem IsNilpotent.isUnit_add_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r + 1) := by
+277:-theorem IsNilpotent.isUnit_one_add [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 + r) :=
+280:-theorem IsNilpotent.isUnit_add_left_of_commute [Ring R] {r u : R}
+288:-theorem IsNilpotent.isUnit_add_right_of_commute [Ring R] {r u : R}
+304:-@[simp] lemma nilpotencyClass_eq_zero_of_subsingleton [Subsingleton R] :
+310:-lemma isNilpotent_of_pos_nilpotencyClass (hx : 0 < nilpotencyClass x) :
+318:-lemma pow_nilpotencyClass (hx : IsNilpotent x) : x ^ (nilpotencyClass x) = 0 :=
+327:-lemma nilpotencyClass_eq_succ_iff {k : ℕ} :
+333:-@[simp] lemma nilpotencyClass_zero [Nontrivial R] :
+337:-@[simp] lemma pos_nilpotencyClass_iff [Nontrivial R] :
+344:-lemma pow_pred_nilpotencyClass [Nontrivial R] (hx : IsNilpotent x) :
+348:-lemma eq_zero_of_nilpotencyClass_eq_one (hx : nilpotencyClass x = 1) :
+353:-@[simp] lemma nilpotencyClass_eq_one [Nontrivial R] :
+366:-#align is_reduced IsReduced
+371:-#align is_reduced_of_no_zero_divisors isReduced_of_noZeroDivisors
+376:-#align is_reduced_of_subsingleton isReduced_of_subsingleton
+378:-theorem IsNilpotent.eq_zero [Zero R] [Pow R ℕ] [IsReduced R] (h : IsNilpotent x) : x = 0 :=
+380:-#align is_nilpotent.eq_zero IsNilpotent.eq_zero
+382:-@[simp]
+383:-theorem isNilpotent_iff_eq_zero [MonoidWithZero R] [IsReduced R] : IsNilpotent x ↔ x = 0 :=
+385:-#align is_nilpotent_iff_eq_zero isNilpotent_iff_eq_zero
+387:-theorem isReduced_of_injective [MonoidWithZero R] [MonoidWithZero S] {F : Type*}
+396:-#align is_reduced_of_injective isReduced_of_injective
+398:-theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S F} [CommSemiring R] [CommRing S]
+403:-#align ring_hom.ker_is_radical_iff_reduced_of_surjective RingHom.ker_isRadical_iff_reduced_of_surjective
+417:-#align is_radical IsRadical
+419:-theorem Prime.isRadical [CommMonoidWithZero R] {y : R} (hy : Prime y) : IsRadical y :=
+422:-theorem zero_isRadical_iff [MonoidWithZero R] : IsRadical (0 : R) ↔ IsReduced R := by
+425:-#align zero_is_radical_iff zero_isRadical_iff
+427:-theorem isRadical_iff_span_singleton [CommSemiring R] :
+431:-#align is_radical_iff_span_singleton isRadical_iff_span_singleton
+433:-theorem isRadical_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+436:-#align is_radical_iff_pow_one_lt isRadical_iff_pow_one_lt
+438:-theorem isReduced_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+441:-#align is_reduced_iff_pow_one_lt isReduced_iff_pow_one_lt
+443:-theorem IsRadical.of_dvd [CancelCommMonoidWithZero R] {x y : R} (hy : IsRadical y) (h0 : y ≠ 0)
+455:-theorem add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero {m n k : ℕ}
+467:-theorem add_pow_add_eq_zero_of_pow_eq_zero {m n : ℕ}
+472:-theorem isNilpotent_add (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x + y) := by
+476:-#align commute.is_nilpotent_add Commute.isNilpotent_add
+492:-theorem isNilpotent_mul_left (h : IsNilpotent x) : IsNilpotent (x * y) := by
+496:-#align commute.is_nilpotent_mul_left Commute.isNilpotent_mul_left
+505:-theorem isNilpotent_mul_right (h : IsNilpotent y) : IsNilpotent (x * y) := by
+508:-#align commute.is_nilpotent_mul_right Commute.isNilpotent_mul_right
+523:-theorem isNilpotent_sub (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x - y) := by
+528:-#align commute.is_nilpotent_sub Commute.isNilpotent_sub
+538:-lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+546:-#align nilradical nilradical
+548:-theorem mem_nilradical : x ∈ nilradical R ↔ IsNilpotent x :=
+550:-#align mem_nilradical mem_nilradical
+552:-theorem nilradical_eq_sInf (R : Type*) [CommSemiring R] :
+555:-#align nilradical_eq_Inf nilradical_eq_sInf
+557:-theorem nilpotent_iff_mem_prime : IsNilpotent x ↔ ∀ J : Ideal R, J.IsPrime → x ∈ J := by
+560:-#align nilpotent_iff_mem_prime nilpotent_iff_mem_prime
+562:-theorem nilradical_le_prime (J : Ideal R) [H : J.IsPrime] : nilradical R ≤ J :=
+564:-#align nilradical_le_prime nilradical_le_prime
+566:-@[simp]
+567:-theorem nilradical_eq_zero (R : Type*) [CommSemiring R] [IsReduced R] : nilradical R = 0 :=
+569:-#align nilradical_eq_zero nilradical_eq_zero
+577:-@[simp]
+578:-theorem isNilpotent_mulLeft_iff (a : A) : IsNilpotent (mulLeft R a) ↔ IsNilpotent a := by
+582:-#align linear_map.is_nilpotent_mul_left_iff LinearMap.isNilpotent_mulLeft_iff
+584:-@[simp]
+585:-theorem isNilpotent_mulRight_iff (a : A) : IsNilpotent (mulRight R a) ↔ IsNilpotent a := by
+589:-#align linear_map.is_nilpotent_mul_right_iff LinearMap.isNilpotent_mulRight_iff
+594:-@[simp]
+595:-lemma isNilpotent_toMatrix_iff (b : Basis ι R M) (f : M →ₗ[R] M) :
+608:-theorem IsNilpotent.mapQ (hnp : IsNilpotent f) : IsNilpotent (p.mapQ p f hp) := by
+612:-#align module.End.is_nilpotent.mapq Module.End.IsNilpotent.mapQ
+616:-lemma NoZeroSMulDivisors.isReduced (R M : Type*)
+649:+#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
+674:+theorem IsNilpotent.neg [Ring R] (h : IsNilpotent x) : IsNilpotent (-x) := by
+678:+#align is_nilpotent.neg IsNilpotent.neg
+680:+@[simp]
+681:+theorem isNilpotent_neg_iff [Ring R] : IsNilpotent (-x) ↔ IsNilpotent x :=
+683:+#align is_nilpotent_neg_iff isNilpotent_neg_iff
+685:+lemma IsNilpotent.smul [MonoidWithZero R] [MonoidWithZero S] [MulActionWithZero R S]
+692:+theorem IsNilpotent.isUnit_sub_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r - 1) := by
+698:+theorem IsNilpotent.isUnit_one_sub [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 - r) := by
+702:+theorem IsNilpotent.isUnit_add_one [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (r + 1) := by
+706:+theorem IsNilpotent.isUnit_one_add [Ring R] {r : R} (hnil : IsNilpotent r) : IsUnit (1 + r) :=
+709:+theorem IsNilpotent.isUnit_add_left_of_commute [Ring R] {r u : R}
+717:+theorem IsNilpotent.isUnit_add_right_of_commute [Ring R] {r u : R}
+726:+theorem Prime.isRadical [CommMonoidWithZero R] {y : R} (hy : Prime y) : IsRadical y :=
+729:+theorem zero_isRadical_iff [MonoidWithZero R] : IsRadical (0 : R) ↔ IsReduced R := by
+732:+#align zero_is_radical_iff zero_isRadical_iff
+734:+theorem isReduced_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+737:+#align is_reduced_iff_pow_one_lt isReduced_iff_pow_one_lt
+739:+theorem IsRadical.of_dvd [CancelCommMonoidWithZero R] {x y : R} (hy : IsRadical y) (h0 : y ≠ 0)
+751:+theorem add_pow_eq_zero_of_add_le_succ_of_pow_eq_zero {m n k : ℕ}
+763:+theorem add_pow_add_eq_zero_of_pow_eq_zero {m n : ℕ}
+768:+theorem isNilpotent_add (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x + y) := by
+772:+#align commute.is_nilpotent_add Commute.isNilpotent_add
+808:+theorem isNilpotent_sub (hx : IsNilpotent x) (hy : IsNilpotent y) : IsNilpotent (x - y) := by
+813:+#align commute.is_nilpotent_sub Commute.isNilpotent_sub
+823:+lemma isNilpotent_sum {ι : Type*} {s : Finset ι} {f : ι → R}
+830:+lemma NoZeroSMulDivisors.isReduced (R M : Type*)
+856:+#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
+887:+#align is_nilpotent IsNilpotent
+889:+theorem IsNilpotent.mk [Zero R] [Pow R ℕ] (x : R) (n : ℕ) (e : x ^ n = 0) : IsNilpotent x :=
+891:+#align is_nilpotent.mk IsNilpotent.mk
+893:+@[simp] lemma isNilpotent_of_subsingleton [Zero R] [Pow R ℕ] [Subsingleton R] : IsNilpotent x :=
+896:+@[simp] theorem IsNilpotent.zero [MonoidWithZero R] : IsNilpotent (0 : R) :=
+898:+#align is_nilpotent.zero IsNilpotent.zero
+900:+theorem not_isNilpotent_one [MonoidWithZero R] [Nontrivial R] :
+903:+lemma IsNilpotent.pow_succ (n : ℕ) {S : Type*} [MonoidWithZero S] {x : S}
+909:+theorem  IsNilpotent.of_pow [MonoidWithZero R] {x : R} {m : ℕ}
+915:+lemma IsNilpotent.pow_of_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+921:+@[simp]
+922:+lemma IsNilpotent.pow_iff_pos {n} {S : Type*} [MonoidWithZero S] {x : S}
+926:+theorem IsNilpotent.map [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+931:+#align is_nilpotent.map IsNilpotent.map
+933:+lemma IsNilpotent.map_iff [MonoidWithZero R] [MonoidWithZero S] {r : R} {F : Type*}
+938:+theorem IsUnit.isNilpotent_mul_unit_of_commute_iff [MonoidWithZero R] {r u : R}
+943:+theorem IsUnit.isNilpotent_unit_mul_of_commute_iff [MonoidWithZero R] {r u : R}
+959:+@[simp] lemma nilpotencyClass_eq_zero_of_subsingleton [Subsingleton R] :
+965:+lemma isNilpotent_of_pos_nilpotencyClass (hx : 0 < nilpotencyClass x) :
+973:+lemma pow_nilpotencyClass (hx : IsNilpotent x) : x ^ (nilpotencyClass x) = 0 :=
+982:+lemma nilpotencyClass_eq_succ_iff {k : ℕ} :
+988:+@[simp] lemma nilpotencyClass_zero [Nontrivial R] :
+992:+@[simp] lemma pos_nilpotencyClass_iff [Nontrivial R] :
+999:+lemma pow_pred_nilpotencyClass [Nontrivial R] (hx : IsNilpotent x) :
+1003:+lemma eq_zero_of_nilpotencyClass_eq_one (hx : nilpotencyClass x = 1) :
+1008:+@[simp] lemma nilpotencyClass_eq_one [Nontrivial R] :
+1021:+#align is_reduced IsReduced
+1026:+#align is_reduced_of_no_zero_divisors isReduced_of_noZeroDivisors
+1031:+#align is_reduced_of_subsingleton isReduced_of_subsingleton
+1033:+theorem IsNilpotent.eq_zero [Zero R] [Pow R ℕ] [IsReduced R] (h : IsNilpotent x) : x = 0 :=
+1035:+#align is_nilpotent.eq_zero IsNilpotent.eq_zero
+1037:+@[simp]
+1038:+theorem isNilpotent_iff_eq_zero [MonoidWithZero R] [IsReduced R] : IsNilpotent x ↔ x = 0 :=
+1040:+#align is_nilpotent_iff_eq_zero isNilpotent_iff_eq_zero
+1042:+theorem isReduced_of_injective [MonoidWithZero R] [MonoidWithZero S] {F : Type*}
+1051:+#align is_reduced_of_injective isReduced_of_injective
+1061:+#align is_radical IsRadical
+1063:+theorem isRadical_iff_pow_one_lt [MonoidWithZero R] (k : ℕ) (hk : 1 < k) :
+1066:+#align is_radical_iff_pow_one_lt isRadical_iff_pow_one_lt
+1074:+theorem isNilpotent_mul_left (h : IsNilpotent x) : IsNilpotent (x * y) := by
+1078:+#align commute.is_nilpotent_mul_left Commute.isNilpotent_mul_left
+1080:+theorem isNilpotent_mul_right (h : IsNilpotent y) : IsNilpotent (x * y) := by
+1083:+#align commute.is_nilpotent_mul_right Commute.isNilpotent_mul_right
+1104:+#align_import ring_theory.nilpotent from "leanprover-community/mathlib"@"da420a8c6dd5bdfb85c4ced85c34388f633bc6ff"
+1118:+theorem RingHom.ker_isRadical_iff_reduced_of_surjective {S F} [CommSemiring R] [CommRing S]
+1123:+#align ring_hom.ker_is_radical_iff_reduced_of_surjective RingHom.ker_isRadical_iff_reduced_of_surjective
+1125:+theorem isRadical_iff_span_singleton [CommSemiring R] :
+1129:+#align is_radical_iff_span_singleton isRadical_iff_span_singleton
+1148:+#align nilradical nilradical
+1150:+theorem mem_nilradical : x ∈ nilradical R ↔ IsNilpotent x :=
+1152:+#align mem_nilradical mem_nilradical
+1154:+theorem nilradical_eq_sInf (R : Type*) [CommSemiring R] :
+1157:+#align nilradical_eq_Inf nilradical_eq_sInf
+1159:+theorem nilpotent_iff_mem_prime : IsNilpotent x ↔ ∀ J : Ideal R, J.IsPrime → x ∈ J := by
+1162:+#align nilpotent_iff_mem_prime nilpotent_iff_mem_prime
+1164:+theorem nilradical_le_prime (J : Ideal R) [H : J.IsPrime] : nilradical R ≤ J :=
+1166:+#align nilradical_le_prime nilradical_le_prime
+1168:+@[simp]
+1169:+theorem nilradical_eq_zero (R : Type*) [CommSemiring R] [IsReduced R] : nilradical R = 0 :=
+1171:+#align nilradical_eq_zero nilradical_eq_zero
+1179:+@[simp]
+1180:+theorem isNilpotent_mulLeft_iff (a : A) : IsNilpotent (mulLeft R a) ↔ IsNilpotent a := by
+1184:+#align linear_map.is_nilpotent_mul_left_iff LinearMap.isNilpotent_mulLeft_iff
+1186:+@[simp]
+1187:+theorem isNilpotent_mulRight_iff (a : A) : IsNilpotent (mulRight R a) ↔ IsNilpotent a := by
+1191:+#align linear_map.is_nilpotent_mul_right_iff LinearMap.isNilpotent_mulRight_iff
+1196:+@[simp]
+1197:+lemma isNilpotent_toMatrix_iff (b : Basis ι R M) (f : M →ₗ[R] M) :
+1210:+theorem IsNilpotent.mapQ (hnp : IsNilpotent f) : IsNilpotent (p.mapQ p f hp) := by
+1214:+#align module.End.is_nilpotent.mapq Module.End.IsNilpotent.mapQ
+
+ succeeded in 999ms:
+10:+import Mathlib.RingTheory.Nilpotent.Basic
+11:+import Mathlib.RingTheory.Nilpotent.Defs
+12:+import Mathlib.RingTheory.Nilpotent.Lemmas
+25:+import Mathlib.RingTheory.Nilpotent.Defs
+38:+import Mathlib.RingTheory.Nilpotent.Lemmas
+50:+import Mathlib.RingTheory.Nilpotent.Basic
+63:+import Mathlib.RingTheory.Nilpotent.Lemmas
+76:+import Mathlib.RingTheory.Nilpotent.Lemmas
+89:+import Mathlib.RingTheory.Nilpotent.Lemmas
+101:+import Mathlib.RingTheory.Nilpotent.Basic
+113:+import Mathlib.LinearAlgebra.Quotient
+118:+import Mathlib.RingTheory.Nilpotent.Defs
+131:+import Mathlib.RingTheory.Nilpotent.Lemmas
+640:+import Mathlib.Algebra.Associated
+641:+import Mathlib.Algebra.GeomSum
+642:+import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+643:+import Mathlib.Algebra.Module.Basic
+644:+import Mathlib.Algebra.SMulWithZero
+645:+import Mathlib.Data.Nat.Choose.Sum
+646:+import Mathlib.Data.Nat.Lattice
+647:+import Mathlib.RingTheory.Nilpotent.Defs
+854:+import Mathlib.Data.Nat.Lattice
+1099:+import Mathlib.LinearAlgebra.Matrix.ToLin
+1100:+import Mathlib.LinearAlgebra.Quotient
+1101:+import Mathlib.RingTheory.Ideal.Operations
+1102:+import Mathlib.RingTheory.Nilpotent.Defs
+1226:+import Mathlib.RingTheory.Nilpotent.Lemmas
+1239:+import Mathlib.RingTheory.Nilpotent.Lemmas
+1241:+import Mathlib.RingTheory.Nilpotent.Basic
+1254:+import Mathlib.RingTheory.Nilpotent.Lemmas
+
+codex
+REVISE: The main issue is that this is not just a semantics-preserving split of `RingTheory.Nilpotent`: `pr.json` says the heavier material should be moved into new files, but `pr.diff` deletes `Mathlib/RingTheory/Nilpotent.lean` outright instead of keeping it as a thin compatibility umbrella importing `Mathlib.RingTheory.Nilpotent.Defs`, `Basic`, and `Lemmas`, so any downstream code still using the longstanding public import path `import Mathlib.RingTheory.Nilpotent` will break even though the declarations themselves are merely being reorganized.
+tokens used
+44,950

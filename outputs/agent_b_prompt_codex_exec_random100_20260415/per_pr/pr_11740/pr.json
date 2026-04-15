@@ -1,0 +1,1565 @@
+{
+  "number": 11740,
+  "title": "[Merged by Bors] - feat(CategoryTheory): triangulated subcategories",
+  "state": "CLOSED",
+  "body": "This PR defines the type `Triangulated.Subcategory C` when `C` is a pretriangulated category. It also introduces a type class `CategoryTheory.ClosedUnderIsomorphisms` for a predicate on objects in a category `C`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-03-28T11:11:08Z",
+  "updatedAt": "2024-04-18T10:42:14Z",
+  "closedAt": "2024-04-18T10:42:08Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "triangulated-subcategory",
+  "author": {
+    "login": "joelriou"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-category-theory",
+        "color": "33dbec",
+        "description": "Category theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2062808005,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Otherwise, looks great, happy to leave it you if any renaming is warranted.\r\n\r\nbors d+",
+        "createdAt": "2024-04-18T01:08:58Z",
+        "updatedAt": "2024-04-18T01:08:58Z"
+      },
+      {
+        "databaseId": 2062808030,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: joelriou can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-04-18T01:09:01Z",
+        "updatedAt": "2024-04-18T01:09:01Z"
+      },
+      {
+        "databaseId": 2063316886,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "body": "bors merge\r\n",
+        "createdAt": "2024-04-18T08:28:48Z",
+        "updatedAt": "2024-04-18T08:28:48Z"
+      },
+      {
+        "databaseId": 2063564752,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/8735572163/job/23968597699)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/8735572163/job/23968597186)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/8735572163/job/23968597438)",
+        "createdAt": "2024-04-18T10:42:07Z",
+        "updatedAt": "2024-04-18T10:42:07Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "2865b80d70f6d61f7be8d8d30e3f7e6a7e4d47d0",
+          "message": "feat(CategoryTheory): triangulated subcategories",
+          "authoredDate": "2024-03-28T11:10:10Z",
+          "committedDate": "2024-03-28T11:10:10Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 177,
+          "deletions": 0,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "7225e05f828c7f901653e52eca6b99da28c53135",
+          "message": "Merge remote-tracking branch 'origin' into triangulated-subcategory",
+          "authoredDate": "2024-03-30T14:00:53Z",
+          "committedDate": "2024-03-30T14:00:53Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 3708,
+          "deletions": 2683,
+          "changedFilesIfAvailable": 469
+        }
+      },
+      {
+        "commit": {
+          "oid": "fa0c448b534bc6ce270ab1cc99bd5409d34627d1",
+          "message": "followed @TwoFX suggestions",
+          "authoredDate": "2024-03-30T14:14:38Z",
+          "committedDate": "2024-03-30T14:14:38Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 35,
+          "deletions": 31,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7e48b5f5e4a26010a9059f4f5e77c25199394cbc",
+          "message": "replaces sets by predicates",
+          "authoredDate": "2024-03-30T14:24:50Z",
+          "committedDate": "2024-03-30T14:24:50Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 26,
+          "deletions": 28,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "dd4cd802dd6805504c01b96a40145fed83f77aa9",
+          "message": "fixed coding style",
+          "authoredDate": "2024-03-30T14:27:19Z",
+          "committedDate": "2024-03-30T14:27:19Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f05ab7ba709ea68781350e19c943c5a7f44a39a2",
+          "message": "added isIso variants",
+          "authoredDate": "2024-03-30T14:38:48Z",
+          "committedDate": "2024-03-30T14:38:48Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 6,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5de084d31470ceb82cd85066143868df7b3d8b45",
+          "message": "Merge remote-tracking branch 'origin' into triangulated-subcategory",
+          "authoredDate": "2024-04-12T19:25:49Z",
+          "committedDate": "2024-04-12T19:25:49Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 25035,
+          "deletions": 16222,
+          "changedFilesIfAvailable": 1637
+        }
+      },
+      {
+        "commit": {
+          "oid": "d5c8df78252ab56c3e89e007c1dd5ff7777c3d10",
+          "message": "Merge remote-tracking branch 'origin' into triangulated-subcategory",
+          "authoredDate": "2024-04-18T07:53:24Z",
+          "committedDate": "2024-04-18T07:53:24Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 13921,
+          "deletions": 8551,
+          "changedFilesIfAvailable": 1009
+        }
+      },
+      {
+        "commit": {
+          "oid": "8d9337637d3252b7240ea746a45ed48d65f9dc15",
+          "message": "fixing names",
+          "authoredDate": "2024-04-18T07:57:49Z",
+          "committedDate": "2024-04-18T07:57:49Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 6,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "447e037c6f9c803b7aa84d8a1d19bdb12c501e71",
+          "message": "fixed def of isoClosure",
+          "authoredDate": "2024-04-18T07:58:33Z",
+          "committedDate": "2024-04-18T07:58:33Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "79edf14feea424c272a6f62bf810ffba57d73cb3",
+          "message": "fixed names",
+          "authoredDate": "2024-04-18T08:04:20Z",
+          "committedDate": "2024-04-18T08:04:20Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 4,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1968222521,
+        "author": {
+          "login": "TwoFX",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-03-29T10:20:23Z"
+      },
+      {
+        "databaseId": 1969948893,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-03-30T14:15:17Z"
+      },
+      {
+        "databaseId": 1969948905,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-03-30T14:15:23Z"
+      },
+      {
+        "databaseId": 1969955947,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-03-30T14:25:38Z"
+      },
+      {
+        "databaseId": 1969962239,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-03-30T14:35:22Z"
+      },
+      {
+        "databaseId": 1969963170,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-03-30T14:39:44Z"
+      },
+      {
+        "databaseId": 2007624420,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-04-18T01:05:15Z"
+      },
+      {
+        "databaseId": 2007624791,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-04-18T01:05:38Z"
+      },
+      {
+        "databaseId": 2007626991,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-04-18T01:07:10Z"
+      },
+      {
+        "databaseId": 2008146207,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-04-18T08:04:28Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c46zKWw",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 26,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1544307839,
+              "author": {
+                "login": "TwoFX",
+                "isBot": false
+              },
+              "body": "`RespectsIso` is something I would expect to be defined for a predicate `C → Prop`, not for a `Set C`. I think I would expect this to be called `ClosedUnderIsomorphisms` for something like that.",
+              "createdAt": "2024-03-29T09:55:39Z",
+              "updatedAt": "2024-03-29T10:20:23Z",
+              "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+              "line": null,
+              "originalLine": 26,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1545394284,
+              "author": {
+                "login": "joelriou",
+                "isBot": false
+              },
+              "body": "Thanks for the suggestion. I have changed sets into predicates.",
+              "createdAt": "2024-03-30T14:15:17Z",
+              "updatedAt": "2024-03-30T14:25:18Z",
+              "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+              "line": null,
+              "originalLine": 26,
+              "replyTo": {
+                "databaseId": 1544307839
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c46zKdo",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 36,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1544308466,
+              "author": {
+                "login": "TwoFX",
+                "isBot": false
+              },
+              "body": "Conflating a set with its underlying property is considered defeq abuse, it would be better to write this as\r\n```suggestion\r\ndef isoClosure : Set C := { X | ∃ Y ∈ S, Nonempty (X ≅ Y) }\r\n```\r\n\r\nYou could also consider adding basic API lemmas like\r\n```lean\r\n@[simp]\r\nlemma mem_isoClosure_iff {S : Set C} {X : C} : X ∈ isoClosure S ↔ ∃ Y ∈ S, Nonempty (X ≅ Y) :=\r\n  mem_setOf\r\n\r\nlemma mem_isoClosure {S : Set C} {X : C} (h : X ∈ S) {Y : C} (e : X ⟶ Y) [IsIso e] :\r\n    Y ∈ isoClosure S :=\r\n  mem_isoClosure_iff.mpr ⟨X, h, ⟨(asIso e).symm⟩⟩\r\n```",
+              "createdAt": "2024-03-29T09:56:13Z",
+              "updatedAt": "2024-03-29T10:20:23Z",
+              "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+              "line": null,
+              "originalLine": 36,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1545407281,
+              "author": {
+                "login": "joelriou",
+                "isBot": false
+              },
+              "body": "I have added these (phrased in terms of predicates). I did not make `mem_isoClosure_iff` a `simp` lemma though.",
+              "createdAt": "2024-03-30T14:35:22Z",
+              "updatedAt": "2024-03-30T14:35:22Z",
+              "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+              "line": null,
+              "originalLine": 36,
+              "replyTo": {
+                "databaseId": 1544308466
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c46zLxe",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 29,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1544316939,
+              "author": {
+                "login": "TwoFX",
+                "isBot": false
+              },
+              "body": "Since there is no data here, I think it makes sense to phrase `mem_of_iso` and `mem_iff_of_iso` in terms of `IsoIso` rather than `Iso` (or maybe in addition to the existing results).",
+              "createdAt": "2024-03-29T10:05:46Z",
+              "updatedAt": "2024-03-29T10:20:23Z",
+              "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+              "line": null,
+              "originalLine": 29,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1545409697,
+              "author": {
+                "login": "joelriou",
+                "isBot": false
+              },
+              "body": "I have added the `IsIso` variants. (In the applications, I use more `Iso` than `IsIso`.)",
+              "createdAt": "2024-03-30T14:39:44Z",
+              "updatedAt": "2024-03-30T14:39:45Z",
+              "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+              "line": null,
+              "originalLine": 29,
+              "replyTo": {
+                "databaseId": 1544316939
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c461rrD",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 35,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1545394323,
+              "author": {
+                "login": "github-actions",
+                "isBot": false
+              },
+              "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+              "createdAt": "2024-03-30T14:15:23Z",
+              "updatedAt": "2024-03-30T14:15:23Z",
+              "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+              "line": null,
+              "originalLine": 35,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c461s0v",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+        "line": null,
+        "originalLine": 35,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1545402201,
+              "author": {
+                "login": "github-actions",
+                "isBot": false
+              },
+              "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+              "createdAt": "2024-03-30T14:25:38Z",
+              "updatedAt": "2024-03-30T14:25:38Z",
+              "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+              "line": null,
+              "originalLine": 35,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c47w0JN",
+        "isResolved": false,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+        "line": null,
+        "originalLine": 23,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1569750736,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Should `mem_of_iso` be renamed now that we are talking about predicates rather than sets?",
+              "createdAt": "2024-04-18T01:05:15Z",
+              "updatedAt": "2024-04-18T01:05:15Z",
+              "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+              "line": null,
+              "originalLine": 23,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1569751047,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Perhaps even just `of_iso`?\r\n",
+              "createdAt": "2024-04-18T01:05:38Z",
+              "updatedAt": "2024-04-18T01:05:38Z",
+              "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+              "line": null,
+              "originalLine": 23,
+              "replyTo": {
+                "databaseId": 1569750736
+              }
+            },
+            {
+              "databaseId": 1570214319,
+              "author": {
+                "login": "joelriou",
+                "isBot": false
+              },
+              "body": "I have renamed `subset_isoClosure` as `le_isoClosure`, etc. The `mem_of_iso` field of `ClosedUnderIsomorphisms` is also renamed `of_iso`. But then, for the API lemmas in the `CategoryTheory` namespace, as it is no longer in a namespace `Set`, I do not see significantly better name to for `CategoryTheory.mem_of_iso` and a few others. (Anyway, if better names are found later, it will be easy to make the change.)",
+              "createdAt": "2024-04-18T08:04:28Z",
+              "updatedAt": "2024-04-18T08:04:29Z",
+              "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+              "line": null,
+              "originalLine": 23,
+              "replyTo": {
+                "databaseId": 1569750736
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c47w0b-",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+        "line": null,
+        "originalLine": 38,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1569752669,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "```suggestion\r\ndef isoClosure : C → Prop := fun X => ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y)\r\n```\r\nThis is obviously the same, but for me much easier to understand. :-)",
+              "createdAt": "2024-04-18T01:07:10Z",
+              "updatedAt": "2024-04-18T01:07:10Z",
+              "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+              "line": null,
+              "originalLine": 38,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-03-28T11:11:08Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "label": {
+          "name": "t-category-theory"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-03-28T11:11:36Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "source": {
+          "number": 4197,
+          "title": "feat/refactor: redefinition of homology + derived categories",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/4197"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-03-28T11:12:28Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-03-28T11:12:28Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "label": {
+          "name": "awaiting-CI"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2024-03-28T11:36:23Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "awaiting-CI"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-03-28T23:08:52Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "source": {
+          "number": 11759,
+          "title": "[Merged by Bors] - feat(CategoryTheory/Triangulated): homological functors",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/11759"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-03-29T00:34:22Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "source": {
+          "number": 11760,
+          "title": "[Merged by Bors] - feat: the homological functor on the homotopy category of cochain complexes in an abelian category",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/11760"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-03-30T13:56:40Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "source": {
+          "number": 11789,
+          "title": "[Merged by Bors] - feat(CategoryTheory): the class of morphisms whose cone belongs to a triangulated subcategory",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/11789"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-03-30T23:04:44Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "source": {
+          "number": 11805,
+          "title": "[Merged by Bors] - feat(CategoryTheory/Triangulated): the long exact sequence of a homological functor",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/11805"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-03-31T01:42:14Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "source": {
+          "number": 11806,
+          "title": "[Merged by Bors] - feat: the derived category of an abelian category",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/11806"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-04-18T01:09:10Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2024-04-18T01:09:10Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-04-18T08:29:00Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2024-04-18T10:42:08Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat(CategoryTheory): triangulated subcategories",
+        "previousTitle": "feat(CategoryTheory): triangulated subcategories"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2024-04-18T10:42:08Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-06-13T17:38:53Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "source": {
+          "number": 25848,
+          "title": "feat/refactor: redefinition of homology + derived categories",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/25848"
+        }
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c46zKWw",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "originalLine": 26,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1544307839,
+            "author": {
+              "login": "TwoFX",
+              "isBot": false
+            },
+            "body": "`RespectsIso` is something I would expect to be defined for a predicate `C → Prop`, not for a `Set C`. I think I would expect this to be called `ClosedUnderIsomorphisms` for something like that.",
+            "createdAt": "2024-03-29T09:55:39Z",
+            "updatedAt": "2024-03-29T10:20:23Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 26,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1545394284,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "Thanks for the suggestion. I have changed sets into predicates.",
+            "createdAt": "2024-03-30T14:15:17Z",
+            "updatedAt": "2024-03-30T14:25:18Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 26,
+            "replyTo": {
+              "databaseId": 1544307839
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1544307839,
+        "author": {
+          "login": "TwoFX",
+          "isBot": false
+        },
+        "body": "`RespectsIso` is something I would expect to be defined for a predicate `C → Prop`, not for a `Set C`. I think I would expect this to be called `ClosedUnderIsomorphisms` for something like that.",
+        "createdAt": "2024-03-29T09:55:39Z",
+        "updatedAt": "2024-03-29T10:20:23Z",
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 26,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1545394284,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "Thanks for the suggestion. I have changed sets into predicates.",
+            "createdAt": "2024-03-30T14:15:17Z",
+            "updatedAt": "2024-03-30T14:25:18Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 26,
+            "replyTo": {
+              "databaseId": 1544307839
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1544307839,
+          "author": {
+            "login": "TwoFX",
+            "isBot": false
+          },
+          "body": "`RespectsIso` is something I would expect to be defined for a predicate `C → Prop`, not for a `Set C`. I think I would expect this to be called `ClosedUnderIsomorphisms` for something like that.",
+          "createdAt": "2024-03-29T09:55:39Z",
+          "updatedAt": "2024-03-29T10:20:23Z",
+          "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+          "line": null,
+          "originalLine": 26,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1545394284,
+          "author": {
+            "login": "joelriou",
+            "isBot": false
+          },
+          "body": "Thanks for the suggestion. I have changed sets into predicates.",
+          "createdAt": "2024-03-30T14:15:17Z",
+          "updatedAt": "2024-03-30T14:25:18Z",
+          "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+          "line": null,
+          "originalLine": 26,
+          "replyTo": {
+            "databaseId": 1544307839
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c46zKdo",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "originalLine": 36,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1544308466,
+            "author": {
+              "login": "TwoFX",
+              "isBot": false
+            },
+            "body": "Conflating a set with its underlying property is considered defeq abuse, it would be better to write this as\r\n```suggestion\r\ndef isoClosure : Set C := { X | ∃ Y ∈ S, Nonempty (X ≅ Y) }\r\n```\r\n\r\nYou could also consider adding basic API lemmas like\r\n```lean\r\n@[simp]\r\nlemma mem_isoClosure_iff {S : Set C} {X : C} : X ∈ isoClosure S ↔ ∃ Y ∈ S, Nonempty (X ≅ Y) :=\r\n  mem_setOf\r\n\r\nlemma mem_isoClosure {S : Set C} {X : C} (h : X ∈ S) {Y : C} (e : X ⟶ Y) [IsIso e] :\r\n    Y ∈ isoClosure S :=\r\n  mem_isoClosure_iff.mpr ⟨X, h, ⟨(asIso e).symm⟩⟩\r\n```",
+            "createdAt": "2024-03-29T09:56:13Z",
+            "updatedAt": "2024-03-29T10:20:23Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 36,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1545407281,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "I have added these (phrased in terms of predicates). I did not make `mem_isoClosure_iff` a `simp` lemma though.",
+            "createdAt": "2024-03-30T14:35:22Z",
+            "updatedAt": "2024-03-30T14:35:22Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 36,
+            "replyTo": {
+              "databaseId": 1544308466
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1544308466,
+        "author": {
+          "login": "TwoFX",
+          "isBot": false
+        },
+        "body": "Conflating a set with its underlying property is considered defeq abuse, it would be better to write this as\r\n```suggestion\r\ndef isoClosure : Set C := { X | ∃ Y ∈ S, Nonempty (X ≅ Y) }\r\n```\r\n\r\nYou could also consider adding basic API lemmas like\r\n```lean\r\n@[simp]\r\nlemma mem_isoClosure_iff {S : Set C} {X : C} : X ∈ isoClosure S ↔ ∃ Y ∈ S, Nonempty (X ≅ Y) :=\r\n  mem_setOf\r\n\r\nlemma mem_isoClosure {S : Set C} {X : C} (h : X ∈ S) {Y : C} (e : X ⟶ Y) [IsIso e] :\r\n    Y ∈ isoClosure S :=\r\n  mem_isoClosure_iff.mpr ⟨X, h, ⟨(asIso e).symm⟩⟩\r\n```",
+        "createdAt": "2024-03-29T09:56:13Z",
+        "updatedAt": "2024-03-29T10:20:23Z",
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 36,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1545407281,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "I have added these (phrased in terms of predicates). I did not make `mem_isoClosure_iff` a `simp` lemma though.",
+            "createdAt": "2024-03-30T14:35:22Z",
+            "updatedAt": "2024-03-30T14:35:22Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 36,
+            "replyTo": {
+              "databaseId": 1544308466
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1544308466,
+          "author": {
+            "login": "TwoFX",
+            "isBot": false
+          },
+          "body": "Conflating a set with its underlying property is considered defeq abuse, it would be better to write this as\r\n```suggestion\r\ndef isoClosure : Set C := { X | ∃ Y ∈ S, Nonempty (X ≅ Y) }\r\n```\r\n\r\nYou could also consider adding basic API lemmas like\r\n```lean\r\n@[simp]\r\nlemma mem_isoClosure_iff {S : Set C} {X : C} : X ∈ isoClosure S ↔ ∃ Y ∈ S, Nonempty (X ≅ Y) :=\r\n  mem_setOf\r\n\r\nlemma mem_isoClosure {S : Set C} {X : C} (h : X ∈ S) {Y : C} (e : X ⟶ Y) [IsIso e] :\r\n    Y ∈ isoClosure S :=\r\n  mem_isoClosure_iff.mpr ⟨X, h, ⟨(asIso e).symm⟩⟩\r\n```",
+          "createdAt": "2024-03-29T09:56:13Z",
+          "updatedAt": "2024-03-29T10:20:23Z",
+          "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+          "line": null,
+          "originalLine": 36,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1545407281,
+          "author": {
+            "login": "joelriou",
+            "isBot": false
+          },
+          "body": "I have added these (phrased in terms of predicates). I did not make `mem_isoClosure_iff` a `simp` lemma though.",
+          "createdAt": "2024-03-30T14:35:22Z",
+          "updatedAt": "2024-03-30T14:35:22Z",
+          "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+          "line": null,
+          "originalLine": 36,
+          "replyTo": {
+            "databaseId": 1544308466
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c46zLxe",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "originalLine": 29,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1544316939,
+            "author": {
+              "login": "TwoFX",
+              "isBot": false
+            },
+            "body": "Since there is no data here, I think it makes sense to phrase `mem_of_iso` and `mem_iff_of_iso` in terms of `IsoIso` rather than `Iso` (or maybe in addition to the existing results).",
+            "createdAt": "2024-03-29T10:05:46Z",
+            "updatedAt": "2024-03-29T10:20:23Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 29,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1545409697,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "I have added the `IsIso` variants. (In the applications, I use more `Iso` than `IsIso`.)",
+            "createdAt": "2024-03-30T14:39:44Z",
+            "updatedAt": "2024-03-30T14:39:45Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 29,
+            "replyTo": {
+              "databaseId": 1544316939
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1544316939,
+        "author": {
+          "login": "TwoFX",
+          "isBot": false
+        },
+        "body": "Since there is no data here, I think it makes sense to phrase `mem_of_iso` and `mem_iff_of_iso` in terms of `IsoIso` rather than `Iso` (or maybe in addition to the existing results).",
+        "createdAt": "2024-03-29T10:05:46Z",
+        "updatedAt": "2024-03-29T10:20:23Z",
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 29,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1545409697,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "I have added the `IsIso` variants. (In the applications, I use more `Iso` than `IsIso`.)",
+            "createdAt": "2024-03-30T14:39:44Z",
+            "updatedAt": "2024-03-30T14:39:45Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 29,
+            "replyTo": {
+              "databaseId": 1544316939
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1544316939,
+          "author": {
+            "login": "TwoFX",
+            "isBot": false
+          },
+          "body": "Since there is no data here, I think it makes sense to phrase `mem_of_iso` and `mem_iff_of_iso` in terms of `IsoIso` rather than `Iso` (or maybe in addition to the existing results).",
+          "createdAt": "2024-03-29T10:05:46Z",
+          "updatedAt": "2024-03-29T10:20:23Z",
+          "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+          "line": null,
+          "originalLine": 29,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1545409697,
+          "author": {
+            "login": "joelriou",
+            "isBot": false
+          },
+          "body": "I have added the `IsIso` variants. (In the applications, I use more `Iso` than `IsIso`.)",
+          "createdAt": "2024-03-30T14:39:44Z",
+          "updatedAt": "2024-03-30T14:39:45Z",
+          "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+          "line": null,
+          "originalLine": 29,
+          "replyTo": {
+            "databaseId": 1544316939
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c461rrD",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "originalLine": 35,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1545394323,
+            "author": {
+              "login": "github-actions",
+              "isBot": false
+            },
+            "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+            "createdAt": "2024-03-30T14:15:23Z",
+            "updatedAt": "2024-03-30T14:15:23Z",
+            "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+            "line": null,
+            "originalLine": 35,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1545394323,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+        "createdAt": "2024-03-30T14:15:23Z",
+        "updatedAt": "2024-03-30T14:15:23Z",
+        "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+        "line": null,
+        "originalLine": 35,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1545394323,
+          "author": {
+            "login": "github-actions",
+            "isBot": false
+          },
+          "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+          "createdAt": "2024-03-30T14:15:23Z",
+          "updatedAt": "2024-03-30T14:15:23Z",
+          "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+          "line": null,
+          "originalLine": 35,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c461s0v",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "originalLine": 35,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1545402201,
+            "author": {
+              "login": "github-actions",
+              "isBot": false
+            },
+            "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+            "createdAt": "2024-03-30T14:25:38Z",
+            "updatedAt": "2024-03-30T14:25:38Z",
+            "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+            "line": null,
+            "originalLine": 35,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1545402201,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+        "createdAt": "2024-03-30T14:25:38Z",
+        "updatedAt": "2024-03-30T14:25:38Z",
+        "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+        "line": null,
+        "originalLine": 35,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1545402201,
+          "author": {
+            "login": "github-actions",
+            "isBot": false
+          },
+          "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```\n",
+          "createdAt": "2024-03-30T14:25:38Z",
+          "updatedAt": "2024-03-30T14:25:38Z",
+          "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+          "line": null,
+          "originalLine": 35,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c47w0JN",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "originalLine": 23,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1569750736,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "Should `mem_of_iso` be renamed now that we are talking about predicates rather than sets?",
+            "createdAt": "2024-04-18T01:05:15Z",
+            "updatedAt": "2024-04-18T01:05:15Z",
+            "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+            "line": null,
+            "originalLine": 23,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1569751047,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "Perhaps even just `of_iso`?\r\n",
+            "createdAt": "2024-04-18T01:05:38Z",
+            "updatedAt": "2024-04-18T01:05:38Z",
+            "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+            "line": null,
+            "originalLine": 23,
+            "replyTo": {
+              "databaseId": 1569750736
+            }
+          },
+          {
+            "databaseId": 1570214319,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "I have renamed `subset_isoClosure` as `le_isoClosure`, etc. The `mem_of_iso` field of `ClosedUnderIsomorphisms` is also renamed `of_iso`. But then, for the API lemmas in the `CategoryTheory` namespace, as it is no longer in a namespace `Set`, I do not see significantly better name to for `CategoryTheory.mem_of_iso` and a few others. (Anyway, if better names are found later, it will be easy to make the change.)",
+            "createdAt": "2024-04-18T08:04:28Z",
+            "updatedAt": "2024-04-18T08:04:29Z",
+            "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+            "line": null,
+            "originalLine": 23,
+            "replyTo": {
+              "databaseId": 1569750736
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1569750736,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Should `mem_of_iso` be renamed now that we are talking about predicates rather than sets?",
+        "createdAt": "2024-04-18T01:05:15Z",
+        "updatedAt": "2024-04-18T01:05:15Z",
+        "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+        "line": null,
+        "originalLine": 23,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1569751047,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "Perhaps even just `of_iso`?\r\n",
+            "createdAt": "2024-04-18T01:05:38Z",
+            "updatedAt": "2024-04-18T01:05:38Z",
+            "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+            "line": null,
+            "originalLine": 23,
+            "replyTo": {
+              "databaseId": 1569750736
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1570214319,
+            "author": {
+              "login": "joelriou",
+              "isBot": false
+            },
+            "body": "I have renamed `subset_isoClosure` as `le_isoClosure`, etc. The `mem_of_iso` field of `ClosedUnderIsomorphisms` is also renamed `of_iso`. But then, for the API lemmas in the `CategoryTheory` namespace, as it is no longer in a namespace `Set`, I do not see significantly better name to for `CategoryTheory.mem_of_iso` and a few others. (Anyway, if better names are found later, it will be easy to make the change.)",
+            "createdAt": "2024-04-18T08:04:28Z",
+            "updatedAt": "2024-04-18T08:04:29Z",
+            "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+            "line": null,
+            "originalLine": 23,
+            "replyTo": {
+              "databaseId": 1569750736
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1569750736,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+          "body": "Should `mem_of_iso` be renamed now that we are talking about predicates rather than sets?",
+          "createdAt": "2024-04-18T01:05:15Z",
+          "updatedAt": "2024-04-18T01:05:15Z",
+          "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+          "line": null,
+          "originalLine": 23,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1569751047,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+          "body": "Perhaps even just `of_iso`?\r\n",
+          "createdAt": "2024-04-18T01:05:38Z",
+          "updatedAt": "2024-04-18T01:05:38Z",
+          "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+          "line": null,
+          "originalLine": 23,
+          "replyTo": {
+            "databaseId": 1569750736
+          }
+        },
+        {
+          "databaseId": 1570214319,
+          "author": {
+            "login": "joelriou",
+            "isBot": false
+          },
+          "body": "I have renamed `subset_isoClosure` as `le_isoClosure`, etc. The `mem_of_iso` field of `ClosedUnderIsomorphisms` is also renamed `of_iso`. But then, for the API lemmas in the `CategoryTheory` namespace, as it is no longer in a namespace `Set`, I do not see significantly better name to for `CategoryTheory.mem_of_iso` and a few others. (Anyway, if better names are found later, it will be easy to make the change.)",
+          "createdAt": "2024-04-18T08:04:28Z",
+          "updatedAt": "2024-04-18T08:04:29Z",
+          "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+          "line": null,
+          "originalLine": 23,
+          "replyTo": {
+            "databaseId": 1569750736
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c47w0b-",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "originalLine": 38,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1569752669,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "```suggestion\r\ndef isoClosure : C → Prop := fun X => ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y)\r\n```\r\nThis is obviously the same, but for me much easier to understand. :-)",
+            "createdAt": "2024-04-18T01:07:10Z",
+            "updatedAt": "2024-04-18T01:07:10Z",
+            "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+            "line": null,
+            "originalLine": 38,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1569752669,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "```suggestion\r\ndef isoClosure : C → Prop := fun X => ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y)\r\n```\r\nThis is obviously the same, but for me much easier to understand. :-)",
+        "createdAt": "2024-04-18T01:07:10Z",
+        "updatedAt": "2024-04-18T01:07:10Z",
+        "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+        "line": null,
+        "originalLine": 38,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1569752669,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+          "body": "```suggestion\r\ndef isoClosure : C → Prop := fun X => ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y)\r\n```\r\nThis is obviously the same, but for me much easier to understand. :-)",
+          "createdAt": "2024-04-18T01:07:10Z",
+          "updatedAt": "2024-04-18T01:07:10Z",
+          "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+          "line": null,
+          "originalLine": 38,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 4197,
+      "title": "feat/refactor: redefinition of homology + derived categories",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/4197",
+      "actor": "joelriou",
+      "createdAt": "2024-03-28T11:11:36Z"
+    },
+    {
+      "type": null,
+      "number": 11759,
+      "title": "[Merged by Bors] - feat(CategoryTheory/Triangulated): homological functors",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/11759",
+      "actor": "joelriou",
+      "createdAt": "2024-03-28T23:08:52Z"
+    },
+    {
+      "type": null,
+      "number": 11760,
+      "title": "[Merged by Bors] - feat: the homological functor on the homotopy category of cochain complexes in an abelian category",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/11760",
+      "actor": "joelriou",
+      "createdAt": "2024-03-29T00:34:22Z"
+    },
+    {
+      "type": null,
+      "number": 11789,
+      "title": "[Merged by Bors] - feat(CategoryTheory): the class of morphisms whose cone belongs to a triangulated subcategory",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/11789",
+      "actor": "joelriou",
+      "createdAt": "2024-03-30T13:56:40Z"
+    },
+    {
+      "type": null,
+      "number": 11805,
+      "title": "[Merged by Bors] - feat(CategoryTheory/Triangulated): the long exact sequence of a homological functor",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/11805",
+      "actor": "joelriou",
+      "createdAt": "2024-03-30T23:04:44Z"
+    },
+    {
+      "type": null,
+      "number": 11806,
+      "title": "[Merged by Bors] - feat: the derived category of an abelian category",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/11806",
+      "actor": "joelriou",
+      "createdAt": "2024-03-31T01:42:14Z"
+    },
+    {
+      "type": null,
+      "number": 25848,
+      "title": "feat/refactor: redefinition of homology + derived categories",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/25848",
+      "actor": "joelriou",
+      "createdAt": "2025-06-13T17:38:53Z"
+    }
+  ]
+}

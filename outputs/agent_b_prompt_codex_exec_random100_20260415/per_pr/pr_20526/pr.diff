@@ -1,0 +1,535 @@
+diff --git a/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean b/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean
+index edf843664e6246..20dfa0a99eb8fe 100644
+--- a/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean
++++ b/Mathlib/Algebra/Algebra/Subalgebra/Basic.lean
+@@ -5,6 +5,7 @@ Authors: Kenny Lau, Yury Kudryashov
+ -/
+ import Mathlib.RingTheory.SimpleRing.Basic
+ import Mathlib.Algebra.Algebra.Operations
++import Mathlib.Algebra.Algebra.NonUnitalSubalgebra
+ 
+ /-!
+ # Subalgebras over Commutative Semiring
+@@ -146,6 +147,14 @@ protected theorem prod_mem {R : Type u} {A : Type v} [CommSemiring R] [CommSemir
+     (∏ x ∈ t, f x) ∈ S :=
+   prod_mem h
+ 
++/-- Turn a `Subalgebra` into a `NonUnitalSubalgebra` by forgetting that it contains `1`. -/
++def toNonUnitalSubalgebra (S : Subalgebra R A) : NonUnitalSubalgebra R A where
++  __ := S
++  smul_mem' r _x hx := S.smul_mem hx r
++
++lemma one_mem_toNonUnitalSubalgebra (S : Subalgebra R A) : (1 : A) ∈ S.toNonUnitalSubalgebra :=
++  S.one_mem
++
+ instance {R A : Type*} [CommRing R] [Ring A] [Algebra R A] : SubringClass (Subalgebra R A) A :=
+   { Subalgebra.SubsemiringClass with
+     neg_mem := fun {S x} hx => neg_one_smul R x ▸ S.smul_mem hx _ }
+@@ -1245,3 +1254,20 @@ theorem comap_map_eq_self_of_injective
+ end Subalgebra
+ 
+ end MapComap
++
++variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
++
++/-- Turn a non-unital subalgebra containing `1` into a subalgebra. -/
++def NonUnitalSubalgebra.toSubalgebra (S : NonUnitalSubalgebra R A) (h1 : (1 : A) ∈ S) :
++    Subalgebra R A :=
++  { S with
++    one_mem' := h1
++    algebraMap_mem' := fun r =>
++      (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1 }
++
++lemma Subalgebra.toNonUnitalSubalgebra_toSubalgebra (S : Subalgebra R A) :
++    S.toNonUnitalSubalgebra.toSubalgebra S.one_mem = S := by cases S; rfl
++
++lemma NonUnitalSubalgebra.toSubalgebra_toNonUnitalSubalgebra (S : NonUnitalSubalgebra R A)
++    (h1 : (1 : A) ∈ S) : (NonUnitalSubalgebra.toSubalgebra S h1).toNonUnitalSubalgebra = S := by
++  cases S; rfl
+diff --git a/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean b/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean
+index e1bf0603035cdc..1cfc8f8284e795 100644
+--- a/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean
++++ b/Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean
+@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Jireh Loreaux
+ -/
+ import Mathlib.Algebra.Algebra.Unitization
+-import Mathlib.Algebra.Star.NonUnitalSubalgebra
+ import Mathlib.Algebra.Star.Subalgebra
+ import Mathlib.GroupTheory.GroupAction.Ring
+ 
+@@ -46,54 +45,6 @@ this map to be injective it suffices that the range omits `1`. In this setting w
+ 
+ /-! ## Subalgebras -/
+ 
+-section Subalgebra
+-
+-variable {R A : Type*} [CommSemiring R] [Semiring A] [Algebra R A]
+-
+-/-- Turn a `Subalgebra` into a `NonUnitalSubalgebra` by forgetting that it contains `1`. -/
+-def Subalgebra.toNonUnitalSubalgebra (S : Subalgebra R A) : NonUnitalSubalgebra R A :=
+-  { S with
+-    smul_mem' := fun r _x hx => S.smul_mem hx r }
+-
+-theorem Subalgebra.one_mem_toNonUnitalSubalgebra (S : Subalgebra R A) :
+-    (1 : A) ∈ S.toNonUnitalSubalgebra :=
+-  S.one_mem
+-
+-/-- Turn a non-unital subalgebra containing `1` into a subalgebra. -/
+-def NonUnitalSubalgebra.toSubalgebra (S : NonUnitalSubalgebra R A) (h1 : (1 : A) ∈ S) :
+-    Subalgebra R A :=
+-  { S with
+-    one_mem' := h1
+-    algebraMap_mem' := fun r =>
+-      (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1 }
+-
+-theorem Subalgebra.toNonUnitalSubalgebra_toSubalgebra (S : Subalgebra R A) :
+-    S.toNonUnitalSubalgebra.toSubalgebra S.one_mem = S := by cases S; rfl
+-
+-theorem NonUnitalSubalgebra.toSubalgebra_toNonUnitalSubalgebra (S : NonUnitalSubalgebra R A)
+-    (h1 : (1 : A) ∈ S) : (NonUnitalSubalgebra.toSubalgebra S h1).toNonUnitalSubalgebra = S := by
+-  cases S; rfl
+-
+-open Submodule in
+-lemma Algebra.adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :
+-    Subalgebra.toSubmodule (adjoin R (s : Set A)) = span R {1} ⊔ s.toSubmodule := by
+-  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union, ← NonUnitalAlgebra.adjoin_eq_span,
+-      NonUnitalAlgebra.adjoin_eq]
+-
+-variable (R)
+-
+-lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :
+-    adjoin R s ≤ (Algebra.adjoin R s).toNonUnitalSubalgebra :=
+-  adjoin_le Algebra.subset_adjoin
+-
+-lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :
+-    adjoin R (NonUnitalAlgebra.adjoin R s : Set A) = adjoin R s :=
+-  le_antisymm
+-    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)
+-    (adjoin_le <| (NonUnitalAlgebra.subset_adjoin R).trans subset_adjoin)
+-
+-end Subalgebra
+-
+ namespace Unitization
+ 
+ variable {R A C : Type*} [CommSemiring R] [NonUnitalSemiring A]
+@@ -200,59 +151,6 @@ end NonUnitalSubalgebra
+ 
+ /-! ## Subsemirings -/
+ 
+-section Subsemiring
+-
+-variable {R : Type*} [NonAssocSemiring R]
+-
+-/-- Turn a `Subsemiring` into a `NonUnitalSubsemiring` by forgetting that it contains `1`. -/
+-def Subsemiring.toNonUnitalSubsemiring (S : Subsemiring R) : NonUnitalSubsemiring R :=
+-  { S with }
+-
+-theorem Subsemiring.toNonUnitalSubsemiring_injective :
+-    Function.Injective (toNonUnitalSubsemiring : Subsemiring R → _) :=
+-  fun S₁ S₂ h => SetLike.ext'_iff.2 (
+-    show (S₁.toNonUnitalSubsemiring : Set R) = S₂ from SetLike.ext'_iff.1 h)
+-
+-@[simp]
+-theorem Subsemiring.toNonUnitalSubsemiring_inj {S₁ S₂ : Subsemiring R} :
+-    S₁.toNonUnitalSubsemiring = S₂.toNonUnitalSubsemiring ↔ S₁ = S₂ :=
+-  toNonUnitalSubsemiring_injective.eq_iff
+-
+-@[simp]
+-theorem Subsemiring.mem_toNonUnitalSubsemiring {S : Subsemiring R}
+-    {x : R} : x ∈ S.toNonUnitalSubsemiring ↔ x ∈ S := Iff.rfl
+-
+-@[simp]
+-theorem Subsemiring.coe_toNonUnitalSubsemiring (S : Subsemiring R) :
+-  (S.toNonUnitalSubsemiring : Set R) = S := rfl
+-
+-theorem Subsemiring.one_mem_toNonUnitalSubsemiring (S : Subsemiring R) :
+-    (1 : R) ∈ S.toNonUnitalSubsemiring :=
+-  S.one_mem
+-
+-@[simp]
+-theorem Submonoid.subsemiringClosure_toNonUnitalSubsemiring {M : Submonoid R} :
+-    M.subsemiringClosure.toNonUnitalSubsemiring = .closure M := by
+-  refine Eq.symm (NonUnitalSubsemiring.closure_eq_of_le ?_ (fun _ hx => ?_))
+-  · simp [Submonoid.subsemiringClosure_coe]
+-  · simp [Submonoid.subsemiringClosure_mem] at hx
+-    induction hx using AddSubmonoid.closure_induction <;> aesop
+-
+-/-- Turn a non-unital subsemiring containing `1` into a subsemiring. -/
+-def NonUnitalSubsemiring.toSubsemiring (S : NonUnitalSubsemiring R) (h1 : (1 : R) ∈ S) :
+-    Subsemiring R :=
+-  { S with
+-    one_mem' := h1 }
+-
+-theorem Subsemiring.toNonUnitalSubsemiring_toSubsemiring (S : Subsemiring R) :
+-    S.toNonUnitalSubsemiring.toSubsemiring S.one_mem = S := by cases S; rfl
+-
+-theorem NonUnitalSubsemiring.toSubsemiring_toNonUnitalSubsemiring (S : NonUnitalSubsemiring R)
+-    (h1 : (1 : R) ∈ S) : (NonUnitalSubsemiring.toSubsemiring S h1).toNonUnitalSubsemiring = S := by
+-  cases S; rfl
+-
+-end Subsemiring
+-
+ namespace NonUnitalSubsemiring
+ 
+ variable {R S : Type*} [Semiring R] [SetLike S R] [hSR : NonUnitalSubsemiringClass S R] (s : S)
+@@ -275,31 +173,6 @@ end NonUnitalSubsemiring
+ 
+ /-! ## Subrings -/
+ 
+-section Subring
+-
+--- TODO: Maybe we could use `NonAssocRing` here but right now `Subring` takes a `Ring` argument.
+-variable {R : Type*} [Ring R]
+-
+-/-- Turn a `Subring` into a `NonUnitalSubring` by forgetting that it contains `1`. -/
+-def Subring.toNonUnitalSubring (S : Subring R) : NonUnitalSubring R :=
+-  { S with }
+-
+-theorem Subring.one_mem_toNonUnitalSubring (S : Subring R) : (1 : R) ∈ S.toNonUnitalSubring :=
+-  S.one_mem
+-
+-/-- Turn a non-unital subring containing `1` into a subring. -/
+-def NonUnitalSubring.toSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) : Subring R :=
+-  { S with
+-    one_mem' := h1 }
+-
+-theorem Subring.toNonUnitalSubring_toSubring (S : Subring R) :
+-    S.toNonUnitalSubring.toSubring S.one_mem = S := by cases S; rfl
+-
+-theorem NonUnitalSubring.toSubring_toNonUnitalSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) :
+-    (NonUnitalSubring.toSubring S h1).toNonUnitalSubring = S := by cases S; rfl
+-
+-end Subring
+-
+ namespace NonUnitalSubring
+ 
+ variable {R S : Type*} [Ring R] [SetLike S R] [hSR : NonUnitalSubringClass S R] (s : S)
+@@ -322,59 +195,6 @@ end NonUnitalSubring
+ 
+ /-! ## Star subalgebras -/
+ 
+-section StarSubalgebra
+-
+-variable {R A : Type*} [CommSemiring R] [StarRing R] [Semiring A] [StarRing A]
+-variable [Algebra R A] [StarModule R A]
+-
+-/-- Turn a `StarSubalgebra` into a `NonUnitalStarSubalgebra` by forgetting that it contains `1`. -/
+-def StarSubalgebra.toNonUnitalStarSubalgebra (S : StarSubalgebra R A) :
+-    NonUnitalStarSubalgebra R A :=
+-  { S with
+-    carrier := S.carrier
+-    smul_mem' := fun r _x hx => S.smul_mem hx r }
+-
+-theorem StarSubalgebra.one_mem_toNonUnitalStarSubalgebra (S : StarSubalgebra R A) :
+-    (1 : A) ∈ S.toNonUnitalStarSubalgebra :=
+-  S.one_mem'
+-
+-/-- Turn a non-unital star subalgebra containing `1` into a `StarSubalgebra`. -/
+-def NonUnitalStarSubalgebra.toStarSubalgebra (S : NonUnitalStarSubalgebra R A) (h1 : (1 : A) ∈ S) :
+-    StarSubalgebra R A :=
+-  { S with
+-    carrier := S.carrier
+-    one_mem' := h1
+-    algebraMap_mem' := fun r =>
+-      (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1 }
+-
+-theorem StarSubalgebra.toNonUnitalStarSubalgebra_toStarSubalgebra (S : StarSubalgebra R A) :
+-    S.toNonUnitalStarSubalgebra.toStarSubalgebra S.one_mem' = S := by cases S; rfl
+-
+-theorem NonUnitalStarSubalgebra.toStarSubalgebra_toNonUnitalStarSubalgebra
+-    (S : NonUnitalStarSubalgebra R A) (h1 : (1 : A) ∈ S) :
+-    (S.toStarSubalgebra h1).toNonUnitalStarSubalgebra = S := by
+-  cases S; rfl
+-
+-open Submodule in
+-lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra_eq_span (s : NonUnitalStarSubalgebra R A) :
+-    Subalgebra.toSubmodule (adjoin R (s : Set A)).toSubalgebra = span R {1} ⊔ s.toSubmodule := by
+-  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union,
+-    ← NonUnitalStarAlgebra.adjoin_eq_span, NonUnitalStarAlgebra.adjoin_eq]
+-
+-variable (R)
+-
+-lemma NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin (s : Set A) :
+-    adjoin R s ≤ (StarAlgebra.adjoin R s).toNonUnitalStarSubalgebra :=
+-  adjoin_le <| StarAlgebra.subset_adjoin R s
+-
+-lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra (s : Set A) :
+-    adjoin R (NonUnitalStarAlgebra.adjoin R s : Set A) = adjoin R s :=
+-  le_antisymm
+-    (adjoin_le <| NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin R s)
+-    (adjoin_le <| (NonUnitalStarAlgebra.subset_adjoin R s).trans <| subset_adjoin R _)
+-
+-end StarSubalgebra
+-
+ namespace Unitization
+ 
+ variable {R A C : Type*} [CommSemiring R] [NonUnitalSemiring A] [StarRing R] [StarRing A]
+diff --git a/Mathlib/Algebra/Ring/Subring/Defs.lean b/Mathlib/Algebra/Ring/Subring/Defs.lean
+index 321e09cc9aa051..4ac441db39d991 100644
+--- a/Mathlib/Algebra/Ring/Subring/Defs.lean
++++ b/Mathlib/Algebra/Ring/Subring/Defs.lean
+@@ -166,6 +166,9 @@ instance : SubringClass (Subring R) R where
+ 
+ initialize_simps_projections Subring (carrier → coe, as_prefix coe)
+ 
++/-- Turn a `Subring` into a `NonUnitalSubring` by forgetting that it contains `1`. -/
++def toNonUnitalSubring (S : Subring R) : NonUnitalSubring R where __ := S
++
+ @[simp]
+ theorem mem_toSubsemiring {s : Subring R} {x : R} : x ∈ s.toSubsemiring ↔ x ∈ s := Iff.rfl
+ 
+@@ -182,6 +185,8 @@ theorem mk_le_mk {S S' : Subsemiring R} (h₁ h₂) :
+     (⟨S, h₁⟩ : Subring R) ≤ (⟨S', h₂⟩ : Subring R) ↔ S ≤ S' :=
+   Iff.rfl
+ 
++lemma one_mem_toNonUnitalSubring (S : Subring R) : 1 ∈ S.toNonUnitalSubring := S.one_mem
++
+ /-- Two subrings are equal if they have the same elements. -/
+ @[ext]
+ theorem ext {S T : Subring R} (h : ∀ x, x ∈ S ↔ x ∈ T) : S = T :=
+@@ -363,6 +368,17 @@ theorem coe_toAddSubgroup (s : Subring R) : (s.toAddSubgroup : Set R) = s :=
+ 
+ end Subring
+ 
++/-- Turn a non-unital subring containing `1` into a subring. -/
++def NonUnitalSubring.toSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) : Subring R where
++  __ := S
++  one_mem' := h1
++
++lemma Subring.toNonUnitalSubring_toSubring (S : Subring R) :
++    S.toNonUnitalSubring.toSubring S.one_mem = S := by cases S; rfl
++
++lemma NonUnitalSubring.toSubring_toNonUnitalSubring (S : NonUnitalSubring R) (h1 : (1 : R) ∈ S) :
++    (NonUnitalSubring.toSubring S h1).toNonUnitalSubring = S := by cases S; rfl
++
+ theorem AddSubgroup.int_mul_mem {G : AddSubgroup R} (k : ℤ) {g : R} (h : g ∈ G) :
+     (k : R) * g ∈ G := by
+   convert AddSubgroup.zsmul_mem G h k using 1
+diff --git a/Mathlib/Algebra/Ring/Subsemiring/Basic.lean b/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
+index 801d3c6d69cf12..e38a8720a241af 100644
+--- a/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
++++ b/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
+@@ -399,6 +399,13 @@ theorem subsemiringClosure_toAddSubmonoid :
+     M.subsemiringClosure.toAddSubmonoid = AddSubmonoid.closure (M : Set R) :=
+   rfl
+ 
++@[simp] lemma subsemiringClosure_toNonUnitalSubsemiring (M : Submonoid R) :
++    M.subsemiringClosure.toNonUnitalSubsemiring = .closure M := by
++  refine Eq.symm (NonUnitalSubsemiring.closure_eq_of_le ?_ fun _ hx ↦ ?_)
++  · simp [Submonoid.subsemiringClosure_coe]
++  · simp [Submonoid.subsemiringClosure_mem] at hx
++    induction hx using AddSubmonoid.closure_induction <;> aesop
++
+ /-- The `Subsemiring` generated by a multiplicative submonoid coincides with the
+ `Subsemiring.closure` of the submonoid itself . -/
+ theorem subsemiringClosure_eq_closure : M.subsemiringClosure = Subsemiring.closure (M : Set R) := by
+diff --git a/Mathlib/Algebra/Ring/Subsemiring/Defs.lean b/Mathlib/Algebra/Ring/Subsemiring/Defs.lean
+index ada342ff44bd31..3d0186346b217a 100644
+--- a/Mathlib/Algebra/Ring/Subsemiring/Defs.lean
++++ b/Mathlib/Algebra/Ring/Subsemiring/Defs.lean
+@@ -139,13 +139,23 @@ instance : SubsemiringClass (Subsemiring R) R where
+ 
+ initialize_simps_projections Subsemiring (carrier → coe, as_prefix coe)
+ 
++/-- Turn a `Subsemiring` into a `NonUnitalSubsemiring` by forgetting that it contains `1`. -/
++def toNonUnitalSubsemiring (S : Subsemiring R) : NonUnitalSubsemiring R where __ := S
++
+ @[simp]
+ theorem mem_toSubmonoid {s : Subsemiring R} {x : R} : x ∈ s.toSubmonoid ↔ x ∈ s :=
+   Iff.rfl
+ 
++@[simp]
++lemma mem_toNonUnitalSubsemiring {S : Subsemiring R} {x : R} :
++    x ∈ S.toNonUnitalSubsemiring ↔ x ∈ S := .rfl
++
+ theorem mem_carrier {s : Subsemiring R} {x : R} : x ∈ s.carrier ↔ x ∈ s :=
+   Iff.rfl
+ 
++@[simp]
++lemma coe_toNonUnitalSubsemiring (S : Subsemiring R) : (S.toNonUnitalSubsemiring : Set R) = S := rfl
++
+ /-- Two subsemirings are equal if they have the same elements. -/
+ @[ext]
+ theorem ext {S T : Subsemiring R} (h : ∀ x, x ∈ S ↔ x ∈ T) : S = T :=
+@@ -167,6 +177,19 @@ theorem toAddSubmonoid_injective :
+     Function.Injective (toAddSubmonoid : Subsemiring R → AddSubmonoid R)
+   | _, _, h => ext (SetLike.ext_iff.mp h :)
+ 
++lemma toNonUnitalSubsemiring_injective :
++    Function.Injective (toNonUnitalSubsemiring : Subsemiring R → _) :=
++  fun S₁ S₂ h => SetLike.ext'_iff.2 (
++    show (S₁.toNonUnitalSubsemiring : Set R) = S₂ from SetLike.ext'_iff.1 h)
++
++@[simp]
++lemma toNonUnitalSubsemiring_inj {S₁ S₂ : Subsemiring R} :
++    S₁.toNonUnitalSubsemiring = S₂.toNonUnitalSubsemiring ↔ S₁ = S₂ :=
++  toNonUnitalSubsemiring_injective.eq_iff
++
++lemma one_mem_toNonUnitalSubsemiring (S : Subsemiring R) : (1 : R) ∈ S.toNonUnitalSubsemiring :=
++  S.one_mem
++
+ /-- Construct a `Subsemiring R` from a set `s`, a submonoid `sm`, and an additive
+ submonoid `sa` such that `x ∈ s ↔ x ∈ sm ↔ x ∈ sa`. -/
+ @[simps coe]
+@@ -345,3 +368,15 @@ theorem eqLocusS_same (f : R →+* S) : f.eqLocusS f = ⊤ :=
+   SetLike.ext fun _ => eq_self_iff_true _
+ 
+ end RingHom
++
++/-- Turn a non-unital subsemiring containing `1` into a subsemiring. -/
++def NonUnitalSubsemiring.toSubsemiring (S : NonUnitalSubsemiring R) (h1 : 1 ∈ S) :
++    Subsemiring R where
++  __ := S
++  one_mem' := h1
++
++lemma Subsemiring.toNonUnitalSubsemiring_toSubsemiring (S : Subsemiring R) :
++    S.toNonUnitalSubsemiring.toSubsemiring S.one_mem = S := rfl
++
++lemma NonUnitalSubsemiring.toSubsemiring_toNonUnitalSubsemiring (S : NonUnitalSubsemiring R) (h1) :
++    (NonUnitalSubsemiring.toSubsemiring S h1).toNonUnitalSubsemiring = S := rfl
+diff --git a/Mathlib/Algebra/Star/Subalgebra.lean b/Mathlib/Algebra/Star/Subalgebra.lean
+index 8761b250d94cbb..815b95c21f2f49 100644
+--- a/Mathlib/Algebra/Star/Subalgebra.lean
++++ b/Mathlib/Algebra/Star/Subalgebra.lean
+@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kim Morrison, Jireh Loreaux
+ -/
+ import Mathlib.Algebra.Star.Center
++import Mathlib.Algebra.Star.NonUnitalSubalgebra
+ import Mathlib.Algebra.Star.StarAlgHom
+ import Mathlib.Algebra.Algebra.Subalgebra.Basic
+ import Mathlib.Algebra.Star.Pointwise
+@@ -73,6 +74,14 @@ instance algebra (s : StarSubalgebra R A) : Algebra R s :=
+ instance starModule (s : StarSubalgebra R A) : StarModule R s where
+   star_smul r a := Subtype.ext (star_smul r (a : A))
+ 
++/-- Turn a `StarSubalgebra` into a `NonUnitalStarSubalgebra` by forgetting that it contains `1`. -/
++def toNonUnitalStarSubalgebra (S : StarSubalgebra R A) : NonUnitalStarSubalgebra R A where
++  __ := S
++  smul_mem' r _x hx := S.smul_mem hx r
++
++lemma one_mem_toNonUnitalStarSubalgebra (S : StarSubalgebra R A) :
++    1 ∈ S.toNonUnitalStarSubalgebra := S.one_mem'
++
+ theorem mem_carrier {s : StarSubalgebra R A} {x : A} : x ∈ s.carrier ↔ x ∈ s :=
+   Iff.rfl
+ 
+@@ -436,6 +445,12 @@ lemma adjoin_eq_span (s : Set A) :
+     Subalgebra.toSubmodule (adjoin R s).toSubalgebra = span R (Submonoid.closure (s ∪ star s)) := by
+   rw [adjoin_toSubalgebra, Algebra.adjoin_eq_span]
+ 
++open Submodule in
++lemma adjoin_nonUnitalStarSubalgebra_eq_span (s : NonUnitalStarSubalgebra R A) :
++    (adjoin R (s : Set A)).toSubalgebra.toSubmodule = span R {1} ⊔ s.toSubmodule := by
++  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union,
++    ← NonUnitalStarAlgebra.adjoin_eq_span, NonUnitalStarAlgebra.adjoin_eq]
++
+ theorem _root_.Subalgebra.starClosure_eq_adjoin (S : Subalgebra R A) :
+     S.starClosure = adjoin R (S : Set A) :=
+   le_antisymm (Subalgebra.starClosure_le_iff.2 <| subset_adjoin R (S : Set A))
+@@ -562,10 +577,10 @@ instance adjoinCommRingOfIsStarNormal (R : Type u) {A : Type v} [CommRing R] [St
+     CommRing (adjoin R ({x} : Set A)) :=
+   { (adjoin R ({x} : Set A)).toSubalgebra.toRing with mul_comm := mul_comm }
+ 
+-/-! ### Complete lattice structure -/
+-
+ end StarAlgebra
+ 
++/-! ### Complete lattice structure -/
++
+ namespace StarSubalgebra
+ 
+ variable {F R A B : Type*} [CommSemiring R] [StarRing R]
+@@ -803,3 +818,34 @@ theorem StarAlgEquiv.restrictScalars_injective :
+     show f.restrictScalars R x = g.restrictScalars R x from DFunLike.congr_fun h x
+ 
+ end RestrictScalars
++
++variable {R A : Type*} [CommSemiring R] [StarRing R] [Semiring A] [StarRing A] [Algebra R A]
++  [StarModule R A]
++
++/-- Turn a non-unital star subalgebra containing `1` into a `StarSubalgebra`. -/
++def NonUnitalStarSubalgebra.toStarSubalgebra (S : NonUnitalStarSubalgebra R A) (h1 : 1 ∈ S) :
++    StarSubalgebra R A where
++  __ := S
++  one_mem' := h1
++  algebraMap_mem' r :=
++    (Algebra.algebraMap_eq_smul_one (R := R) (A := A) r).symm ▸ SMulMemClass.smul_mem r h1
++
++lemma StarSubalgebra.toNonUnitalStarSubalgebra_toStarSubalgebra (S : StarSubalgebra R A) :
++    S.toNonUnitalStarSubalgebra.toStarSubalgebra S.one_mem' = S := by cases S; rfl
++
++lemma NonUnitalStarSubalgebra.toStarSubalgebra_toNonUnitalStarSubalgebra
++    (S : NonUnitalStarSubalgebra R A) (h1 : (1 : A) ∈ S) :
++    (S.toStarSubalgebra h1).toNonUnitalStarSubalgebra = S := by
++  cases S; rfl
++
++variable (R)
++
++lemma NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin (s : Set A) :
++    adjoin R s ≤ (StarAlgebra.adjoin R s).toNonUnitalStarSubalgebra :=
++  adjoin_le <| StarAlgebra.subset_adjoin R s
++
++lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra (s : Set A) :
++    adjoin R (NonUnitalStarAlgebra.adjoin R s : Set A) = adjoin R s :=
++  le_antisymm
++    (adjoin_le <| NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin R s)
++    (adjoin_le <| (NonUnitalStarAlgebra.subset_adjoin R s).trans <| subset_adjoin R _)
+diff --git a/Mathlib/RingTheory/Adjoin/Basic.lean b/Mathlib/RingTheory/Adjoin/Basic.lean
+index 7d4037bf5b2d61..01f1f94e0dfda1 100644
+--- a/Mathlib/RingTheory/Adjoin/Basic.lean
++++ b/Mathlib/RingTheory/Adjoin/Basic.lean
+@@ -393,6 +393,11 @@ theorem pow_smul_mem_adjoin_smul (r : R) (s : Set A) {x : A} (hx : x ∈ adjoin
+     ∃ n₀ : ℕ, ∀ n ≥ n₀, r ^ n • x ∈ adjoin R (r • s) :=
+   pow_smul_mem_of_smul_subset_of_mem_adjoin r s _ subset_adjoin hx (Subalgebra.algebraMap_mem _ _)
+ 
++lemma adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :
++    Subalgebra.toSubmodule (adjoin R (s : Set A)) = span R {1} ⊔ s.toSubmodule := by
++  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union, ← NonUnitalAlgebra.adjoin_eq_span,
++      NonUnitalAlgebra.adjoin_eq]
++
+ end CommSemiring
+ 
+ section Ring
+@@ -542,6 +547,20 @@ theorem Algebra.restrictScalars_adjoin_of_algEquiv
+ 
+ end
+ 
++section CommSemiring
++variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]
++
++lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :
++    adjoin R s ≤ (Algebra.adjoin R s).toNonUnitalSubalgebra := adjoin_le Algebra.subset_adjoin
++
++lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :
++    adjoin R (NonUnitalAlgebra.adjoin R s : Set A) = adjoin R s :=
++  le_antisymm
++    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)
++    (adjoin_le <| (NonUnitalAlgebra.subset_adjoin R).trans subset_adjoin)
++
++end CommSemiring
++
+ namespace Subalgebra
+ 
+ variable [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]
+diff --git a/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean b/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
+index 9e88d03fbe726d..130db30e6a031e 100644
+--- a/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
++++ b/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean
+@@ -3,7 +3,6 @@ Copyright (c) 2021 Kim Morrison. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kim Morrison, Heather Macbeth
+ -/
+-import Mathlib.Algebra.Algebra.Subalgebra.Unitization
+ import Mathlib.Analysis.RCLike.Basic
+ import Mathlib.Topology.Algebra.StarSubalgebra
+ import Mathlib.Topology.ContinuousMap.ContinuousMapZero
+@@ -44,6 +43,7 @@ on non-compact spaces.
+ 
+ -/
+ 
++assert_not_exists Unitization
+ 
+ noncomputable section
+ 

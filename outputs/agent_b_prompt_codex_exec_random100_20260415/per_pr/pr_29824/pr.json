@@ -1,0 +1,1292 @@
+{
+  "number": 29824,
+  "title": "[Merged by Bors] - feat(Algebra/Order/Star): add `StarOrderedRing (Π i, A i)`",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include at least one commit authored by each\r\nco-author among the commits in the pull request. If necessary, you may \r\ncreate empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nWhen merging, all the commits will be squashed into a single commit listing all co-authors.\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #29823 \r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-09-19T22:19:42Z",
+  "updatedAt": "2025-11-10T15:08:24Z",
+  "closedAt": "2025-11-10T15:07:54Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "pi_starOrderedRing",
+  "author": {
+    "login": "themathqueen"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "ocfnash"
+      },
+      {
+        "login": "joneugster"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3314011556,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [6f99f1e7c2](https://github.com/leanprover-community/mathlib4/pull/29824/commits/0a5d94c8c8933f164961dbb9f764eed3c197bf5c)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Algebra.Order.Star.Pi` (new file)|669|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ Pi.instStarOrderedRing`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-09-19T22:20:50Z",
+        "updatedAt": "2025-11-06T19:17:00Z"
+      },
+      {
+        "databaseId": 3385252543,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#29823~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2025-10-09T10:38:13Z",
+        "updatedAt": "2025-10-09T10:38:13Z"
+      },
+      {
+        "databaseId": 3499178446,
+        "author": {
+          "login": "j-loreaux",
+          "isBot": false
+        },
+        "body": "@ocfnash I suspect that finiteness is necessary here, although I don't actually have an explicit counterexample, but I have a scheme for constructing one. Recall that in Mathlib, `R` is a star-ordered ring when `0 ≤ a` if and only if `a` is a finite sum of elements of the form `star x * x`.\r\n\r\nNote that `ℕ → ℕ` (i.e., `Π _ : ℕ, ℕ`) *is* a `StarOrderedRing`, but that this is actually a consequence of Lagrange's four-square theorem.\r\n\r\nFor a would-be counterexample, suppose you have a star ordered ring `R` such that for every `n : ℕ`, there exists an `a : R` with `0 ≤ a`, but `a` cannot be expressed as a sum of fewer than `n` elements of the form `star x * x`.\r\n\r\nThen we may choose a sequence `a : ℕ → R`, where `a n` cannot be expressed as a sum of fewer than `n` elements of the form `star x * x`. Therefore, we cannot express `a` as a finite sum of `star x * x` where `x : ℕ → R`, so `ℕ → R` is not star ordered.\r\n\r\nFor some intuition about the finite case, consider `R₁ × R₂` with each factor star ordered. Then given `(a, b) : R₁ × R₂`, we may write `a` as a sum of `n` terms, and `b` as a sum of `m` terms. WLOG, `n ≤ m`. Then we may pad the terms of the `a` sum with zeros until is has length `m`. And so `(a, b)` is a sum of `m` terms.\r\n\r\nThe advantage of using the lemma that Monica did is that it bypasses the complexity of this padding argument.",
+        "createdAt": "2025-11-06T20:00:08Z",
+        "updatedAt": "2025-11-06T20:01:27Z"
+      },
+      {
+        "databaseId": 3503892435,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "body": "(adding myself to assignee to make sure I remember to return to this on Monday)",
+        "createdAt": "2025-11-07T17:44:19Z",
+        "updatedAt": "2025-11-07T17:44:19Z"
+      },
+      {
+        "databaseId": 3512121370,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "body": "I'm still not absolutely sure about the infinite case but I think the fact that this is not immediately obvious to the three of us, justifies adding the finite case in its own right.\r\n\r\nThanks!\r\n\r\nbors merge",
+        "createdAt": "2025-11-10T14:42:33Z",
+        "updatedAt": "2025-11-10T14:42:33Z"
+      },
+      {
+        "databaseId": 3512265549,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/19235718666/job/54984972298)\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/19235718666/job/54986223724)\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/19235718666/job/54984972257)",
+        "createdAt": "2025-11-10T15:07:53Z",
+        "updatedAt": "2025-11-10T15:07:53Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "70f5361725f5525b975db8e222573d416172c16d",
+          "message": "generalize and add closure_pi for submonoids",
+          "authoredDate": "2025-09-19T22:02:44Z",
+          "committedDate": "2025-09-19T22:02:44Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 100,
+          "deletions": 45,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "5ec26ea8de077ce0b7afb2447f9493ef42a1f68a",
+          "message": "cleanup",
+          "authoredDate": "2025-09-19T22:08:27Z",
+          "committedDate": "2025-09-19T22:08:27Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "548a8812059dae46ec3b4e8d0c9ddd8e36cab53f",
+          "message": "add pi_starOrderedRing",
+          "authoredDate": "2025-09-19T22:18:25Z",
+          "committedDate": "2025-09-19T22:18:25Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 38,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d4f637d0791cdacebab907e434cca86a9be6ed4c",
+          "message": "more cleanup",
+          "authoredDate": "2025-09-19T22:21:33Z",
+          "committedDate": "2025-09-19T22:21:33Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7a898ff1aa15b7135fc92cd4f38d4141cda282c0",
+          "message": "Merge branch 'submonoid_pi_closure' into pi_starOrderedRing",
+          "authoredDate": "2025-09-19T22:21:51Z",
+          "committedDate": "2025-09-19T22:21:51Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7416126ed6196abeeb9d6a436fc5201a256803b0",
+          "message": "more cleanup",
+          "authoredDate": "2025-09-19T22:44:57Z",
+          "committedDate": "2025-09-19T22:44:57Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 13,
+          "deletions": 26,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ebfa647e1ea7c290a9514d8a5c0cfdaa000d3474",
+          "message": "shake",
+          "authoredDate": "2025-09-19T22:45:37Z",
+          "committedDate": "2025-09-19T22:45:37Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "57b57d8373ae61e3ac359ef4d563d148e6c303ff",
+          "message": "Merge branch 'submonoid_pi_closure' into pi_starOrderedRing",
+          "authoredDate": "2025-09-19T22:45:56Z",
+          "committedDate": "2025-09-19T22:45:56Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 14,
+          "deletions": 27,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "601b40ea7d3f41875792108cd1429e37dcd999e7",
+          "message": "forgot to update this",
+          "authoredDate": "2025-09-19T22:53:44Z",
+          "committedDate": "2025-09-19T22:53:44Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c372000f40b50d2268e760ae3f92c882606c5ecf",
+          "message": "more cleanup",
+          "authoredDate": "2025-09-19T23:00:32Z",
+          "committedDate": "2025-09-19T23:00:32Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "96d0704bdf6e1085e950c28b51aa05c1f373b272",
+          "message": "fix",
+          "authoredDate": "2025-09-19T23:22:09Z",
+          "committedDate": "2025-09-19T23:22:09Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "fac8ae31263ac1c705fe1e36e59f09d0399ea207",
+          "message": "Merge branch 'master' into pi_starOrderedRing",
+          "authoredDate": "2025-10-09T10:02:36Z",
+          "committedDate": "2025-10-09T10:02:36Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 39370,
+          "deletions": 17444,
+          "changedFilesIfAvailable": 1763
+        }
+      },
+      {
+        "commit": {
+          "oid": "7e3986dafc429acd309bbc03c8e95483d30b2e84",
+          "message": "Update Pi.lean",
+          "authoredDate": "2025-10-09T11:32:43Z",
+          "committedDate": "2025-10-09T11:32:43Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5597340870a8e3328c383a7e132cf260cc56bca3",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean",
+          "authoredDate": "2025-10-17T10:28:08Z",
+          "committedDate": "2025-10-17T10:28:08Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f72c4c9d60635faa5c76165ae56d906cdedeb0de",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean",
+          "authoredDate": "2025-10-17T10:29:15Z",
+          "committedDate": "2025-10-17T10:29:15Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "33c9c94ac942d3211605b8bf4920dfcdc4dff267",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean\n\nCo-authored-by: Oliver Nash <7734364+ocfnash@users.noreply.github.com>",
+          "authoredDate": "2025-11-06T18:17:34Z",
+          "committedDate": "2025-11-06T18:17:34Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4158afd5435fc143fd731bffcffd7307d47fe000",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean\n\nCo-authored-by: Oliver Nash <7734364+ocfnash@users.noreply.github.com>",
+          "authoredDate": "2025-11-06T18:17:45Z",
+          "committedDate": "2025-11-06T18:17:45Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "0a5d94c8c8933f164961dbb9f764eed3c197bf5c",
+          "message": "Merge branch 'master' into pi_starOrderedRing",
+          "authoredDate": "2025-11-06T19:15:49Z",
+          "committedDate": "2025-11-06T19:15:49Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 62979,
+          "deletions": 28153,
+          "changedFilesIfAvailable": 2725
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3349357830,
+        "author": {
+          "login": "themathqueen",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-10-17T10:28:03Z"
+      },
+      {
+        "databaseId": 3349363342,
+        "author": {
+          "login": "themathqueen",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-10-17T10:29:11Z"
+      },
+      {
+        "databaseId": 3429783256,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-06T18:15:03Z"
+      },
+      {
+        "databaseId": 3429797735,
+        "author": {
+          "login": "themathqueen",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-06T18:17:16Z"
+      },
+      {
+        "databaseId": 3429820927,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-06T18:21:53Z"
+      },
+      {
+        "databaseId": 3429828929,
+        "author": {
+          "login": "themathqueen",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-06T18:23:17Z"
+      },
+      {
+        "databaseId": 3429891843,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-06T18:34:06Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5eWSdL",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 20,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2439226006,
+              "author": {
+                "login": "themathqueen",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n  le_iff xa xy := by\r\n```",
+              "createdAt": "2025-10-17T10:28:03Z",
+              "updatedAt": "2025-10-17T10:28:04Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": null,
+              "originalLine": 20,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5eWTM-",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 24,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2439230673,
+              "author": {
+                "login": "themathqueen",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n      rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]\r\n```",
+              "createdAt": "2025-10-17T10:29:10Z",
+              "updatedAt": "2025-10-17T10:29:11Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": null,
+              "originalLine": 24,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5g5pR8",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 21,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2500238634,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "How about we unify this with the `simp only` below:\n```suggestion\n```",
+              "createdAt": "2025-11-06T18:14:19Z",
+              "updatedAt": "2025-11-06T18:15:03Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": null,
+              "originalLine": 21,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5g5pfO",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 31,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2500239917,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "If we drop the `simp only` above:\n```suggestion\n    simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]\n```",
+              "createdAt": "2025-11-06T18:14:39Z",
+              "updatedAt": "2025-11-06T18:15:03Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": null,
+              "originalLine": 31,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5g5pq8",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": 14,
+        "originalLine": 14,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2500240913,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "Is finiteness necessary? If not, how much harder is the proof?",
+              "createdAt": "2025-11-06T18:15:00Z",
+              "updatedAt": "2025-11-06T18:15:03Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": 14,
+              "originalLine": 14,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2500249643,
+              "author": {
+                "login": "themathqueen",
+                "isBot": false
+              },
+              "body": "I think it is. `AddSubmonoid.closure_pi` uses finiteness.",
+              "createdAt": "2025-11-06T18:17:16Z",
+              "updatedAt": "2025-11-06T18:17:16Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": 14,
+              "originalLine": 14,
+              "replyTo": {
+                "databaseId": 2500240913
+              }
+            },
+            {
+              "databaseId": 2500268290,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "Sorry, I'm not sure which question you're answering here.\r\n\r\nIf it is true without finiteness but much harder then I think we can merge this as-is with a TODO explaining we'd like to drop the redundant hypothesis. If it is true but not so hard, then I think we should do it.\r\n\r\nIf we're not sure whether finiteness is necessary, then probably we should think a bit more before merging (I won't have time till next week).",
+              "createdAt": "2025-11-06T18:21:53Z",
+              "updatedAt": "2025-11-06T18:22:29Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": 14,
+              "originalLine": 14,
+              "replyTo": {
+                "databaseId": 2500240913
+              }
+            },
+            {
+              "databaseId": 2500274747,
+              "author": {
+                "login": "themathqueen",
+                "isBot": false
+              },
+              "body": "Sorry, I meant that I do think finiteness is necessary here.",
+              "createdAt": "2025-11-06T18:23:17Z",
+              "updatedAt": "2025-11-06T18:23:17Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": 14,
+              "originalLine": 14,
+              "replyTo": {
+                "databaseId": 2500240913
+              }
+            },
+            {
+              "databaseId": 2500321756,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "Hmm, I'm afraid I'm literally out of time for today but I'd like to think about this some more. Perhaps there is a proof that does not need the lemma you mention.",
+              "createdAt": "2025-11-06T18:34:06Z",
+              "updatedAt": "2025-11-06T18:34:06Z",
+              "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+              "line": 14,
+              "originalLine": 14,
+              "replyTo": {
+                "databaseId": 2500240913
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-09-19T22:20:41Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-algebra"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-09-19T22:26:45Z",
+        "actor": {
+          "login": "themathqueen"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-10-09T10:38:11Z",
+        "actor": {
+          "login": "mathlib4-dependent-issues-bot"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-10-17T01:01:13Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "joneugster"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-11-06T18:15:12Z",
+        "actor": {
+          "login": "ocfnash"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-11-06T18:20:38Z",
+        "actor": {
+          "login": "themathqueen"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-11-07T17:43:55Z",
+        "actor": {
+          "login": "ocfnash"
+        },
+        "assignee": {
+          "login": "ocfnash"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-11-10T14:42:44Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-11-10T15:07:54Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat(Algebra/Order/Star): add `StarOrderedRing (Π i, A i)`",
+        "previousTitle": "feat(Algebra/Order/Star): add `StarOrderedRing (Π i, A i)`"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-11-10T15:07:54Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5eWSdL",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "originalLine": 20,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2439226006,
+            "author": {
+              "login": "themathqueen"
+            },
+            "body": "```suggestion\r\n  le_iff xa xy := by\r\n```",
+            "createdAt": "2025-10-17T10:28:03Z",
+            "updatedAt": "2025-10-17T10:28:04Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": null,
+            "originalLine": 20,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2439226006,
+        "author": {
+          "login": "themathqueen"
+        },
+        "body": "```suggestion\r\n  le_iff xa xy := by\r\n```",
+        "createdAt": "2025-10-17T10:28:03Z",
+        "updatedAt": "2025-10-17T10:28:04Z",
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 20,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2439226006,
+          "author": {
+            "login": "themathqueen"
+          },
+          "body": "```suggestion\r\n  le_iff xa xy := by\r\n```",
+          "createdAt": "2025-10-17T10:28:03Z",
+          "updatedAt": "2025-10-17T10:28:04Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": null,
+          "originalLine": 20,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5eWTM-",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "originalLine": 24,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2439230673,
+            "author": {
+              "login": "themathqueen"
+            },
+            "body": "```suggestion\r\n      rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]\r\n```",
+            "createdAt": "2025-10-17T10:29:10Z",
+            "updatedAt": "2025-10-17T10:29:11Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": null,
+            "originalLine": 24,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2439230673,
+        "author": {
+          "login": "themathqueen"
+        },
+        "body": "```suggestion\r\n      rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]\r\n```",
+        "createdAt": "2025-10-17T10:29:10Z",
+        "updatedAt": "2025-10-17T10:29:11Z",
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 24,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2439230673,
+          "author": {
+            "login": "themathqueen"
+          },
+          "body": "```suggestion\r\n      rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]\r\n```",
+          "createdAt": "2025-10-17T10:29:10Z",
+          "updatedAt": "2025-10-17T10:29:11Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": null,
+          "originalLine": 24,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5g5pR8",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "originalLine": 21,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2500238634,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "How about we unify this with the `simp only` below:\n```suggestion\n```",
+            "createdAt": "2025-11-06T18:14:19Z",
+            "updatedAt": "2025-11-06T18:15:03Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": null,
+            "originalLine": 21,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2500238634,
+        "author": {
+          "login": "ocfnash"
+        },
+        "body": "How about we unify this with the `simp only` below:\n```suggestion\n```",
+        "createdAt": "2025-11-06T18:14:19Z",
+        "updatedAt": "2025-11-06T18:15:03Z",
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 21,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2500238634,
+          "author": {
+            "login": "ocfnash"
+          },
+          "body": "How about we unify this with the `simp only` below:\n```suggestion\n```",
+          "createdAt": "2025-11-06T18:14:19Z",
+          "updatedAt": "2025-11-06T18:15:03Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": null,
+          "originalLine": 21,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5g5pfO",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "originalLine": 31,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2500239917,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "If we drop the `simp only` above:\n```suggestion\n    simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]\n```",
+            "createdAt": "2025-11-06T18:14:39Z",
+            "updatedAt": "2025-11-06T18:15:03Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": null,
+            "originalLine": 31,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2500239917,
+        "author": {
+          "login": "ocfnash"
+        },
+        "body": "If we drop the `simp only` above:\n```suggestion\n    simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]\n```",
+        "createdAt": "2025-11-06T18:14:39Z",
+        "updatedAt": "2025-11-06T18:15:03Z",
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": null,
+        "originalLine": 31,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2500239917,
+          "author": {
+            "login": "ocfnash"
+          },
+          "body": "If we drop the `simp only` above:\n```suggestion\n    simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]\n```",
+          "createdAt": "2025-11-06T18:14:39Z",
+          "updatedAt": "2025-11-06T18:15:03Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": null,
+          "originalLine": 31,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5g5pq8",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": 14,
+      "originalLine": 14,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2500240913,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "Is finiteness necessary? If not, how much harder is the proof?",
+            "createdAt": "2025-11-06T18:15:00Z",
+            "updatedAt": "2025-11-06T18:15:03Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2500249643,
+            "author": {
+              "login": "themathqueen"
+            },
+            "body": "I think it is. `AddSubmonoid.closure_pi` uses finiteness.",
+            "createdAt": "2025-11-06T18:17:16Z",
+            "updatedAt": "2025-11-06T18:17:16Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            }
+          },
+          {
+            "databaseId": 2500268290,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "Sorry, I'm not sure which question you're answering here.\r\n\r\nIf it is true without finiteness but much harder then I think we can merge this as-is with a TODO explaining we'd like to drop the redundant hypothesis. If it is true but not so hard, then I think we should do it.\r\n\r\nIf we're not sure whether finiteness is necessary, then probably we should think a bit more before merging (I won't have time till next week).",
+            "createdAt": "2025-11-06T18:21:53Z",
+            "updatedAt": "2025-11-06T18:22:29Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            }
+          },
+          {
+            "databaseId": 2500274747,
+            "author": {
+              "login": "themathqueen"
+            },
+            "body": "Sorry, I meant that I do think finiteness is necessary here.",
+            "createdAt": "2025-11-06T18:23:17Z",
+            "updatedAt": "2025-11-06T18:23:17Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            }
+          },
+          {
+            "databaseId": 2500321756,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "Hmm, I'm afraid I'm literally out of time for today but I'd like to think about this some more. Perhaps there is a proof that does not need the lemma you mention.",
+            "createdAt": "2025-11-06T18:34:06Z",
+            "updatedAt": "2025-11-06T18:34:06Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2500240913,
+        "author": {
+          "login": "ocfnash"
+        },
+        "body": "Is finiteness necessary? If not, how much harder is the proof?",
+        "createdAt": "2025-11-06T18:15:00Z",
+        "updatedAt": "2025-11-06T18:15:03Z",
+        "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+        "line": 14,
+        "originalLine": 14,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 2500249643,
+            "author": {
+              "login": "themathqueen"
+            },
+            "body": "I think it is. `AddSubmonoid.closure_pi` uses finiteness.",
+            "createdAt": "2025-11-06T18:17:16Z",
+            "updatedAt": "2025-11-06T18:17:16Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 2500268290,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "Sorry, I'm not sure which question you're answering here.\r\n\r\nIf it is true without finiteness but much harder then I think we can merge this as-is with a TODO explaining we'd like to drop the redundant hypothesis. If it is true but not so hard, then I think we should do it.\r\n\r\nIf we're not sure whether finiteness is necessary, then probably we should think a bit more before merging (I won't have time till next week).",
+            "createdAt": "2025-11-06T18:21:53Z",
+            "updatedAt": "2025-11-06T18:22:29Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 2500274747,
+            "author": {
+              "login": "themathqueen"
+            },
+            "body": "Sorry, I meant that I do think finiteness is necessary here.",
+            "createdAt": "2025-11-06T18:23:17Z",
+            "updatedAt": "2025-11-06T18:23:17Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 2500321756,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "Hmm, I'm afraid I'm literally out of time for today but I'd like to think about this some more. Perhaps there is a proof that does not need the lemma you mention.",
+            "createdAt": "2025-11-06T18:34:06Z",
+            "updatedAt": "2025-11-06T18:34:06Z",
+            "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+            "line": 14,
+            "originalLine": 14,
+            "replyTo": {
+              "databaseId": 2500240913
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2500240913,
+          "author": {
+            "login": "ocfnash"
+          },
+          "body": "Is finiteness necessary? If not, how much harder is the proof?",
+          "createdAt": "2025-11-06T18:15:00Z",
+          "updatedAt": "2025-11-06T18:15:03Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": 14,
+          "originalLine": 14,
+          "replyTo": null
+        },
+        {
+          "databaseId": 2500249643,
+          "author": {
+            "login": "themathqueen"
+          },
+          "body": "I think it is. `AddSubmonoid.closure_pi` uses finiteness.",
+          "createdAt": "2025-11-06T18:17:16Z",
+          "updatedAt": "2025-11-06T18:17:16Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": 14,
+          "originalLine": 14,
+          "replyTo": {
+            "databaseId": 2500240913
+          }
+        },
+        {
+          "databaseId": 2500268290,
+          "author": {
+            "login": "ocfnash"
+          },
+          "body": "Sorry, I'm not sure which question you're answering here.\r\n\r\nIf it is true without finiteness but much harder then I think we can merge this as-is with a TODO explaining we'd like to drop the redundant hypothesis. If it is true but not so hard, then I think we should do it.\r\n\r\nIf we're not sure whether finiteness is necessary, then probably we should think a bit more before merging (I won't have time till next week).",
+          "createdAt": "2025-11-06T18:21:53Z",
+          "updatedAt": "2025-11-06T18:22:29Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": 14,
+          "originalLine": 14,
+          "replyTo": {
+            "databaseId": 2500240913
+          }
+        },
+        {
+          "databaseId": 2500274747,
+          "author": {
+            "login": "themathqueen"
+          },
+          "body": "Sorry, I meant that I do think finiteness is necessary here.",
+          "createdAt": "2025-11-06T18:23:17Z",
+          "updatedAt": "2025-11-06T18:23:17Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": 14,
+          "originalLine": 14,
+          "replyTo": {
+            "databaseId": 2500240913
+          }
+        },
+        {
+          "databaseId": 2500321756,
+          "author": {
+            "login": "ocfnash"
+          },
+          "body": "Hmm, I'm afraid I'm literally out of time for today but I'd like to think about this some more. Perhaps there is a proof that does not need the lemma you mention.",
+          "createdAt": "2025-11-06T18:34:06Z",
+          "updatedAt": "2025-11-06T18:34:06Z",
+          "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+          "line": 14,
+          "originalLine": 14,
+          "replyTo": {
+            "databaseId": 2500240913
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+}

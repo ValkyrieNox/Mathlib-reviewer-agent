@@ -1,0 +1,82 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 1744,
+    "title": "[Merged by Bors] - feat: port Data.Sign"
+  },
+  "generated_review": "REVISE: From `pr.diff`, the port looks mathematically faithful overall, but it violates the review policy’s hard API constraints by introducing the non-mathematical control setting `set_option maxHeartbeats 0` into the file, and it also leaves avoidable public scaffolding in place, notably a second public `DecidableEq` instance after `deriving DecidableEq` and an explicit `@sum_attach` proof term in `exists_signed_sum`; this should be cleaned up so the source-facing `SignType` API remains free of formalization-control metadata and redundant/elaboration-driven wrappers.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1091870841,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "why can't they live in two different universes?"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 1091881382,
+      "author": "LukasMias",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "At least in the original lean3 file, alpha and beta both lived in `u_1`: https://leanprover-community.github.io/mathlib_docs/data/sign.html#exists_signed_sum. I will admit I don't know much about universes so I don't know if two different universes are meaningful here, but at the very least the original proof seemed to break without this addition."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 0,
+      "database_id": 1091885037,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "if we have to change the proof definitely we should just leave it be, but I do wonder what's the \"best\" statement of this theorem. `beta` can live in `Type`, if we want, as it is a `fintype` and therefore small. cc @YaelDillies who I think wrote this"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 0,
+      "database_id": 1092969463,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 478,
+      "original_line": 483,
+      "body": "This is used in LTE and there everything must be in the same universe (because categories). If you want to generalize the statement, then you would need to first get `β` down to `Type` then back up to `Type v`."
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 1,
+      "database_id": 1091871032,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 393,
+      "original_line": 398,
+      "body": "this can be removed, it's a lean3 thing"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 1,
+      "database_id": 1091871784,
+      "author": "ericrbg",
+      "path": "Mathlib/Data/Sign.lean",
+      "line": 393,
+      "original_line": 398,
+      "body": "similarly for the other local instance"
+    }
+  ]
+}

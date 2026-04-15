@@ -1,0 +1,62 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 4728,
+    "title": "[Merged by Bors] - chore: cleanup using lake exe cache clean"
+  },
+  "generated_review": "REVISE: In `.github/workflows/bors.yml`, moving `style_lint` to `runs-on: bors` also changes both dependency-install guards from always true to constant false (`'bors' == 'ubuntu-latest'`), so the job now silently depends on `bibtool` and Python already existing on the self-hosted runner; neither the diff nor the PR text establishes that guarantee, so this looks like a real regression risk for style lint on fresh or reimaged Hoskinson machines.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1220510116,
+      "author": "kim-em",
+      "path": ".github/workflows/bors.yml",
+      "line": null,
+      "original_line": 112,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 1220510211,
+      "author": "kim-em",
+      "path": ".github/workflows/build.yml",
+      "line": null,
+      "original_line": 118,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 2,
+      "database_id": 1220510306,
+      "author": "kim-em",
+      "path": ".github/workflows/build.yml.in",
+      "line": null,
+      "original_line": 98,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 3,
+      "database_id": 1220510411,
+      "author": "kim-em",
+      "path": ".github/workflows/build_fork.yml",
+      "line": null,
+      "original_line": 116,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    }
+  ]
+}

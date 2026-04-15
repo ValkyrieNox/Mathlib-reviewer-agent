@@ -1,0 +1,720 @@
+2026-04-15T13:01:50.353483Z ERROR codex_models_manager::cache: failed to load models cache: EOF while parsing a string at line 223 column 6628
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d913b-db61-7660-b5c2-d07ba205855f
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #16373.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll assess the Lean changes strictly from those artifacts and decide whether the PR should be approved or revised.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+ succeeded in 4800ms:
+diff --git a/Mathlib/ModelTheory/Order.lean b/Mathlib/ModelTheory/Order.lean
+index 72c9b03c099bfc..ccfed4d8b6e093 100644
+--- a/Mathlib/ModelTheory/Order.lean
++++ b/Mathlib/ModelTheory/Order.lean
+@@ -13,8 +13,6 @@ This file defines ordered first-order languages and structures, as well as their
+ ## Main Definitions
+ 
+ - `FirstOrder.Language.order` is the language consisting of a single relation representing `≤`.
+-- `FirstOrder.Language.orderStructure` is the structure on an ordered type, assigning the symbol
+-  representing `≤` to the actual relation `≤`.
+ - `FirstOrder.Language.IsOrdered` points out a specific symbol in a language as representing `≤`.
+ - `FirstOrder.Language.OrderedStructure` indicates that the `≤` symbol in an ordered language
+   is interpreted as the actual relation `≤` in a particular structure.
+@@ -22,6 +20,11 @@ This file defines ordered first-order languages and structures, as well as their
+   partial orders, and linear orders.
+ - `FirstOrder.Language.dlo` defines the theory of dense linear orders without endpoints, a
+   particularly useful example in model theory.
++- `FirstOrder.Language.orderStructure` is the structure on an ordered type, assigning the symbol
++  representing `≤` to the actual relation `≤`.
++- Conversely, `FirstOrder.Language.LEOfStructure`, `FirstOrder.Language.preorderOfModels`,
++  `FirstOrder.Language.partialOrderOfModels`, and `FirstOrder.Language.linearOrderOfModels`
++  are the orders induced by first-order structures modelling the relevant theory.
+ 
+ ## Main Results
+ 
+@@ -73,6 +76,9 @@ export IsOrdered (leSymb)
+ instance : IsOrdered Language.order :=
+   ⟨.le⟩
+ 
++lemma order.relation_eq_leSymb : (R : Language.order.Relations 2) → R = leSymb
++  | .le => rfl
++
+ section IsOrdered
+ 
+ variable [IsOrdered L]
+@@ -89,13 +95,9 @@ variable (L)
+ 
+ /-- The language homomorphism sending the unique symbol `≤` of `Language.order` to `≤` in an ordered
+  language. -/
+-def orderLHom : Language.order →ᴸ L where
++@[simps] def orderLHom : Language.order →ᴸ L where
+   onRelation | _, .le => leSymb
+ 
+-@[simp]
+-lemma orderLHom_apply : (R : Language.order.Relations 2) → L.orderLHom.onRelation R = leSymb
+-  | .le => rfl
+-
+ @[simp]
+ theorem orderLHom_leSymb :
+     (orderLHom L).onRelation leSymb = (leSymb : L.Relations 2) :=
+@@ -164,25 +166,20 @@ instance sum.instIsOrdered : IsOrdered (L.sum Language.order) :=
+ 
+ variable (L M)
+ 
+-instance orderStructure [LE M] : Language.order.Structure M where
++/-- Any linearly-ordered type is naturally a structure in the language `Language.order`.
++This is not an instance, because sometimes the `Language.order.Structure` is defined first. -/
++def orderStructure [LE M] : Language.order.Structure M where
+   RelMap | .le => (fun x => x 0 ≤ x 1)
+ 
+-/-- A structure is ordered if its language has a `≤` symbol whose interpretation is -/
+-abbrev OrderedStructure [IsOrdered L] [LE M] [L.Structure M] : Prop :=
+-  LHom.IsExpansionOn (orderLHom L) M
++/-- A structure is ordered if its language has a `≤` symbol whose interpretation is `≤`. -/
++class OrderedStructure [L.IsOrdered] [LE M] [L.Structure M] : Prop where
++  relMap_leSymb : ∀ (x : Fin 2 → M), RelMap (leSymb : L.Relations 2) x ↔ (x 0 ≤ x 1)
+ 
+-variable {L M}
++export OrderedStructure (relMap_leSymb)
+ 
+-@[simp]
+-theorem relMap_leSymb [IsOrdered L] [LE M] [L.Structure M] [L.OrderedStructure M] {a b : M} :
+-    RelMap (leSymb : L.Relations 2) ![a, b] ↔ a ≤ b := by
+-  rw [← orderLHom_leSymb, LHom.map_onRelation]
+-  rfl
++attribute [simp] relMap_leSymb
+ 
+-@[simp]
+-theorem orderedStructure_iff [IsOrdered L] [LE M] [L.Structure M] :
+-    L.OrderedStructure M ↔ LHom.IsExpansionOn (orderLHom L) M :=
+-  Iff.rfl
++variable {L M}
+ 
+ section order_to_structure
+ 
+@@ -190,11 +187,18 @@ variable [IsOrdered L] [L.Structure M]
+ 
+ section LE
+ 
+-variable [LE M] [L.OrderedStructure M]
++variable [LE M]
++
++instance [Language.order.Structure M] [Language.order.OrderedStructure M]
++    [(orderLHom L).IsExpansionOn M] : L.OrderedStructure M where
++  relMap_leSymb x := by
++    rw [← orderLHom_leSymb L, LHom.IsExpansionOn.map_onRelation, relMap_leSymb]
+ 
+-instance orderedStructure_LE [LE M] : OrderedStructure Language.order M := by
+-  rw [orderedStructure_iff, orderLHom_order]
+-  exact LHom.id_isExpansionOn M
++variable [L.OrderedStructure M]
++
++instance [Language.order.Structure M] [Language.order.OrderedStructure M] :
++    LHom.IsExpansionOn (orderLHom L) M where
++  map_onRelation := by simp [order.relation_eq_leSymb]
+ 
+ @[simp]
+ theorem Term.realize_le {t₁ t₂ : L.Term (α ⊕ (Fin n))} {v : α → M}
+@@ -202,7 +206,7 @@ theorem Term.realize_le {t₁ t₂ : L.Term (α ⊕ (Fin n))} {v : α → M}
+     (t₁.le t₂).Realize v xs ↔ t₁.realize (Sum.elim v xs) ≤ t₂.realize (Sum.elim v xs) := by
+   simp [Term.le]
+ 
+-theorem realize_noTopOrder_iff : M ⊨ Language.order.noTopOrderSentence ↔ NoTopOrder M := by
++theorem realize_noTopOrder_iff : M ⊨ L.noTopOrderSentence ↔ NoTopOrder M := by
+   simp only [noTopOrderSentence, Sentence.Realize, Formula.Realize, BoundedFormula.realize_all,
+     BoundedFormula.realize_ex, BoundedFormula.realize_not, Term.realize, Term.realize_le,
+     Sum.elim_inr]
+@@ -210,11 +214,7 @@ theorem realize_noTopOrder_iff : M ⊨ Language.order.noTopOrderSentence ↔ NoT
+   intro h a
+   exact exists_not_le a
+ 
+-@[simp]
+-theorem realize_noTopOrder [h : NoTopOrder M] : M ⊨ Language.order.noTopOrderSentence :=
+-  realize_noTopOrder_iff.2 h
+-
+-theorem realize_noBotOrder_iff : M ⊨ Language.order.noBotOrderSentence ↔ NoBotOrder M := by
++theorem realize_noBotOrder_iff : M ⊨ L.noBotOrderSentence ↔ NoBotOrder M := by
+   simp only [noBotOrderSentence, Sentence.Realize, Formula.Realize, BoundedFormula.realize_all,
+     BoundedFormula.realize_ex, BoundedFormula.realize_not, Term.realize, Term.realize_le,
+     Sum.elim_inr]
+@@ -222,28 +222,41 @@ theorem realize_noBotOrder_iff : M ⊨ Language.order.noBotOrderSentence ↔ NoB
+   intro h a
+   exact exists_not_ge a
+ 
++variable (L)
++
+ @[simp]
+-theorem realize_noBotOrder [h : NoBotOrder M] : M ⊨ Language.order.noBotOrderSentence :=
++theorem realize_noTopOrder [h : NoTopOrder M] : M ⊨ L.noTopOrderSentence :=
++  realize_noTopOrder_iff.2 h
++
++@[simp]
++theorem realize_noBotOrder [h : NoBotOrder M] : M ⊨ L.noBotOrderSentence :=
+   realize_noBotOrder_iff.2 h
+ 
+ end LE
++
++@[simp]
++theorem orderedStructure_iff
++    [LE M] [Language.order.Structure M] [Language.order.OrderedStructure M] :
++    L.OrderedStructure M ↔ LHom.IsExpansionOn (orderLHom L) M :=
++  ⟨fun _ => inferInstance, fun _ => inferInstance⟩
++
+ section Preorder
+ 
+-variable [Preorder M]
++variable [Preorder M] [L.OrderedStructure M]
+ 
+-instance model_preorder : M ⊨ Language.order.preorderTheory := by
++instance model_preorder : M ⊨ L.preorderTheory := by
+   simp only [preorderTheory, Theory.model_insert_iff, Relations.realize_reflexive, relMap_leSymb,
+     Theory.model_singleton_iff, Relations.realize_transitive]
+   exact ⟨le_refl, fun _ _ _ => le_trans⟩
+ 
+ @[simp]
+-theorem Term.realize_lt [L.OrderedStructure M] {t₁ t₂ : L.Term (α ⊕ (Fin n))}
++theorem Term.realize_lt {t₁ t₂ : L.Term (α ⊕ (Fin n))}
+     {v : α → M} {xs : Fin n → M} :
+     (t₁.lt t₂).Realize v xs ↔ t₁.realize (Sum.elim v xs) < t₂.realize (Sum.elim v xs) := by
+   simp [Term.lt, lt_iff_le_not_le]
+ 
+ theorem realize_denselyOrdered_iff :
+-    M ⊨ Language.order.denselyOrderedSentence ↔ DenselyOrdered M := by
++    M ⊨ L.denselyOrderedSentence ↔ DenselyOrdered M := by
+   simp only [denselyOrderedSentence, Sentence.Realize, Formula.Realize,
+     BoundedFormula.realize_imp, BoundedFormula.realize_all, Term.realize, Term.realize_lt,
+     Sum.elim_inr, BoundedFormula.realize_ex, BoundedFormula.realize_inf]
+@@ -253,33 +266,81 @@ theorem realize_denselyOrdered_iff :
+ 
+ @[simp]
+ theorem realize_denselyOrdered [h : DenselyOrdered M] :
+-    M ⊨ Language.order.denselyOrderedSentence :=
++    M ⊨ L.denselyOrderedSentence :=
+   realize_denselyOrdered_iff.2 h
+ 
+ end Preorder
+ 
+-instance model_partialOrder [PartialOrder M] : M ⊨ Language.order.partialOrderTheory := by
++instance model_partialOrder [PartialOrder M] [L.OrderedStructure M] :
++    M ⊨ L.partialOrderTheory := by
+   simp only [partialOrderTheory, Theory.model_insert_iff, Relations.realize_antisymmetric,
+-    relMap_leSymb, model_preorder, and_true]
++    relMap_leSymb, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
++    model_preorder, and_true]
+   exact fun _ _ => le_antisymm
+ 
+ section LinearOrder
+ 
+-variable [LinearOrder M]
++variable [LinearOrder M] [L.OrderedStructure M]
+ 
+-instance model_linearOrder : M ⊨ Language.order.linearOrderTheory := by
++instance model_linearOrder : M ⊨ L.linearOrderTheory := by
+   simp only [linearOrderTheory, Theory.model_insert_iff, Relations.realize_total, relMap_leSymb,
+-    model_partialOrder, and_true]
++    Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, model_partialOrder,
++    and_true]
+   exact le_total
+ 
+ instance model_dlo [DenselyOrdered M] [NoTopOrder M] [NoBotOrder M] :
+-    M ⊨ Language.order.dlo := by
++    M ⊨ L.dlo := by
+   simp [dlo, model_linearOrder, Theory.model_insert_iff]
+ 
+ end LinearOrder
+ 
+ end order_to_structure
+ 
++section structure_to_order
++
++variable (L) [IsOrdered L] (M) [L.Structure M]
++
++/-- Any structure in an ordered language can be ordered correspondingly. -/
++def leOfStructure : LE M where
++  le a b := Structure.RelMap (leSymb : L.Relations 2) ![a,b]
++
++instance : @OrderedStructure L M _ (L.leOfStructure M) _ := by
++  letI := L.leOfStructure M
++  constructor
++  simp only [Fin.forall_fin_succ_pi, Fin.cons_zero, Fin.forall_fin_zero_pi]
++  intros
++  rfl
++
++instance [h : DecidableRel (fun (a b : M) => Structure.RelMap (leSymb : L.Relations 2) ![a,b])] :
++    DecidableRel (@LE.le M (L.leOfStructure M)) := by
++  letI := L.leOfStructure M
++  exact h
++
++/-- Any model of a theory of preorders is a preorder. -/
++def preorderOfModels [h : M ⊨ L.preorderTheory] : Preorder M where
++  __ := L.leOfStructure M
++  le_refl := Relations.realize_reflexive.1 ((Theory.model_iff _).1 h _
++    (by simp only [preorderTheory, Set.mem_insert_iff, Set.mem_singleton_iff, true_or]))
++  le_trans := Relations.realize_transitive.1 ((Theory.model_iff _).1 h _
++    (by simp only [preorderTheory, Set.mem_insert_iff, Set.mem_singleton_iff, or_true]))
++
++/-- Any model of a theory of partial orders is a partial order. -/
++def partialOrderOfModels [h : M ⊨ L.partialOrderTheory] : PartialOrder M where
++  __ := L.preorderOfModels M
++  le_antisymm := Relations.realize_antisymmetric.1 ((Theory.model_iff _).1 h _
++    (by simp only [partialOrderTheory, Set.mem_insert_iff, Set.mem_singleton_iff, true_or]))
++
++/-- Any model of a theory of linear orders is a linear order. -/
++def linearOrderOfModels [h : M ⊨ L.linearOrderTheory]
++    [DecidableRel (fun (a b : M) => Structure.RelMap (leSymb : L.Relations 2) ![a,b])] :
++    LinearOrder M where
++  __ := L.partialOrderOfModels M
++  le_total := Relations.realize_total.1 ((Theory.model_iff _).1 h _
++    (by simp only [linearOrderTheory, Set.mem_insert_iff, Set.mem_singleton_iff, true_or]))
++  decidableLE := inferInstance
+
+ succeeded in 5502ms:
+{
+  "number": 16373,
+  "title": "[Merged by Bors] - feat(ModelTheory/Order): From order to structure and back",
+  "state": "CLOSED",
+  "body": "Makes `FirstOrder.Language.orderStructure` a `def` instead of an instance\r\nProvides `def`s to turn `L.Structure`s in ordered languages modelling the relevant theories into `LE`, `Preorder`, `PartialOrder`, and `LinearOrder`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #16323\r\n- [x] depends on: #16338\r\n- [x] depends on: #16341\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-08-31T21:36:16Z",
+  "updatedAt": "2024-09-05T14:26:23Z",
+  "closedAt": "2024-09-05T14:26:18Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "order_structure_instance",
+  "author": {
+    "login": "awainverse"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-order",
+        "color": "33DBEC",
+        "description": "Order theory"
+      },
+      {
+        "name": "t-logic",
+        "color": "33DBEC",
+        "description": "Logic (model theory, etc)"
+      },
+      {
+        "name": "maintainer-merge",
+        "color": "6BEB7E",
+        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "e1d12055b1dd1f0e56b32a0f8eb68c54354d7eb4",
+          "message": "init",
+          "authoredDate": "2024-08-30T16:41:29Z",
+          "committedDate": "2024-08-30T16:41:29Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 19,
+          "deletions": 15,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "41179b48f480316dc7f1ec81790fcaca785ac236",
+          "message": "structure",
+          "authoredDate": "2024-08-30T16:48:57Z",
+          "committedDate": "2024-08-30T16:48:57Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b76dc4bdd79ed653ad59cc338193b65d3631ebbd",
+          "message": "indentation",
+          "authoredDate": "2024-08-30T16:51:26Z",
+          "committedDate": "2024-08-30T16:51:26Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 8,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4c17ea63f9a86b9c4e856c6549bdf39c3bb4b871",
+          "message": "better_for_ring",
+          "authoredDate": "2024-08-30T16:57:33Z",
+          "committedDate": "2024-08-30T16:57:33Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c32a3972c022521787fe47cf09518a50795e99a6",
+          "message": "init",
+          "authoredDate": "2024-08-30T23:25:26Z",
+          "committedDate": "2024-08-30T23:25:26Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 63,
+          "deletions": 58,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7f4260f72cc6b885bd74fd96112f9a1594000568",
+          "message": "docstring",
+          "authoredDate": "2024-08-30T23:26:38Z",
+          "committedDate": "2024-08-30T23:26:38Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e4837073e4837e4721fdd47c0a9d95d69c2e5e86",
+          "message": "delint",
+          "authoredDate": "2024-08-30T23:26:55Z",
+          "committedDate": "2024-08-30T23:26:55Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e663928bad293a035bd193e115ca50ecb2f13e42",
+          "message": "init",
+          "authoredDate": "2024-08-31T00:24:02Z",
+          "committedDate": "2024-08-31T00:24:02Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 36,
+          "deletions": 30,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "1772d8d1546ecfe344cd02bd60d2201f6bcb1ee6",
+          "message": "Merge remote-tracking branch 'origin/default_algebraic_relational' into order_language",
+          "authoredDate": "2024-08-31T14:58:03Z",
+          "committedDate": "2024-08-31T14:58:03Z",
+          "author": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "committer": {
+            "name": "Aaron Anderson",
+            "email": "awainverse@gmail.com"
+          },
+          "additions": 18,
+          "deletions": 15,
+          "changedFilesIfAvailable": 3
+        }
+      },
+
+codex
+I’ve started loading both artifacts. Next I’m extracting the PR metadata and the exact patch so I can judge whether the refinement preserves the intended mathematical interface and style.
+codex
+The main patch is in `ModelTheory/Order.lean`; I’m checking whether there are downstream migrations in the diff and whether the new structure-to-order API introduces any semantic or interface regressions.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+ succeeded in 4699ms:
++
++end structure_to_order
++
+ end Language
+ 
+ end FirstOrder
+
+exec
+/bin/bash -lc "rg '"'^diff --git'"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+ exited 127 in 5502ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+`rg` isn’t available in this environment, so I’m falling back to standard shell tools to verify the full file set touched by the diff and avoid assuming the patch is single-file if it isn’t.
+exec
+/bin/bash -lc "grep '"'^diff --git'"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+exec
+/bin/bash -lc "grep -n 'review' -n pr.json | head" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+ succeeded in 2801ms:
+5:  "body": "Makes `FirstOrder.Language.orderStructure` a `def` instead of an instance\r\nProvides `def`s to turn `L.Structure`s in ordered languages modelling the relevant theories into `LE`, `Preorder`, `PartialOrder`, and `LinearOrder`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #16323\r\n- [x] depends on: #16338\r\n- [x] depends on: #16341\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+37:        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+376:          "message": "Apply suggestions from code review\n\nCo-authored-by: Yaël Dillies <yael.dillies@gmail.com>",
+566:          "message": "review",
+585:          "message": "review",
+622:  "reviews": {
+625:  "reviewThreads": {
+631:  "reviewThreadsEnriched": [],
+632:  "reviewRequestHistory": {
+
+ succeeded in 3001ms:
+diff --git a/Mathlib/ModelTheory/Order.lean b/Mathlib/ModelTheory/Order.lean
+
+exec
+/bin/bash -lc "sed -n '620,760p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_16373
+ succeeded in 4499ms:
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 16493,
+      "title": "[Merged by Bors] - feat(ModelTheory/Order): Translate order-preserving maps in and out of model theory",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/16493",
+      "actor": "awainverse",
+      "createdAt": "2024-09-04T23:58:19Z"
+    }
+  ]
+}
+
+codex
+REVISE: At the `bridge/view` layer, making `Language.order.orderStructure` a `def` is reasonable, but the diff removes the old `orderedStructure_LE` path and does not add a replacement instance/theorem showing that the explicitly chosen structure `Language.order.orderStructure M` is itself `Language.order.OrderedStructure`; as a result, once users opt into `letI := Language.order.orderStructure M`, the canonical route from `Preorder`/`PartialOrder`/`LinearOrder` back to models of `Language.order.preorderTheory`/`partialOrderTheory`/`linearOrderTheory` is no longer recovered by the public API, so the order-to-structure bridge is left semantically incomplete.
+tokens used
+81,725

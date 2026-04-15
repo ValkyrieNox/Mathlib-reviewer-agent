@@ -1,0 +1,601 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9067-1a25-71f2-93fe-2c056fd65038
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #35020.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR `#35020` from the provided artifacts only. I’m reading `pr.json` for title/body/review context and `pr.diff` as the primary evidence, then I’ll decide whether the Lean changes preserve the intended mathematical and API shape.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+ succeeded in 327ms:
+  294 pr.json
+  206 pr.diff
+  500 total
+
+ succeeded in 198ms:
+{
+  "number": 35020,
+  "title": "[Merged by Bors] - feat(RingTheory): algebraic version of Zariski's main theorem",
+  "state": "CLOSED",
+  "body": "\n---\n<!-- Your PR title will become the first line of the commit message.\n\nIn this box, the text above the `---` (if not empty) will be appended\nto the commit message, and can be used to give additional context or\ndetails. Please leave a blank newline before the `---`, otherwise GitHub\nwill format the text above it as a title.\n\nFor details on the \"pull request lifecycle\" in mathlib, please see:\nhttps://leanprover-community.github.io/contribute/index.html\n\nIn particular, note that most reviewers will only notice your PR\nif it passes the continuous integration checks.\nPlease ask for help on https://leanprover.zulipchat.com if needed.\n\nWhen merging, all the commits will be squashed into a single commit\nlisting all co-authors.\n\nCo-authors in the squash commit are gathered from two sources:\n\nFirst, all authors of commits to this PR branch are included. Thus,\none way to add co-authors is to include at least one commit authored by\neach co-author among the commits in the pull request. If necessary, you\nmay create empty commits to indicate co-authorship, using commands like so:\n\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\n\nSecond, co-authors can also be listed in lines at the very bottom of\nthe commit message (that is, directly before the `---`) using the following format:\n\nCo-authored-by: Author Name <author@email.com>\n\nIf you are moving or deleting declarations, please include these lines\nat the bottom of the commit message (before the `---`, and also before\nany \"Co-authored-by\" lines) using the following format:\n\nMoves:\n- Vector.* -> List.Vector.*\n- ...\n\nDeletions:\n- Nat.bit1_add_bit1\n- ...\n\nAny other comments you want to keep out of the PR commit should go\nbelow the `---`, and placed outside this HTML comment, or else they\nwill be invisible to reviewers.\n\nIf this PR depends on other PRs, please list them below this comment,\nusing the following format:\n- [ ] depends on: #abc [optional extra text]\n- [ ] depends on: #xyz [optional extra text]\n\n-->\n\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\n",
+  "createdAt": "2026-02-09T12:48:34Z",
+  "updatedAt": "2026-02-09T14:01:16Z",
+  "closedAt": "2026-02-09T14:01:16Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "erd1/algebraicZMT",
+  "author": {
+    "login": "erdOne"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-ring-theory",
+        "color": "33DBEC",
+        "description": "Ring theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3871522936,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [48c39f1133](https://github.com/leanprover-community/mathlib4/pull/35020/commits/ba2664718aae5c95e5002f59c7bb34dbc2047465)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.RingTheory.ZariskisMainTheorem | 2239 | 2241 | +2 (+0.09%) |\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.RingTheory.ZariskisMainTheorem`|2|\n\n</details>\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective`\n`+ ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective`\n`+ ZariskisMainProperty.of_algHom_mvPolynomial`\n`+ ZariskisMainProperty.of_finiteType.{u,`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2026-02-09T12:49:50Z",
+        "updatedAt": "2026-02-09T13:15:39Z"
+      },
+      {
+        "databaseId": 3871626375,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "body": "Thanks!\r\n\r\nbors d+\r\n",
+        "createdAt": "2026-02-09T13:12:25Z",
+        "updatedAt": "2026-02-09T13:12:25Z"
+      },
+      {
+        "databaseId": 3871626593,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: erdOne can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2026-02-09T13:12:28Z",
+        "updatedAt": "2026-02-09T13:12:28Z"
+      },
+      {
+        "databaseId": 3871768567,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "Thanks for the quick review!\r\nbors merge",
+        "createdAt": "2026-02-09T13:38:52Z",
+        "updatedAt": "2026-02-09T13:38:52Z"
+      },
+      {
+        "databaseId": 3871902804,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [ci (staging) / Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/21827633349/job/62976706541)\n  * ci (staging) / Post-CI job\n  * [ci (staging) / Build](https://github.com/leanprover-community/mathlib4/actions/runs/21827633349/job/62976706637)\n  * [ci (staging) / Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/21827633349/job/62977720886)",
+        "createdAt": "2026-02-09T14:01:16Z",
+        "updatedAt": "2026-02-09T14:01:16Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "ff9482e7e04a3eeceeffd6cee4abffd24a6bca83",
+          "message": "feat(RingTheory): algebraic version of Zariski's main theorem",
+          "authoredDate": "2026-02-09T12:42:25Z",
+          "committedDate": "2026-02-09T12:42:25Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 162,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3adb763cce88d680a4fa156833230e864b4e45e8",
+          "message": "fix",
+          "authoredDate": "2026-02-09T12:59:08Z",
+          "committedDate": "2026-02-09T12:59:08Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ba2664718aae5c95e5002f59c7bb34dbc2047465",
+          "message": "Update Mathlib/RingTheory/ZariskisMainTheorem.lean\n\nCo-authored-by: Joël Riou <37772949+joelriou@users.noreply.github.com>",
+          "authoredDate": "2026-02-09T13:14:26Z",
+          "committedDate": "2026-02-09T13:14:26Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "36414270+erdOne@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3773208746,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-02-09T13:10:49Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5tfXmQ",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/RingTheory/ZariskisMainTheorem.lean",
+        "line": null,
+        "originalLine": 620,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2782555646,
+              "author": {
+                "login": "joelriou",
+                "isBot": false
+              },
+              "body": "```suggestion\nGiven a finite type `R`-algebra `S` that is quasi-finite at a prime `p`,\n```",
+              "createdAt": "2026-02-09T13:10:49Z",
+              "updatedAt": "2026-02-09T13:10:49Z",
+              "path": "Mathlib/RingTheory/ZariskisMainTheorem.lean",
+              "line": null,
+              "originalLine": 620,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-02-09T12:49:38Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-ring-theory"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-02-09T13:12:40Z",
+        "actor": {
+          "login": "mathlib-triage"
+        },
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2026-02-09T14:01:16Z",
+        "actor": {
+
+ succeeded in 311ms:
+diff --git a/Mathlib/RingTheory/ZariskisMainTheorem.lean b/Mathlib/RingTheory/ZariskisMainTheorem.lean
+index d813ed241bbab7..2ce99c7127007c 100644
+--- a/Mathlib/RingTheory/ZariskisMainTheorem.lean
++++ b/Mathlib/RingTheory/ZariskisMainTheorem.lean
+@@ -11,6 +11,7 @@ public import Mathlib.RingTheory.Ideal.Quotient.Nilpotent
+ public import Mathlib.RingTheory.IntegralClosure.GoingDown
+ public import Mathlib.RingTheory.Polynomial.IsIntegral
+ public import Mathlib.RingTheory.QuasiFinite.Polynomial
++public import Mathlib.Algebra.Algebra.Shrink
+ 
+ /-!
+ # Algebraic Zariski's Main Theorem
+@@ -42,9 +43,19 @@ We follow https://stacks.math.columbia.edu/tag/00PI and proceed in the following
+   The second result applied to `S/√𝔣` together with the first result implies that
+   `p` does not contain `𝔣`.
+   The claim then follows from `Localization.localRingHom_bijective_of_not_conductor_le`.
+-3. TODO (@erdOne): Induct on the number of `{ xᵢ }` such that `S` is finite over `R⟨xᵢ⟩` to get the
+-  general statement.
+-
++3. `Algebra.ZariskisMainProperty.of_algHom_mvPolynomial`:
++  The case where `S` is finite over `R⟨x₁,...,xₙ⟩`. This is proved using induction on `n`.
++
++## Main definiton and results
++- `Algebra.ZariskisMainProperty`:
++  We say that an `R` algebra `S` satisfies the Zariski's main property at a prime `p` of `S`
++  if there exists `r ∉ p` in the integral closure `S'` of `R` in `S`, such that `S'[1/r] = S[1/r]`.
++- `Algebra.ZariskisMainProperty.of_finiteType`:
++  If `S` is finite type over `R` and quasi-finite at `p`, then `ZariskisMainProperty` holds.
++- `Algebra.QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective`:
++  If `S` is finite type over `R` and quasi-finite at `p`,
++  then there exists a subalgebra `S'` of `R` that is finitely generated as an `R`-module,
++  and some `r ∈ S'` such that `r ∉ p` and `S'[1/r] = S[1/r]`.
+ -/
+ 
+ @[expose] public section
+@@ -434,7 +445,8 @@ universe u
+ 
+ variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
+ 
+-lemma ZariskisMainProperty.of_adjoin_eq_top
++-- Subsumed by `ZariskisMainProperty.of_finiteType`.
++private lemma ZariskisMainProperty.of_adjoin_eq_top
+     (p : Ideal S) [p.IsPrime] [Algebra.QuasiFiniteAt R p]
+     (x : S) (hx : Algebra.adjoin R {x} = ⊤) : ZariskisMainProperty R p := by
+   wlog H : integralClosure R S = ⊥
+@@ -477,7 +489,8 @@ lemma ZariskisMainProperty.of_adjoin_eq_top
+     refine Algebra.adjoin_singleton_le ⟨_, ⟨1, rfl⟩, ?_⟩
+     simpa [Algebra.smul_def] using isIntegral_leadingCoeff_smul f x hf
+ 
+-lemma ZariskisMainProperty.of_algHom_polynomial
++-- Subsumed by `ZariskisMainProperty.of_finiteType`.
++private lemma ZariskisMainProperty.of_algHom_polynomial
+     (p : Ideal S) [p.IsPrime] [Algebra.QuasiFiniteAt R p]
+     (f : R[X] →ₐ[R] S) (hf : f.Finite) : ZariskisMainProperty R p := by
+   wlog H : integralClosure R S = ⊥
+@@ -521,6 +534,150 @@ lemma ZariskisMainProperty.of_algHom_polynomial
+   · refine ⟨⟨x, by simpa using hx 1⟩, hxp, top_le_iff.mp fun s _ ↦ ⟨_, ⟨1, rfl⟩, ?_⟩⟩
+     simpa [Algebra.mem_bot] using hx s
+ 
++open scoped Pointwise in
++-- Subsumed by `ZariskisMainProperty.of_finiteType`.
++private lemma ZariskisMainProperty.of_algHom_mvPolynomial
++    (p : Ideal S) [p.IsPrime] [Algebra.QuasiFiniteAt R p] {n : ℕ}
++    (f : MvPolynomial (Fin n) R →ₐ[R] S) (hf : f.Finite) : ZariskisMainProperty R p := by
++  classical
++  induction n generalizing R S with
++  | zero =>
++    have : Module.Finite R S := by
++      rw [← RingHom.finite_algebraMap]
++      convert RingHom.Finite.comp hf (RingHom.Finite.of_surjective _ (MvPolynomial.C_surjective _))
++      exact f.comp_algebraMap.symm
++    exact .of_isIntegral _
++  | succ n IH =>
++    let f' := f.comp (MvPolynomial.finSuccEquiv _ _).symm.toAlgHom
++    let := (f'.toRingHom.comp C).toAlgebra
++    have : IsScalarTower R (MvPolynomial (Fin n) R) S := .of_algebraMap_eq fun r ↦
++      (f.commutes r).symm.trans congr(f ($(MvPolynomial.finSuccEquiv_comp_C_eq_C n) r)).symm
++    let f'' : (MvPolynomial (Fin n) R)[X] →ₐ[MvPolynomial (Fin n) R] S :=
++      ⟨f'.toRingHom, fun _ ↦ rfl⟩
++    have : Algebra.QuasiFiniteAt (MvPolynomial (Fin n) R) p := by
++      exact .of_restrictScalars R _ _
++    have := ZariskisMainProperty.of_algHom_polynomial p f''
++      (RingHom.Finite.comp hf (MvPolynomial.finSuccEquiv R n).symm.toRingEquiv.finite)
++    choose r hrp hr m hm using zariskisMainProperty_iff.mp this
++    obtain ⟨⟨s, hs⟩⟩ : Algebra.FiniteType R S := by
++      rw [← RingHom.finiteType_algebraMap, ← f.comp_algebraMap]
++      exact RingHom.FiniteType.comp hf.finiteType (RingHom.finiteType_algebraMap.mpr inferInstance)
++    let R' : Subalgebra R S :=
++      Algebra.adjoin R ↑(Finset.univ.image (f ∘ .X ∘ Fin.succ) ∪ r ^ (s.sup m) • s ∪ {r})
++    have hrR' : r ∈ R' := Algebra.subset_adjoin (by simp)
++    have : Algebra.QuasiFiniteAt R (p.under R') := by
++      let e : Localization.AtPrime (p.under R') ≃ₐ[R] Localization.AtPrime p :=
++        .ofBijective (IsScalarTower.toAlgHom _ _ _) <| by
++          refine Localization.localRingHom_bijective_of_saturated_inf_eq_top _ ?_ _
++          rw [← top_le_iff, ← hs, Algebra.adjoin_le_iff]
++          intro x hx
++          refine ⟨r ^ (s.sup m), pow_mem (by exact ⟨hrp, hrR'⟩) _, Algebra.subset_adjoin ?_⟩
++          simp [Set.smul_mem_smul_set hx, ← smul_eq_mul]
++      exact .of_surjective_algHom e.symm.toAlgHom e.symm.surjective
++    let φ : MvPolynomial (Fin n) R →ₐ[R] R' :=
++      MvPolynomial.aeval fun i ↦ ⟨f (.X i.succ), Algebra.subset_adjoin (by simp)⟩
++    have := IH (R := R) (S := R') (p.under R') φ <| by
++      refine RingHom.finite_iff_isIntegral_and_finiteType.mpr ⟨?_, ?_⟩
++      · letI := φ.toAlgebra
++        have : IsScalarTower (MvPolynomial (Fin n) R) R' S := .of_algebraMap_eq' <| by
++          ext <;> simp [φ, (f'.toRingHom.comp C).algebraMap_toAlgebra, φ.algebraMap_toAlgebra, f',
++            MvPolynomial.finSuccEquiv, MvPolynomial.optionEquivLeft]
++        refine algebraMap_isIntegral_iff.mpr (integralClosure_eq_top_iff.mp ?_)
++        apply Subalgebra.restrictScalars_injective R
++        rw [← (Subalgebra.map_injective (f := R'.val) Subtype.val_injective).eq_iff]
++        simp only [Subalgebra.restrictScalars_top, Algebra.map_top]
++        refine le_antisymm (Set.image_subset_range _ _) ?_
++        suffices (∀ (a : Fin n), IsIntegral (MvPolynomial (Fin n) R) (f (MvPolynomial.X a.succ))) ∧
++            ∀ a ∈ s, IsIntegral (MvPolynomial (Fin n) R) (r ^ s.sup m * a) by
++          simp +contextual only [Subalgebra.range_val, Algebra.adjoin_le_iff, Subalgebra.coe_map,
++            Subalgebra.coe_val, Set.subset_def, SetLike.mem_coe, Algebra.mem_adjoin_of_mem,
++            Set.mem_image, Subtype.exists, exists_and_right, exists_eq_right, R']
++          simpa [R', mem_integralClosure_iff,
++            ← isIntegral_algebraMap_iff (FaithfulSMul.algebraMap_injective R' S),
++            forall_and, hr, or_imp, Finset.mem_smul_finset]
++        refine ⟨fun i ↦ ?_, fun a has ↦ ?_⟩
++        · convert isIntegral_algebraMap (x := MvPolynomial.X i)
++          simp [RingHom.algebraMap_toAlgebra, f', MvPolynomial.finSuccEquiv,
++            MvPolynomial.optionEquivLeft]
++        · rw [← Nat.sub_add_cancel (s.le_sup has), pow_add, mul_assoc]
++          exact (hr.pow _).mul (hm _)
++      · refine .of_comp_finiteType (f := algebraMap R _) ?_
++        rw [AlgHom.toRingHom_eq_coe, φ.comp_algebraMap, RingHom.finiteType_algebraMap]
++        exact ⟨(Subalgebra.fg_top _).mpr ⟨_, rfl⟩⟩
++    refine this.trans _ ⟨⟨r, hrR'⟩, hrp, ?_⟩
++    suffices ⊤ ≤ R'.saturation (.powers r) (by simpa [Submonoid.powers_le]) by
++      simpa [SetLike.le_def, Subalgebra.smul_def, Submonoid.mem_powers_iff,
++        SetLike.ext_iff, Algebra.mem_bot] using this
++    rw [← hs, Algebra.adjoin_le_iff]
++    intro x hx
++    refine ⟨_, ⟨s.sup m, rfl⟩, Algebra.subset_adjoin ?_⟩
++    simp [Set.smul_mem_smul_set hx, ← smul_eq_mul]
++
+ end FixedUniverse
+ 
++/--
++The algebraic version of **Zariski's Main Theorem**:
++Given a finite type `R`-algebra `S` that is quasi-finite at a prime `p`,
++there exists a `f ∉ p` such that `S[1/f]` is isomorphic to `R'[1/f]` where `R'` is the integral
++closure of `R` in `S`.
++-/
++@[stacks 00Q9]
++lemma ZariskisMainProperty.of_finiteType.{u, v} {R : Type u} {S : Type v} [CommRing R]
++    [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
++    (p : Ideal S) [p.IsPrime] [Algebra.QuasiFiniteAt R p] : ZariskisMainProperty R p := by
++  obtain ⟨n, f, hf⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.mp ‹_›
++  have : Small.{u} S := small_of_surjective hf
++  have := ZariskisMainProperty.of_algHom_mvPolynomial (p.comap (Shrink.algEquiv R S).toRingHom)
++    ((Shrink.algEquiv R S).symm.toAlgHom.comp f)
++    (.of_surjective _ <| (Shrink.algEquiv R S).symm.surjective.comp hf)
++  rw [zariskisMainProperty_iff'] at this ⊢
++  obtain ⟨r, hr, H⟩ := this
++  refine ⟨Shrink.algEquiv R S r, hr, fun x ↦ ?_⟩
++  obtain ⟨m, hm⟩ := H ((Shrink.algEquiv R S).symm x)
++  exact ⟨m, by simpa [-Shrink.algEquiv_apply, -Shrink.algEquiv_symm_apply]
++    using hm.map (Shrink.algEquiv R S).toAlgHom⟩
++
++lemma ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective
++    [Algebra.FiniteType R S] (p : Ideal S) (H : ZariskisMainProperty R p) :
++    ∃ S' : Subalgebra R S, S'.toSubmodule.FG ∧ ∃ r : S',
++      r.1 ∉ p ∧ Function.Bijective (Localization.awayMap S'.val.toRingHom r) := by
++  obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := R) (A := S)
++  choose r hrp hr m hm using zariskisMainProperty_iff.mp H
++  let t := insert r { r ^ m x * x | x ∈ s }
++  let r' : Algebra.adjoin R t := ⟨r, Algebra.subset_adjoin (by simp [t])⟩
++  refine ⟨Algebra.adjoin R t, fg_adjoin_of_finite ?_ ?_, ?_⟩
++  · simp only [t, Set.finite_insert]
++    exact s.finite_toSet.image (fun x ↦ r ^ m x * x)
++  · rintro a (rfl | ⟨x, hx, rfl⟩); exacts [hr, hm _]
++  refine ⟨r', hrp,
++    IsLocalization.map_injective_of_injective _ _ _ Subtype.val_injective, ?_⟩
++  have : (IsScalarTower.toAlgHom R S _).range ≤
++      (Localization.awayMapₐ (Algebra.adjoin R t).val r').range := by
++    rw [← Algebra.map_top, ← hs, Subalgebra.map_le, Algebra.adjoin_le_iff]
++    intro x hx
++    suffices ∃ a ∈ Algebra.adjoin R t, ∃ n, r ^ n ∈ Algebra.adjoin R t ∧
++        ∃ k, r ^ k * a = r ^ k * (x * r ^ n) by
++      simpa [(IsLocalization.mk'_surjective (.powers r')).exists,
++        (IsLocalization.mk'_surjective (.powers r)).forall, Localization.awayMapₐ,
++        IsLocalization.Away.map, IsLocalization.map_mk', Submonoid.mem_powers_iff,
++        Subtype.ext_iff, IsLocalization.mk'_eq_iff_eq_mul, ← map_mul, ← map_pow,
++        IsLocalization.eq_iff_exists (.powers r), Subalgebra.val]
++    exact ⟨_, Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨x, hx, mul_comm _ _⟩),
++      m x, pow_mem r'.2 _, 1, rfl⟩
++  intro x
++  obtain ⟨x, ⟨_, n, rfl⟩, rfl⟩ := IsLocalization.exists_mk'_eq
++    (.powers ((Algebra.adjoin R t).val.toRingHom r')) x
++  obtain ⟨y, hy : Localization.awayMap _ _ _ = _⟩ := this ⟨x, rfl⟩
++  refine ⟨y * Localization.Away.invSelf _ ^ n, ?_⟩
++  simp only [map_mul, map_pow, hy]
++  simp [Localization.Away.invSelf, Localization.awayMap, ← Algebra.smul_def,
++    IsLocalization.Away.map, IsLocalization.map_mk', Localization.mk_eq_mk',
++    ← IsLocalization.mk'_pow]
++
++lemma QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective
++    [Algebra.FiniteType R S] (p : Ideal S) [p.IsPrime] [QuasiFiniteAt R p] :
++    ∃ S' : Subalgebra R S, S'.toSubmodule.FG ∧ ∃ r : S',
++      r.1 ∉ p ∧ Function.Bijective (Localization.awayMap S'.val.toRingHom r) :=
++  ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective _ (.of_finiteType _)
++
+ end Algebra
+
+codex
+REVISE: At the public API/source-facing layer, this PR silently removes the existing lemmas `ZariskisMainProperty.of_adjoin_eq_top` and `ZariskisMainProperty.of_algHom_polynomial` by changing them to `private`; the new `of_finiteType` theorem is a good generalization, but these specialized statements are not exact-interface duplicates, so hiding them is an avoidable breaking change for downstream users. Keep the new theorem, but preserve the old names as public lemmas (or deprecation shims) instead of deleting them from the exported API.
+tokens used
+20,630

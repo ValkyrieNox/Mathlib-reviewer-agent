@@ -1,0 +1,303 @@
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 99efc57fa7507d..d72f8d7124f984 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -1523,6 +1523,7 @@ import Mathlib.Analysis.Complex.Angle
+ import Mathlib.Analysis.Complex.Arg
+ import Mathlib.Analysis.Complex.Asymptotics
+ import Mathlib.Analysis.Complex.Basic
++import Mathlib.Analysis.Complex.Cardinality
+ import Mathlib.Analysis.Complex.CauchyIntegral
+ import Mathlib.Analysis.Complex.Circle
+ import Mathlib.Analysis.Complex.Conformal
+@@ -1537,8 +1538,10 @@ import Mathlib.Analysis.Complex.Isometry
+ import Mathlib.Analysis.Complex.Liouville
+ import Mathlib.Analysis.Complex.LocallyUniformLimit
+ import Mathlib.Analysis.Complex.MeanValue
++import Mathlib.Analysis.Complex.Norm
+ import Mathlib.Analysis.Complex.OpenMapping
+ import Mathlib.Analysis.Complex.OperatorNorm
++import Mathlib.Analysis.Complex.Order
+ import Mathlib.Analysis.Complex.Periodic
+ import Mathlib.Analysis.Complex.PhragmenLindelof
+ import Mathlib.Analysis.Complex.Polynomial.Basic
+@@ -2988,12 +2991,8 @@ import Mathlib.Data.Bundle
+ import Mathlib.Data.Char
+ import Mathlib.Data.Complex.Basic
+ import Mathlib.Data.Complex.BigOperators
+-import Mathlib.Data.Complex.Cardinality
+ import Mathlib.Data.Complex.Determinant
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Data.Complex.Module
+-import Mathlib.Data.Complex.Norm
+-import Mathlib.Data.Complex.Order
+ import Mathlib.Data.Complex.Orientation
+ import Mathlib.Data.Countable.Basic
+ import Mathlib.Data.Countable.Defs
+@@ -4073,6 +4072,7 @@ import Mathlib.LinearAlgebra.CliffordAlgebra.Prod
+ import Mathlib.LinearAlgebra.CliffordAlgebra.SpinGroup
+ import Mathlib.LinearAlgebra.CliffordAlgebra.Star
+ import Mathlib.LinearAlgebra.Coevaluation
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.LinearAlgebra.Contraction
+ import Mathlib.LinearAlgebra.Countable
+ import Mathlib.LinearAlgebra.CrossProduct
+diff --git a/Mathlib/Analysis/Complex/AbsMax.lean b/Mathlib/Analysis/Complex/AbsMax.lean
+index 6512cafc7708ee..86edbfb3141f58 100644
+--- a/Mathlib/Analysis/Complex/AbsMax.lean
++++ b/Mathlib/Analysis/Complex/AbsMax.lean
+@@ -6,7 +6,7 @@ Authors: Yury Kudryashov
+ import Mathlib.Analysis.Complex.CauchyIntegral
+ import Mathlib.Analysis.InnerProductSpace.Convex
+ import Mathlib.Analysis.NormedSpace.Extr
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Topology.Order.ExtrClosure
+ 
+ /-!
+diff --git a/Mathlib/Analysis/Complex/Basic.lean b/Mathlib/Analysis/Complex/Basic.lean
+index 30f40f042d7d9b..79fe4665f09dd5 100644
+--- a/Mathlib/Analysis/Complex/Basic.lean
++++ b/Mathlib/Analysis/Complex/Basic.lean
+@@ -3,10 +3,10 @@ Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Sébastien Gouëzel
+ -/
++import Mathlib.Analysis.Complex.Order
+ import Mathlib.Analysis.RCLike.Basic
+ import Mathlib.Data.Complex.BigOperators
+ import Mathlib.Data.Complex.Module
+-import Mathlib.Data.Complex.Order
+ import Mathlib.Topology.Algebra.InfiniteSum.Field
+ import Mathlib.Topology.Algebra.InfiniteSum.Module
+ import Mathlib.Topology.Instances.RealVectorSpace
+diff --git a/Mathlib/Data/Complex/Cardinality.lean b/Mathlib/Analysis/Complex/Cardinality.lean
+similarity index 100%
+rename from Mathlib/Data/Complex/Cardinality.lean
+rename to Mathlib/Analysis/Complex/Cardinality.lean
+diff --git a/Mathlib/Analysis/Complex/Conformal.lean b/Mathlib/Analysis/Complex/Conformal.lean
+index d67ed1af11f9e8..d3ffd22bc77c35 100644
+--- a/Mathlib/Analysis/Complex/Conformal.lean
++++ b/Mathlib/Analysis/Complex/Conformal.lean
+@@ -9,8 +9,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Equiv
+ import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+ import Mathlib.Analysis.Complex.Isometry
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Data.Complex.Module
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # Conformal maps between complex vector spaces
+diff --git a/Mathlib/Analysis/Complex/Exponential.lean b/Mathlib/Analysis/Complex/Exponential.lean
+index c3bac0df4f7ca1..24cdb1802c5293 100644
+--- a/Mathlib/Analysis/Complex/Exponential.lean
++++ b/Mathlib/Analysis/Complex/Exponential.lean
+@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Chris Hughes, Abhimanyu Pallavi Sudhir
+ -/
+ import Mathlib.Algebra.CharP.Defs
++import Mathlib.Analysis.Complex.Norm
+ import Mathlib.Algebra.Order.CauSeq.BigOperators
+ import Mathlib.Algebra.Order.Star.Basic
+ import Mathlib.Data.Complex.BigOperators
+-import Mathlib.Data.Complex.Norm
+ import Mathlib.Data.Nat.Choose.Sum
+ 
+ /-!
+diff --git a/Mathlib/Data/Complex/Norm.lean b/Mathlib/Analysis/Complex/Norm.lean
+similarity index 100%
+rename from Mathlib/Data/Complex/Norm.lean
+rename to Mathlib/Analysis/Complex/Norm.lean
+diff --git a/Mathlib/Data/Complex/Order.lean b/Mathlib/Analysis/Complex/Order.lean
+similarity index 99%
+rename from Mathlib/Data/Complex/Order.lean
+rename to Mathlib/Analysis/Complex/Order.lean
+index 6914bab70dc1e0..36b61e5651f339 100644
+--- a/Mathlib/Data/Complex/Order.lean
++++ b/Mathlib/Analysis/Complex/Order.lean
+@@ -3,7 +3,7 @@ Copyright (c) 2021 Kim Morrison. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kim Morrison
+ -/
+-import Mathlib.Data.Complex.Norm
++import Mathlib.Analysis.Complex.Norm
+ 
+ /-!
+ # The partial order on the complex numbers
+diff --git a/Mathlib/Analysis/Complex/Polynomial/Basic.lean b/Mathlib/Analysis/Complex/Polynomial/Basic.lean
+index ff33651e352e86..00961a05e26a06 100644
+--- a/Mathlib/Analysis/Complex/Polynomial/Basic.lean
++++ b/Mathlib/Analysis/Complex/Polynomial/Basic.lean
+@@ -3,10 +3,10 @@ Copyright (c) 2019 Chris Hughes. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Chris Hughes, Junyan Xu, Yury Kudryashov
+ -/
+-import Mathlib.Analysis.Complex.Liouville
+ import Mathlib.Analysis.Calculus.Deriv.Polynomial
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.Analysis.Complex.Liouville
+ import Mathlib.FieldTheory.PolynomialGaloisGroup
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Topology.Algebra.Polynomial
+ 
+ /-!
+diff --git a/Mathlib/Analysis/InnerProductSpace/TwoDim.lean b/Mathlib/Analysis/InnerProductSpace/TwoDim.lean
+index d0db1b2edf8590..7e7f20d6c1e1e4 100644
+--- a/Mathlib/Analysis/InnerProductSpace/TwoDim.lean
++++ b/Mathlib/Analysis/InnerProductSpace/TwoDim.lean
+@@ -5,9 +5,9 @@ Authors: Heather Macbeth
+ -/
+ import Mathlib.Analysis.InnerProductSpace.Dual
+ import Mathlib.Analysis.InnerProductSpace.Orientation
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Data.Complex.Orientation
+ import Mathlib.LinearAlgebra.Alternating.Curry
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Tactic.LinearCombination
+ 
+ /-!
+diff --git a/Mathlib/Analysis/PSeriesComplex.lean b/Mathlib/Analysis/PSeriesComplex.lean
+index 7806c4f2f426f3..8b17c9f1d83749 100644
+--- a/Mathlib/Analysis/PSeriesComplex.lean
++++ b/Mathlib/Analysis/PSeriesComplex.lean
+@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: David Loeffler
+ -/
+ 
+-import Mathlib.Analysis.PSeries
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.Analysis.PSeries
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # Convergence of `p`-series (complex case)
+diff --git a/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean b/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean
+index b5dc11228aee53..7151b0f00b2026 100644
+--- a/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean
++++ b/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean
+@@ -7,7 +7,7 @@ import Mathlib.Analysis.Meromorphic.FactorizedRational
+ import Mathlib.Analysis.NormedSpace.Connected
+ import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+ import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.MeasureTheory.Integral.CircleIntegral
+ 
+ /-!
+diff --git a/Mathlib/Geometry/Manifold/Instances/Sphere.lean b/Mathlib/Geometry/Manifold/Instances/Sphere.lean
+index 99c95969916dfb..ba9126a06ba4f2 100644
+--- a/Mathlib/Geometry/Manifold/Instances/Sphere.lean
++++ b/Mathlib/Geometry/Manifold/Instances/Sphere.lean
+@@ -9,10 +9,10 @@ import Mathlib.Analysis.NormedSpace.BallAction
+ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+ import Mathlib.Analysis.InnerProductSpace.Calculus
+ import Mathlib.Analysis.InnerProductSpace.PiL2
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Geometry.Manifold.Algebra.LieGroup
+ import Mathlib.Geometry.Manifold.Instances.Real
+ import Mathlib.Geometry.Manifold.MFDeriv.Basic
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Tactic.Module
+ 
+ /-!
+diff --git a/Mathlib/Data/Complex/FiniteDimensional.lean b/Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean
+similarity index 98%
+rename from Mathlib/Data/Complex/FiniteDimensional.lean
+rename to Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean
+index c0d1702e424ac1..d7b5ccc86ccf34 100644
+--- a/Mathlib/Data/Complex/FiniteDimensional.lean
++++ b/Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean
+@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Alexander Bentkamp, Sébastien Gouëzel, Eric Wieser
+ -/
+ import Mathlib.Algebra.Algebra.Rat
+-import Mathlib.Data.Complex.Cardinality
++import Mathlib.Analysis.Complex.Cardinality
+ import Mathlib.Data.Complex.Module
+ import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+ import Mathlib.Order.Interval.Set.Infinite
+diff --git a/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean b/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean
+index e00f454127b31a..2ddcc4daebcccf 100644
+--- a/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean
++++ b/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean
+@@ -3,11 +3,11 @@ Copyright (c) 2023 Xavier Roblot. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Xavier Roblot
+ -/
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.MeasureTheory.Constructions.HaarToSphere
+ import Mathlib.MeasureTheory.Integral.Gamma
+ import Mathlib.MeasureTheory.Integral.Pi
+-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+ 
+ /-!
+ # Volume of balls
+diff --git a/Mathlib/NumberTheory/EulerProduct/ExpLog.lean b/Mathlib/NumberTheory/EulerProduct/ExpLog.lean
+index b6ac7a27ba3a73..a041a63f518af0 100644
+--- a/Mathlib/NumberTheory/EulerProduct/ExpLog.lean
++++ b/Mathlib/NumberTheory/EulerProduct/ExpLog.lean
+@@ -5,7 +5,7 @@ Authors: Michael Stoll
+ -/
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.NumberTheory.EulerProduct.Basic
+ 
+ /-!
+diff --git a/Mathlib/NumberTheory/LSeries/Basic.lean b/Mathlib/NumberTheory/LSeries/Basic.lean
+index 636a7b62637a1f..8174f28d44a054 100644
+--- a/Mathlib/NumberTheory/LSeries/Basic.lean
++++ b/Mathlib/NumberTheory/LSeries/Basic.lean
+@@ -5,7 +5,7 @@ Authors: Aaron Anderson, Michael Stoll
+ -/
+ import Mathlib.Analysis.PSeries
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # L-series
+diff --git a/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean b/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean
+index fcdcdd8d9f7a61..d514df04ace789 100644
+--- a/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean
++++ b/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean
+@@ -6,7 +6,7 @@ Authors: David Loeffler
+ import Mathlib.Analysis.Calculus.SmoothSeries
+ import Mathlib.Analysis.NormedSpace.OperatorNorm.Prod
+ import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # The two-variable Jacobi theta function
+diff --git a/Mathlib/Tactic/Linter/DirectoryDependency.lean b/Mathlib/Tactic/Linter/DirectoryDependency.lean
+index 9abc7725451da1..5e57947961650a 100644
+--- a/Mathlib/Tactic/Linter/DirectoryDependency.lean
++++ b/Mathlib/Tactic/Linter/DirectoryDependency.lean
+@@ -387,6 +387,7 @@ def forbiddenImportDirs : NamePrefixRel := .ofArray #[
+   (`Mathlib.Control, `Mathlib.Topology),
+   (`Mathlib.Data, `Mathlib.AlgebraicGeometry),
+   (`Mathlib.Data, `Mathlib.AlgebraicTopology),
++  (`Mathlib.Data, `Mathlib.Analysis),
+   (`Mathlib.Data, `Mathlib.Computability),
+   (`Mathlib.Data, `Mathlib.Condensed),
+   (`Mathlib.Data, `Mathlib.Geometry.Euclidean),
+diff --git a/Mathlib/Topology/Instances/Complex.lean b/Mathlib/Topology/Instances/Complex.lean
+index f2ed17ed133d4f..97e3cf866627b8 100644
+--- a/Mathlib/Topology/Instances/Complex.lean
++++ b/Mathlib/Topology/Instances/Complex.lean
+@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Xavier Roblot
+ -/
+ import Mathlib.Analysis.Complex.Basic
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.FieldTheory.IntermediateField.Basic
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+ import Mathlib.Topology.Algebra.Field
+ import Mathlib.Topology.Algebra.UniformRing

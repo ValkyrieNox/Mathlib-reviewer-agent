@@ -1,0 +1,57 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 10118,
+    "title": "[Merged by Bors] - feat(NormedSpace): Move toSpanNonzeroSingleton to new file and add LinearIsometryEquiv"
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+      "line": null,
+      "original_line": 31,
+      "body": "??\nUps, probably a rogue change from another branch. I'm sorry"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+      "line": null,
+      "original_line": 110,
+      "body": "```suggestion\r\n    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where\r\n```"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+      "line": null,
+      "original_line": 117,
+      "body": "```suggestion\r\n    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ :  𝕜 ∙ x) := by\r\n```"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Analysis/NormedSpace/LinearIsometry.lean",
+      "line": null,
+      "original_line": 31,
+      "body": "```suggestion\r\nvariable {R R₂ R₃ R₄ E E₂ E₃ E₄ F 𝓕 : Type*} [Semiring R] [Semiring R₂] [Semiring R₃] [Semiring R₄]\r\n```"
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/Analysis/NormedSpace/Span.lean",
+      "line": null,
+      "original_line": 117,
+      "body": "nit\r\n```suggestion\r\n    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where\r\n  toLinearEquiv := LinearEquiv.toSpanNonzeroSingleton 𝕜 E x (by aesop)\r\n  norm_map' := by\r\n    intro\r\n    rw [LinearEquiv.toSpanNonzeroSingleton_homothety, hx, one_mul]\r\n\r\n@[simp] theorem toSpanUnitSingleton_apply (x : E) (hx : ‖x‖ = 1) (r : 𝕜) :\r\n    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ : 𝕜 ∙ x) := by\r\n```"
+    }
+  ]
+}

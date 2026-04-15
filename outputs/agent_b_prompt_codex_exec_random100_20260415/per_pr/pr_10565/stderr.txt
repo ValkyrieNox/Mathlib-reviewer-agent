@@ -1,0 +1,1217 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d905b-3472-7540-8e21-b95f3448d0ca
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #10565.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` first, then I’ll decide strictly from those artifacts whether the Lean changes preserve the intended mathematical and API structure.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ succeeded in 848ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 17a7109539c1bb..d33d4402c95cc6 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -4214,6 +4214,7 @@ import Mathlib.Topology.NoetherianSpace
+ import Mathlib.Topology.OmegaCompletePartialOrder
+ import Mathlib.Topology.Order
+ import Mathlib.Topology.Order.Basic
++import Mathlib.Topology.Order.Bornology
+ import Mathlib.Topology.Order.Bounded
+ import Mathlib.Topology.Order.Category.AlexDisc
+ import Mathlib.Topology.Order.Category.FrameAdjunction
+diff --git a/Mathlib/Analysis/Normed/Order/UpperLower.lean b/Mathlib/Analysis/Normed/Order/UpperLower.lean
+index 657e67f4755d78..0a73b0807d7e5e 100644
+--- a/Mathlib/Analysis/Normed/Order/UpperLower.lean
++++ b/Mathlib/Analysis/Normed/Order/UpperLower.lean
+@@ -4,12 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Yaël Dillies
+ -/
+ import Mathlib.Algebra.Order.Field.Pi
++import Mathlib.Algebra.Order.UpperLower
+ import Mathlib.Analysis.Normed.Group.Pointwise
+ import Mathlib.Analysis.Normed.Order.Basic
+-import Mathlib.Algebra.Order.UpperLower
+ import Mathlib.Data.Real.Sqrt
++import Mathlib.Topology.Algebra.Order.UpperLower
++import Mathlib.Topology.MetricSpace.Sequences
+ 
+-#align_import analysis.normed.order.upper_lower from "leanprover-community/mathlib"@"992efbda6f85a5c9074375d3c7cb9764c64d8f72"
++#align_import analysis.normed.order.upper_lower from "leanprover-community/mathlib"@"b1abe23ae96fef89ad30d9f4362c307f72a55010"
+ 
+ /-!
+ # Upper/lower/order-connected sets in normed groups
+@@ -20,15 +22,21 @@ set).
+ 
+ We also prove lemmas specific to `ℝⁿ`. Those are helpful to prove that order-connected sets in `ℝⁿ`
+ are measurable.
+--/
+ 
++## TODO
++
++Is there a way to generalise `IsClosed.upperClosure_pi`/`IsClosed.lowerClosure_pi` so that they also
++apply to `ℝ`, `ℝ × ℝ`, `EuclideanSpace ι ℝ`? `_pi` has been appended to their names to disambiguate
++from the other possible lemmas, but we will want there to be a single set of lemmas for all
++situations.
++-/
+ 
+-open Function Metric Set
++open Bornology Function Metric Set
++open scoped Pointwise
+ 
+ variable {α ι : Type*}
+ 
+-section MetricSpace
+-
++section NormedOrderedGroup
+ variable [NormedOrderedGroup α] {s : Set α}
+ 
+ @[to_additive IsUpperSet.thickening]
+@@ -63,14 +71,25 @@ protected theorem IsLowerSet.cthickening' (hs : IsLowerSet s) (ε : ℝ) :
+ #align is_lower_set.cthickening' IsLowerSet.cthickening'
+ #align is_lower_set.cthickening IsLowerSet.cthickening
+ 
+-end MetricSpace
++@[to_additive upperClosure_interior_subset] lemma upperClosure_interior_subset' (s : Set α) :
++    (upperClosure (interior s) : Set α) ⊆ interior (upperClosure s) :=
++  upperClosure_min (interior_mono subset_upperClosure) (upperClosure s).upper.interior
++#align upper_closure_interior_subset' upperClosure_interior_subset'
++#align upper_closure_interior_subset upperClosure_interior_subset
++
++@[to_additive lowerClosure_interior_subset] lemma lowerClosure_interior_subset' (s : Set α) :
++    (lowerClosure (interior s) : Set α) ⊆ interior (lowerClosure s) :=
++  lowerClosure_min (interior_mono subset_lowerClosure) (lowerClosure s).lower.interior
++#align lower_closure_interior_subset' lowerClosure_interior_subset'
++#align lower_closure_interior_subset lowerClosure_interior_subset
++
++end NormedOrderedGroup
+ 
+ /-! ### `ℝⁿ` -/
+ 
+ 
+ section Finite
+-
+-variable [Finite ι] {s : Set (ι → ℝ)} {x y : ι → ℝ} {δ : ℝ}
++variable [Finite ι] {s : Set (ι → ℝ)} {x y : ι → ℝ}
+ 
+ theorem IsUpperSet.mem_interior_of_forall_lt (hs : IsUpperSet s) (hx : x ∈ closure s)
+     (h : ∀ i, x i < y i) : y ∈ interior s := by
+@@ -112,8 +131,42 @@ theorem IsLowerSet.mem_interior_of_forall_lt (hs : IsLowerSet s) (hx : x ∈ clo
+ end Finite
+ 
+ section Fintype
++variable [Fintype ι] {s t : Set (ι → ℝ)} {a₁ a₂ b₁ b₂ x y : ι → ℝ} {δ : ℝ}
++
++-- TODO: Generalise those lemmas so that they also apply to `ℝ` and `EuclideanSpace ι ℝ`
++lemma dist_inf_sup_pi (x y : ι → ℝ) : dist (x ⊓ y) (x ⊔ y) = dist x y := by
++  refine' congr_arg NNReal.toReal (Finset.sup_congr rfl fun i _ ↦ _)
++  simp only [Real.nndist_eq', sup_eq_max, inf_eq_min, max_sub_min_eq_abs, Pi.inf_apply,
++    Pi.sup_apply, Real.nnabs_of_nonneg, abs_nonneg, Real.toNNReal_abs]
++#align dist_inf_sup dist_inf_sup_pi
++
++lemma dist_mono_left_pi : MonotoneOn (dist · y) (Ici y) := by
++  refine' fun y₁ hy₁ y₂ hy₂ hy ↦ NNReal.coe_le_coe.2 (Finset.sup_mono_fun fun i _ ↦ _)
++  rw [Real.nndist_eq, Real.nnabs_of_nonneg (sub_nonneg_of_le (‹y ≤ _› i : y i ≤ y₁ i)),
++    Real.nndist_eq, Real.nnabs_of_nonneg (sub_nonneg_of_le (‹y ≤ _› i : y i ≤ y₂ i))]
++  exact Real.toNNReal_mono (sub_le_sub_right (hy _) _)
++#align dist_mono_left dist_mono_left_pi
++
++lemma dist_mono_right_pi : MonotoneOn (dist x) (Ici x) := by
++  simpa only [dist_comm _ x] using dist_mono_left_pi (y := x)
++#align dist_mono_right dist_mono_right_pi
+ 
+-variable [Fintype ι] {s : Set (ι → ℝ)} {x y : ι → ℝ} {δ : ℝ}
++lemma dist_anti_left_pi : AntitoneOn (dist · y) (Iic y) := by
++  refine' fun y₁ hy₁ y₂ hy₂ hy ↦ NNReal.coe_le_coe.2 (Finset.sup_mono_fun fun i _ ↦ _)
++  rw [Real.nndist_eq', Real.nnabs_of_nonneg (sub_nonneg_of_le (‹_ ≤ y› i : y₂ i ≤ y i)),
++    Real.nndist_eq', Real.nnabs_of_nonneg (sub_nonneg_of_le (‹_ ≤ y› i : y₁ i ≤ y i))]
++  exact Real.toNNReal_mono (sub_le_sub_left (hy _) _)
++#align dist_anti_left dist_anti_left_pi
++
++lemma dist_anti_right_pi : AntitoneOn (dist x) (Iic x) := by
++  simpa only [dist_comm] using dist_anti_left_pi (y := x)
++#align dist_anti_right dist_anti_right_pi
++
++lemma dist_le_dist_of_le_pi (ha : a₂ ≤ a₁) (h₁ : a₁ ≤ b₁) (hb : b₁ ≤ b₂) :
++    dist a₁ b₁ ≤ dist a₂ b₂ :=
++  (dist_mono_right_pi h₁ (h₁.trans hb) hb).trans $
++    dist_anti_left_pi (ha.trans $ h₁.trans hb) (h₁.trans hb) ha
++#align dist_le_dist_of_le dist_le_dist_of_le_pi
+ 
+ theorem IsUpperSet.exists_subset_ball (hs : IsUpperSet s) (hx : x ∈ closure s) (hδ : 0 < δ) :
+     ∃ y, closedBall y (δ / 4) ⊆ closedBall x δ ∧ closedBall y (δ / 4) ⊆ interior s := by
+@@ -154,3 +207,63 @@ theorem IsLowerSet.exists_subset_ball (hs : IsLowerSet s) (hx : x ∈ closure s)
+ #align is_lower_set.exists_subset_ball IsLowerSet.exists_subset_ball
+ 
+ end Fintype
++
++section Finite
++variable [Finite ι] {s t : Set (ι → ℝ)} {a₁ a₂ b₁ b₂ x y : ι → ℝ} {δ : ℝ}
++
++/-!
++#### Note
++
++The closure and frontier of an antichain might not be antichains. Take for example the union
++of the open segments from `(0, 2)` to `(1, 1)` and from `(2, 1)` to `(3, 0)`. `(1, 1)` and `(2, 1)`
++are comparable and both in the closure/frontier.
++-/
++
++protected lemma IsClosed.upperClosure_pi (hs : IsClosed s) (hs' : BddBelow s) :
++    IsClosed (upperClosure s : Set (ι → ℝ)) := by
++  cases nonempty_fintype ι
++  refine' IsSeqClosed.isClosed fun f x hf hx ↦ _
++  choose g hg hgf using hf
++  obtain ⟨a, ha⟩ := hx.bddAbove_range
++  obtain ⟨b, hb, φ, hφ, hbf⟩ := tendsto_subseq_of_bounded (hs'.isBounded_inter bddAbove_Iic) fun n ↦
++    ⟨hg n, (hgf _).trans <| ha <| mem_range_self _⟩
++  exact ⟨b, closure_minimal inter_subset_left hs hb,
++    le_of_tendsto_of_tendsto' hbf (hx.comp hφ.tendsto_atTop) fun _ ↦ hgf _⟩
++#align is_closed.upper_closure IsClosed.upperClosure_pi
++
++protected lemma IsClosed.lowerClosure_pi (hs : IsClosed s) (hs' : BddAbove s) :
++    IsClosed (lowerClosure s : Set (ι → ℝ)) := by
++  cases nonempty_fintype ι
++  refine IsSeqClosed.isClosed fun f x hf hx ↦ ?_
++  choose g hg hfg using hf
++  haveI : BoundedGENhdsClass ℝ := by infer_instance
++  obtain ⟨a, ha⟩ := hx.bddBelow_range
++  obtain ⟨b, hb, φ, hφ, hbf⟩ := tendsto_subseq_of_bounded (hs'.isBounded_inter bddBelow_Ici) fun n ↦
++    ⟨hg n, (ha $ mem_range_self _).trans $ hfg _⟩
++  exact ⟨b, closure_minimal inter_subset_left hs hb,
++    le_of_tendsto_of_tendsto' (hx.comp hφ.tendsto_atTop) hbf fun _ ↦ hfg _⟩
++#align is_closed.lower_closure IsClosed.lowerClosure_pi
++
++protected lemma IsClopen.upperClosure_pi (hs : IsClopen s) (hs' : BddBelow s) :
++    IsClopen (upperClosure s : Set (ι → ℝ)) := ⟨hs.1.upperClosure_pi hs', hs.2.upperClosure⟩
++#align is_clopen.upper_closure IsClopen.upperClosure_pi
++
++protected lemma IsClopen.lowerClosure_pi (hs : IsClopen s) (hs' : BddAbove s) :
++    IsClopen (lowerClosure s : Set (ι → ℝ)) := ⟨hs.1.lowerClosure_pi hs', hs.2.lowerClosure⟩
++#align is_clopen.lower_closure IsClopen.lowerClosure_pi
++
++lemma closure_upperClosure_comm_pi (hs : BddBelow s) :
++    closure (upperClosure s : Set (ι → ℝ)) = upperClosure (closure s) :=
++  (closure_minimal (upperClosure_anti subset_closure) $
++      isClosed_closure.upperClosure_pi hs.closure).antisymm $
++    upperClosure_min (closure_mono subset_upperClosure) (upperClosure s).upper.closure
++#align closure_upper_closure_comm closure_upperClosure_comm_pi
++
++lemma closure_lowerClosure_comm_pi (hs : BddAbove s) :
++    closure (lowerClosure s : Set (ι → ℝ)) = lowerClosure (closure s) :=
++  (closure_minimal (lowerClosure_mono subset_closure) $
++        isClosed_closure.lowerClosure_pi hs.closure).antisymm $
++    lowerClosure_min (closure_mono subset_lowerClosure) (lowerClosure s).lower.closure
++#align closure_lower_closure_comm closure_lowerClosure_comm_pi
++
++end Finite
+diff --git a/Mathlib/MeasureTheory/Integral/BoundedContinuousFunction.lean b/Mathlib/MeasureTheory/Integral/BoundedContinuousFunction.lean
+index 42f95e9afb4349..21d319b98f6c2f 100644
+--- a/Mathlib/MeasureTheory/Integral/BoundedContinuousFunction.lean
++++ b/Mathlib/MeasureTheory/Integral/BoundedContinuousFunction.lean
+@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kalle Kytölä
+ -/
+ import Mathlib.MeasureTheory.Integral.Bochner
+-import Mathlib.Topology.Order.Bounded
+ 
+ /-!
+ # Integration of bounded continuous functions
+@@ -148,10 +147,8 @@ lemma tendsto_integral_of_forall_limsup_integral_le_integral {ι : Type*} {L : F
+   rcases eq_or_neBot L with rfl|hL
+   · simp only [tendsto_bot]
+   have obs := BoundedContinuousFunction.isBounded_range_integral μs f
+-  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+-    isBounded_le_map_of_bounded_range _ obs
+-  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+-    isBounded_ge_map_of_bounded_range _ obs
++  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddAbove.isBoundedUnder
++  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddBelow.isBoundedUnder
+   apply tendsto_of_le_liminf_of_limsup_le _ _ bdd_above bdd_below
+   · have key := h _ (f.norm_sub_nonneg)
+     simp_rw [f.integral_const_sub ‖f‖] at key
+@@ -172,10 +169,8 @@ lemma tendsto_integral_of_forall_integral_le_liminf_integral {ι : Type*} {L : F
+   rcases eq_or_neBot L with rfl|hL
+   · simp only [tendsto_bot]
+   have obs := BoundedContinuousFunction.isBounded_range_integral μs f
+-  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+-    isBounded_le_map_of_bounded_range _ obs
+-  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+-    isBounded_ge_map_of_bounded_range _ obs
++  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddAbove.isBoundedUnder
++  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddBelow.isBoundedUnder
+   apply @tendsto_of_le_liminf_of_limsup_le ℝ ι _ _ _ L (fun i ↦ ∫ x, f x ∂ (μs i)) (∫ x, f x ∂μ)
+   · have key := h _ (f.add_norm_nonneg)
+     simp_rw [f.integral_add_const ‖f‖] at key
+diff --git a/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean b/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean
+index 5794cf805b9e99..617562ed14940f 100644
+--- a/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean
++++ b/Mathlib/MeasureTheory/Measure/Lebesgue/Basic.lean
+@@ -193,7 +193,7 @@ instance isFiniteMeasure_restrict_Ioo (x y : ℝ) : IsFiniteMeasure (volume.rest
+ theorem volume_le_diam (s : Set ℝ) : volume s ≤ EMetric.diam s := by
+   by_cases hs : Bornology.IsBounded s
+   · rw [Real.ediam_eq hs, ← volume_Icc]
+-    exact volume.mono (Real.subset_Icc_sInf_sSup_of_isBounded hs)
++    exact volume.mono hs.subset_Icc_sInf_sSup
+   · rw [Metric.ediam_of_unbounded hs]; exact le_top
+ #align real.volume_le_diam Real.volume_le_diam
+ 
+diff --git a/Mathlib/Order/Bounds/Basic.lean b/Mathlib/Order/Bounds/Basic.lean
+index 86dc6fa05bdaa5..198293037c37c9 100644
+--- a/Mathlib/Order/Bounds/Basic.lean
++++ b/Mathlib/Order/Bounds/Basic.lean
+@@ -148,6 +148,15 @@ theorem not_bddBelow_iff {α : Type*} [LinearOrder α] {s : Set α} :
+   @not_bddAbove_iff αᵒᵈ _ _
+ #align not_bdd_below_iff not_bddBelow_iff
+ 
++@[simp] lemma bddBelow_preimage_ofDual {s : Set α} : BddBelow (ofDual ⁻¹' s) ↔ BddAbove s := Iff.rfl
++@[simp] lemma bddAbove_preimage_ofDual {s : Set α} : BddAbove (ofDual ⁻¹' s) ↔ BddBelow s := Iff.rfl
++
++@[simp] lemma bddBelow_preimage_toDual {s : Set αᵒᵈ} :
++    BddBelow (toDual ⁻¹' s) ↔ BddAbove s := Iff.rfl
+
+ succeeded in 1145ms:
+{
+  "number": 10565,
+  "title": "[Merged by Bors] - feat: Topological properties of order-connected sets in ℝⁿ",
+  "state": "CLOSED",
+  "body": "Partially forward-port https://github.com/leanprover-community/mathlib/pull/16976\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n- [x] depends on: #11606\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-02-14T23:09:15Z",
+  "updatedAt": "2024-06-08T00:32:05Z",
+  "closedAt": "2024-06-08T00:32:01Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "YK-Yael-normed-order",
+  "author": {
+    "login": "YaelDillies"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "mathlib3-pair",
+        "color": "D4C5F9",
+        "description": "This PR is a forward-port of a mathlib3 PR or part of one, either under review or recently merged"
+      },
+      {
+        "name": "t-analysis",
+        "color": "33DBEC",
+        "description": "Analysis (normed *, calculus)"
+      },
+      {
+        "name": "t-order",
+        "color": "33DBEC",
+        "description": "Order theory"
+      },
+      {
+        "name": "maintainer-merge",
+        "color": "6BEB7E",
+        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "urkud"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2016538478,
+        "author": null,
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#11606~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2024-03-23T16:22:10Z",
+        "updatedAt": "2024-03-23T16:22:10Z"
+      },
+      {
+        "databaseId": 2154361425,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### Import summary\n\n<details><summary>Dependency changes</summary>\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.Analysis.Normed.Order.UpperLower | 1150 | 1153 | +3 (+0.26%) |\n</details>",
+        "createdAt": "2024-06-07T08:34:44Z",
+        "updatedAt": "2024-06-07T08:34:44Z"
+      },
+      {
+        "databaseId": 2155038074,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by Ruben-VandeVelde.",
+        "createdAt": "2024-06-07T15:10:24Z",
+        "updatedAt": "2024-06-07T15:10:24Z"
+      },
+      {
+        "databaseId": 2155232146,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: YaelDillies can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-06-07T17:18:58Z",
+        "updatedAt": "2024-06-07T17:18:58Z"
+      },
+      {
+        "databaseId": 2155297026,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2024-06-07T18:09:31Z",
+        "updatedAt": "2024-06-07T18:09:31Z"
+      },
+      {
+        "databaseId": 2155297473,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary\n\n#### Import changes\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.Analysis.Normed.Order.UpperLower | 1150 | 1153 | +3 (+0.26%) |\n\n---\n\n<details><summary>\n\n#### Diff of declarations\n\n</summary>\n\n`+ BddAbove.isBounded`\n`+ BddAbove.isBounded_inter`\n`+ BddBelow.isBounded`\n`+ BddBelow.isBounded_inter`\n`+ Bornology.IsBounded.bddAbove`\n`+ Bornology.IsBounded.bddBelow`\n`+ Bornology.IsBounded.subset_Icc_sInf_sSup`\n`+ IsClopen.lowerClosure_pi`\n`+ IsClopen.upperClosure_pi`\n`+ IsClosed.lowerClosure_pi`\n`+ IsClosed.upperClosure_pi`\n`+ IsOrderBornology`\n`+ OrderDual.instIsOrderBornology`\n`+ Pi.instIsOrderBornology`\n`+ Prod.instIsOrderBornology`\n`+ _root_.BddAbove.isBoundedUnder`\n`+ _root_.BddBelow.isBoundedUnder`\n`+ bddAbove_preimage_ofDual`\n`+ bddAbove_preimage_toDual`\n`+ bddBelow_preimage_ofDual`\n`+ bddBelow_preimage_toDual`\n`+ closure_lowerClosure_comm_pi`\n`+ closure_upperClosure_comm_pi`\n`+ dist_anti_left_pi`\n`+ dist_anti_right_pi`\n`+ dist_inf_sup_pi`\n`+ dist_le_dist_of_le_pi`\n`+ dist_mono_left_pi`\n`+ dist_mono_right_pi`\n`+ instBornology`\n`+ instIsOrderBornology`\n`+ isBounded_iff_bddBelow_bddAbove`\n`+ isBounded_preimage_ofDual`\n`+ isBounded_preimage_toDual`\n`+ isCobounded_preimage_ofDual`\n`+ isCobounded_preimage_toDual`\n`+ isOrderBornology_iff_eq_orderBornology`\n`+ lowerClosure_interior_subset'`\n`+ orderBornology`\n`+ orderBornology_isBounded`\n`+ upperClosure_interior_subset'`\n`- Real.isBounded_iff_bddBelow_bddAbove`\n`- Real.subset_Icc_sInf_sSup_of_isBounded`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/no_lost_declarations.sh short <optional_commit>\n\n## more verbose report:\n./scripts/no_lost_declarations.sh <optional_commit>\n```\n</details>\n\n</details>",
+        "createdAt": "2024-06-07T18:09:52Z",
+        "updatedAt": "2024-06-07T18:09:52Z"
+      },
+      {
+        "databaseId": 2155305699,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Canceled.",
+        "createdAt": "2024-06-07T18:15:59Z",
+        "updatedAt": "2024-06-07T18:15:59Z"
+      },
+      {
+        "databaseId": 2155305802,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2024-06-07T18:16:03Z",
+        "updatedAt": "2024-06-07T18:16:03Z"
+      },
+      {
+        "databaseId": 2155413729,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Build failed (retrying...):\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/9421642150/job/25956154762)",
+        "createdAt": "2024-06-07T19:33:57Z",
+        "updatedAt": "2024-06-07T19:33:57Z"
+      },
+      {
+        "databaseId": 2155471030,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Build failed (retrying...):\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/9422382499/job/25958543179)",
+        "createdAt": "2024-06-07T20:02:10Z",
+        "updatedAt": "2024-06-07T20:02:10Z"
+      },
+      {
+        "databaseId": 2155724321,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/9424297076/job/25964271200)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/9424297076/job/25964271086)",
+        "createdAt": "2024-06-08T00:31:59Z",
+        "updatedAt": "2024-06-08T00:31:59Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "cf1e03a54821e7ef4681be769106449f7baf100a",
+          "message": "feat: Topological properties of order-connected sets in ℝⁿ",
+          "authoredDate": "2024-02-14T22:27:09Z",
+          "committedDate": "2024-06-07T08:33:56Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 306,
+          "deletions": 61,
+          "changedFilesIfAvailable": 14
+        }
+      },
+      {
+        "commit": {
+          "oid": "bf28fbf5f0bd634c8aa7c60825942447d354a4f3",
+          "message": "fix",
+          "authoredDate": "2024-06-07T09:21:42Z",
+          "committedDate": "2024-06-07T09:21:42Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "30e64649aac9170af51852fcca5a5349f9062f8c",
+          "message": "add more `_pi`",
+          "authoredDate": "2024-06-07T18:09:08Z",
+          "committedDate": "2024-06-07T18:09:08Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 16,
+          "deletions": 16,
+
+codex
+The main file change is in `UpperLower`; I’m reading the rest of the diff now to check whether the new abstractions are genuinely canonical and whether downstream uses were migrated cleanly.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+exec
+/bin/bash -lc "sed -n '521,900p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ succeeded in 747ms:
++
++@[simp] lemma bddAbove_preimage_toDual {s : Set αᵒᵈ} :
++    BddAbove (toDual ⁻¹' s) ↔ BddBelow s := Iff.rfl
++
+ theorem BddAbove.dual (h : BddAbove s) : BddBelow (ofDual ⁻¹' s) :=
+   h
+ #align bdd_above.dual BddAbove.dual
+@@ -633,12 +642,10 @@ theorem isGLB_singleton : IsGLB {a} a :=
+   isLeast_singleton.isGLB
+ #align is_glb_singleton isGLB_singleton
+ 
+-theorem bddAbove_singleton : BddAbove ({a} : Set α) :=
+-  isLUB_singleton.bddAbove
++@[simp] lemma bddAbove_singleton : BddAbove ({a} : Set α) := isLUB_singleton.bddAbove
+ #align bdd_above_singleton bddAbove_singleton
+ 
+-theorem bddBelow_singleton : BddBelow ({a} : Set α) :=
+-  isGLB_singleton.bddBelow
++@[simp] lemma bddBelow_singleton : BddBelow ({a} : Set α) := isGLB_singleton.bddBelow
+ #align bdd_below_singleton bddBelow_singleton
+ 
+ @[simp]
+diff --git a/Mathlib/Order/LiminfLimsup.lean b/Mathlib/Order/LiminfLimsup.lean
+index ce8b03b4a5587a..2a193f7d5ec6eb 100644
+--- a/Mathlib/Order/LiminfLimsup.lean
++++ b/Mathlib/Order/LiminfLimsup.lean
+@@ -124,6 +124,16 @@ theorem IsBoundedUnder.comp {l : Filter γ} {q : β → β → Prop} {u : γ →
+     (hv : ∀ a₀ a₁, r a₀ a₁ → q (v a₀) (v a₁)) : l.IsBoundedUnder r u → l.IsBoundedUnder q (v ∘ u)
+   | ⟨a, h⟩ => ⟨v a, show ∀ᶠ x in map u l, q (v x) (v a) from h.mono fun x => hv x a⟩
+ 
++/-- A bounded above function `u` is in particular eventually bounded above. -/
++lemma _root_.BddAbove.isBoundedUnder [Preorder α] {f : Filter β} {u : β → α} :
++    BddAbove (Set.range u) → f.IsBoundedUnder (· ≤ ·) u
++  | ⟨b, hb⟩ => isBoundedUnder_of ⟨b, by simpa [mem_upperBounds] using hb⟩
++
++/-- A bounded below function `u` is in particular eventually bounded below. -/
++lemma _root_.BddBelow.isBoundedUnder [Preorder α] {f : Filter β} {u : β → α} :
++    BddBelow (Set.range u) → f.IsBoundedUnder (· ≥ ·) u
++  | ⟨b, hb⟩ => isBoundedUnder_of ⟨b, by simpa [mem_lowerBounds] using hb⟩
++
+ theorem _root_.Monotone.isBoundedUnder_le_comp [Preorder α] [Preorder β] {l : Filter γ} {u : γ → α}
+     {v : α → β} (hv : Monotone v) (hl : l.IsBoundedUnder (· ≤ ·) u) :
+     l.IsBoundedUnder (· ≤ ·) (v ∘ u) :=
+diff --git a/Mathlib/Topology/Bornology/Basic.lean b/Mathlib/Topology/Bornology/Basic.lean
+index bf366eb2e0a913..a4fc7d2fef2a1a 100644
+--- a/Mathlib/Topology/Bornology/Basic.lean
++++ b/Mathlib/Topology/Bornology/Basic.lean
+@@ -371,3 +371,22 @@ theorem cobounded_eq_bot : cobounded α = ⊥ :=
+ #align bornology.cobounded_eq_bot Bornology.cobounded_eq_bot
+ 
+ end Bornology
++
++namespace OrderDual
++variable [Bornology α]
++
++instance instBornology : Bornology αᵒᵈ := ‹Bornology α›
++
++@[simp] lemma isCobounded_preimage_ofDual {s : Set α} :
++    IsCobounded (ofDual ⁻¹' s) ↔ IsCobounded s := Iff.rfl
++
++@[simp] lemma isCobounded_preimage_toDual {s : Set αᵒᵈ} :
++    IsCobounded (toDual ⁻¹' s) ↔ IsCobounded s := Iff.rfl
++
++@[simp] lemma isBounded_preimage_ofDual {s : Set α} :
++    IsBounded (ofDual ⁻¹' s) ↔ IsBounded s := Iff.rfl
++
++@[simp] lemma isBounded_preimage_toDual {s : Set αᵒᵈ} :
++    IsBounded (toDual ⁻¹' s) ↔ IsBounded s := Iff.rfl
++
++end OrderDual
+diff --git a/Mathlib/Topology/ContinuousFunction/Bounded.lean b/Mathlib/Topology/ContinuousFunction/Bounded.lean
+index 1cb193a5f43911..29f86cf839a2cb 100644
+--- a/Mathlib/Topology/ContinuousFunction/Bounded.lean
++++ b/Mathlib/Topology/ContinuousFunction/Bounded.lean
+@@ -1000,7 +1000,7 @@ theorem norm_normComp : ‖f.normComp‖ = ‖f‖ := by
+ #align bounded_continuous_function.norm_norm_comp BoundedContinuousFunction.norm_normComp
+ 
+ theorem bddAbove_range_norm_comp : BddAbove <| Set.range <| norm ∘ f :=
+-  (Real.isBounded_iff_bddBelow_bddAbove.mp <| @isBounded_range _ _ _ _ f.normComp).2
++  (@isBounded_range _ _ _ _ f.normComp).bddAbove
+ #align bounded_continuous_function.bdd_above_range_norm_comp BoundedContinuousFunction.bddAbove_range_norm_comp
+ 
+ theorem norm_eq_iSup_norm : ‖f‖ = ⨆ x : α, ‖f x‖ := by
+diff --git a/Mathlib/Topology/Instances/ENNReal.lean b/Mathlib/Topology/Instances/ENNReal.lean
+index 13d98bae1073d6..6932fc5646cec0 100644
+--- a/Mathlib/Topology/Instances/ENNReal.lean
++++ b/Mathlib/Topology/Instances/ENNReal.lean
+@@ -1525,21 +1525,18 @@ theorem ediam_eq {s : Set ℝ} (h : Bornology.IsBounded s) :
+   rcases eq_empty_or_nonempty s with (rfl | hne)
+   · simp
+   refine le_antisymm (Metric.ediam_le_of_forall_dist_le fun x hx y hy => ?_) ?_
+-  · have := Real.subset_Icc_sInf_sSup_of_isBounded h
+-    exact Real.dist_le_of_mem_Icc (this hx) (this hy)
++  · exact Real.dist_le_of_mem_Icc (h.subset_Icc_sInf_sSup hx) (h.subset_Icc_sInf_sSup hy)
+   · apply ENNReal.ofReal_le_of_le_toReal
+     rw [← Metric.diam, ← Metric.diam_closure]
+-    have h' := Real.isBounded_iff_bddBelow_bddAbove.1 h
+     calc sSup s - sInf s ≤ dist (sSup s) (sInf s) := le_abs_self _
+-    _ ≤ Metric.diam (closure s) := dist_le_diam_of_mem h.closure (csSup_mem_closure hne h'.2)
+-        (csInf_mem_closure hne h'.1)
++    _ ≤ Metric.diam (closure s) := dist_le_diam_of_mem h.closure (csSup_mem_closure hne h.bddAbove)
++        (csInf_mem_closure hne h.bddBelow)
+ #align real.ediam_eq Real.ediam_eq
+ 
+ /-- For a bounded set `s : Set ℝ`, its `Metric.diam` is equal to `sSup s - sInf s`. -/
+ theorem diam_eq {s : Set ℝ} (h : Bornology.IsBounded s) : Metric.diam s = sSup s - sInf s := by
+   rw [Metric.diam, Real.ediam_eq h, ENNReal.toReal_ofReal]
+-  rw [Real.isBounded_iff_bddBelow_bddAbove] at h
+-  exact sub_nonneg.2 (Real.sInf_le_sSup s h.1 h.2)
++  exact sub_nonneg.2 (Real.sInf_le_sSup s h.bddBelow h.bddAbove)
+ #align real.diam_eq Real.diam_eq
+ 
+ @[simp]
+diff --git a/Mathlib/Topology/Instances/Real.lean b/Mathlib/Topology/Instances/Real.lean
+index ef6ead6af20c5f..961480d80a12de 100644
+--- a/Mathlib/Topology/Instances/Real.lean
++++ b/Mathlib/Topology/Instances/Real.lean
+@@ -9,6 +9,7 @@ import Mathlib.Topology.Algebra.Order.Field
+ import Mathlib.Topology.Algebra.UniformMulAction
+ import Mathlib.Topology.Algebra.Star
+ import Mathlib.Topology.Instances.Int
++import Mathlib.Topology.Order.Bornology
+ 
+ #align_import topology.instances.real from "leanprover-community/mathlib"@"9a59dcb7a2d06bf55da57b9030169219980660cd"
+ 
+@@ -176,22 +177,16 @@ lemma closure_of_rat_image_le_le_eq {a b : ℚ} (hab : a ≤ b) :
+     closure (of_rat '' {q:ℚ | a ≤ q ∧ q ≤ b}) = {r:ℝ | of_rat a ≤ r ∧ r ≤ of_rat b} :=
+   _
+ -/
+-theorem Real.isBounded_iff_bddBelow_bddAbove {s : Set ℝ} : IsBounded s ↔ BddBelow s ∧ BddAbove s :=
+-  ⟨fun bdd ↦ by
+-    obtain ⟨r, hr⟩ : ∃ r : ℝ, s ⊆ Icc (-r) r := by
+-      simpa [Real.closedBall_eq_Icc] using bdd.subset_closedBall 0
+-    exact ⟨bddBelow_Icc.mono hr, bddAbove_Icc.mono hr⟩,
+-    fun h => isBounded_of_bddAbove_of_bddBelow h.2 h.1⟩
+-#align real.bounded_iff_bdd_below_bdd_above Real.isBounded_iff_bddBelow_bddAbove
+-
+-theorem Real.subset_Icc_sInf_sSup_of_isBounded {s : Set ℝ} (h : IsBounded s) :
+-    s ⊆ Icc (sInf s) (sSup s) :=
+-  subset_Icc_csInf_csSup (Real.isBounded_iff_bddBelow_bddAbove.1 h).1
+-    (Real.isBounded_iff_bddBelow_bddAbove.1 h).2
+-#align real.subset_Icc_Inf_Sup_of_bounded Real.subset_Icc_sInf_sSup_of_isBounded
+ 
+ end
+ 
++instance instIsOrderBornology : IsOrderBornology ℝ where
++  isBounded_iff_bddBelow_bddAbove s := by
++    refine ⟨fun bdd ↦ ?_, fun h ↦ isBounded_of_bddAbove_of_bddBelow h.2 h.1⟩
++    obtain ⟨r, hr⟩ : ∃ r : ℝ, s ⊆ Icc (-r) r := by
++      simpa [Real.closedBall_eq_Icc] using bdd.subset_closedBall 0
++    exact ⟨bddBelow_Icc.mono hr, bddAbove_Icc.mono hr⟩
++
+ section Periodic
+ 
+ namespace Function
+diff --git a/Mathlib/Topology/MetricSpace/GromovHausdorffRealized.lean b/Mathlib/Topology/MetricSpace/GromovHausdorffRealized.lean
+index 5e5dff37511bb7..590496607a3f5b 100644
+--- a/Mathlib/Topology/MetricSpace/GromovHausdorffRealized.lean
++++ b/Mathlib/Topology/MetricSpace/GromovHausdorffRealized.lean
+@@ -292,13 +292,13 @@ to check that the defining sets are bounded below or above. This is done in the
+ technical lemmas. -/
+ theorem HD_below_aux1 {f : Cb X Y} (C : ℝ) {x : X} :
+     BddBelow (range fun y : Y => f (inl x, inr y) + C) :=
+-  let ⟨cf, hcf⟩ := (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).1
++  let ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+   ⟨cf + C, forall_mem_range.2 fun _ => add_le_add_right ((fun x => hcf (mem_range_self x)) _) _⟩
+ #align Gromov_Hausdorff.HD_below_aux1 GromovHausdorff.HD_below_aux1
+ 
+ private theorem HD_bound_aux1 (f : Cb X Y) (C : ℝ) :
+     BddAbove (range fun x : X => ⨅ y, f (inl x, inr y) + C) := by
+-  rcases (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).2 with ⟨Cf, hCf⟩
++  obtain ⟨Cf, hCf⟩ := f.isBounded_range.bddAbove
+   refine ⟨Cf + C, forall_mem_range.2 fun x => ?_⟩
+   calc
+     ⨅ y, f (inl x, inr y) + C ≤ f (inl x, inr default) + C := ciInf_le (HD_below_aux1 C) default
+@@ -306,13 +306,13 @@ private theorem HD_bound_aux1 (f : Cb X Y) (C : ℝ) :
+ 
+ theorem HD_below_aux2 {f : Cb X Y} (C : ℝ) {y : Y} :
+     BddBelow (range fun x : X => f (inl x, inr y) + C) :=
+-  let ⟨cf, hcf⟩ := (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).1
++  let ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+   ⟨cf + C, forall_mem_range.2 fun _ => add_le_add_right ((fun x => hcf (mem_range_self x)) _) _⟩
+ #align Gromov_Hausdorff.HD_below_aux2 GromovHausdorff.HD_below_aux2
+ 
+ private theorem HD_bound_aux2 (f : Cb X Y) (C : ℝ) :
+     BddAbove (range fun y : Y => ⨅ x, f (inl x, inr y) + C) := by
+-  rcases (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).2 with ⟨Cf, hCf⟩
++  obtain ⟨Cf, hCf⟩ := f.isBounded_range.bddAbove
+   refine ⟨Cf + C, forall_mem_range.2 fun y => ?_⟩
+   calc
+     ⨅ x, f (inl x, inr y) + C ≤ f (inl default, inr y) + C := ciInf_le (HD_below_aux2 C) default
+@@ -347,9 +347,9 @@ theorem HD_candidatesBDist_le :
+ prove separately inequalities controlling the two terms (relying too heavily on copy-paste...) -/
+ private theorem HD_lipschitz_aux1 (f g : Cb X Y) :
+     (⨆ x, ⨅ y, f (inl x, inr y)) ≤ (⨆ x, ⨅ y, g (inl x, inr y)) + dist f g := by
+-  rcases (Real.isBounded_iff_bddBelow_bddAbove.1 g.isBounded_range).1 with ⟨cg, hcg⟩
++  obtain ⟨cg, hcg⟩ := g.isBounded_range.bddBelow
+   have Hcg : ∀ x, cg ≤ g x := fun x => hcg (mem_range_self x)
+-  rcases (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).1 with ⟨cf, hcf⟩
++  obtain ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+   have Hcf : ∀ x, cf ≤ f x := fun x => hcf (mem_range_self x)
+   -- prove the inequality but with `dist f g` inside, by using inequalities comparing
+   -- iSup to iSup and iInf to iInf
+@@ -375,9 +375,9 @@ private theorem HD_lipschitz_aux1 (f g : Cb X Y) :
+ 
+ private theorem HD_lipschitz_aux2 (f g : Cb X Y) :
+     (⨆ y, ⨅ x, f (inl x, inr y)) ≤ (⨆ y, ⨅ x, g (inl x, inr y)) + dist f g := by
+-  rcases (Real.isBounded_iff_bddBelow_bddAbove.1 g.isBounded_range).1 with ⟨cg, hcg⟩
++  obtain ⟨cg, hcg⟩ := g.isBounded_range.bddBelow
+   have Hcg : ∀ x, cg ≤ g x := fun x => hcg (mem_range_self x)
+-  rcases (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).1 with ⟨cf, hcf⟩
++  obtain ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+   have Hcf : ∀ x, cf ≤ f x := fun x => hcf (mem_range_self x)
+   -- prove the inequality but with `dist f g` inside, by using inequalities comparing
+   -- iSup to iSup and iInf to iInf
+diff --git a/Mathlib/Topology/Order/Bornology.lean b/Mathlib/Topology/Order/Bornology.lean
+new file mode 100644
+index 00000000000000..910f20c47c0a3f
+--- /dev/null
++++ b/Mathlib/Topology/Order/Bornology.lean
+@@ -0,0 +1,111 @@
++/-
++Copyright (c) 2024 Yaël Dillies. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Yaël Dillies
++-/
++import Mathlib.Topology.Bornology.Constructions
++
++/-!
++# Bornology of order-bounded sets
++
++This file relates the notion of bornology-boundedness (sets that lie in a bornology) to the notion
++of order-boundedness (sets that are bounded above and below).
++
++## Main declarations
++
++* `orderBornology`: The bornology of order-bounded sets of a nonempty lattice.
++* `IsOrderBornology`: Typeclass predicate for a preorder to be equipped with its order-bornology.
++-/
++
++open Bornology Set
++
++variable {α : Type*} [Bornology α] {s t : Set α}
++
++section Lattice
++variable [Lattice α] [Nonempty α]
++
++/-- Order-bornology on a nonempty lattice. The bounded sets are the sets that are bounded both above
++and below. -/
++def orderBornology : Bornology α := .ofBounded
++  {s | BddBelow s ∧ BddAbove s}
++  (by simp)
++  (fun s hs t hst ↦ ⟨hs.1.mono hst, hs.2.mono hst⟩)
++  (fun s hs t ht ↦ ⟨hs.1.union ht.1, hs.2.union ht.2⟩)
++  (by simp)
++
++@[simp] lemma orderBornology_isBounded : orderBornology.IsBounded s ↔ BddBelow s ∧ BddAbove s := by
++  simp [IsBounded, IsCobounded, -isCobounded_compl_iff]
++
++end Lattice
+
+ succeeded in 944ms:
++
++variable (α) [Preorder α] in
++/-- Predicate for a preorder to be equipped with its order-bornology, namely for its bounded sets
++to be the ones that are bounded both above and below. -/
++class IsOrderBornology : Prop where
++  protected isBounded_iff_bddBelow_bddAbove (s : Set α) : IsBounded s ↔ BddBelow s ∧ BddAbove s
++
++lemma isOrderBornology_iff_eq_orderBornology [Lattice α] [Nonempty α] :
++    IsOrderBornology α ↔ ‹Bornology α› = orderBornology := by
++  refine ⟨fun h ↦ ?_, fun h ↦ ⟨fun s ↦ by rw [h, orderBornology_isBounded]⟩⟩
++  ext s
++  exact isBounded_compl_iff.symm.trans (h.1 _)
++
++section Preorder
++variable [Preorder α] [IsOrderBornology α]
++
++lemma isBounded_iff_bddBelow_bddAbove : IsBounded s ↔ BddBelow s ∧ BddAbove s :=
++  IsOrderBornology.isBounded_iff_bddBelow_bddAbove _
++#align bounded_iff_bdd_below_bdd_above isBounded_iff_bddBelow_bddAbove
++#align real.bounded_iff_bdd_below_bdd_above isBounded_iff_bddBelow_bddAbove
++
++protected lemma Bornology.IsBounded.bddBelow (hs : IsBounded s) : BddBelow s :=
++  (isBounded_iff_bddBelow_bddAbove.1 hs).1
++#align metric.bounded.bdd_below Bornology.IsBounded.bddBelow
++
++protected lemma Bornology.IsBounded.bddAbove (hs : IsBounded s) : BddAbove s :=
++  (isBounded_iff_bddBelow_bddAbove.1 hs).2
++#align metric.bounded.bdd_above Bornology.IsBounded.bddAbove
++
++protected lemma BddBelow.isBounded (hs₀ : BddBelow s) (hs₁ : BddAbove s) : IsBounded s :=
++  isBounded_iff_bddBelow_bddAbove.2 ⟨hs₀, hs₁⟩
++#align bdd_below.bounded BddBelow.isBounded
++
++protected lemma BddAbove.isBounded (hs₀ : BddAbove s) (hs₁ : BddBelow s) : IsBounded s :=
++  isBounded_iff_bddBelow_bddAbove.2 ⟨hs₁, hs₀⟩
++#align bdd_above.bounded BddAbove.isBounded
++
++lemma BddBelow.isBounded_inter (hs : BddBelow s) (ht : BddAbove t) : IsBounded (s ∩ t) :=
++  (hs.mono inter_subset_left).isBounded $ ht.mono inter_subset_right
++#align bdd_below.bounded_inter BddBelow.isBounded_inter
++
++lemma BddAbove.isBounded_inter (hs : BddAbove s) (ht : BddBelow t) : IsBounded (s ∩ t) :=
++  (hs.mono inter_subset_left).isBounded $ ht.mono inter_subset_right
++#align bdd_above.bounded_inter BddAbove.isBounded_inter
++
++instance OrderDual.instIsOrderBornology : IsOrderBornology αᵒᵈ where
++  isBounded_iff_bddBelow_bddAbove s := by
++    rw [← isBounded_preimage_toDual, ← bddBelow_preimage_toDual, ← bddAbove_preimage_toDual,
++      isBounded_iff_bddBelow_bddAbove, and_comm]
++
++instance Prod.instIsOrderBornology {β : Type*} [Preorder β] [Bornology β] [IsOrderBornology β] :
++    IsOrderBornology (α × β) where
++  isBounded_iff_bddBelow_bddAbove s := by
++    rw [← isBounded_image_fst_and_snd, bddBelow_prod, bddAbove_prod, and_and_and_comm,
++      isBounded_iff_bddBelow_bddAbove, isBounded_iff_bddBelow_bddAbove]
++
++instance Pi.instIsOrderBornology {ι : Type*} {α : ι → Type*} [∀ i, Preorder (α i)]
++    [∀ i, Bornology (α i)] [∀ i, IsOrderBornology (α i)] : IsOrderBornology (∀ i, α i) where
++  isBounded_iff_bddBelow_bddAbove s := by
++    simp_rw [← forall_isBounded_image_eval_iff, bddBelow_pi, bddAbove_pi, ← forall_and,
++      isBounded_iff_bddBelow_bddAbove]
++
++end Preorder
++
++section ConditionallyCompleteLattice
++variable [ConditionallyCompleteLattice α] [IsOrderBornology α] {s : Set α}
++
++protected lemma Bornology.IsBounded.subset_Icc_sInf_sSup (hs : IsBounded s) :
++    s ⊆ Icc (sInf s) (sSup s) := subset_Icc_csInf_csSup hs.bddBelow hs.bddAbove
++#align real.subset_Icc_Inf_Sup_of_bounded Bornology.IsBounded.subset_Icc_sInf_sSup
++
++end ConditionallyCompleteLattice
+diff --git a/Mathlib/Topology/Order/Bounded.lean b/Mathlib/Topology/Order/Bounded.lean
+index 6230f50c07b87a..9d7a19e970c6fc 100644
+--- a/Mathlib/Topology/Order/Bounded.lean
++++ b/Mathlib/Topology/Order/Bounded.lean
+@@ -23,18 +23,18 @@ open Set Filter
+ 
+ section Real
+ 
++@[deprecated isBoundedUnder_of (since := "2024-06-07")]
+ lemma Filter.isBounded_le_map_of_bounded_range {ι : Type*} (F : Filter ι) {f : ι → ℝ}
+     (h : Bornology.IsBounded (Set.range f)) :
+     (F.map f).IsBounded (· ≤ ·) := by
+-  rw [Real.isBounded_iff_bddBelow_bddAbove] at h
+-  obtain ⟨c, hc⟩ := h.2
++  obtain ⟨c, hc⟩ := h.bddAbove
+   exact isBoundedUnder_of ⟨c, by simpa [mem_upperBounds] using hc⟩
+ 
++@[deprecated isBoundedUnder_of (since := "2024-06-07")]
+ lemma Filter.isBounded_ge_map_of_bounded_range {ι : Type*} (F : Filter ι) {f : ι → ℝ}
+     (h : Bornology.IsBounded (Set.range f)) :
+     (F.map f).IsBounded (· ≥ ·) := by
+-  rw [Real.isBounded_iff_bddBelow_bddAbove] at h
+-  obtain ⟨c, hc⟩ := h.1
++  obtain ⟨c, hc⟩ := h.bddBelow
+   apply isBoundedUnder_of ⟨c, by simpa [mem_lowerBounds] using hc⟩
+ 
+ end Real
+diff --git a/Mathlib/Topology/TietzeExtension.lean b/Mathlib/Topology/TietzeExtension.lean
+index c4c4edc176bb0c..1e967a295d1f14 100644
+--- a/Mathlib/Topology/TietzeExtension.lean
++++ b/Mathlib/Topology/TietzeExtension.lean
+@@ -316,10 +316,8 @@ theorem exists_extension_forall_exists_le_ge_of_closedEmbedding [Nonempty X] (f
+     ∃ g : Y →ᵇ ℝ, (∀ y, ∃ x₁ x₂, g y ∈ Icc (f x₁) (f x₂)) ∧ g ∘ e = f := by
+   inhabit X
+   -- Put `a = ⨅ x, f x` and `b = ⨆ x, f x`
+-  obtain ⟨a, ha⟩ : ∃ a, IsGLB (range f) a :=
+-    ⟨_, isGLB_ciInf (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).1⟩
+-  obtain ⟨b, hb⟩ : ∃ b, IsLUB (range f) b :=
+-    ⟨_, isLUB_ciSup (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).2⟩
++  obtain ⟨a, ha⟩ : ∃ a, IsGLB (range f) a := ⟨_, isGLB_ciInf f.isBounded_range.bddBelow⟩
++  obtain ⟨b, hb⟩ : ∃ b, IsLUB (range f) b := ⟨_, isLUB_ciSup f.isBounded_range.bddAbove⟩
+   -- Then `f x ∈ [a, b]` for all `x`
+   have hmem : ∀ x, f x ∈ Icc a b := fun x => ⟨ha.1 ⟨x, rfl⟩, hb.1 ⟨x, rfl⟩⟩
+   -- Rule out the trivial case `a = b`
+
+codex
+I’ve read the new `Topology.Order.Bornology` layer and the downstream replacements. One remaining pass is checking whether the `_pi` API and the new typeclass introduce any abstraction or semantic regression relative to the stated goal.
+exec
+/bin/bash -lc "wc -l pr.diff && sed -n '901,1200p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ succeeded in 447ms:
+636 pr.diff
+
+codex
+I’ve finished the semantic pass; I’m doing one short style-focused grep over the diff against the explicit hard review rules before I finalize the verdict.
+exec
+/bin/bash -lc "rg -n '\\(:=' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ exited 127 in 743ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "grep -n '\\(:=' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ exited 2 in 405ms:
+grep: Unmatched ( or \(
+
+exec
+/bin/bash -lc "grep -Fn ':=' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ succeeded in 946ms:
+66:+    (upperClosure (interior s) : Set α) ⊆ interior (upperClosure s) :=
+72:+    (lowerClosure (interior s) : Set α) ⊆ interior (lowerClosure s) :=
+88:     (h : ∀ i, x i < y i) : y ∈ interior s := by
+96:+lemma dist_inf_sup_pi (x y : ι → ℝ) : dist (x ⊓ y) (x ⊔ y) = dist x y := by
+102:+lemma dist_mono_left_pi : MonotoneOn (dist · y) (Ici y) := by
+109:+lemma dist_mono_right_pi : MonotoneOn (dist x) (Ici x) := by
+110:+  simpa only [dist_comm _ x] using dist_mono_left_pi (y := x)
+114:+lemma dist_anti_left_pi : AntitoneOn (dist · y) (Iic y) := by
+121:+lemma dist_anti_right_pi : AntitoneOn (dist x) (Iic x) := by
+122:+  simpa only [dist_comm] using dist_anti_left_pi (y := x)
+126:+    dist a₁ b₁ ≤ dist a₂ b₂ :=
+132:     ∃ y, closedBall y (δ / 4) ⊆ closedBall x δ ∧ closedBall y (δ / 4) ⊆ interior s := by
+150:+    IsClosed (upperClosure s : Set (ι → ℝ)) := by
+154:+  obtain ⟨a, ha⟩ := hx.bddAbove_range
+155:+  obtain ⟨b, hb, φ, hφ, hbf⟩ := tendsto_subseq_of_bounded (hs'.isBounded_inter bddAbove_Iic) fun n ↦
+162:+    IsClosed (lowerClosure s : Set (ι → ℝ)) := by
+166:+  haveI : BoundedGENhdsClass ℝ := by infer_instance
+167:+  obtain ⟨a, ha⟩ := hx.bddBelow_range
+168:+  obtain ⟨b, hb, φ, hφ, hbf⟩ := tendsto_subseq_of_bounded (hs'.isBounded_inter bddBelow_Ici) fun n ↦
+175:+    IsClopen (upperClosure s : Set (ι → ℝ)) := ⟨hs.1.upperClosure_pi hs', hs.2.upperClosure⟩
+179:+    IsClopen (lowerClosure s : Set (ι → ℝ)) := ⟨hs.1.lowerClosure_pi hs', hs.2.lowerClosure⟩
+183:+    closure (upperClosure s : Set (ι → ℝ)) = upperClosure (closure s) :=
+190:+    closure (lowerClosure s : Set (ι → ℝ)) = lowerClosure (closure s) :=
+212:   have obs := BoundedContinuousFunction.isBounded_range_integral μs f
+213:-  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+215:-  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+217:+  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddAbove.isBoundedUnder
+218:+  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddBelow.isBoundedUnder
+220:   · have key := h _ (f.norm_sub_nonneg)
+225:   have obs := BoundedContinuousFunction.isBounded_range_integral μs f
+226:-  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+228:-  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) :=
+230:+  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddAbove.isBoundedUnder
+231:+  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddBelow.isBoundedUnder
+233:   · have key := h _ (f.add_norm_nonneg)
+240: theorem volume_le_diam (s : Set ℝ) : volume s ≤ EMetric.diam s := by
+256:+@[simp] lemma bddBelow_preimage_ofDual {s : Set α} : BddBelow (ofDual ⁻¹' s) ↔ BddAbove s := Iff.rfl
+257:+@[simp] lemma bddAbove_preimage_ofDual {s : Set α} : BddAbove (ofDual ⁻¹' s) ↔ BddBelow s := Iff.rfl
+260:+    BddBelow (toDual ⁻¹' s) ↔ BddAbove s := Iff.rfl
+263:+    BddAbove (toDual ⁻¹' s) ↔ BddBelow s := Iff.rfl
+265: theorem BddAbove.dual (h : BddAbove s) : BddBelow (ofDual ⁻¹' s) :=
+268:@@ -633,12 +642,10 @@ theorem isGLB_singleton : IsGLB {a} a :=
+272:-theorem bddAbove_singleton : BddAbove ({a} : Set α) :=
+274:+@[simp] lemma bddAbove_singleton : BddAbove ({a} : Set α) := isLUB_singleton.bddAbove
+277:-theorem bddBelow_singleton : BddBelow ({a} : Set α) :=
+279:+@[simp] lemma bddBelow_singleton : BddBelow ({a} : Set α) := isGLB_singleton.bddBelow
+303:     l.IsBoundedUnder (· ≤ ·) (v ∘ u) :=
+308:@@ -371,3 +371,22 @@ theorem cobounded_eq_bot : cobounded α = ⊥ :=
+316:+instance instBornology : Bornology αᵒᵈ := ‹Bornology α›
+319:+    IsCobounded (ofDual ⁻¹' s) ↔ IsCobounded s := Iff.rfl
+322:+    IsCobounded (toDual ⁻¹' s) ↔ IsCobounded s := Iff.rfl
+325:+    IsBounded (ofDual ⁻¹' s) ↔ IsBounded s := Iff.rfl
+328:+    IsBounded (toDual ⁻¹' s) ↔ IsBounded s := Iff.rfl
+335:@@ -1000,7 +1000,7 @@ theorem norm_normComp : ‖f.normComp‖ = ‖f‖ := by
+338: theorem bddAbove_range_norm_comp : BddAbove <| Set.range <| norm ∘ f :=
+343: theorem norm_eq_iSup_norm : ‖f‖ = ⨆ x : α, ‖f x‖ := by
+352:-  · have := Real.subset_Icc_sInf_sSup_of_isBounded h
+357:-    have h' := Real.isBounded_iff_bddBelow_bddAbove.1 h
+358:     calc sSup s - sInf s ≤ dist (sSup s) (sInf s) := le_abs_self _
+359:-    _ ≤ Metric.diam (closure s) := dist_le_diam_of_mem h.closure (csSup_mem_closure hne h'.2)
+361:+    _ ≤ Metric.diam (closure s) := dist_le_diam_of_mem h.closure (csSup_mem_closure hne h.bddAbove)
+366: theorem diam_eq {s : Set ℝ} (h : Bornology.IsBounded s) : Metric.diam s = sSup s - sInf s := by
+387:     closure (of_rat '' {q:ℚ | a ≤ q ∧ q ≤ b}) = {r:ℝ | of_rat a ≤ r ∧ r ≤ of_rat b} :=
+390:-theorem Real.isBounded_iff_bddBelow_bddAbove {s : Set ℝ} : IsBounded s ↔ BddBelow s ∧ BddAbove s :=
+392:-    obtain ⟨r, hr⟩ : ∃ r : ℝ, s ⊆ Icc (-r) r := by
+399:-    s ⊆ Icc (sInf s) (sSup s) :=
+407:+  isBounded_iff_bddBelow_bddAbove s := by
+409:+    obtain ⟨r, hr⟩ : ∃ r : ℝ, s ⊆ Icc (-r) r := by
+423:     BddBelow (range fun y : Y => f (inl x, inr y) + C) :=
+424:-  let ⟨cf, hcf⟩ := (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).1
+425:+  let ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+430:     BddAbove (range fun x : X => ⨅ y, f (inl x, inr y) + C) := by
+432:+  obtain ⟨Cf, hCf⟩ := f.isBounded_range.bddAbove
+435:     ⨅ y, f (inl x, inr y) + C ≤ f (inl x, inr default) + C := ciInf_le (HD_below_aux1 C) default
+439:     BddBelow (range fun x : X => f (inl x, inr y) + C) :=
+440:-  let ⟨cf, hcf⟩ := (Real.isBounded_iff_bddBelow_bddAbove.1 f.isBounded_range).1
+441:+  let ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+446:     BddAbove (range fun y : Y => ⨅ x, f (inl x, inr y) + C) := by
+448:+  obtain ⟨Cf, hCf⟩ := f.isBounded_range.bddAbove
+451:     ⨅ x, f (inl x, inr y) + C ≤ f (inl default, inr y) + C := ciInf_le (HD_below_aux2 C) default
+455:     (⨆ x, ⨅ y, f (inl x, inr y)) ≤ (⨆ x, ⨅ y, g (inl x, inr y)) + dist f g := by
+457:+  obtain ⟨cg, hcg⟩ := g.isBounded_range.bddBelow
+458:   have Hcg : ∀ x, cg ≤ g x := fun x => hcg (mem_range_self x)
+460:+  obtain ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+461:   have Hcf : ∀ x, cf ≤ f x := fun x => hcf (mem_range_self x)
+467:     (⨆ y, ⨅ x, f (inl x, inr y)) ≤ (⨆ y, ⨅ x, g (inl x, inr y)) + dist f g := by
+469:+  obtain ⟨cg, hcg⟩ := g.isBounded_range.bddBelow
+470:   have Hcg : ∀ x, cg ≤ g x := fun x => hcg (mem_range_self x)
+472:+  obtain ⟨cf, hcf⟩ := f.isBounded_range.bddBelow
+473:   have Hcf : ∀ x, cf ≤ f x := fun x => hcf (mem_range_self x)
+510:+def orderBornology : Bornology α := .ofBounded
+517:+@[simp] lemma orderBornology_isBounded : orderBornology.IsBounded s ↔ BddBelow s ∧ BddAbove s := by
+529:+    IsOrderBornology α ↔ ‹Bornology α› = orderBornology := by
+537:+lemma isBounded_iff_bddBelow_bddAbove : IsBounded s ↔ BddBelow s ∧ BddAbove s :=
+542:+protected lemma Bornology.IsBounded.bddBelow (hs : IsBounded s) : BddBelow s :=
+546:+protected lemma Bornology.IsBounded.bddAbove (hs : IsBounded s) : BddAbove s :=
+550:+protected lemma BddBelow.isBounded (hs₀ : BddBelow s) (hs₁ : BddAbove s) : IsBounded s :=
+554:+protected lemma BddAbove.isBounded (hs₀ : BddAbove s) (hs₁ : BddBelow s) : IsBounded s :=
+558:+lemma BddBelow.isBounded_inter (hs : BddBelow s) (ht : BddAbove t) : IsBounded (s ∩ t) :=
+562:+lemma BddAbove.isBounded_inter (hs : BddAbove s) (ht : BddBelow t) : IsBounded (s ∩ t) :=
+567:+  isBounded_iff_bddBelow_bddAbove s := by
+573:+  isBounded_iff_bddBelow_bddAbove s := by
+579:+  isBounded_iff_bddBelow_bddAbove s := by
+589:+    s ⊆ Icc (sInf s) (sSup s) := subset_Icc_csInf_csSup hs.bddBelow hs.bddAbove
+601:+@[deprecated isBoundedUnder_of (since := "2024-06-07")]
+604:     (F.map f).IsBounded (· ≤ ·) := by
+606:-  obtain ⟨c, hc⟩ := h.2
+607:+  obtain ⟨c, hc⟩ := h.bddAbove
+610:+@[deprecated isBoundedUnder_of (since := "2024-06-07")]
+613:     (F.map f).IsBounded (· ≥ ·) := by
+615:-  obtain ⟨c, hc⟩ := h.1
+616:+  obtain ⟨c, hc⟩ := h.bddBelow
+625:     ∃ g : Y →ᵇ ℝ, (∀ y, ∃ x₁ x₂, g y ∈ Icc (f x₁) (f x₂)) ∧ g ∘ e = f := by
+628:-  obtain ⟨a, ha⟩ : ∃ a, IsGLB (range f) a :=
+630:-  obtain ⟨b, hb⟩ : ∃ b, IsLUB (range f) b :=
+632:+  obtain ⟨a, ha⟩ : ∃ a, IsGLB (range f) a := ⟨_, isGLB_ciInf f.isBounded_range.bddBelow⟩
+633:+  obtain ⟨b, hb⟩ : ∃ b, IsLUB (range f) b := ⟨_, isLUB_ciSup f.isBounded_range.bddAbove⟩
+635:   have hmem : ∀ x, f x ∈ Icc a b := fun x => ⟨ha.1 ⟨x, rfl⟩, hb.1 ⟨x, rfl⟩⟩
+
+exec
+/bin/bash -lc "grep -n '"'^+.*fun '"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ succeeded in 550ms:
+97:+  refine' congr_arg NNReal.toReal (Finset.sup_congr rfl fun i _ ↦ _)
+103:+  refine' fun y₁ hy₁ y₂ hy₂ hy ↦ NNReal.coe_le_coe.2 (Finset.sup_mono_fun fun i _ ↦ _)
+115:+  refine' fun y₁ hy₁ y₂ hy₂ hy ↦ NNReal.coe_le_coe.2 (Finset.sup_mono_fun fun i _ ↦ _)
+152:+  refine' IsSeqClosed.isClosed fun f x hf hx ↦ _
+155:+  obtain ⟨b, hb, φ, hφ, hbf⟩ := tendsto_subseq_of_bounded (hs'.isBounded_inter bddAbove_Iic) fun n ↦
+158:+    le_of_tendsto_of_tendsto' hbf (hx.comp hφ.tendsto_atTop) fun _ ↦ hgf _⟩
+164:+  refine IsSeqClosed.isClosed fun f x hf hx ↦ ?_
+168:+  obtain ⟨b, hb, φ, hφ, hbf⟩ := tendsto_subseq_of_bounded (hs'.isBounded_inter bddBelow_Ici) fun n ↦
+171:+    le_of_tendsto_of_tendsto' (hx.comp hφ.tendsto_atTop) hbf fun _ ↦ hfg _⟩
+217:+  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddAbove.isBoundedUnder
+218:+  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddBelow.isBoundedUnder
+230:+  have bdd_above : IsBoundedUnder (· ≤ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddAbove.isBoundedUnder
+231:+  have bdd_below : IsBoundedUnder (· ≥ ·) L (fun i ↦ ∫ x, f x ∂μs i) := obs.bddBelow.isBoundedUnder
+408:+    refine ⟨fun bdd ↦ ?_, fun h ↦ isBounded_of_bddAbove_of_bddBelow h.2 h.1⟩
+513:+  (fun s hs t hst ↦ ⟨hs.1.mono hst, hs.2.mono hst⟩)
+514:+  (fun s hs t ht ↦ ⟨hs.1.union ht.1, hs.2.union ht.2⟩)
+530:+  refine ⟨fun h ↦ ?_, fun h ↦ ⟨fun s ↦ by rw [h, orderBornology_isBounded]⟩⟩
+
+exec
+/bin/bash -lc "grep -n '"'^+.*@'"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_10565
+ succeeded in 649ms:
+30:+#align_import analysis.normed.order.upper_lower from "leanprover-community/mathlib"@"b1abe23ae96fef89ad30d9f4362c307f72a55010"
+65:+@[to_additive upperClosure_interior_subset] lemma upperClosure_interior_subset' (s : Set α) :
+71:+@[to_additive lowerClosure_interior_subset] lemma lowerClosure_interior_subset' (s : Set α) :
+256:+@[simp] lemma bddBelow_preimage_ofDual {s : Set α} : BddBelow (ofDual ⁻¹' s) ↔ BddAbove s := Iff.rfl
+257:+@[simp] lemma bddAbove_preimage_ofDual {s : Set α} : BddAbove (ofDual ⁻¹' s) ↔ BddBelow s := Iff.rfl
+259:+@[simp] lemma bddBelow_preimage_toDual {s : Set αᵒᵈ} :
+262:+@[simp] lemma bddAbove_preimage_toDual {s : Set αᵒᵈ} :
+274:+@[simp] lemma bddAbove_singleton : BddAbove ({a} : Set α) := isLUB_singleton.bddAbove
+279:+@[simp] lemma bddBelow_singleton : BddBelow ({a} : Set α) := isGLB_singleton.bddBelow
+318:+@[simp] lemma isCobounded_preimage_ofDual {s : Set α} :
+321:+@[simp] lemma isCobounded_preimage_toDual {s : Set αᵒᵈ} :
+324:+@[simp] lemma isBounded_preimage_ofDual {s : Set α} :
+327:+@[simp] lemma isBounded_preimage_toDual {s : Set αᵒᵈ} :
+340:+  (@isBounded_range _ _ _ _ f.normComp).bddAbove
+517:+@[simp] lemma orderBornology_isBounded : orderBornology.IsBounded s ↔ BddBelow s ∧ BddAbove s := by
+601:+@[deprecated isBoundedUnder_of (since := "2024-06-07")]
+610:+@[deprecated isBoundedUnder_of (since := "2024-06-07")]
+
+codex
+REVISE: The new `Topology.Order.Bornology` layer and the downstream migration look mathematically well-targeted, but the diff still fails the stated final-idiomatic-shape checks: `Mathlib/Analysis/Normed/Order/UpperLower.lean` leaves named-argument forwarding in proof terms (`dist_mono_left_pi (y := x)` and `dist_anti_left_pi (y := x)`), and `Mathlib/Topology/ContinuousFunction/Bounded.lean` introduces explicit `@isBounded_range` plumbing in `bddAbove_range_norm_comp`; these should be rewritten to the shortest ordinary calls before approval.
+tokens used
+88,372

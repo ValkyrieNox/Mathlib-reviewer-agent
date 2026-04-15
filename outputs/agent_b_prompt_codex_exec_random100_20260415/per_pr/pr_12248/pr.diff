@@ -1,0 +1,62 @@
+diff --git a/Mathlib/Algebra/Free.lean b/Mathlib/Algebra/Free.lean
+index 8c286e41d94824..1722d86067923e 100644
+--- a/Mathlib/Algebra/Free.lean
++++ b/Mathlib/Algebra/Free.lean
+@@ -8,6 +8,7 @@ import Mathlib.Control.Applicative
+ import Mathlib.Control.Traversable.Basic
+ import Mathlib.Data.List.Basic
+ import Mathlib.Logic.Equiv.Defs
++import Mathlib.Algebra.Group.WithOne.Basic
+ 
+ #align_import algebra.free from "leanprover-community/mathlib"@"6d0adfa76594f304b4650d098273d4366edeb61b"
+ 
+@@ -766,3 +767,49 @@ def FreeMagmaAssocQuotientEquiv (α : Type u) :
+       (by ext; rfl)
+       (by ext1; rfl)
+ #align free_magma_assoc_quotient_equiv FreeMagmaAssocQuotientEquiv
++
++namespace FreeMonoid
++
++variable {α : Type u}
++
++open List
++
++/-- Free monoid over a given alphabet is a list with appending operation -/
++@[to_additive]
++instance Monoid : Monoid (List α) where
++  mul L1 L2 := L1.append L2
++  mul_assoc _L1 _L2 _L3 := append_assoc _ _ _
++  one := []
++  one_mul := nil_append
++  mul_one := append_nil
++
++scoped[FreeMonoid] attribute [instance] FreeMonoid.Monoid
++
++@[to_additive (attr := simp)]
++theorem mul_def (x y : List α) : x * y = x.append y := rfl
++
++/-- Isomorphism between `WithOne (FreeSemigroup α)` and `List α`. -/
++@[to_additive "Isomorphism between `WithOne (FreeAddSemigroup α)` and
++`FreeAddMonoid α`."]
++def FreeSemigroupWithOneEquiv (α : Type u) :
++    WithOne (FreeSemigroup α) ≃* List α where
++  toFun x :=
++    match x with
++    | 1 => 1
++    | some y => y.1 :: y.2
++  invFun x :=
++    match x with
++    | [] => 1
++    | x :: xs => some ⟨x, xs⟩
++  left_inv x := by cases x <;> rfl
++  right_inv x := by cases x <;> rfl
++  map_mul' := fun x y ↦ by
++    simp only [mul_def, append_eq]
++    match x with
++    | 1 => rw [one_mul, (by rfl : (1:List _) = nil), nil_append]
++    | some x =>
++      match y with
++      | 1 => rw [mul_one, (by rfl : (1:List _) = nil), append_nil]
++      | some y => rfl
++
++end FreeMonoid

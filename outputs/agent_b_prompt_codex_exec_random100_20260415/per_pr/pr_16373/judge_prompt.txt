@@ -1,0 +1,36 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 16373,
+    "title": "[Merged by Bors] - feat(ModelTheory/Order): From order to structure and back"
+  },
+  "generated_review": "REVISE: `OrderedStructure` is a bridge/view notion here, so it should stay organized around the canonical owner `LHom.IsExpansionOn (orderLHom L) M`; this diff instead turns that exact interface into a separate class and only recovers `orderedStructure_iff` after adding auxiliary `Language.order.Structure M` and `Language.order.OrderedStructure M` instances, which leaves a duplicate public wrapper API and makes the intrinsic statement “the distinguished relation is the current `≤`” depend on extra realization data rather than directly on the canonical `orderStructure` built from `[LE M]`.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/ModelTheory/Order.lean",
+      "line": null,
+      "original_line": 79,
+      "body": "```suggestion\r\nlemma order.relation_eq_leSymb : (R : Language.order.Relations 2) → R = leSymb\r\n```\r\nsince it's a rewriting lemma, right?"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/ModelTheory/Order.lean",
+      "line": null,
+      "original_line": 305,
+      "body": "```suggestion\r\n  le a b := Structure.RelMap (leSymb : L.Relations 2) ![a,b]\r\n```"
+    }
+  ]
+}

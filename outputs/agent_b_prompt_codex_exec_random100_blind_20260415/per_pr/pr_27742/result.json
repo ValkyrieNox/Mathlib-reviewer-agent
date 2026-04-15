@@ -1,0 +1,107 @@
+{
+  "pr_id": 27742,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 168.295,
+  "decision": "REVISE",
+  "decision_reason": "These lemmas are a bridge/view characterization of the core object `Nat.nth`, but they add new public API in terms of the legacy predicate `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` rather than the now-canonical cardinality interface; the file comment itself says this pattern only survives from before `Set.encard`, so the refinement is not at the right abstraction level. The mathematics seems aimed correctly at `Nat.nth`, but the statements should be recast around `n < {x | p x}.encard` (or an equivalent named canonical domain notion) instead of exposing finite-witness bookkeeping in the public surface.",
+  "format_ok": true,
+  "historical_thread_count": 7,
+  "matched_thread_count": 1,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.1429,
+  "pr_hit": true,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_27000_to_27999/pr_27742.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_27000_to_27999/pr_27742.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_27000_to_27999/pr_27742.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/evaluation.json",
+  "last_message": "REVISE: These lemmas are a bridge/view characterization of the core object `Nat.nth`, but they add new public API in terms of the legacy predicate `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` rather than the now-canonical cardinality interface; the file comment itself says this pattern only survives from before `Set.encard`, so the refinement is not at the right abstraction level. The mathematics seems aimed correctly at `Nat.nth`, but the statements should be recast around `n < {x | p x}.encard` (or an equivalent named canonical domain notion) instead of exposing finite-witness bookkeeping in the public surface.",
+  "stdout_tail": "REVISE: These lemmas are a bridge/view characterization of the core object `Nat.nth`, but they add new public API in terms of the legacy predicate `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` rather than the now-canonical cardinality interface; the file comment itself says this pattern only survives from before `Set.encard`, so the refinement is not at the right abstraction level. The mathematics seems aimed correctly at `Nat.nth`, but the statements should be recast around `n < {x | p x}.encard` (or an equivalent named canonical domain notion) instead of exposing finite-witness bookkeeping in the public surface.\n",
+  "stderr_tail": "th of `nth` and\n    16\t `Nat.Subtype.orderIsoOfNat` should exist. See discussion\n    17\t [here](https://github.com/leanprover-community/mathlib/pull/9457#pullrequestreview-767221180).\n    18\t@@ -275,6 +281,54 @@ lemma nth_mem_anti {a b : ℕ} (hab : a ≤ b) (h : p (nth p b)) : p (nth p a) :\n    19\t     rw [ha0]\n    20\t     rwa [hb0] at h\n    21\t \n    22\t+/-- `Nat.nth p` is the least strictly monotone function whose image is contained in `setOf p` -/\n    23\t+lemma nth_le_of_strictMonoOn_of_mapsTo {p : ℕ → Prop} (f : ℕ → ℕ)\n    24\t+    (hmaps : Set.MapsTo f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))\n    25\t+    (hmono : StrictMonoOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card }) {n : ℕ} :\n    26\t+    nth p n ≤ f n := by\n    27\t+  by_cases hn : (∀ hf : Set.Finite (setOf p), n < hf.toFinset.card)\n    28\t+  · induction n using Nat.strong_induction_on with | _ n ih =>\n    29\t+    rw [nth_eq_sInf]\n    30\t+    refine csInf_le (by simp) ⟨hmaps hn, fun k hk => ?_⟩\n    31\t+    have : f k < f n := by apply hmono <;> grind\n    32\t+    grind\n    33\t+  · push_neg at hn\n    34\t+    rcases hn with ⟨hf, hn⟩\n    35\t+    rw [nth, dif_pos hf, List.getD_eq_default _ _ (by simp [hn])]\n    36\t+    exact Nat.zero_le _\n    37\t+\n    38\t+/-- `Nat.nth p` is the greatest monotone function whose image contains `setOf p`. -/\n    39\t+lemma le_nth_of_monotoneOn_of_surjOn {p : ℕ → Prop} (f : ℕ → ℕ)\n    40\t+    (hsurj : Set.SurjOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))\n    41\t+    (hmono : MonotoneOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card }) {n : ℕ}\n    42\t+    (hn : ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card) : f n ≤ nth p n := by\n    43\t+  induction n with\n    44\t+  | zero =>\n    45\t+    rw [Nat.nth_zero]\n    46\t+    refine le_csInf ⟨_, nth_mem _ hn⟩ fun b hb => ?_\n    47\t+    rcases hsurj hb with ⟨k, hk, rfl⟩\n    48\t+    exact hmono hn hk (Nat.zero_le _)\n    49\t+  | succ n ih =>\n    50\t+    rw [nth_eq_sInf]\n    51\t+    refine le_csInf ?_ ?_\n    52\t+    · use nth p (n + 1), nth_mem _ hn\n    53\t+      exact fun k hk => nth_lt_nth' hk hn\n    54\t+    rintro b ⟨hb, h⟩\n    55\t+    rcases hsurj hb with ⟨m, hm, rfl⟩\n    56\t+    apply hmono hn hm\n    57\t+    rw [Nat.succ_le]\n    58\t+    apply hmono.reflect_lt <;> grind\n    59\t+\n    60\t+/-- `Nat.nth p` is the unique strictly monotone function whose image is `setOf p`. -/\n    61\t+lemma eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn {p : ℕ → Prop} (f : ℕ → ℕ)\n    62\t+    (hsurj : Set.SurjOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))\n    63\t+    (hmaps : Set.MapsTo f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))\n    64\t+    (hmono : StrictMonoOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card }) :\n    65\t+    Set.EqOn f (nth p) { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } :=\n    66\t+  fun _ hi => le_antisymm\n    67\t+    (Nat.le_nth_of_monotoneOn_of_surjOn _ hsurj hmono.monotoneOn hi)\n    68\t+    (Nat.nth_le_of_strictMonoOn_of_mapsTo _ hmaps hmono)\n    69\t+\n    70\t lemma nth_comp_of_strictMono {n : ℕ} {f : ℕ → ℕ} (hf : StrictMono f)\n    71\t     (h0 : ∀ k, p k → k ∈ Set.range f) (h : ∀ hfi : (setOf p).Finite, n < hfi.toFinset.card) :\n    72\t     f (nth (fun i ↦ p (f i)) n) = nth p n := by\n\ncodex\nREVISE: These lemmas are a bridge/view characterization of the core object `Nat.nth`, but they add new public API in terms of the legacy predicate `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` rather than the now-canonical cardinality interface; the file comment itself says this pattern only survives from before `Set.encard`, so the refinement is not at the right abstraction level. The mathematics seems aimed correctly at `Nat.nth`, but the statements should be recast around `n < {x | p x}.encard` (or an equivalent named canonical domain notion) instead of exposing finite-witness bookkeeping in the public surface.\ntokens used\n27,187\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 60.293,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 7,
+    "matched_thread_count": 1,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.1429,
+    "pr_hit": true,
+    "pr_partial_only": false,
+    "judgment_summary": "The generated review matches only thread 6. All other historical threads are about naming, proof refactors, tactic attributes, or doc wording, not the core issue of replacing the legacy finite-witness/cardinality interface with the canonical `Set.encard`-based formulation.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "This thread is only a naming/signature tweak for a lemma declaration and does not concern the choice between finite-witness card bounds and `Set.encard` in the public API."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "This thread suggests a proof-term simplification in a theorem application, not an objection to the abstraction level or cardinality interface used in the statements."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "This thread is about adding `gcongr` attributes and how side conditions interact with that tactic support; it is unrelated to the generated review's API/design concern."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "This thread proposes a proof rewrite using strong induction and `nth_eq_sInf`; it does not address the public statement shape or `encard` vs finite-witness bookkeeping."
+      },
+      {
+        "thread_index": 4,
+        "verdict": "no_match",
+        "reason": "This thread is a local proof refactor suggestion and has no semantic overlap with the generated review's complaint about exposing legacy cardinality witnesses."
+      },
+      {
+        "thread_index": 5,
+        "verdict": "no_match",
+        "reason": "This thread is a docstring wording nit. It does not raise the generated review's concern about recasting the lemmas around `encard`."
+      },
+      {
+        "thread_index": 6,
+        "verdict": "same_issue",
+        "reason": "This thread explicitly calls the existing spelling 'weird,' proposes the `n < {x | p x}.encard` formulation, and discusses adding a file comment noting that the current finite-witness pattern predates `Set.encard`. That is the same underlying API/abstraction concern as the generated review."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27742/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"This thread is only a naming/signature tweak for a lemma declaration and does not concern the choice between finite-witness card bounds and `Set.encard` in the public API.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"This thread suggests a proof-term simplification in a theorem application, not an objection to the abstraction level or cardinality interface used in the statements.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"This thread is about adding `gcongr` attributes and how side conditions interact with that tactic support; it is unrelated to the generated review's API/design concern.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"This thread proposes a proof rewrite using strong induction and `nth_eq_sInf`; it does not address the public statement shape or `encard` vs finite-witness bookkeeping.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"This thread is a local proof refactor suggestion and has no semantic overlap with the generated review's complaint about exposing legacy cardinality witnesses.\"},{\"thread_index\":5,\"verdict\":\"no_match\",\"reason\":\"This thread is a docstring wording nit. It does not raise the generated review's concern about recasting the lemmas around `encard`.\"},{\"thread_index\":6,\"verdict\":\"same_issue\",\"reason\":\"This thread explicitly calls the existing spelling 'weird,' proposes the `n < {x | p x}.encard` formulation, and discusses adding a file comment noting that the current finite-witness pattern predates `Set.encard`. That is the same underlying API/abstraction concern as the generated review.\"}],\"judgment_summary\":\"The generated review matches only thread 6. All other historical threads are about naming, proof refactors, tactic attributes, or doc wording, not the core issue of replacing the legacy finite-witness/cardinality interface with the canonical `Set.encard`-based formulation.\"}\n",
+    "judge_stderr_tail": " (h _)) fun hf =>\\r\\n    (nth_lt_nth hf).2 hlt\\r\\n\\r\\ntheorem nth_le_nth' {m n : ℕ} (hle : m ≤ n) (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) :\\r\\n    nth p m ≤ nth p n :=\\r\\n  (setOf p).finite_or_infinite.elim (fun hf => nth_le_nth_of_lt_card hf hle (h _)) fun hf =>\\r\\n    (nth_le_nth hf).2 hle\\r\\n\\r\\ntheorem le_nth {n : ℕ} (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) : n ≤ nth p n :=\\r\\n  (setOf p).finite_or_infinite.elim\\r\\n    (fun hf => ((nth_strictMonoOn hf).mono <| Set.Iic_subset_Iio.2 (h _)).Iic_id_le _ le_rfl)\\r\\n    fun hf => (nth_strictMono hf).id_le _\\r\\n\\r\\ntheorem isLeast_nth {n} (h : ∀ hf : (setOf p).Finite, n < #hf.toFinset) :\\r\\n    IsLeast {i | p i ∧ ∀ k < n, nth p k < i} (nth p n) :=\\r\\n  ⟨⟨nth_mem n h, fun _k hk => nth_lt_nth' hk h⟩, fun _x hx =>\\r\\n    let ⟨k, hk, hkx⟩ := exists_lt_card_nth_eq hx.1\\r\\n    (lt_or_ge k n).elim (fun hlt => absurd hkx (hx.2 _ hlt).ne) fun hle => hkx ▸ nth_le_nth' hle hk⟩\\r\\n\\r\\ntheorem isLeast_nth_of_lt_card {n : ℕ} (hf : (setOf p).Finite) (hn : n < #hf.toFinset) :\\r\\n    IsLeast {i | p i ∧ ∀ k < n, nth p k < i} (nth p n) :=\\r\\n  isLeast_nth fun _ => hn\\r\\n```\\nI agree that we should opt for local consistency for now but I think we should plan for a future in which the spelling Yaël highlights comes to exist. How about we add a comment at the top of the file along the lines of:\\r\\n```\\r\\n## Implementation details\\r\\n\\r\\nMuch of the below was written before `Set.encard` existed and partly for this reason uses the\\r\\npattern `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` rather than `n < {x | p x}.encard`.\\r\\nWe should consider changing this.\\r\\n```\\r\\nI note there is already a paragraph (`There has been some discussion ...`) which would also naturally fit into this new section.\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"This thread is only a naming/signature tweak for a lemma declaration and does not concern the choice between finite-witness card bounds and `Set.encard` in the public API.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"This thread suggests a proof-term simplification in a theorem application, not an objection to the abstraction level or cardinality interface used in the statements.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"This thread is about adding `gcongr` attributes and how side conditions interact with that tactic support; it is unrelated to the generated review's API/design concern.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"This thread proposes a proof rewrite using strong induction and `nth_eq_sInf`; it does not address the public statement shape or `encard` vs finite-witness bookkeeping.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"This thread is a local proof refactor suggestion and has no semantic overlap with the generated review's complaint about exposing legacy cardinality witnesses.\"},{\"thread_index\":5,\"verdict\":\"no_match\",\"reason\":\"This thread is a docstring wording nit. It does not raise the generated review's concern about recasting the lemmas around `encard`.\"},{\"thread_index\":6,\"verdict\":\"same_issue\",\"reason\":\"This thread explicitly calls the existing spelling 'weird,' proposes the `n < {x | p x}.encard` formulation, and discusses adding a file comment noting that the current finite-witness pattern predates `Set.encard`. That is the same underlying API/abstraction concern as the generated review.\"}],\"judgment_summary\":\"The generated review matches only thread 6. All other historical threads are about naming, proof refactors, tactic attributes, or doc wording, not the core issue of replacing the legacy finite-witness/cardinality interface with the canonical `Set.encard`-based formulation.\"}\ntokens used\n18,354\n"
+  },
+  "source_record": {
+    "index": 57,
+    "pr_id": 27742,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_27000_to_27999/pr_27742.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_27000_to_27999/pr_27742.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_27000_to_27999/pr_27742.diff",
+    "removed_field_counts": {
+      "comments": 11,
+      "reviews": 12,
+      "reviewThreads": 7,
+      "reviewThreadsEnriched": 7,
+      "timelineItems": 12,
+      "reviewRequestHistory": 0
+    }
+  }
+}

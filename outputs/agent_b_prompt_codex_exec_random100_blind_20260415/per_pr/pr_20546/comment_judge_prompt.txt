@@ -1,0 +1,72 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 20546,
+    "title": "[Merged by Bors] - chore: use ofNat more"
+  },
+  "generated_review": "APPROVED",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1905483892,
+      "author": "eric-wieser",
+      "path": "Mathlib/Algebra/AddConstMap/Basic.lean",
+      "line": null,
+      "original_line": 129,
+      "body": "```suggestion\r\n    f ofNat(n) = f 0 + ofNat(n) := map_nat f n\r\n```\r\netc. The bare `ofNat` is either `Int.ofNat` or `OfNat.ofNat`, neither of which being what you want."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 1906895768,
+      "author": "grunweg",
+      "path": "Mathlib/Algebra/AddConstMap/Basic.lean",
+      "line": null,
+      "original_line": 121,
+      "body": "```suggestion\r\n    f (ofNat(n)) = f 0 + (ofNat(n) : ℕ) • b :="
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 2,
+      "database_id": 1906896537,
+      "author": "grunweg",
+      "path": "Mathlib/Algebra/AddConstMap/Basic.lean",
+      "line": null,
+      "original_line": 151,
+      "body": "```suggestion\r\n    f (ofNat(n) + x) = f x + ofNat(n) • b :="
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 3,
+      "database_id": 1906897174,
+      "author": "grunweg",
+      "path": "Mathlib/Algebra/AddConstMap/Basic.lean",
+      "line": null,
+      "original_line": 159,
+      "body": "```suggestion\r\n    f (ofNat(n) + x) = f x + ofNat(n) :="
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 4,
+      "database_id": 1906897527,
+      "author": "grunweg",
+      "path": "Mathlib/Algebra/AddConstMap/Basic.lean",
+      "line": null,
+      "original_line": 184,
+      "body": "```suggestion\r\n    f (x - ofNat(n)) = f x - ofNat(n) • b :="
+    }
+  ]
+}

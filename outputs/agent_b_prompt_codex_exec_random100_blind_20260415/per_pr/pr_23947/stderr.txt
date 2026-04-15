@@ -1,0 +1,457 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_23947
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9151-5896-7c42-a5d6-86899f23ca41
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #23947.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR `#23947` from the provided artifacts only. I’m reading `pr.json` for title/body/context and `pr.diff` for the actual Lean changes, then I’ll decide strictly from that evidence.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_23947
+ succeeded in 0ms:
+{
+  "number": 23947,
+  "title": "[Merged by Bors] - refactor: prove `lintegral_eq_zero_iff'` without monotone convergence",
+  "state": "CLOSED",
+  "body": "Currently `lintegral_eq_zero_iff'` is proved using a two-function variant of Markov's inequality, which in turn requires the additive property of Lebesgue integrals (`lintegral_add_left`), which in turn requires the monotone convergence theorem. This was causing some oddities in #23860, where a number of imports in other files had to be bumped because they used `lintegral_eq_zero_iff`.\r\n\r\nIt is however possible to prove `lintegral_eq_zero_iff'` with just the classical Markov's inequality, without additionally relying on monotone convergence. This PR does this and moves the six affected lemmas _before_ monotone convergence.",
+  "createdAt": "2025-04-11T13:23:22Z",
+  "updatedAt": "2025-04-12T13:00:10Z",
+  "closedAt": "2025-04-12T13:00:06Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "markov-without-monoconv",
+  "author": {
+    "login": "Parcly-Taxel"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-measure-probability",
+        "color": "33DBEC",
+        "description": "Measure theory / Probability theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "438d5605c12fcfcbb292f6235a21a38b1df78863",
+          "message": "refactor: prove Markov's inequality without monotone convergence",
+          "authoredDate": "2025-04-11T13:16:30Z",
+          "committedDate": "2025-04-11T13:16:30Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 63,
+          "deletions": 49,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f218ec15e031ffcf186e73684c6ddfdad04c4be8",
+          "message": "tidy up",
+          "authoredDate": "2025-04-11T13:36:46Z",
+          "committedDate": "2025-04-11T13:36:46Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6f1f2d5a7e131797dd437ae2efecc46d2a4b8f72",
+          "message": "fix",
+          "authoredDate": "2025-04-11T14:42:14Z",
+          "committedDate": "2025-04-11T14:42:14Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 30,
+          "deletions": 24,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b394cf92dd5638eaec318d4a61fce506ff24b2d2",
+          "message": "fix",
+          "authoredDate": "2025-04-11T17:31:46Z",
+          "committedDate": "2025-04-11T17:31:46Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "81e850b5fe569673c9f987f6f14b30c04306bd8a",
+          "message": "revert",
+          "authoredDate": "2025-04-11T23:48:31Z",
+          "committedDate": "2025-04-11T23:48:31Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 13,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "dfdf07923ef70b5f9affdd2ceb2cb33f6ab032a1",
+          "message": "Update Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean\n\nCo-authored-by: Sebastien Gouezel <sebastien.gouezel@univ-rennes1.fr>",
+          "authoredDate": "2025-04-12T12:03:12Z",
+          "committedDate": "2025-04-12T12:03:12Z",
+          "author": {
+            "name": "Jeremy Tan Jie Rui",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "89617a3b1c503503613acba8136b014429305ad1",
+          "message": "Update Basic.lean",
+          "authoredDate": "2025-04-12T12:38:43Z",
+          "committedDate": "2025-04-12T12:38:43Z",
+          "author": {
+            "name": "Jeremy Tan Jie Rui",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": []
+}
+
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_23947
+ succeeded in 0ms:
+diff --git a/Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean b/Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean
+index d9b762bac909fc..fa482e6c2c9f68 100644
+--- a/Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean
++++ b/Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean
+@@ -272,6 +272,56 @@ theorem setLIntegral_congr_fun {f g : α → ℝ≥0∞} {s : Set α} (hs : Meas
+   rw [EventuallyEq]
+   rwa [ae_restrict_iff' hs]
+ 
++section
++
++/-- The Lebesgue integral is zero iff the function is a.e. zero. -/
++@[simp]
++theorem lintegral_eq_zero_iff' {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) :
++    ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 := by
++  -- The proof implicitly uses Markov's inequality,
++  -- but it has been inlined for the sake of imports
++  refine ⟨fun h ↦ ?_, fun h ↦ (lintegral_congr_ae h).trans lintegral_zero⟩
++  have meas_levels_0 : ∀ ε > 0, μ { x | ε ≤ f x } = 0 := fun ε εpos ↦ by
++    by_contra! h'; rw [← zero_lt_iff] at h'
++    refine ((mul_pos_iff.mpr ⟨εpos, h'⟩).trans_le ?_).ne' h
++    calc
++      _ ≥ ∫⁻ a in {x | ε ≤ f x}, f a ∂μ := setLIntegral_le_lintegral _ _
++      _ ≥ ∫⁻ _ in {x | ε ≤ f x}, ε ∂μ :=
++        setLIntegral_mono_ae hf.restrict (ae_of_all μ fun _ ↦ id)
++      _ = _ := setLIntegral_const _ _
++  obtain ⟨u, -, bu, tu⟩ := exists_seq_strictAnti_tendsto' (α := ℝ≥0∞) zero_lt_one
++  have u_union : {x | f x ≠ 0} = ⋃ n, {x | u n ≤ f x} := by
++    ext x; rw [mem_iUnion, mem_setOf_eq, ← zero_lt_iff]
++    rw [ENNReal.tendsto_atTop_zero] at tu
++    constructor <;> intro h'
++    · obtain ⟨n, hn⟩ := tu _ h'; use n, hn _ le_rfl
++    · obtain ⟨n, hn⟩ := h'; exact (bu n).1.trans_le hn
++  have res := measure_iUnion_null_iff.mpr fun n ↦ meas_levels_0 _ (bu n).1
++  rwa [← u_union] at res
++
++@[simp]
++theorem lintegral_eq_zero_iff {f : α → ℝ≥0∞} (hf : Measurable f) : ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 :=
++  lintegral_eq_zero_iff' hf.aemeasurable
++
++theorem setLIntegral_eq_zero_iff' {s : Set α} (hs : MeasurableSet s)
++    {f : α → ℝ≥0∞} (hf : AEMeasurable f (μ.restrict s)) :
++    ∫⁻ a in s, f a ∂μ = 0 ↔ ∀ᵐ x ∂μ, x ∈ s → f x = 0 :=
++  (lintegral_eq_zero_iff' hf).trans (ae_restrict_iff' hs)
++
++theorem setLIntegral_eq_zero_iff {s : Set α} (hs : MeasurableSet s) {f : α → ℝ≥0∞}
++    (hf : Measurable f) : ∫⁻ a in s, f a ∂μ = 0 ↔ ∀ᵐ x ∂μ, x ∈ s → f x = 0 :=
++  setLIntegral_eq_zero_iff' hs hf.aemeasurable
++
++theorem lintegral_pos_iff_support {f : α → ℝ≥0∞} (hf : Measurable f) :
++    (0 < ∫⁻ a, f a ∂μ) ↔ 0 < μ (Function.support f) := by
++  simp [pos_iff_ne_zero, hf, Filter.EventuallyEq, ae_iff, Function.support]
++
++theorem setLintegral_pos_iff {f : α → ℝ≥0∞} (hf : Measurable f) {s : Set α} :
++    0 < ∫⁻ a in s, f a ∂μ ↔ 0 < μ (Function.support f ∩ s) := by
++  rw [lintegral_pos_iff_support hf, Measure.restrict_apply (measurableSet_support hf)]
++
++end
++
+ /-- **Monotone convergence theorem** -- sometimes called **Beppo-Levi convergence**.
+ See `lintegral_iSup_directed` for a more general form. -/
+ theorem lintegral_iSup {f : ℕ → α → ℝ≥0∞} (hf : ∀ n, Measurable (f n)) (h_mono : Monotone f) :
+@@ -855,36 +905,6 @@ theorem ae_eq_of_ae_le_of_lintegral_le {f g : α → ℝ≥0∞} (hfg : f ≤ᵐ
+   simpa only [inv_top, add_zero] using
+     tendsto_const_nhds.add (ENNReal.tendsto_inv_iff.2 ENNReal.tendsto_nat_nhds_top)
+ 
+-@[simp]
+-theorem lintegral_eq_zero_iff' {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) :
+-    ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 :=
+-  have : ∫⁻ _ : α, 0 ∂μ ≠ ∞ := by simp [lintegral_zero, zero_ne_top]
+-  ⟨fun h =>
+-    (ae_eq_of_ae_le_of_lintegral_le (ae_of_all _ <| zero_le f) this hf
+-        (h.trans lintegral_zero.symm).le).symm,
+-    fun h => (lintegral_congr_ae h).trans lintegral_zero⟩
+-
+-@[simp]
+-theorem lintegral_eq_zero_iff {f : α → ℝ≥0∞} (hf : Measurable f) : ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 :=
+-  lintegral_eq_zero_iff' hf.aemeasurable
+-
+-theorem setLIntegral_eq_zero_iff' {s : Set α} (hs : MeasurableSet s)
+-    {f : α → ℝ≥0∞} (hf : AEMeasurable f (μ.restrict s)) :
+-    ∫⁻ a in s, f a ∂μ = 0 ↔ ∀ᵐ x ∂μ, x ∈ s → f x = 0 :=
+-  (lintegral_eq_zero_iff' hf).trans (ae_restrict_iff' hs)
+-
+-theorem setLIntegral_eq_zero_iff {s : Set α} (hs : MeasurableSet s) {f : α → ℝ≥0∞}
+-    (hf : Measurable f) : ∫⁻ a in s, f a ∂μ = 0 ↔ ∀ᵐ x ∂μ, x ∈ s → f x = 0 :=
+-  setLIntegral_eq_zero_iff' hs hf.aemeasurable
+-
+-theorem lintegral_pos_iff_support {f : α → ℝ≥0∞} (hf : Measurable f) :
+-    (0 < ∫⁻ a, f a ∂μ) ↔ 0 < μ (Function.support f) := by
+-  simp [pos_iff_ne_zero, hf, Filter.EventuallyEq, ae_iff, Function.support]
+-
+-theorem setLintegral_pos_iff {f : α → ℝ≥0∞} (hf : Measurable f) {s : Set α} :
+-    0 < ∫⁻ a in s, f a ∂μ ↔ 0 < μ (Function.support f ∩ s) := by
+-  rw [lintegral_pos_iff_support hf, Measure.restrict_apply (measurableSet_support hf)]
+-
+ /-- Weaker version of the monotone convergence theorem -/
+ theorem lintegral_iSup_ae {f : ℕ → α → ℝ≥0∞} (hf : ∀ n, Measurable (f n))
+     (h_mono : ∀ n, ∀ᵐ a ∂μ, f n a ≤ f n.succ a) : ∫⁻ a, ⨆ n, f n a ∂μ = ⨆ n, ∫⁻ a, f n a ∂μ := by
+
+codex
+APPROVED
+tokens used
+20,750

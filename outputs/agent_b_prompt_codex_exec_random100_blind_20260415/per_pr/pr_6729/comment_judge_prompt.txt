@@ -1,0 +1,492 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 6729,
+    "title": "[Merged by Bors] - feat(Data/Sum/Basic): Add `LiftRel` lemmas."
+  },
+  "generated_review": "APPROVED",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1302304509,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 468,
+      "body": "```suggestion\r\n    (∃ b, x = inr b ∧ ∃ d, y = inr d ∧ s b d) := by\r\n```"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 1302304723,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 475,
+      "body": "```suggestion\r\n  refine' ⟨(fun H ↦ _), (fun H ↦ _)⟩\r\n  · rcases H with (hac | hbd)\r\n    · exact Or.inl ⟨_, rfl, _, rfl, hac⟩\r\n    · exact Or.inr ⟨_, rfl, _, rfl, hbd⟩\r\n  · rcases H with (⟨_, rfl, _, rfl, hac⟩ | ⟨_, rfl, _, rfl, hbd⟩)\r\n    · exact liftRel_inl_inl.mpr hac\r\n    · exact liftRel_inr_inr.mpr hbd\r\n```"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 2,
+      "database_id": 1302305401,
+      "author": "alexjbest",
+      "path": "Mathlib/Logic/Equiv/Basic.lean",
+      "line": null,
+      "original_line": 380,
+      "body": "Putting e and f in the variable line seems a bit unnecessary if they are used only once. Its probably clearer to someone reading the file not to do this"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 3,
+      "database_id": 1302305763,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 484,
+      "body": "Indentation here and below is also quite inconsistent, I'd go with no indent for a term mode proof"
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 4,
+      "database_id": 1302305947,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "why this change?"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 4,
+      "database_id": 1302306948,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "Oh, it will have been an auto-replace. I was told we don't use lemma?"
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 4,
+      "database_id": 1302307135,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "Really I should make this change in my other PR."
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 4,
+      "database_id": 1302308944,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "If you have a link to that I'd like to read the discussion.\r\nMy understanding was simply that mathport didn't use lemma so there are mostly \"theorem\"s in mathlib, but `mathlib` does add the lemma macro so it seems its up to personal preference to use it or not.\r\nI just worry that by changing it we get into a weird state where some people are adding lemmas and other people changing them to theorems and its a lot of inessential changes. So it would be good to have either lemma banned across mathlib and fixed all at once or leave things as they are"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 4,
+      "database_id": 1302310245,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "Unfortunately it was on Kevin's discord. Though I also had such a comment in another PR recently...\r\n\r\nI don't think there's any clear guidance currently. I don't understand what the criteria are."
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 4,
+      "database_id": 1302314197,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "Yeah in that case I think its better to just leave existing lines as they are then, until there becomes a clear consensus"
+    },
+    {
+      "comment_index": 10,
+      "thread_index": 4,
+      "database_id": 1307259988,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "It seems we're moving to a situation where most declarations are `lemma` and important ones are `theorem`."
+    },
+    {
+      "comment_index": 11,
+      "thread_index": 4,
+      "database_id": 1307302877,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 126,
+      "body": "I'm not going to change my PR for this though. I already changed it back."
+    },
+    {
+      "comment_index": 12,
+      "thread_index": 5,
+      "database_id": 1302311738,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 471,
+      "body": "This is very close to the lemma `LiftRel_iff` autogenerated by doing\n`import Mathlib.Tactic.MkIffOfInductiveProp` and adding `@[mk_iff]` to `inductive LiftRel`. Have you considered using that either instead of this or to prove this more easily"
+    },
+    {
+      "comment_index": 13,
+      "thread_index": 5,
+      "database_id": 1302314412,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 471,
+      "body": "Oh I didn't know about that. That's a nice feature and really the kinda thing I was looking for. (I don't use this in the rest of the file really but I figured we should have it.)"
+    },
+    {
+      "comment_index": 14,
+      "thread_index": 5,
+      "database_id": 1302315655,
+      "author": "alexjbest",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 471,
+      "body": "Indeed, its a feature I think is relatively not well known! So  I think there are many more places in the library it could be useful also but isnt yet"
+    },
+    {
+      "comment_index": 15,
+      "thread_index": 5,
+      "database_id": 1302355214,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 471,
+      "body": "I think a lot of the time you don't need it (as you see from the rest of the proofs) but yeah wow that should really be a gimmee. I find in Mathlib4 finding good tactic documentation is much harder."
+    },
+    {
+      "comment_index": 16,
+      "thread_index": 6,
+      "database_id": 1307401303,
+      "author": "YaelDillies",
+      "path": "Mathlib/Logic/Equiv/Basic.lean",
+      "line": null,
+      "original_line": 383,
+      "body": "```suggestion\r\n  (∀ x, LiftRel r s x (e x)) ↔ ∀ y, LiftRel r s (e.symm y) y := by\r\n```"
+    },
+    {
+      "comment_index": 17,
+      "thread_index": 7,
+      "database_id": 1307413288,
+      "author": "YaelDillies",
+      "path": "Mathlib/Logic/Equiv/Basic.lean",
+      "line": null,
+      "original_line": 384,
+      "body": "Hmm, I'm not sure how much I like specialising `Equiv.forall_congr_left'` to every possible forall."
+    },
+    {
+      "comment_index": 18,
+      "thread_index": 7,
+      "database_id": 1307483651,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Logic/Equiv/Basic.lean",
+      "line": null,
+      "original_line": 384,
+      "body": "That's very fair. It's just the kind of thing that tends to come up multiple times in a proof."
+    },
+    {
+      "comment_index": 19,
+      "thread_index": 7,
+      "database_id": 1307486563,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Logic/Equiv/Basic.lean",
+      "line": null,
+      "original_line": 384,
+      "body": "In the name of expediting the rest of this PR, I have removed this change."
+    },
+    {
+      "comment_index": 20,
+      "thread_index": 8,
+      "database_id": 1307413894,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 530,
+      "body": "```suggestion\r\n  ∃ b d, s b d ∧ x = inr b ∧ y = inr d :=\r\n```"
+    },
+    {
+      "comment_index": 21,
+      "thread_index": 9,
+      "database_id": 1320667578,
+      "author": "urkud",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 476,
+      "body": "Here and below:\r\n```suggestion\r\n  (isLeft_eq_of_liftRel h).symm\r\n```"
+    },
+    {
+      "comment_index": 22,
+      "thread_index": 9,
+      "database_id": 1326074840,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 476,
+      "body": "Huh. I was sure I had recieved advice that said when I was giving a direct term (rather than a tactic proof) I shouldn't indent."
+    },
+    {
+      "comment_index": 23,
+      "thread_index": 10,
+      "database_id": 1320667603,
+      "author": "urkud",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 514,
+      "body": "Here and below:\r\n\r\n```suggestion\r\n    ∃ a c, r a c ∧ x = inl a ∧ y = inl c := by\r\n```"
+    },
+    {
+      "comment_index": 24,
+      "thread_index": 11,
+      "database_id": 1429095859,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 210,
+      "body": "```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.isLeft = y.isLeft := by\r\n```\r\nbut also ugh that would be nicer as\r\n```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.IsLeft ↔ y.IsLeft := by\r\n```"
+    },
+    {
+      "comment_index": 25,
+      "thread_index": 11,
+      "database_id": 1429110466,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 210,
+      "body": "Happy to change that - in the time since I made this and now, Lean no longer seems to expand bools to \"Bool = true\" in the same way."
+    },
+    {
+      "comment_index": 26,
+      "thread_index": 11,
+      "database_id": 1429114092,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 210,
+      "body": "Hmm, it does actually. Well, if you think it's nicer I will change it. The thing is that sometimes you want to transform the expression itself... it's essentially down to which side of `Bool.eq_iff_iff` you prefer. (For what it's worth, changing to iff breaks some of my proofs in the same file.)"
+    },
+    {
+      "comment_index": 27,
+      "thread_index": 11,
+      "database_id": 1429114941,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 210,
+      "body": "Nono, I meant that I would like  a Prop-valued `IsLeft` instead of the Bool-valued `isLeft`, but that's out of scope for this PR. Just pick the first suggestion :)"
+    },
+    {
+      "comment_index": 28,
+      "thread_index": 11,
+      "database_id": 1429117434,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 210,
+      "body": "The iff is better anyway, changed."
+    },
+    {
+      "comment_index": 29,
+      "thread_index": 12,
+      "database_id": 1429096932,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 216,
+      "body": "```suggestion\r\ntheorem LiftRell.isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft :=\r\n```"
+    },
+    {
+      "comment_index": 30,
+      "thread_index": 13,
+      "database_id": 1429097056,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 219,
+      "body": "```suggestion\r\ntheorem LiftRel.isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft :=\r\n```\r\netc"
+    },
+    {
+      "comment_index": 31,
+      "thread_index": 14,
+      "database_id": 1429098185,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 246,
+      "body": "Sorry, why do we need these? Are they not literally syntactical specialisations of the previous?"
+    },
+    {
+      "comment_index": 32,
+      "thread_index": 14,
+      "database_id": 1429109642,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 246,
+      "body": "You'd think that, I certainly did, but my recollection for when I was working on this back in September is that for some reason the typechecker couldn't prove things of this form using those lemmas. I can see if that has changed though."
+    },
+    {
+      "comment_index": 33,
+      "thread_index": 14,
+      "database_id": 1429110689,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 246,
+      "body": "I would be highly surprised if that were the case! I can understand the difference between having your first set of lemmas and not having any lemma, but I can't imagine that your second set of lemmas gives you anything more than your first set."
+    },
+    {
+      "comment_index": 34,
+      "thread_index": 14,
+      "database_id": 1429117282,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 246,
+      "body": "You are right! Removed."
+    },
+    {
+      "comment_index": 35,
+      "thread_index": 15,
+      "database_id": 1429098674,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 260,
+      "body": "```suggestion\r\ntheorem LiftRel.exists_of_isLeft_right (h₁ : LiftRel r s x y) (h₂ : y.isLeft) :\r\n```"
+    },
+    {
+      "comment_index": 36,
+      "thread_index": 16,
+      "database_id": 1429098806,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 264,
+      "body": "```suggestion\r\ntheorem LiftRel.exists_of_isRight_left (h₁ : LiftRel r s x y) (h₂ : x.isRight) :\r\n```"
+    },
+    {
+      "comment_index": 37,
+      "thread_index": 17,
+      "database_id": 1429099495,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "Do you actually need these in practice? because you can just eliminate the existential and then this is just `LiftRel.inl` and `LiftRel.inr` again."
+    },
+    {
+      "comment_index": 38,
+      "thread_index": 17,
+      "database_id": 1429110185,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "No I think you're probably right, I just felt it might be useful to unwrap them. But I'm not wedded to them so I'm happy to remove if you think that's better."
+    },
+    {
+      "comment_index": 39,
+      "thread_index": 17,
+      "database_id": 1429111621,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "There might be an argument for having them but they're less clearly useful than the other lemmas in this PR so I think one of two things should happen now:\r\n* either you go back to your project, try deleting the uses of these two lemmas and\r\n  * either it's an awful mess and we keep them in this PR\r\n  * or it's actually fine and we remove them from this PR\r\n* or we remove the lemmas from this PR, merge it, you bump your project to the new mathlib and\r\n  * either you can't remove the uses of the lemmas that didn't make it to mathlib and you open a new PR for them\r\n  * or it's actually fine to only use what made it to mathlib and there's no need to do anything more"
+    },
+    {
+      "comment_index": 40,
+      "thread_index": 17,
+      "database_id": 1429116770,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "Oh in the end I didn't use these in my project because I wanted to do something in less generality in my specific case. But I still want to introduce it into mathlib in the appropriate generality. I'll remove these for now."
+    },
+    {
+      "comment_index": 41,
+      "thread_index": 17,
+      "database_id": 1429117003,
+      "author": "linesthatinterlace",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "My strategy for integrating my project into mathlib is to do it in stages - I've factored out the stuff that is useful for reasons other than my specific definitions mostly, I'm just slowly PRing them all."
+    },
+    {
+      "comment_index": 42,
+      "thread_index": 18,
+      "database_id": 1429117348,
+      "author": "github-actions",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 214,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\n```"
+    },
+    {
+      "comment_index": 43,
+      "thread_index": 19,
+      "database_id": 1429117349,
+      "author": "github-actions",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 216,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\n```"
+    },
+    {
+      "comment_index": 44,
+      "thread_index": 20,
+      "database_id": 1429117350,
+      "author": "github-actions",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 218,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\n```"
+    },
+    {
+      "comment_index": 45,
+      "thread_index": 21,
+      "database_id": 1429117352,
+      "author": "github-actions",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 220,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\n```"
+    },
+    {
+      "comment_index": 46,
+      "thread_index": 22,
+      "database_id": 1429122905,
+      "author": "YaelDillies",
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 220,
+      "body": "Mathport completely broke this by adding `#align`s everywhere but in Lean 3 I used to group similar one-line lemmas visually. I still think it's worth doing.\r\n```suggestion\r\ntheorem isLeft_congr (h : LiftRel r s x y) : x.isLeft ↔ y.isLeft := by cases h <;> rfl\r\ntheorem isRight_congr (h : LiftRel r s x y) : x.isRight ↔ y.isRight := by cases h <;> rfl\r\n\r\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\r\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\r\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\r\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\r\n```"
+    }
+  ]
+}

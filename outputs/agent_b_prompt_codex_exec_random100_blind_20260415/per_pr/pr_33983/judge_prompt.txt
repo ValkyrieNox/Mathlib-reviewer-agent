@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 33983,
+    "title": "[Merged by Bors] - feat(AlgebraicGeometry): union of disjoint affine opens is affine"
+  },
+  "generated_review": "REVISE: The new `IsAffineOpen.iSup_of_disjoint`/`biSup_of_disjoint`/`sup_of_disjoint` results look like a sensible bridge/view extension around the canonical `IsAffineOpen` abstraction, but the added public lemmas `Scheme.Opens.forall_toScheme` and `Scheme.Opens.exists_toScheme` in `Restrict.lean` are just exact-interface wrappers of `Subtype.forall` and `Subtype.exists`; under the exact-interface reuse and no-duplicate-wheel rules, those should not be exposed as new public API, and the proof should instead use the canonical subtype lemmas directly or keep any convenience rewrite private/local.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/AlgebraicGeometry/Limits.lean",
+      "line": null,
+      "original_line": 581,
+      "body": "Could you squeeze this simp?"
+    }
+  ]
+}

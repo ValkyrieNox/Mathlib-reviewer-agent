@@ -1,0 +1,50 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 21367,
+    "title": "[Merged by Bors] - chore: tidy various files"
+  },
+  "generated_review": "REVISE: In `Mathlib/NumberTheory/Cyclotomic/Basic.lean`, the induction rewrite appears to drop a necessary local typeclass instance: the old proof used `letI := @union_right S {n} A B _ _ _ h` before calling `finite_of_singleton`, but the new proof replaces this with `let _ := union_right S {n} A B`, which no longer registers the `IsCyclotomicExtension {n} ... B` witness for typeclass search. That makes this hunk a likely proof break rather than a harmless tidy-up, so the local instance should be restored (or passed explicitly).",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/Order/GroupWithZero/Bounds.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "Hmm, I personally slightly prefer the older proof here for readability's sake, since it makes it clear what the proof idea is. But the `change` still feels suboptimal: do you think there's a third option which avoids the `change` but still keeps the `have` block?\nYes, though I changed to a fourth option with `suffices`. Will merge in a bit unless you want me to use `have` instead.\nThe `suffices` is all good!"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/NumberTheory/Cyclotomic/Basic.lean",
+      "line": null,
+      "original_line": 313,
+      "body": "```suggestion\r\n      let _ := union_right S {n} A B\r\n```\r\nperhaps; since you're changing this line anyway"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean",
+      "line": null,
+      "original_line": 51,
+      "body": "```suggestion\r\n/-- The `MonoidHom` from a profinite group `P` to the projective limit of its quotients by"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Algebra/Order/GroupWithZero/Bounds.lean",
+      "line": null,
+      "original_line": 21,
+      "body": "```suggestion\r\n  suffices hg' : BddAbove (g '' range f) by\r\n```"
+    }
+  ]
+}

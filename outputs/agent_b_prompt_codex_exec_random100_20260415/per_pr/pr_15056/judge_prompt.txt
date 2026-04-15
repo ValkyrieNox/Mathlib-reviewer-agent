@@ -1,0 +1,43 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 15056,
+    "title": "[Merged by Bors] - refactor(CategoryTheory/Sites): Allow non-fully-faithful dense subsites."
+  },
+  "generated_review": "REVISE: The new `IsDenseSubsite` core abstraction and its downstream migration look mathematically well-targeted from `pr.diff`, but the patch still violates the requested Lean public-style cleanup: in `Mathlib/CategoryTheory/Sites/InducedTopology.lean` an added proof term uses the forbidden ASCII lambda/explicit `@fun _ S hS => ...`, and in `Mathlib/CategoryTheory/Sites/DenseSubsite.lean` and `Mathlib/CategoryTheory/Sites/Equivalence.lean` the new proofs still use named-argument forwarding such as `(G := G)`, `(i := e.unit.app X)`, and `(config := ...)`; these should be rewritten to idiomatic short forms (`fun … ↦`, local `have`/`let`, opened names) before approval.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/CategoryTheory/Sites/Equivalence.lean",
+      "line": 78,
+      "original_line": 78,
+      "body": "Can this be replaced with the new `IsDenseSubsite` typeclass? @dagurtomas\nI would think that for an equivalence of categories, the `TransportsGrothendieckTopology` condition should be equivalent to the `functorPushforward_mem_iff` condition from `IsDenseSubsite` (while the first three should be automatic). However, the main goal of the `TransportsGrothendieckTopology` API is to show that the `HasSheafify` assumption can be transported by an equivalence of categories, and for this we cannot use the main result `sheafEquiv` of this new `IsDenseSubsite` API because of the existence of limits assumption. Then, it could be interesting to write an `iff` lemma for `IsDenseSubsite` in the case of an equivalence, and maybe change the definition of `TransportsGrothendieckTopology`, but I do not think that this needs to be done in this PR.\nYes the results below needs to stay. I'm just saying that the type class itself could be replaced, and should it?\r\nNot in this PR anyways.\nI agree that this is probably equivalent, but I haven't worked out the details. \r\n\r\n#13486 has now been adapted and is ready for review."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/CategoryTheory/Sites/DenseSubsite.lean",
+      "line": null,
+      "original_line": 638,
+      "body": "```suggestion\r\n    ReflectsIsomorphisms.reflects (sheafToPresheaf J A)\r\n```"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/CategoryTheory/Sites/DenseSubsite.lean",
+      "line": null,
+      "original_line": 639,
+      "body": "Here, I believe you could use `NatTrans.isIso_iff_isIso_app`."
+    }
+  ]
+}

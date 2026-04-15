@@ -1,0 +1,854 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_8302
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d914d-1dbb-77e0-96ad-9fc9982f7a19
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #8302.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR `#8302` from the two provided artifacts only. I’m reading `pr.json` for title/body/review context and `pr.diff` as the primary evidence, then I’ll decide whether the Lean changes preserve the intended abstraction and semantics.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_8302
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_8302
+ succeeded in 5401ms:
+{
+  "number": 8302,
+  "title": "[Merged by Bors] - refactor(CategoryTheory): change the API for opposite (co)products to accept general (co)fans",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-11-09T16:01:21Z",
+  "updatedAt": "2023-11-12T14:29:10Z",
+  "closedAt": "2023-11-12T14:29:07Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "dagur_RefactorOpCoproduct",
+  "author": {
+    "login": "dagurtomas"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-category-theory",
+        "color": "33dbec",
+        "description": "Category theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "044f8de470e1955204e95bae21272f88b267dfd5",
+          "message": "refactor(CategoryTheory): change the API for opposite (co)products to accept general (co)fans",
+          "authoredDate": "2023-11-09T16:00:46Z",
+          "committedDate": "2023-11-09T16:00:46Z",
+          "author": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "committer": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "additions": 128,
+          "deletions": 87,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "839662cb7fd2e254679e0c1a3c87610c1df2a071",
+          "message": "change => to mapsto",
+          "authoredDate": "2023-11-10T12:51:51Z",
+          "committedDate": "2023-11-10T12:51:51Z",
+          "author": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "committer": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "additions": 36,
+          "deletions": 36,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "84625859666a35370ec95b85afbcce01fb76596b",
+          "message": "change pi to proj etc",
+          "authoredDate": "2023-11-10T13:14:06Z",
+          "committedDate": "2023-11-10T13:14:06Z",
+          "author": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "committer": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "additions": 15,
+          "deletions": 19,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "45bdad7c55ee1b57c44b0266203768fedfa4f34c",
+          "message": ".",
+          "authoredDate": "2023-11-10T13:15:55Z",
+          "committedDate": "2023-11-10T13:15:55Z",
+          "author": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "committer": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "2da2ec333287b8f92a702e4cb7731b415cf8e1bc",
+          "message": "lint style",
+          "authoredDate": "2023-11-10T13:24:21Z",
+          "committedDate": "2023-11-10T13:24:21Z",
+          "author": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "committer": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "311e7db5b17da78c64264b8aabed64c754073a14",
+          "message": "Update Mathlib/CategoryTheory/Limits/Opposites.lean\n\nCo-authored-by: Bhavik Mehta <bm489@cam.ac.uk>",
+          "authoredDate": "2023-11-10T22:46:55Z",
+          "committedDate": "2023-11-10T22:46:55Z",
+          "author": {
+            "name": "Dagur Tómas Ásgeirsson",
+            "email": "dagurtomas@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "144ba56a088bb298b2b4a890cb3a5b1d47d956c6",
+          "message": "cooler notation",
+          "authoredDate": "2023-11-10T22:53:02Z",
+          "committedDate": "2023-11-10T22:53:02Z",
+          "author": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "committer": {
+            "name": "dagurtomas",
+            "email": "dagurtomas@gmail.com"
+          },
+          "additions": 26,
+          "deletions": 26,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 7804,
+      "title": "[Merged by Bors] - feat(CategoryTheory): a presheaf preserves certain products iff it `IsSheafFor` certain presieves ",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/7804",
+      "actor": "dagurtomas",
+      "createdAt": "2023-11-09T16:01:51Z"
+    }
+  ]
+}
+
+ succeeded in 6203ms:
+diff --git a/Mathlib/CategoryTheory/Limits/Opposites.lean b/Mathlib/CategoryTheory/Limits/Opposites.lean
+index e2b36626226dd3..c97249fc88558a 100644
+--- a/Mathlib/CategoryTheory/Limits/Opposites.lean
++++ b/Mathlib/CategoryTheory/Limits/Opposites.lean
+@@ -401,112 +401,149 @@ theorem hasFiniteProducts_of_opposite [HasFiniteCoproducts Cᵒᵖ] : HasFiniteP
+ 
+ section OppositeCoproducts
+ 
+-variable {α : Type*} (Z : α → C) [HasCoproduct Z]
++variable {α : Type*} {Z : α → C} [HasCoproduct Z]
+ 
+ instance : HasLimit (Discrete.functor Z).op := hasLimit_op_of_hasColimit (Discrete.functor Z)
+ 
+-instance : HasLimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op) :=
++instance : HasLimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op) :=
+   hasLimitEquivalenceComp (Discrete.opposite α).symm
+ 
+-instance : HasProduct (fun z ↦ op (Z z)) := hasLimitOfIso
++instance : HasProduct (op <| Z ·) := hasLimitOfIso
+   ((Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl)) :
+-    (Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op ≅
+-    Discrete.functor (fun z ↦ op (Z z)))
++    (Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op ≅
++    Discrete.functor (op <| Z ·))
+ 
+-/-- The isomorphism from the opposite of the coproduct to the product. -/
++/-- A `Cofan` gives a `Fan` in the opposite category.  -/
+ @[simp]
+-noncomputable
+-def opCoproductIsoProduct : op (∐ Z) ≅ ∏ (fun z => op (Z z)) :=
+-  IsLimit.conePointUniqueUpToIso (isLimitCoconeOp _ (coproductIsCoproduct fun b ↦ Z b))
+-    (limit.isLimit _) ≪≫ (IsLimit.conePointsIsoOfEquivalence
+-    (productIsProduct (fun z ↦ op (Z z))) (limit.isLimit _) (Discrete.opposite α).symm
+-    (Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl))).symm
+-
+-lemma opCoproductIsoProduct_inv_comp_ι (b : α) :
+-    (opCoproductIsoProduct Z).inv ≫ (Sigma.ι (fun a => Z a) b).op =
+-    Pi.π (fun a => op (Z a)) b := by
+-  dsimp only [opCoproductIsoProduct]
+-  simp only [Iso.trans_inv]
+-  have := IsLimit.conePointUniqueUpToIso_inv_comp
+-    (isLimitCoconeOp _ (coproductIsCoproduct fun b ↦ Z b)) (limit.isLimit _) (op ⟨b⟩)
+-  dsimp at this
+-  rw [Category.assoc, this]
+-  simp only [limit.cone_x, Fan.mk_pt, Equivalence.symm_functor, Discrete.natIsoFunctor,
+-    Functor.comp_obj, Functor.op_obj, Iso.symm_inv, IsLimit.conePointsIsoOfEquivalence_hom,
+-    Equivalence.symm_inverse, Cones.equivalenceOfReindexing_functor, Iso.trans_hom, Iso.symm_hom,
+-    isoWhiskerLeft_inv, Iso.trans_inv, whiskerLeft_comp, Cones.whiskering_obj, limit.isLimit_lift,
+-    limit.lift_π, Cones.postcompose_obj_pt, Cone.whisker_pt, Cones.postcompose_obj_π,
+-    Cone.whisker_π, Category.assoc, NatTrans.comp_app, Functor.const_obj_obj, unop_op,
+-    Discrete.functor_obj, whiskerLeft_app, Fan.mk_π_app, Discrete.opposite_functor_obj_as,
+-    Discrete.natIso_inv_app, Iso.refl_inv, Equivalence.invFunIdAssoc_hom_app, Functor.id_obj,
+-    Functor.op_map, Discrete.functor_map_id, op_id]
+-  simp only [Discrete.functor, Function.comp_apply, id_eq, Discrete.opposite, Equivalence.mk,
+-    id_obj, comp_obj, leftOp_obj, unop_op, op_obj, Category.comp_id]
+-
+-lemma desc_op_comp_opCoproductIsoProduct_hom {X : C} (π : (a : α) → Z a ⟶ X) :
+-    (Sigma.desc π).op ≫ (opCoproductIsoProduct Z).hom = Pi.lift (fun a => Quiver.Hom.op (π a)) := by
+-  rw [← Iso.eq_comp_inv (opCoproductIsoProduct Z)]
+-  congr
+-  refine' Sigma.hom_ext (f := Z) _ _ (fun a => _)
+-  rw [← Category.assoc, colimit.ι_desc, ← Quiver.Hom.unop_op (Sigma.ι Z a), ← unop_comp,
+-    opCoproductIsoProduct_inv_comp_ι, ← unop_comp]
+-  simp only [Cofan.mk_pt, Cofan.mk_ι_app, Pi.lift, Pi.π, limit.lift_π, Fan.mk_pt, Fan.mk_π_app,
+-    Quiver.Hom.unop_op]
++def Cofan.op (c : Cofan Z) : Fan (op <| Z ·) := Fan.mk _ (fun a ↦ (c.inj a).op)
++
++/-- If a `Cofan` is colimit, then its opposite is limit. -/
++def Cofan.IsColimit.op {c : Cofan Z} (hc : IsColimit c) : IsLimit c.op := by
++  let e : Discrete.functor (Opposite.op <| Z ·) ≅ (Discrete.opposite α).inverse ⋙
++    (Discrete.functor Z).op := Discrete.natIso (fun _ ↦ Iso.refl _)
++  refine IsLimit.ofIsoLimit ((IsLimit.postcomposeInvEquiv e _).2
++    (IsLimit.whiskerEquivalence hc.op (Discrete.opposite α).symm))
++    (Cones.ext (Iso.refl _) (fun ⟨a⟩ ↦ ?_))
++  dsimp
++  erw [Category.id_comp, Category.comp_id]
++  rfl
++
++/--
++The canonical isomorphism from the opposite of an abstract coproduct to the corresponding product
++in the opposite category.
++-/
++def opCoproductIsoProduct' {c : Cofan Z} {f : Fan (op <| Z ·)}
++    (hc : IsColimit c) (hf : IsLimit f) : op c.pt ≅ f.pt :=
++  IsLimit.conePointUniqueUpToIso (Cofan.IsColimit.op hc) hf
++
++variable (Z) in
++/--
++The canonical isomorphism from the opposite of the coproduct to the product in the opposite
++category.
++-/
++def opCoproductIsoProduct :
++    op (∐ Z) ≅ ∏ (op <| Z ·) :=
++  opCoproductIsoProduct' (coproductIsCoproduct Z) (productIsProduct (op <| Z ·))
++
++theorem opCoproductIsoProduct'_inv_comp_inj {c : Cofan Z} {f : Fan (op <| Z ·)}
++    (hc : IsColimit c) (hf : IsLimit f) (b : α) :
++    (opCoproductIsoProduct' hc hf).inv ≫ (c.inj b).op = f.proj b :=
++  IsLimit.conePointUniqueUpToIso_inv_comp (Cofan.IsColimit.op hc) hf ⟨b⟩
++
++variable (Z) in
++theorem opCoproductIsoProduct_inv_comp_ι (b : α) :
++    (opCoproductIsoProduct Z).inv ≫ (Sigma.ι Z b).op = Pi.π (op <| Z ·) b :=
++  opCoproductIsoProduct'_inv_comp_inj _ _ b
++
++theorem desc_op_comp_opCoproductIsoProduct'_hom {c : Cofan Z} {f : Fan (op <| Z ·)}
++    (hc : IsColimit c) (hf : IsLimit f) (c' : Cofan Z) :
++    (hc.desc c').op ≫ (opCoproductIsoProduct' hc hf).hom = hf.lift c'.op := by
++  refine (Iso.eq_comp_inv _).mp (Quiver.Hom.unop_inj (hc.hom_ext (fun ⟨j⟩ ↦ Quiver.Hom.op_inj ?_)))
++  simp only [unop_op, Discrete.functor_obj, const_obj_obj, Quiver.Hom.unop_op, IsColimit.fac,
++    Cofan.op, unop_comp, op_comp, op_unop, Quiver.Hom.op_unop, Category.assoc]
++  erw [opCoproductIsoProduct'_inv_comp_inj, IsLimit.fac]
++  rfl
++
++theorem desc_op_comp_opCoproductIsoProduct_hom {X : C} (π : (a : α) → Z a ⟶ X) :
++    (Sigma.desc π).op ≫ (opCoproductIsoProduct Z).hom = Pi.lift (fun a ↦ (π a).op) := by
++  convert desc_op_comp_opCoproductIsoProduct'_hom (coproductIsCoproduct Z)
++    (productIsProduct (op <| Z ·)) (Cofan.mk _ π)
++  · ext; simp [Sigma.desc, colimit.desc, coproductIsCoproduct]
++  · ext; simp [Pi.lift, limit.lift, productIsProduct]
+ 
+ end OppositeCoproducts
+ 
+ section OppositeProducts
+ 
+-variable {α : Type*} (Z : α → C) [HasProduct Z]
++variable {α : Type*} {Z : α → C} [HasProduct Z]
+ 
+ instance : HasColimit (Discrete.functor Z).op := hasColimit_op_of_hasLimit (Discrete.functor Z)
+ 
+-instance : HasColimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op) :=
++instance : HasColimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op) :=
+   hasColimit_equivalence_comp (Discrete.opposite α).symm
+ 
+-instance : HasCoproduct (fun z ↦ op (Z z)) := hasColimitOfIso
++instance : HasCoproduct (op <| Z ·) := hasColimitOfIso
+   ((Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl)) :
+-    (Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op ≅
+-    Discrete.functor (fun z ↦ op (Z z))).symm
++    (Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op ≅
++    Discrete.functor (op <| Z ·)).symm
+ 
+-/-- The isomorphism from the opposite of the product to the coproduct. -/
++/-- A `Fan` gives a `Cofan` in the opposite category. -/
+ @[simp]
+-noncomputable
+-def opProductIsoCoproduct : op (∏ Z) ≅ ∐  (fun z => op (Z z)) :=
+-  IsColimit.coconePointUniqueUpToIso (isColimitConeOp _ (productIsProduct fun b ↦ Z b))
+-    (colimit.isColimit _) ≪≫ (IsColimit.coconePointsIsoOfEquivalence
+-    (coproductIsCoproduct (fun z ↦ op (Z z))) (colimit.isColimit _) (Discrete.opposite α).symm
+-    (Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl))).symm
+-
+-lemma π_comp_opProductIsoCoproduct (b : α) : (Pi.π Z b).op ≫ (opProductIsoCoproduct Z).hom =
+-    Sigma.ι (fun a => op (Z a)) b := by
+-  dsimp only [opProductIsoCoproduct]
+-  simp only [Iso.trans_hom]
+-  have := IsColimit.comp_coconePointUniqueUpToIso_hom
+-    (isColimitConeOp _ (productIsProduct Z)) (colimit.isColimit _) (op ⟨b⟩)
+-  dsimp at this
+-  rw [← Category.assoc, this]
+-  simp only [colimit.cocone_x, Cofan.mk_pt, Equivalence.symm_functor, Discrete.natIsoFunctor,
+-    comp_obj, op_obj, Iso.symm_hom, IsColimit.coconePointsIsoOfEquivalence_inv,
+-    Equivalence.symm_inverse, Cocones.equivalenceOfReindexing_functor_obj, Iso.trans_inv,
+-    Iso.symm_inv, isoWhiskerLeft_hom, Iso.trans_hom, whiskerLeft_comp, colimit.isColimit_desc,
+-    colimit.ι_desc, Cocones.precompose_obj_pt, Cocone.whisker_pt, Cocones.precompose_obj_ι,
+-    Cocone.whisker_ι, Category.assoc, NatTrans.comp_app, unop_op, Discrete.functor_obj,
+-    const_obj_obj, Equivalence.invFunIdAssoc_inv_app, id_obj, op_map, Discrete.functor_map_id,
+-    op_id, whiskerLeft_app, Discrete.natIso_hom_app, Iso.refl_hom, Cofan.mk_ι_app,
+-    Discrete.opposite_functor_obj_as, Category.id_comp]
+-  simp only [Discrete.functor, Function.comp_apply, id_eq, Discrete.opposite, Equivalence.mk,
+-    id_obj, comp_obj, leftOp_obj, unop_op, Category.id_comp]
+-
+-lemma opProductIsoCoproduct_inv_comp_π_op {X : C} (π : (a : α) → X ⟶ Z a) :
+-    (opProductIsoCoproduct Z).inv ≫ (Pi.lift π).op = Sigma.desc (fun a => Quiver.Hom.op (π a)) := by
+-  rw [Iso.inv_comp_eq (opProductIsoCoproduct Z)]
+-  congr
+-  refine' Pi.hom_ext (f := Z) _ _ (fun a => _)
+-  rw [Category.assoc, limit.lift_π, ← Quiver.Hom.unop_op (Pi.π Z a), ← unop_comp,
+-    π_comp_opProductIsoCoproduct, ← unop_comp]
+-  simp only [Fan.mk_pt, Fan.mk_π_app, colimit.ι_desc, Cofan.mk_pt, Cofan.mk_ι_app,
+-    Quiver.Hom.unop_op]
++def Fan.op (f : Fan Z) : Cofan (op <| Z ·) := Cofan.mk _ (fun a ↦ (f.proj a).op)
++
++/-- If a `Fan` is limit, then its opposite is colimit. -/
++def Fan.IsLimit.op {f : Fan Z} (hf : IsLimit f) : IsColimit f.op := by
++  let e : Discrete.functor (Opposite.op <| Z ·) ≅ (Discrete.opposite α).inverse ⋙
++    (Discrete.functor Z).op := Discrete.natIso (fun _ ↦ Iso.refl _)
++  refine IsColimit.ofIsoColimit ((IsColimit.precomposeHomEquiv e _).2
++    (IsColimit.whiskerEquivalence hf.op (Discrete.opposite α).symm))
++    (Cocones.ext (Iso.refl _) (fun ⟨a⟩ ↦ ?_))
++  dsimp
++  erw [Category.id_comp, Category.comp_id]
++  rfl
++
++/--
++The canonical isomorphism from the opposite of an abstract product to the corresponding coproduct
++in the opposite category.
++-/
++def opProductIsoCoproduct' {f : Fan Z} {c : Cofan (op <| Z ·)}
++    (hf : IsLimit f) (hc : IsColimit c) : op f.pt ≅ c.pt :=
++  IsColimit.coconePointUniqueUpToIso (Fan.IsLimit.op hf) hc
++
++variable (Z) in
++/--
++The canonical isomorphism from the opposite of the product to the coproduct in the opposite
++category.
++-/
++def opProductIsoCoproduct :
++    op (∏ Z) ≅ ∐ (op <| Z ·) :=
++  opProductIsoCoproduct' (productIsProduct Z) (coproductIsCoproduct (op <| Z ·))
++
++theorem proj_comp_opProductIsoCoproduct'_hom {f : Fan Z} {c : Cofan (op <| Z ·)}
++    (hf : IsLimit f) (hc : IsColimit c) (b : α) :
++    (f.proj b).op ≫ (opProductIsoCoproduct' hf hc).hom = c.inj b :=
++  IsColimit.comp_coconePointUniqueUpToIso_hom (Fan.IsLimit.op hf) hc ⟨b⟩
++
++variable (Z) in
++theorem proj_comp_opProductIsoCoproduct_hom (b : α) :
++    (Pi.π Z b).op ≫ (opProductIsoCoproduct Z).hom = Sigma.ι (op <| Z ·) b :=
++  proj_comp_opProductIsoCoproduct'_hom _ _ b
++
++theorem opProductIsoCoproduct'_inv_comp_lift {f : Fan Z} {c : Cofan (op <| Z ·)}
++    (hf : IsLimit f) (hc : IsColimit c) (f' : Fan Z) :
++    (opProductIsoCoproduct' hf hc).inv ≫ (hf.lift f').op = hc.desc f'.op := by
++  refine (Iso.inv_comp_eq _).mpr (Quiver.Hom.unop_inj (hf.hom_ext (fun ⟨j⟩ ↦ Quiver.Hom.op_inj ?_)))
++  simp only [Discrete.functor_obj, unop_op, Quiver.Hom.unop_op, IsLimit.fac, Fan.op, unop_comp,
++    Category.assoc, op_comp, op_unop, Quiver.Hom.op_unop]
++  erw [← Category.assoc, proj_comp_opProductIsoCoproduct'_hom, IsColimit.fac]
++  rfl
++
++theorem opProductIsoCoproduct_inv_comp_lift {X : C} (π : (a : α) → X ⟶ Z a) :
++    (opProductIsoCoproduct Z).inv ≫ (Pi.lift π).op  = Sigma.desc (fun a ↦ (π a).op) := by
++  convert opProductIsoCoproduct'_inv_comp_lift (productIsProduct Z)
++    (coproductIsCoproduct (op <| Z ·)) (Fan.mk _ π)
++  · ext; simp [Pi.lift, limit.lift, productIsProduct]
++  · ext; simp [Sigma.desc, colimit.desc, coproductIsCoproduct]
+ 
+ end OppositeProducts
+ 
+
+codex
+I have both reads in flight. Next I’m extracting the PR metadata and the exact Lean edits, then I’ll check whether the change is just a faithful simplification or whether it weakens the public mathematical interface.
+codex
+The patch is localized to `Opposites.lean`. I’m checking whether the new generalized API still gives the old concrete coproduct/product statements as definitional or at least clean corollaries, and whether any abstraction change introduces a mismatch between the source-facing lemmas and the canonical limit/colimit interfaces.
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '1,260p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_8302
+ succeeded in 2100ms:
+     1	diff --git a/Mathlib/CategoryTheory/Limits/Opposites.lean b/Mathlib/CategoryTheory/Limits/Opposites.lean
+     2	index e2b36626226dd3..c97249fc88558a 100644
+     3	--- a/Mathlib/CategoryTheory/Limits/Opposites.lean
+     4	+++ b/Mathlib/CategoryTheory/Limits/Opposites.lean
+     5	@@ -401,112 +401,149 @@ theorem hasFiniteProducts_of_opposite [HasFiniteCoproducts Cᵒᵖ] : HasFiniteP
+     6	 
+     7	 section OppositeCoproducts
+     8	 
+     9	-variable {α : Type*} (Z : α → C) [HasCoproduct Z]
+    10	+variable {α : Type*} {Z : α → C} [HasCoproduct Z]
+    11	 
+    12	 instance : HasLimit (Discrete.functor Z).op := hasLimit_op_of_hasColimit (Discrete.functor Z)
+    13	 
+    14	-instance : HasLimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op) :=
+    15	+instance : HasLimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op) :=
+    16	   hasLimitEquivalenceComp (Discrete.opposite α).symm
+    17	 
+    18	-instance : HasProduct (fun z ↦ op (Z z)) := hasLimitOfIso
+    19	+instance : HasProduct (op <| Z ·) := hasLimitOfIso
+    20	   ((Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl)) :
+    21	-    (Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op ≅
+    22	-    Discrete.functor (fun z ↦ op (Z z)))
+    23	+    (Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op ≅
+    24	+    Discrete.functor (op <| Z ·))
+    25	 
+    26	-/-- The isomorphism from the opposite of the coproduct to the product. -/
+    27	+/-- A `Cofan` gives a `Fan` in the opposite category.  -/
+    28	 @[simp]
+    29	-noncomputable
+    30	-def opCoproductIsoProduct : op (∐ Z) ≅ ∏ (fun z => op (Z z)) :=
+    31	-  IsLimit.conePointUniqueUpToIso (isLimitCoconeOp _ (coproductIsCoproduct fun b ↦ Z b))
+    32	-    (limit.isLimit _) ≪≫ (IsLimit.conePointsIsoOfEquivalence
+    33	-    (productIsProduct (fun z ↦ op (Z z))) (limit.isLimit _) (Discrete.opposite α).symm
+    34	-    (Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl))).symm
+    35	-
+    36	-lemma opCoproductIsoProduct_inv_comp_ι (b : α) :
+    37	-    (opCoproductIsoProduct Z).inv ≫ (Sigma.ι (fun a => Z a) b).op =
+    38	-    Pi.π (fun a => op (Z a)) b := by
+    39	-  dsimp only [opCoproductIsoProduct]
+    40	-  simp only [Iso.trans_inv]
+    41	-  have := IsLimit.conePointUniqueUpToIso_inv_comp
+    42	-    (isLimitCoconeOp _ (coproductIsCoproduct fun b ↦ Z b)) (limit.isLimit _) (op ⟨b⟩)
+    43	-  dsimp at this
+    44	-  rw [Category.assoc, this]
+    45	-  simp only [limit.cone_x, Fan.mk_pt, Equivalence.symm_functor, Discrete.natIsoFunctor,
+    46	-    Functor.comp_obj, Functor.op_obj, Iso.symm_inv, IsLimit.conePointsIsoOfEquivalence_hom,
+    47	-    Equivalence.symm_inverse, Cones.equivalenceOfReindexing_functor, Iso.trans_hom, Iso.symm_hom,
+    48	-    isoWhiskerLeft_inv, Iso.trans_inv, whiskerLeft_comp, Cones.whiskering_obj, limit.isLimit_lift,
+    49	-    limit.lift_π, Cones.postcompose_obj_pt, Cone.whisker_pt, Cones.postcompose_obj_π,
+    50	-    Cone.whisker_π, Category.assoc, NatTrans.comp_app, Functor.const_obj_obj, unop_op,
+    51	-    Discrete.functor_obj, whiskerLeft_app, Fan.mk_π_app, Discrete.opposite_functor_obj_as,
+    52	-    Discrete.natIso_inv_app, Iso.refl_inv, Equivalence.invFunIdAssoc_hom_app, Functor.id_obj,
+    53	-    Functor.op_map, Discrete.functor_map_id, op_id]
+    54	-  simp only [Discrete.functor, Function.comp_apply, id_eq, Discrete.opposite, Equivalence.mk,
+    55	-    id_obj, comp_obj, leftOp_obj, unop_op, op_obj, Category.comp_id]
+    56	-
+    57	-lemma desc_op_comp_opCoproductIsoProduct_hom {X : C} (π : (a : α) → Z a ⟶ X) :
+    58	-    (Sigma.desc π).op ≫ (opCoproductIsoProduct Z).hom = Pi.lift (fun a => Quiver.Hom.op (π a)) := by
+    59	-  rw [← Iso.eq_comp_inv (opCoproductIsoProduct Z)]
+    60	-  congr
+    61	-  refine' Sigma.hom_ext (f := Z) _ _ (fun a => _)
+    62	-  rw [← Category.assoc, colimit.ι_desc, ← Quiver.Hom.unop_op (Sigma.ι Z a), ← unop_comp,
+    63	-    opCoproductIsoProduct_inv_comp_ι, ← unop_comp]
+    64	-  simp only [Cofan.mk_pt, Cofan.mk_ι_app, Pi.lift, Pi.π, limit.lift_π, Fan.mk_pt, Fan.mk_π_app,
+    65	-    Quiver.Hom.unop_op]
+    66	+def Cofan.op (c : Cofan Z) : Fan (op <| Z ·) := Fan.mk _ (fun a ↦ (c.inj a).op)
+    67	+
+    68	+/-- If a `Cofan` is colimit, then its opposite is limit. -/
+    69	+def Cofan.IsColimit.op {c : Cofan Z} (hc : IsColimit c) : IsLimit c.op := by
+    70	+  let e : Discrete.functor (Opposite.op <| Z ·) ≅ (Discrete.opposite α).inverse ⋙
+    71	+    (Discrete.functor Z).op := Discrete.natIso (fun _ ↦ Iso.refl _)
+    72	+  refine IsLimit.ofIsoLimit ((IsLimit.postcomposeInvEquiv e _).2
+    73	+    (IsLimit.whiskerEquivalence hc.op (Discrete.opposite α).symm))
+    74	+    (Cones.ext (Iso.refl _) (fun ⟨a⟩ ↦ ?_))
+    75	+  dsimp
+    76	+  erw [Category.id_comp, Category.comp_id]
+    77	+  rfl
+    78	+
+    79	+/--
+    80	+The canonical isomorphism from the opposite of an abstract coproduct to the corresponding product
+    81	+in the opposite category.
+    82	+-/
+    83	+def opCoproductIsoProduct' {c : Cofan Z} {f : Fan (op <| Z ·)}
+    84	+    (hc : IsColimit c) (hf : IsLimit f) : op c.pt ≅ f.pt :=
+    85	+  IsLimit.conePointUniqueUpToIso (Cofan.IsColimit.op hc) hf
+    86	+
+    87	+variable (Z) in
+    88	+/--
+    89	+The canonical isomorphism from the opposite of the coproduct to the product in the opposite
+    90	+category.
+    91	+-/
+    92	+def opCoproductIsoProduct :
+    93	+    op (∐ Z) ≅ ∏ (op <| Z ·) :=
+    94	+  opCoproductIsoProduct' (coproductIsCoproduct Z) (productIsProduct (op <| Z ·))
+    95	+
+    96	+theorem opCoproductIsoProduct'_inv_comp_inj {c : Cofan Z} {f : Fan (op <| Z ·)}
+    97	+    (hc : IsColimit c) (hf : IsLimit f) (b : α) :
+    98	+    (opCoproductIsoProduct' hc hf).inv ≫ (c.inj b).op = f.proj b :=
+    99	+  IsLimit.conePointUniqueUpToIso_inv_comp (Cofan.IsColimit.op hc) hf ⟨b⟩
+   100	+
+   101	+variable (Z) in
+   102	+theorem opCoproductIsoProduct_inv_comp_ι (b : α) :
+   103	+    (opCoproductIsoProduct Z).inv ≫ (Sigma.ι Z b).op = Pi.π (op <| Z ·) b :=
+   104	+  opCoproductIsoProduct'_inv_comp_inj _ _ b
+   105	+
+   106	+theorem desc_op_comp_opCoproductIsoProduct'_hom {c : Cofan Z} {f : Fan (op <| Z ·)}
+   107	+    (hc : IsColimit c) (hf : IsLimit f) (c' : Cofan Z) :
+   108	+    (hc.desc c').op ≫ (opCoproductIsoProduct' hc hf).hom = hf.lift c'.op := by
+   109	+  refine (Iso.eq_comp_inv _).mp (Quiver.Hom.unop_inj (hc.hom_ext (fun ⟨j⟩ ↦ Quiver.Hom.op_inj ?_)))
+   110	+  simp only [unop_op, Discrete.functor_obj, const_obj_obj, Quiver.Hom.unop_op, IsColimit.fac,
+   111	+    Cofan.op, unop_comp, op_comp, op_unop, Quiver.Hom.op_unop, Category.assoc]
+   112	+  erw [opCoproductIsoProduct'_inv_comp_inj, IsLimit.fac]
+   113	+  rfl
+   114	+
+   115	+theorem desc_op_comp_opCoproductIsoProduct_hom {X : C} (π : (a : α) → Z a ⟶ X) :
+   116	+    (Sigma.desc π).op ≫ (opCoproductIsoProduct Z).hom = Pi.lift (fun a ↦ (π a).op) := by
+   117	+  convert desc_op_comp_opCoproductIsoProduct'_hom (coproductIsCoproduct Z)
+   118	+    (productIsProduct (op <| Z ·)) (Cofan.mk _ π)
+   119	+  · ext; simp [Sigma.desc, colimit.desc, coproductIsCoproduct]
+   120	+  · ext; simp [Pi.lift, limit.lift, productIsProduct]
+   121	 
+   122	 end OppositeCoproducts
+   123	 
+   124	 section OppositeProducts
+   125	 
+   126	-variable {α : Type*} (Z : α → C) [HasProduct Z]
+   127	+variable {α : Type*} {Z : α → C} [HasProduct Z]
+   128	 
+   129	 instance : HasColimit (Discrete.functor Z).op := hasColimit_op_of_hasLimit (Discrete.functor Z)
+   130	 
+   131	-instance : HasColimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op) :=
+   132	+instance : HasColimit ((Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op) :=
+   133	   hasColimit_equivalence_comp (Discrete.opposite α).symm
+   134	 
+   135	-instance : HasCoproduct (fun z ↦ op (Z z)) := hasColimitOfIso
+   136	+instance : HasCoproduct (op <| Z ·) := hasColimitOfIso
+   137	   ((Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl)) :
+   138	-    (Discrete.opposite α).inverse ⋙ (Discrete.functor fun i ↦ Z i).op ≅
+   139	-    Discrete.functor (fun z ↦ op (Z z))).symm
+   140	+    (Discrete.opposite α).inverse ⋙ (Discrete.functor Z).op ≅
+   141	+    Discrete.functor (op <| Z ·)).symm
+   142	 
+   143	-/-- The isomorphism from the opposite of the product to the coproduct. -/
+   144	+/-- A `Fan` gives a `Cofan` in the opposite category. -/
+   145	 @[simp]
+   146	-noncomputable
+   147	-def opProductIsoCoproduct : op (∏ Z) ≅ ∐  (fun z => op (Z z)) :=
+   148	-  IsColimit.coconePointUniqueUpToIso (isColimitConeOp _ (productIsProduct fun b ↦ Z b))
+   149	-    (colimit.isColimit _) ≪≫ (IsColimit.coconePointsIsoOfEquivalence
+   150	-    (coproductIsCoproduct (fun z ↦ op (Z z))) (colimit.isColimit _) (Discrete.opposite α).symm
+   151	-    (Discrete.natIsoFunctor ≪≫ Discrete.natIso (fun _ ↦ by rfl))).symm
+   152	-
+   153	-lemma π_comp_opProductIsoCoproduct (b : α) : (Pi.π Z b).op ≫ (opProductIsoCoproduct Z).hom =
+   154	-    Sigma.ι (fun a => op (Z a)) b := by
+   155	-  dsimp only [opProductIsoCoproduct]
+   156	-  simp only [Iso.trans_hom]
+   157	-  have := IsColimit.comp_coconePointUniqueUpToIso_hom
+   158	-    (isColimitConeOp _ (productIsProduct Z)) (colimit.isColimit _) (op ⟨b⟩)
+   159	-  dsimp at this
+   160	-  rw [← Category.assoc, this]
+   161	-  simp only [colimit.cocone_x, Cofan.mk_pt, Equivalence.symm_functor, Discrete.natIsoFunctor,
+   162	-    comp_obj, op_obj, Iso.symm_hom, IsColimit.coconePointsIsoOfEquivalence_inv,
+   163	-    Equivalence.symm_inverse, Cocones.equivalenceOfReindexing_functor_obj, Iso.trans_inv,
+   164	-    Iso.symm_inv, isoWhiskerLeft_hom, Iso.trans_hom, whiskerLeft_comp, colimit.isColimit_desc,
+   165	-    colimit.ι_desc, Cocones.precompose_obj_pt, Cocone.whisker_pt, Cocones.precompose_obj_ι,
+   166	-    Cocone.whisker_ι, Category.assoc, NatTrans.comp_app, unop_op, Discrete.functor_obj,
+   167	-    const_obj_obj, Equivalence.invFunIdAssoc_inv_app, id_obj, op_map, Discrete.functor_map_id,
+   168	-    op_id, whiskerLeft_app, Discrete.natIso_hom_app, Iso.refl_hom, Cofan.mk_ι_app,
+   169	-    Discrete.opposite_functor_obj_as, Category.id_comp]
+   170	-  simp only [Discrete.functor, Function.comp_apply, id_eq, Discrete.opposite, Equivalence.mk,
+   171	-    id_obj, comp_obj, leftOp_obj, unop_op, Category.id_comp]
+   172	-
+   173	-lemma opProductIsoCoproduct_inv_comp_π_op {X : C} (π : (a : α) → X ⟶ Z a) :
+   174	-    (opProductIsoCoproduct Z).inv ≫ (Pi.lift π).op = Sigma.desc (fun a => Quiver.Hom.op (π a)) := by
+   175	-  rw [Iso.inv_comp_eq (opProductIsoCoproduct Z)]
+   176	-  congr
+   177	-  refine' Pi.hom_ext (f := Z) _ _ (fun a => _)
+   178	-  rw [Category.assoc, limit.lift_π, ← Quiver.Hom.unop_op (Pi.π Z a), ← unop_comp,
+   179	-    π_comp_opProductIsoCoproduct, ← unop_comp]
+   180	-  simp only [Fan.mk_pt, Fan.mk_π_app, colimit.ι_desc, Cofan.mk_pt, Cofan.mk_ι_app,
+   181	-    Quiver.Hom.unop_op]
+   182	+def Fan.op (f : Fan Z) : Cofan (op <| Z ·) := Cofan.mk _ (fun a ↦ (f.proj a).op)
+   183	+
+   184	+/-- If a `Fan` is limit, then its opposite is colimit. -/
+   185	+def Fan.IsLimit.op {f : Fan Z} (hf : IsLimit f) : IsColimit f.op := by
+   186	+  let e : Discrete.functor (Opposite.op <| Z ·) ≅ (Discrete.opposite α).inverse ⋙
+   187	+    (Discrete.functor Z).op := Discrete.natIso (fun _ ↦ Iso.refl _)
+   188	+  refine IsColimit.ofIsoColimit ((IsColimit.precomposeHomEquiv e _).2
+   189	+    (IsColimit.whiskerEquivalence hf.op (Discrete.opposite α).symm))
+   190	+    (Cocones.ext (Iso.refl _) (fun ⟨a⟩ ↦ ?_))
+   191	+  dsimp
+   192	+  erw [Category.id_comp, Category.comp_id]
+   193	+  rfl
+   194	+
+   195	+/--
+   196	+The canonical isomorphism from the opposite of an abstract product to the corresponding coproduct
+   197	+in the opposite category.
+   198	+-/
+   199	+def opProductIsoCoproduct' {f : Fan Z} {c : Cofan (op <| Z ·)}
+   200	+    (hf : IsLimit f) (hc : IsColimit c) : op f.pt ≅ c.pt :=
+   201	+  IsColimit.coconePointUniqueUpToIso (Fan.IsLimit.op hf) hc
+   202	+
+   203	+variable (Z) in
+   204	+/--
+   205	+The canonical isomorphism from the opposite of the product to the coproduct in the opposite
+   206	+category.
+   207	+-/
+   208	+def opProductIsoCoproduct :
+   209	+    op (∏ Z) ≅ ∐ (op <| Z ·) :=
+   210	+  opProductIsoCoproduct' (productIsProduct Z) (coproductIsCoproduct (op <| Z ·))
+   211	+
+   212	+theorem proj_comp_opProductIsoCoproduct'_hom {f : Fan Z} {c : Cofan (op <| Z ·)}
+   213	+    (hf : IsLimit f) (hc : IsColimit c) (b : α) :
+   214	+    (f.proj b).op ≫ (opProductIsoCoproduct' hf hc).hom = c.inj b :=
+   215	+  IsColimit.comp_coconePointUniqueUpToIso_hom (Fan.IsLimit.op hf) hc ⟨b⟩
+   216	+
+   217	+variable (Z) in
+   218	+theorem proj_comp_opProductIsoCoproduct_hom (b : α) :
+   219	+    (Pi.π Z b).op ≫ (opProductIsoCoproduct Z).hom = Sigma.ι (op <| Z ·) b :=
+   220	+  proj_comp_opProductIsoCoproduct'_hom _ _ b
+   221	+
+   222	+theorem opProductIsoCoproduct'_inv_comp_lift {f : Fan Z} {c : Cofan (op <| Z ·)}
+   223	+    (hf : IsLimit f) (hc : IsColimit c) (f' : Fan Z) :
+   224	+    (opProductIsoCoproduct' hf hc).inv ≫ (hf.lift f').op = hc.desc f'.op := by
+   225	+  refine (Iso.inv_comp_eq _).mpr (Quiver.Hom.unop_inj (hf.hom_ext (fun ⟨j⟩ ↦ Quiver.Hom.op_inj ?_)))
+   226	+  simp only [Discrete.functor_obj, unop_op, Quiver.Hom.unop_op, IsLimit.fac, Fan.op, unop_comp,
+   227	+    Category.assoc, op_comp, op_unop, Quiver.Hom.op_unop]
+   228	+  erw [← Category.assoc, proj_comp_opProductIsoCoproduct'_hom, IsColimit.fac]
+   229	+  rfl
+   230	+
+   231	+theorem opProductIsoCoproduct_inv_comp_lift {X : C} (π : (a : α) → X ⟶ Z a) :
+   232	+    (opProductIsoCoproduct Z).inv ≫ (Pi.lift π).op  = Sigma.desc (fun a ↦ (π a).op) := by
+   233	+  convert opProductIsoCoproduct'_inv_comp_lift (productIsProduct Z)
+   234	+    (coproductIsCoproduct (op <| Z ·)) (Fan.mk _ π)
+   235	+  · ext; simp [Pi.lift, limit.lift, productIsProduct]
+   236	+  · ext; simp [Sigma.desc, colimit.desc, coproductIsCoproduct]
+   237	 
+   238	 end OppositeProducts
+   239	 
+
+codex
+APPROVED
+tokens used
+54,979

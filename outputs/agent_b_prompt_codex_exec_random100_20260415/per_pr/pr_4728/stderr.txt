@@ -1,0 +1,755 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_4728
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9065-ae16-7aa0-830b-037daf57b79f
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #4728.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, with the diff as primary evidence and the PR metadata only for context. I’m checking whether the Lean changes preserve the source-facing mathematical API and avoid introducing non-canonical wrappers or proof-engineering artifacts.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_4728
+exec
+/bin/bash -lc "sed -n '1,240p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_4728
+ succeeded in 650ms:
+diff --git a/.github/workflows/bors.yml b/.github/workflows/bors.yml
+index 47b6400a38924a..216b269f95a7d8 100644
+--- a/.github/workflows/bors.yml
++++ b/.github/workflows/bors.yml
+@@ -29,7 +29,7 @@ jobs:
+   style_lint:
+     if: github.repository == 'leanprover-community/mathlib4'
+     name: Lint style
+-    runs-on: ubuntu-latest
++    runs-on: bors
+     steps:
+       - name: cleanup
+         run: |
+@@ -38,13 +38,13 @@ jobs:
+       - uses: actions/checkout@v3
+ 
+       - name: Install bibtool
+-        if: ${{ 'ubuntu-latest' == 'ubuntu-latest' }}
++        if: ${{ 'bors' == 'ubuntu-latest' }}
+         run: |
+           sudo apt-get update
+           sudo apt-get install -y bibtool
+ 
+       - name: install Python
+-        if: ${{ 'ubuntu-latest' == 'ubuntu-latest' }}
++        if: ${{ 'bors' == 'ubuntu-latest' }}
+         uses: actions/setup-python@v4
+         with:
+           python-version: 3.8
+@@ -86,7 +86,7 @@ jobs:
+   build:
+     if: github.repository == 'leanprover-community/mathlib4'
+     name: Build
+-    runs-on: ubuntu-latest
++    runs-on: bors
+     steps:
+       - name: cleanup
+         run: |
+@@ -108,7 +108,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index 9fef9b0a3e5005..6663be9c91bd0a 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -92,7 +92,7 @@ jobs:
+   build:
+     if: github.repository == 'leanprover-community/mathlib4'
+     name: Build
+-    runs-on: ubuntu-latest
++    runs-on: pr
+     steps:
+       - name: cleanup
+         run: |
+@@ -114,7 +114,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2
+diff --git a/.github/workflows/build.yml.in b/.github/workflows/build.yml.in
+index c236ae7757f1f1..7c838bdefb5199 100644
+--- a/.github/workflows/build.yml.in
++++ b/.github/workflows/build.yml.in
+@@ -72,7 +72,7 @@ jobs:
+   build:
+     if: github.repository MAIN_OR_FORK 'leanprover-community/mathlib4'
+     name: BuildJOB_NAME
+-    runs-on: ubuntu-latest
++    runs-on: RUNS_ON
+     steps:
+       - name: cleanup
+         run: |
+@@ -94,7 +94,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2
+diff --git a/.github/workflows/build_fork.yml b/.github/workflows/build_fork.yml
+index b77c3cb9629888..4ddc5030ff6c26 100644
+--- a/.github/workflows/build_fork.yml
++++ b/.github/workflows/build_fork.yml
+@@ -112,7 +112,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2
+
+ succeeded in 703ms:
+{
+  "number": 4728,
+  "title": "[Merged by Bors] - chore: cleanup using lake exe cache clean",
+  "state": "CLOSED",
+  "body": "This moves CI back to the Hoskinson machines (after being disabled temporarily in https://github.com/leanprover-community/mathlib4/pull/4726), but cleans up the cache before each build.\r\n\r\n~~(We can't merge this until we manually clean up!)~~\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-06-06T10:06:10Z",
+  "updatedAt": "2023-06-07T06:20:55Z",
+  "closedAt": "2023-06-07T06:20:48Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "restore-hoskinson",
+  "author": {
+    "login": "kim-em"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "CI",
+        "color": "006b75",
+        "description": "Modifies the continuous integration setup or other automation"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1579951898,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Build failed (retrying...):\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/5196504234/jobs/9370274109)",
+        "createdAt": "2023-06-07T05:58:39Z",
+        "updatedAt": "2023-06-07T05:58:39Z"
+      },
+      {
+        "databaseId": 1579972527,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\n  Build succeeded!\n\n  The publicly hosted instance of bors-ng is deprecated and will go away soon.\n\n  If you want to self-host your own instance, [instructions are here][instructions].\n  For more help, visit [the forum].\n\n  If you want to switch to GitHub's built-in merge queue, visit [their help page][gh].\n\n  [instructions]: https://github.com/bors-ng/bors-ng#how-to-set-up-your-own-real-instance\n  [the forum]: https://forum.bors.tech\n  [gh]: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue\n\n\n\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/5196510438/jobs/9370287178)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/5196510438/jobs/9370287266)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/5196510438/jobs/9370287432)",
+        "createdAt": "2023-06-07T06:20:47Z",
+        "updatedAt": "2023-06-07T06:20:47Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "0b129881ce2515be34ea1ccc0a095db8d9395235",
+          "message": "chore: cleanup using lake exe cache clean!",
+          "authoredDate": "2023-06-06T10:09:53Z",
+          "committedDate": "2023-06-06T10:30:02Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott@tqft.net"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@anu.edu.au"
+          },
+          "additions": 18,
+          "deletions": 10,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "31906a2a62b98ba3d0db30c4caee9feaf941c3e9",
+          "message": "Apply suggestions from code review",
+          "authoredDate": "2023-06-06T23:02:42Z",
+          "committedDate": "2023-06-06T23:02:42Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott@tqft.net"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 4,
+          "deletions": 4,
+          "changedFilesIfAvailable": 4
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1466271854,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-06-06T23:02:11Z"
+      },
+      {
+        "databaseId": 1466271953,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-06-06T23:02:17Z"
+      },
+      {
+        "databaseId": 1466272044,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-06-06T23:02:24Z"
+      },
+      {
+        "databaseId": 1466272129,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-06-06T23:02:31Z"
+      },
+      {
+        "databaseId": 1466628856,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks :tada:\r\n\r\nbors merge",
+        "submittedAt": "2023-06-07T05:22:50Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4uhSDm",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": ".github/workflows/bors.yml",
+        "line": null,
+        "originalLine": 112,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1220510116,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n          lake exe cache clean\r\n```",
+              "createdAt": "2023-06-06T23:02:10Z",
+              "updatedAt": "2023-06-06T23:02:11Z",
+              "path": ".github/workflows/bors.yml",
+              "line": null,
+              "originalLine": 112,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4uhSEd",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": ".github/workflows/build.yml",
+        "line": null,
+        "originalLine": 118,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1220510211,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n          lake exe cache clean\r\n```",
+              "createdAt": "2023-06-06T23:02:17Z",
+              "updatedAt": "2023-06-06T23:02:17Z",
+              "path": ".github/workflows/build.yml",
+              "line": null,
+              "originalLine": 118,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4uhSFX",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": ".github/workflows/build.yml.in",
+        "line": null,
+        "originalLine": 98,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1220510306,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n          lake exe cache clean\r\n```",
+              "createdAt": "2023-06-06T23:02:24Z",
+              "updatedAt": "2023-06-06T23:02:24Z",
+              "path": ".github/workflows/build.yml.in",
+              "line": null,
+              "originalLine": 98,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4uhSGK",
+        "isResolved": true,
+
+codex
+The diff is narrower than the review template assumes: it only changes GitHub workflow YAML, with no Lean declarations or mathematical API at all. I’m doing a consistency pass across the four workflow edits to make sure there isn’t a behavioral regression hidden in the templated runner changes.
+exec
+/bin/bash -lc 'rg -n "runs-on:|lake exe cache clean|lake exe cache get|Install bibtool|install Python" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_4728
+exec
+/bin/bash -lc "sed -n '240,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_4728
+ exited 127 in 1148ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 858ms:
+        "isResolved": true,
+        "isOutdated": true,
+        "path": ".github/workflows/build_fork.yml",
+        "line": null,
+        "originalLine": 116,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1220510411,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n          lake exe cache clean\r\n```",
+              "createdAt": "2023-06-06T23:02:30Z",
+              "updatedAt": "2023-06-06T23:02:31Z",
+              "path": ".github/workflows/build_fork.yml",
+              "line": null,
+              "originalLine": 116,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-06-06T10:06:10Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "CI"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-06-06T10:25:01Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "currentTitle": "chore: cleanup using lake exe cache clean!",
+        "previousTitle": "chore: cleanup using lake exe cache get!"
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2023-06-06T10:28:41Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "beforeCommit": {
+          "oid": "4f8659b97fe10abddf814a14462bd76d6712fdad"
+        },
+        "afterCommit": {
+          "oid": "0929644d6a2dc7001fcbb1ff257f3ddcf83c0f6f"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2023-06-06T10:30:15Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "beforeCommit": {
+          "oid": "0929644d6a2dc7001fcbb1ff257f3ddcf83c0f6f"
+        },
+        "afterCommit": {
+          "oid": "0b129881ce2515be34ea1ccc0a095db8d9395235"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-06-06T22:32:01Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-06-06T23:01:58Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "currentTitle": "chore: cleanup using lake exe cache clean",
+        "previousTitle": "chore: cleanup using lake exe cache clean!"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-06-07T05:23:01Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-06-07T05:23:02Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-06-07T06:20:48Z",
+        "actor": {
+          "login": "bors"
+        },
+        "currentTitle": "[Merged by Bors] - chore: cleanup using lake exe cache clean",
+        "previousTitle": "chore: cleanup using lake exe cache clean"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2023-06-07T06:20:49Z",
+        "actor": {
+          "login": "bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c4uhSDm",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": ".github/workflows/bors.yml",
+      "line": null,
+      "originalLine": 112,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1220510116,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "```suggestion\r\n          lake exe cache clean\r\n```",
+            "createdAt": "2023-06-06T23:02:10Z",
+            "updatedAt": "2023-06-06T23:02:11Z",
+            "path": ".github/workflows/bors.yml",
+            "line": null,
+            "originalLine": 112,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1220510116,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "```suggestion\r\n          lake exe cache clean\r\n```",
+        "createdAt": "2023-06-06T23:02:10Z",
+        "updatedAt": "2023-06-06T23:02:11Z",
+        "path": ".github/workflows/bors.yml",
+        "line": null,
+        "originalLine": 112,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1220510116,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+
+codex
+There are no unresolved review concerns in `pr.json`; the only thread-level feedback was the repeated suggestion to add `lake exe cache clean`, which the diff incorporates in all four touched workflows. I’m doing one last scan for any mismatch between the templated `RUNS_ON` change and the concrete workflow files.
+exec
+/bin/bash -lc 'grep -nE "runs-on:|lake exe cache clean|lake exe cache get|Install bibtool|install Python|ubuntu-latest|bors|pr|RUNS_ON" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_4728
+ succeeded in 650ms:
+1:diff --git a/.github/workflows/bors.yml b/.github/workflows/bors.yml
+3:--- a/.github/workflows/bors.yml
+4:+++ b/.github/workflows/bors.yml
+7:     if: github.repository == 'leanprover-community/mathlib4'
+9:-    runs-on: ubuntu-latest
+10:+    runs-on: bors
+17:       - name: Install bibtool
+18:-        if: ${{ 'ubuntu-latest' == 'ubuntu-latest' }}
+19:+        if: ${{ 'bors' == 'ubuntu-latest' }}
+24:       - name: install Python
+25:-        if: ${{ 'ubuntu-latest' == 'ubuntu-latest' }}
+26:+        if: ${{ 'bors' == 'ubuntu-latest' }}
+32:     if: github.repository == 'leanprover-community/mathlib4'
+34:-    runs-on: ubuntu-latest
+35:+    runs-on: bors
+43:-        run: lake exe cache get
+45:+          lake exe cache clean
+46:+          lake exe cache get
+49:         uses: liskin/gh-problem-matcher-wrap@v2
+56:     if: github.repository == 'leanprover-community/mathlib4'
+58:-    runs-on: ubuntu-latest
+59:+    runs-on: pr
+67:-        run: lake exe cache get
+69:+          lake exe cache clean
+70:+          lake exe cache get
+73:         uses: liskin/gh-problem-matcher-wrap@v2
+80:     if: github.repository MAIN_OR_FORK 'leanprover-community/mathlib4'
+82:-    runs-on: ubuntu-latest
+83:+    runs-on: RUNS_ON
+91:-        run: lake exe cache get
+93:+          lake exe cache clean
+94:+          lake exe cache get
+97:         uses: liskin/gh-problem-matcher-wrap@v2
+106:-        run: lake exe cache get
+108:+          lake exe cache clean
+109:+          lake exe cache get
+112:         uses: liskin/gh-problem-matcher-wrap@v2
+
+codex
+APPROVED
+tokens used
+17,344

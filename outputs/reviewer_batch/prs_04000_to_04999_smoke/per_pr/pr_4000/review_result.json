@@ -1,0 +1,386 @@
+{
+  "case": {
+    "pr_id": 4000,
+    "title": "[Merged by Bors] - fix: re-port Init/Algebra/Order",
+    "author": "eric-wieser",
+    "mode": "dataset",
+    "base_ref": "master",
+    "head_ref": "report-init/algebra/order",
+    "is_draft": false,
+    "labels": [
+      "mathlib-port",
+      "ready-to-merge"
+    ],
+    "file_count": 3,
+    "files": [
+      "Mathlib/Init/Algebra/Functions.lean",
+      "Mathlib/Init/Algebra/Order.lean",
+      "Mathlib/Order/WithBot.lean"
+    ],
+    "comment_count": 3,
+    "review_count": 1,
+    "historical_thread_count": 1,
+    "source_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_04000_to_04999/pr_4000.json",
+    "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_04000_to_04999/pr_4000.diff"
+  },
+  "summary": {
+    "routing_count": 13,
+    "candidate_count": 11,
+    "finding_count": 7,
+    "support_evidence_count": 0,
+    "historical_thread_hit_count": 1
+  },
+  "routing": [
+    {
+      "slot_key": "proof_work",
+      "skim": true,
+      "deep": true,
+      "score": 6,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "proof-bearing declarations changed",
+        "proof structure changes"
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "skim": true,
+      "deep": true,
+      "score": 5,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers",
+        "new definitions may overlap with existing API"
+      ]
+    },
+    {
+      "slot_key": "compat_meta",
+      "skim": true,
+      "deep": true,
+      "score": 4,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "porting or alignment markers found"
+      ]
+    },
+    {
+      "slot_key": "documentation",
+      "skim": true,
+      "deep": true,
+      "score": 4,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "file_import_namespace_home",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "import or namespace level changes"
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "theorem or lemma statement changes"
+      ]
+    },
+    {
+      "slot_key": "naming",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "simp_rewrite_normal_form",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "rewrite or simp markers found"
+      ]
+    },
+    {
+      "slot_key": "typeclass_instance_design",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "instance or class related changes"
+      ]
+    },
+    {
+      "slot_key": "performance_transparency",
+      "skim": true,
+      "deep": false,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "instance/class changes may affect inference cost",
+        "new definitions or abbreviations added"
+      ]
+    },
+    {
+      "slot_key": "surface_style",
+      "skim": true,
+      "deep": false,
+      "score": 2,
+      "reasons": [
+        "always-on skim",
+        "default skim slot"
+      ]
+    },
+    {
+      "slot_key": "abstraction_ownership_source_core_bridge",
+      "skim": true,
+      "deep": false,
+      "score": 1,
+      "reasons": [
+        "always-on skim"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-f27931fa15f7",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 184,
+      "title": "new instance or typeclass-related declaration needs explicit design scrutiny",
+      "rationale": "The PR body explicitly mentions instance-related corrections, and the diff introduces typeclass or instance declarations. Typeclass-design rules treat new instances as high-impact changes because they affect global inference behavior.",
+      "suggested_action": "Re-check whether this really needs to be an instance, whether the inference behavior is intended, and whether an explicit lemma or local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-54150f007cab",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 392,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-ac1d30989a7c",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 398,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-509f6999c099",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 404,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-5256ff8b4478",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Order/WithBot.lean",
+      "line_hint": 455,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-c28965e2ef4c",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Order/WithBot.lean",
+      "line_hint": 1217,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-b4531db7df92",
+      "slot_key": "simp_rewrite_normal_form",
+      "severity": "medium",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-412b98f2bc51"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Functions.lean",
+      "line_hint": 41,
+      "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+      "rationale": "The patch adds rewrite or simp code that unfolds definitions directly. Mathlib rewrite rules generally prefer existing API lemmas over `_def`-style unfolding because those proofs are more stable under refactors.",
+      "suggested_action": "Look for an existing lemma expressing the intended behavior and rewrite through that API instead of unfolding the definition directly.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    }
+  ],
+  "support_evidence": [],
+  "historical_thread_hits": [
+    {
+      "path": "Mathlib/Init/Algebra/Order.lean",
+      "original_line": 172,
+      "body": "This should not have been an instance"
+    }
+  ],
+  "evaluation": {
+    "summary": {
+      "historical_thread_count": 1,
+      "matched_thread_count": 1,
+      "matched_finding_count": 1,
+      "unmatched_thread_count": 0,
+      "unmatched_finding_count": 6,
+      "line_window": 25,
+      "recall_proxy": 1.0,
+      "precision_proxy": 0.143
+    },
+    "matched_threads": [
+      {
+        "thread_index": 0,
+        "path": "Mathlib/Init/Algebra/Order.lean",
+        "line": null,
+        "original_line": 172,
+        "body": "This should not have been an instance",
+        "matched_finding_id": "F-f27931fa15f7",
+        "matched_finding_title": "new instance or typeclass-related declaration needs explicit design scrutiny",
+        "matched_slot": "typeclass_instance_design",
+        "score": 6,
+        "diagnostics": {
+          "path_match": true,
+          "line_distance": 12,
+          "inferred_slot": "typeclass_instance_design",
+          "token_overlap": [
+            "instance"
+          ]
+        }
+      }
+    ],
+    "unmatched_threads": [],
+    "matched_findings": [
+      {
+        "finding_id": "F-f27931fa15f7",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance or typeclass-related declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 184
+      }
+    ],
+    "unmatched_findings": [
+      {
+        "finding_id": "F-54150f007cab",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 392
+      },
+      {
+        "finding_id": "F-ac1d30989a7c",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 398
+      },
+      {
+        "finding_id": "F-509f6999c099",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 404
+      },
+      {
+        "finding_id": "F-5256ff8b4478",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Order/WithBot.lean",
+        "line_hint": 455
+      },
+      {
+        "finding_id": "F-c28965e2ef4c",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Order/WithBot.lean",
+        "line_hint": 1217
+      },
+      {
+        "finding_id": "F-b4531db7df92",
+        "slot_key": "simp_rewrite_normal_form",
+        "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+        "file": "Mathlib/Init/Algebra/Functions.lean",
+        "line_hint": 41
+      }
+    ]
+  }
+}

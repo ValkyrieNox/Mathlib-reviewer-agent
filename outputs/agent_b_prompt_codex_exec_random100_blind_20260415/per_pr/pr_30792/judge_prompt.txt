@@ -1,0 +1,36 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 30792,
+    "title": "[Merged by Bors] - feat(FieldTheory/Galois/IsGaloisGroup): `IsGaloisGroup` is preserved by passing to the fraction field"
+  },
+  "generated_review": "REVISE: This is a sensible bridge/view refinement and, from the diff, the mathematical API shape around passing `IsGaloisGroup` to and from fraction fields looks appropriate, but under the stated review policy it should still be revised because the new proofs leave explicit named-argument forwarding in proof terms, such as `IsFractionRing.div_surjective (A := A/B)` and `Algebra.IsAlgebraic.isAlgebraic (R := A)`, which the checklist explicitly forbids in the final public file; these should be rewritten to idiomatic short-form calls without `(X := Y)` plumbing.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/FieldTheory/Galois/IsGaloisGroup.lean",
+      "line": null,
+      "original_line": 48,
+      "body": "Don't we have a typeclass for `hGBL`?\nApparently not, but either @erdOne or I will add one: https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/Typeclass.20for.20compatible.20group.20actions\nHere's a first stab at this: #30991\nCan we use the new typeclass?\nYup, already done."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/FieldTheory/Galois/IsGaloisGroup.lean",
+      "line": 68,
+      "original_line": 67,
+      "body": "Why this is not an instance?\nBecause you can't infer `A`.\nAh sure."
+    }
+  ]
+}

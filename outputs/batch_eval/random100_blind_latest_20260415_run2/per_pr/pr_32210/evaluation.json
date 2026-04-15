@@ -1,0 +1,98 @@
+{
+  "summary": {
+    "evaluation_mode": "llm",
+    "historical_thread_count": 2,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "matched_finding_count": 0,
+    "partially_matched_finding_count": 0,
+    "unmatched_thread_count": 2,
+    "unmatched_finding_count": 6,
+    "line_window": 25,
+    "recall_proxy": 0.0,
+    "precision_proxy": 0.0,
+    "judge_model": "gpt-5.4"
+  },
+  "matched_threads": [],
+  "partial_threads": [],
+  "unmatched_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+      "line": 466,
+      "original_line": 462,
+      "body": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+      "line": 486,
+      "original_line": 482,
+      "body": "As I commented on Luigi's PR #30240, I think this (and the other declarations that already exist like this) should be an `abbrev`. I think the fears about the `if` showing up are overblown, and it would be better to have fewer distinct definitions floating around. Currently, we're talking about having *all* of the following:\n\n`{iteratedFDeriv, FDeriv} × {LM, CLM} × {WithOrder, ⊤} × {TestFunctions, Distributions}` which is already 16 (!!) closely related declarations. It would be nice to cut those in half.",
+      "inferred_slot": "documentation",
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "low",
+        "reason": "No same-file heuristic shortlist candidates were available.",
+        "model": "gpt-5.4"
+      },
+      "shortlist": []
+    }
+  ],
+  "matched_findings": [],
+  "partially_matched_findings": [],
+  "unmatched_findings": [
+    {
+      "finding_id": "F-72e0a168c163",
+      "slot_key": "public_api_shape",
+      "title": "Keep the short `iteratedFDerivLM` name for the smooth `ð_K` API, not the order-truncated `n,k` variant",
+      "file": "Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean",
+      "line_hint": 333
+    },
+    {
+      "finding_id": "F-738c6501c1d2",
+      "slot_key": "existing_api_reuse_search",
+      "title": "Do not repurpose `iteratedFDerivLM` for the finite-order map; the existing API already distinguishes this from `iteratedFDerivWithOrderLM`",
+      "file": "Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean",
+      "line_hint": 333
+    },
+    {
+      "finding_id": "F-d2f0fa0a8bca",
+      "slot_key": "existing_api_reuse_search",
+      "title": "The renamed `*_apply` lemmas should be aliases of the existing `iteratedFDerivWithOrderLM_*` API, not replacements",
+      "file": "Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean",
+      "line_hint": 363
+    },
+    {
+      "finding_id": "F-fcb6314a607d",
+      "slot_key": "public_api_shape",
+      "title": "`iteratedFDerivLM_apply_of_gt` should use a genuine strict-inequality hypothesis, not `Â¬ (k + i â¤ n)`",
+      "file": "Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean",
+      "line_hint": 372
+    },
+    {
+      "finding_id": "F-e4eaed141883",
+      "slot_key": "compat_meta",
+      "title": "port-style PR is missing explicit alignment or porting markers",
+      "file": "Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean",
+      "line_hint": null
+    },
+    {
+      "finding_id": "F-da7c26dad846",
+      "slot_key": "generalization_hypothesis_strength",
+      "title": "Top-only `structureMap*_top_apply` lemmas are over-specialized duplicates of the generic `_apply` lemmas",
+      "file": "Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean",
+      "line_hint": 403
+    }
+  ]
+}

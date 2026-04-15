@@ -1,0 +1,117 @@
+{
+  "pr_id": 24628,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 198.393,
+  "decision": "REVISE",
+  "decision_reason": "`Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.",
+  "format_ok": true,
+  "historical_thread_count": 9,
+  "matched_thread_count": 0,
+  "partial_thread_count": 2,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": true,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_24000_to_24999/pr_24628.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_24000_to_24999/pr_24628.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_24000_to_24999/pr_24628.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/evaluation.json",
+  "last_message": "REVISE: `Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.",
+  "stdout_tail": "REVISE: `Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.\n",
+  "stderr_tail": "          \"email\": \"ffxen158@gmail.com\"\n          },\n          \"additions\": 1,\n          \"deletions\": 1,\n          \"changedFilesIfAvailable\": 1\n        }\n      }\n    ]\n  },\n  \"reviews\": {\n    \"nodes\": []\n  },\n  \"reviewThreads\": {\n    \"nodes\": []\n  },\n  \"timelineItems\": {\n    \"nodes\": []\n  },\n  \"reviewThreadsEnriched\": [],\n  \"reviewRequestHistory\": {\n    \"nodes\": []\n  },\n  \"crossReferences\": [\n    {\n      \"type\": null,\n      \"number\": 27453,\n      \"title\": \"[Merged by Bors] - feat(Topology/UniformSpace/Ultra): completion is ultra uniformity iff base is\",\n      \"url\": \"https://github.com/leanprover-community/mathlib4/pull/27453\",\n      \"actor\": \"pechersky\",\n      \"createdAt\": \"2025-07-25T00:57:32Z\"\n    }\n  ]\n}\n\ncodex\nI have the file reads running. Next step is to extract the PR metadata and inspect the exact Lean changes in the diff for abstraction or semantics regressions.\ncodex\nThe diff is larger than one chunk. I’m pulling the remainder now, then I’ll decide whether the new completion API stays mathematically faithful and canonically placed.\nexec\n/bin/bash -lc \"sed -n '261,340p' pr.diff\" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628\nexec\n/bin/bash -lc \"sed -n '220,320p' Mathlib/Topology/UniformSpace/Ultra/Completion.lean\" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628\nexec\n/bin/bash -lc ls in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628\n succeeded in 2595ms:\n+    IsUltraUniformity (CauchyFilter X) ↔ IsUltraUniformity X :=\n+  ⟨fun h ↦ h.of_isUniformInducing CauchyFilter.isUniformInducing_pureCauchy,\n+   fun _ ↦ inferInstance⟩\n+\n+instance IsUltraUniformity.separationQuotient [UniformSpace X] [IsUltraUniformity X] :\n+    IsUltraUniformity (SeparationQuotient X) := by\n+  have := IsUltraUniformity.hasBasis.map\n+    (Prod.map SeparationQuotient.mk (SeparationQuotient.mk (X := X)))\n+  rw [← SeparationQuotient.uniformity_eq] at this\n+  apply mk_of_hasBasis this\n+  · exact fun _ ⟨_, hU, _⟩ ↦ hU.image_prodMap _\n+  · refine fun U ⟨hU', _, hU⟩ ↦ ?_\n+    rintro x y z\n+    simp only [id_eq, Set.mem_image, Prod.exists, Prod.map_apply, Prod.mk.injEq,\n+      forall_exists_index, and_imp]\n+    rintro a b hab rfl rfl c d hcd hc rfl\n+    have hbc : (b, c) ∈ U := by\n+      rw [eq_comm, SeparationQuotient.mk_eq_mk, inseparable_iff_ker_uniformity,\n+          Filter.mem_ker] at hc\n+      exact hc _ hU'\n+    exact ⟨a, d, hU (hU hab hbc) hcd, by simp, by simp⟩\n+\n+lemma IsUltraUniformity.separationQuotient_iff [UniformSpace X] :\n+    IsUltraUniformity (SeparationQuotient X) ↔ IsUltraUniformity X :=\n+  ⟨fun h ↦ h.of_isUniformInducing SeparationQuotient.isUniformInducing_mk,\n+   fun _ ↦ inferInstance⟩\n+\n+lemma IsUltraUniformity.completion_iff [UniformSpace X] :\n+    IsUltraUniformity (UniformSpace.Completion X) ↔ IsUltraUniformity X := by\n+  rw [iff_comm, ← cauchyFilter_iff, ← separationQuotient_iff]\n+  exact Iff.rfl\n+\n+instance IsUltraUniformity.completion [UniformSpace X] [IsUltraUniformity X] :\n+    IsUltraUniformity (UniformSpace.Completion X) :=\n+  completion_iff.2 inferInstance\n\n exited 2 in 2499ms:\nsed: can't read Mathlib/Topology/UniformSpace/Ultra/Completion.lean: No such file or directory\n\n succeeded in 3000ms:\npr.diff\npr.json\nprompt_used.txt\n\ncodex\nREVISE: `Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.\ntokens used\n32,967\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 64.204,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 9,
+    "matched_thread_count": 0,
+    "partial_thread_count": 2,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": true,
+    "judgment_summary": "The generated review meaningfully overlaps only with the `Ultra/Basic.lean` discussion around the poorly named `...comm` lemma and, more weakly, with the suggestion to make `...trans` the canonical interface. It does not match the proof-golf, formatting, TODO, or file-organization threads.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The generated review is about a redundant/misnamed lemma in `Ultra/Basic.lean`, while this thread is only a proof-golf suggestion in `Defs.lean`."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "This thread concerns formatting and a shorter proof in `Defs.lean`, not the duplicate `comm`/`trans` API issue raised by the generated review."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "This thread is about simplifying a proof to `preimage_univ` and moving lemmas earlier in the file; it is unrelated to the generated review's concern about redundant transitivity lemmas."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "This thread asks to update a TODO in another file, which is unrelated to the generated review's complaint about duplicate and misleading lemma names."
+      },
+      {
+        "thread_index": 4,
+        "verdict": "partial_overlap",
+        "reason": "This thread does object to the lemma name `comm` as unclear, which overlaps with the generated review's claim that the `...comm` lemma is misleading. But the historical thread also separately asks for `[NeBot g]` style, and it does not itself identify the duplicate-API/redundancy issue as clearly as the generated review does."
+      },
+      {
+        "thread_index": 5,
+        "verdict": "no_match",
+        "reason": "This thread is only about line breaking/style for binders, not about the semantics or public API of the transitivity lemmas."
+      },
+      {
+        "thread_index": 6,
+        "verdict": "partial_overlap",
+        "reason": "This thread suggests introducing a canonical `Eventually.trans_prod` helper and deriving `mem_filter_prod_trans` from it, which is related to the generated review's preference for one canonical transitivity lemma. But the historical thread is primarily a refactor/generalization suggestion, not an explicit complaint that `mem_filter_prod_comm` is redundant and misleading."
+      },
+      {
+        "thread_index": 7,
+        "verdict": "no_match",
+        "reason": "This thread gives a local proof simplification/import suggestion in `Completion.lean`, unrelated to the generated review's duplicate-lemma API concern."
+      },
+      {
+        "thread_index": 8,
+        "verdict": "no_match",
+        "reason": "This thread is another proof-golf/set-theoretic usefulness comment in `Defs.lean`, not about the redundant `comm` lemma in `Ultra/Basic.lean`."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is about a redundant/misnamed lemma in `Ultra/Basic.lean`, while this thread is only a proof-golf suggestion in `Defs.lean`.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"This thread concerns formatting and a shorter proof in `Defs.lean`, not the duplicate `comm`/`trans` API issue raised by the generated review.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"This thread is about simplifying a proof to `preimage_univ` and moving lemmas earlier in the file; it is unrelated to the generated review's concern about redundant transitivity lemmas.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"This thread asks to update a TODO in another file, which is unrelated to the generated review's complaint about duplicate and misleading lemma names.\"},{\"thread_index\":4,\"verdict\":\"partial_overlap\",\"reason\":\"This thread does object to the lemma name `comm` as unclear, which overlaps with the generated review's claim that the `...comm` lemma is misleading. But the historical thread also separately asks for `[NeBot g]` style, and it does not itself identify the duplicate-API/redundancy issue as clearly as the generated review does.\"},{\"thread_index\":5,\"verdict\":\"no_match\",\"reason\":\"This thread is only about line breaking/style for binders, not about the semantics or public API of the transitivity lemmas.\"},{\"thread_index\":6,\"verdict\":\"partial_overlap\",\"reason\":\"This thread suggests introducing a canonical `Eventually.trans_prod` helper and deriving `mem_filter_prod_trans` from it, which is related to the generated review's preference for one canonical transitivity lemma. But the historical thread is primarily a refactor/generalization suggestion, not an explicit complaint that `mem_filter_prod_comm` is redundant and misleading.\"},{\"thread_index\":7,\"verdict\":\"no_match\",\"reason\":\"This thread gives a local proof simplification/import suggestion in `Completion.lean`, unrelated to the generated review's duplicate-lemma API concern.\"},{\"thread_index\":8,\"verdict\":\"no_match\",\"reason\":\"This thread is another proof-golf/set-theoretic usefulness comment in `Defs.lean`, not about the redundant `comm` lemma in `Ultra/Basic.lean`.\"}],\"judgment_summary\":\"The generated review meaningfully overlaps only with the `Ultra/Basic.lean` discussion around the poorly named `...comm` lemma and, more weakly, with the suggestion to make `...trans` the canonical interface. It does not match the proof-golf, formatting, TODO, or file-organization threads.\"}\n",
+    "judge_stderr_tail": " (hx.and hz).exists with ⟨y, hfgy, hghy⟩\\r\\n  exact hs hfgy hghy\\r\\n```\"\n    },\n    {\n      \"thread_index\": 7,\n      \"path\": \"Mathlib/Topology/UniformSpace/Ultra/Completion.lean\",\n      \"line\": null,\n      \"original_line\": 28,\n      \"body\": \"```suggestion\\r\\n  rw [← hf.comap_uniformSpace]\\r\\n  exact .comap h _\\r\\n```\\r\\n(this requires importing the `Constructions` file)\"\n    },\n    {\n      \"thread_index\": 8,\n      \"path\": \"Mathlib/Topology/UniformSpace/Defs.lean\",\n      \"line\": null,\n      \"original_line\": 297,\n      \"body\": \"In the same spirit as what Damien suggested, you can do:\\r\\n```suggestion\\r\\n  nth_rw 1 [← hs.eq, ← mem_map, show Prod.swap = fun p ↦ (p.2, p.1) from rfl, ← prod_comm]\\r\\n```\\r\\n(Arguably the `show` should be a lemma, and both [Filter.prod_comm](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Filter/Prod.html#Filter.prod_comm) and [Filter.map_swap_eq_comap_swap](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Filter/Map.html#Filter.map_swap_eq_comap_swap) should have their statement updated slightly)\\n(And then I'm not sure how useful the purely set-theoretic lemma is useful)\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is about a redundant/misnamed lemma in `Ultra/Basic.lean`, while this thread is only a proof-golf suggestion in `Defs.lean`.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"This thread concerns formatting and a shorter proof in `Defs.lean`, not the duplicate `comm`/`trans` API issue raised by the generated review.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"This thread is about simplifying a proof to `preimage_univ` and moving lemmas earlier in the file; it is unrelated to the generated review's concern about redundant transitivity lemmas.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"This thread asks to update a TODO in another file, which is unrelated to the generated review's complaint about duplicate and misleading lemma names.\"},{\"thread_index\":4,\"verdict\":\"partial_overlap\",\"reason\":\"This thread does object to the lemma name `comm` as unclear, which overlaps with the generated review's claim that the `...comm` lemma is misleading. But the historical thread also separately asks for `[NeBot g]` style, and it does not itself identify the duplicate-API/redundancy issue as clearly as the generated review does.\"},{\"thread_index\":5,\"verdict\":\"no_match\",\"reason\":\"This thread is only about line breaking/style for binders, not about the semantics or public API of the transitivity lemmas.\"},{\"thread_index\":6,\"verdict\":\"partial_overlap\",\"reason\":\"This thread suggests introducing a canonical `Eventually.trans_prod` helper and deriving `mem_filter_prod_trans` from it, which is related to the generated review's preference for one canonical transitivity lemma. But the historical thread is primarily a refactor/generalization suggestion, not an explicit complaint that `mem_filter_prod_comm` is redundant and misleading.\"},{\"thread_index\":7,\"verdict\":\"no_match\",\"reason\":\"This thread gives a local proof simplification/import suggestion in `Completion.lean`, unrelated to the generated review's duplicate-lemma API concern.\"},{\"thread_index\":8,\"verdict\":\"no_match\",\"reason\":\"This thread is another proof-golf/set-theoretic usefulness comment in `Defs.lean`, not about the redundant `comm` lemma in `Ultra/Basic.lean`.\"}],\"judgment_summary\":\"The generated review meaningfully overlaps only with the `Ultra/Basic.lean` discussion around the poorly named `...comm` lemma and, more weakly, with the suggestion to make `...trans` the canonical interface. It does not match the proof-golf, formatting, TODO, or file-organization threads.\"}\ntokens used\n8,549\n"
+  },
+  "source_record": {
+    "index": 34,
+    "pr_id": 24628,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_24000_to_24999/pr_24628.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_24000_to_24999/pr_24628.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_24000_to_24999/pr_24628.diff",
+    "removed_field_counts": {
+      "comments": 3,
+      "reviews": 4,
+      "reviewThreads": 9,
+      "reviewThreadsEnriched": 9,
+      "timelineItems": 9,
+      "reviewRequestHistory": 2
+    }
+  }
+}

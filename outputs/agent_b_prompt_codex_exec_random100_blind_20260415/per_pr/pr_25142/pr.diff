@@ -1,0 +1,130 @@
+diff --git a/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean b/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean
+index b21619ae8a5a04..a8171a9f172e2f 100644
+--- a/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean
++++ b/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean
+@@ -452,7 +452,10 @@ def ContinuousAlternatingMap.compContinuousLinearMapCLM (f : E →L[𝕜] F) :
+       (g.norm_compContinuousLinearMap_le f).trans_eq (mul_comm _ _)
+ 
+ /-- Given a continuous linear isomorphism between the domains,
+-generate a continuous linear isomorphism between the spaces of continuous alternating maps. -/
++generate a continuous linear isomorphism between the spaces of continuous alternating maps.
++
++This is `ContinuousAlternatingMap.compContinuousLinearMap` as an equivalence,
++and is the continuous version of `AlternatingMap.domLCongr`. -/
+ @[simps apply]
+ def ContinuousLinearEquiv.continuousAlternatingMapCongrLeft (f : E ≃L[𝕜] F) :
+     E [⋀^ι]→L[𝕜] G ≃L[𝕜] (F [⋀^ι]→L[𝕜] G) where
+diff --git a/Mathlib/LinearAlgebra/Alternating/Basic.lean b/Mathlib/LinearAlgebra/Alternating/Basic.lean
+index dd9214086284d8..9d3af31254a3f1 100644
+--- a/Mathlib/LinearAlgebra/Alternating/Basic.lean
++++ b/Mathlib/LinearAlgebra/Alternating/Basic.lean
+@@ -565,7 +565,11 @@ section DomLcongr
+ variable (ι R N)
+ variable (S : Type*) [Semiring S] [Module S N] [SMulCommClass R S N]
+ 
+-/-- Construct a linear equivalence between maps from a linear equivalence between domains. -/
++/-- Construct a linear equivalence between maps from a linear equivalence between domains.
++
++This is `AlternatingMap.compLinearMap` as an isomorphism,
++and the alternating version of `LinearEquiv.multilinearMapCongrLeft`.
++It could also have been called `LinearEquiv.alternatingMapCongrLeft`. -/
+ @[simps apply]
+ def domLCongr (e : M ≃ₗ[R] M₂) : M [⋀^ι]→ₗ[R] N ≃ₗ[S] (M₂ [⋀^ι]→ₗ[R] N) where
+   toFun f := f.compLinearMap e.symm
+@@ -894,6 +898,20 @@ variable {R' : Type*} {M'' M₂'' N'' N₂'' : Type*} [CommSemiring R'] [AddComm
+   [AddCommMonoid M₂''] [AddCommMonoid N''] [AddCommMonoid N₂''] [Module R' M''] [Module R' M₂'']
+   [Module R' N''] [Module R' N₂'']
+ 
++/-- An isomorphism of multilinear maps given an isomorphism between their codomains.
++
++This is `Linear.compAlternatingMap` as an isomorphism,
++and the alternating version of `LinearEquiv.multilinearMapCongrRight`. -/
++@[simps!]
++def LinearEquiv.alternatingMapCongrRight (e : N'' ≃ₗ[R'] N₂'') :
++    M''[⋀^ι]→ₗ[R'] N'' ≃ₗ[R'] (M'' [⋀^ι]→ₗ[R'] N₂'') where
++  toFun f := e.compAlternatingMap f
++  invFun f := e.symm.compAlternatingMap f
++  map_add' _ _ := by ext; simp
++  map_smul' _ _ := by ext; simp
++  left_inv _ := by ext; simp
++  right_inv _ := by ext; simp
++
+ /-- The space of constant maps is equivalent to the space of maps that are alternating with respect
+ to an empty family. -/
+ @[simps]
+@@ -904,4 +922,3 @@ def AlternatingMap.constLinearEquivOfIsEmpty [IsEmpty ι] : N'' ≃ₗ[R'] (M''
+   invFun f := f 0
+   left_inv _ := rfl
+   right_inv f := ext fun _ => AlternatingMap.congr_arg f <| Subsingleton.elim _ _
+-
+diff --git a/Mathlib/LinearAlgebra/Multilinear/Basic.lean b/Mathlib/LinearAlgebra/Multilinear/Basic.lean
+index 27421d69d29246..4dabc278bb43ff 100644
+--- a/Mathlib/LinearAlgebra/Multilinear/Basic.lean
++++ b/Mathlib/LinearAlgebra/Multilinear/Basic.lean
+@@ -882,14 +882,26 @@ variable [AddCommMonoid M₃] [Module S M₃] [Module R M₃] [SMulCommClass R S
+ variable (S) in
+ /-- `LinearMap.compMultilinearMap` as an `S`-linear map. -/
+ @[simps]
+-def _root_.LinearMap.compMultilinearMapₗ [Semiring S] [Module S M₂] [Module S M₃]
+-    [SMulCommClass R S M₂] [SMulCommClass R S M₃] [LinearMap.CompatibleSMul M₂ M₃ S R]
+-    (g : M₂ →ₗ[R] M₃) :
++def _root_.LinearMap.compMultilinearMapₗ [LinearMap.CompatibleSMul M₂ M₃ S R] (g : M₂ →ₗ[R] M₃) :
+     MultilinearMap R M₁ M₂ →ₗ[S] MultilinearMap R M₁ M₃ where
+   toFun := g.compMultilinearMap
+   map_add' := g.compMultilinearMap_add
+   map_smul' := g.compMultilinearMap_smul
+ 
++variable (S) in
++/-- An isomorphism of multilinear maps given an isomorphism between their codomains.
++
++This is `LinearMap.compMultilinearMap` as an `S`-linear equivalence,
++and the multilinear version of `LinearEquiv.congrRight`. -/
++@[simps! apply symm_apply]
++def _root_.LinearEquiv.multilinearMapCongrRight
++    [LinearMap.CompatibleSMul M₂ M₃ S R] [LinearMap.CompatibleSMul M₃ M₂ S R] (g : M₂ ≃ₗ[R] M₃) :
++    MultilinearMap R M₁ M₂ ≃ₗ[S] MultilinearMap R M₁ M₃ where
++  __ := g.toLinearMap.compMultilinearMapₗ S
++  invFun := g.symm.toLinearMap.compMultilinearMapₗ S
++  left_inv _ := by ext; simp
++  right_inv _ := by ext; simp
++
+ variable (R S M₁ M₂ M₃)
+ 
+ section OfSubsingleton
+@@ -1048,6 +1060,18 @@ sending a multilinear map `g` to `g (f₁ ⬝ , ..., fₙ ⬝ )` is linear in `g
+   map_add' := fun _ _ ↦ rfl
+   map_smul' := fun _ _ ↦ rfl
+ 
++/-- An isomorphism of multilinear maps given an isomorphism between their domains.
++
++This is `MultilinearMap.compLinearMap` as a linear equivalence,
++and the multilinear version of `LinearEquiv.congrLeft`. -/
++@[simps! apply symm_apply]
++def _root_.LinearEquiv.multilinearMapCongrLeft (e : Π (i : ι), M₁ i ≃ₗ[R] M₁' i) :
++    (MultilinearMap R M₁' M₂) ≃ₗ[R] MultilinearMap R M₁ M₂ where
++  __ := compLinearMapₗ (e · |>.toLinearMap)
++  invFun := compLinearMapₗ (e · |>.symm.toLinearMap)
++  left_inv _ := by ext; simp
++  right_inv _ := by ext; simp
++
+ /-- If `f` is a collection of linear maps, then the construction `MultilinearMap.compLinearMap`
+ sending a multilinear map `g` to `g (f₁ ⬝ , ..., fₙ ⬝ )` is linear in `g` and multilinear in
+ `f₁, ..., fₙ`. -/
+diff --git a/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean b/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean
+index be2f6b9c756e13..7ea2fbb251f1e8 100644
+--- a/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean
++++ b/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean
+@@ -333,7 +333,12 @@ theorem _root_.ContinuousLinearMap.compContinuousAlternatingMap_coe (g : N →L[
+   rfl
+ 
+ /-- A continuous linear equivalence of domains
+-defines an equivalence between continuous alternating maps. -/
++defines an equivalence between continuous alternating maps.
++
++This is available as a continuous linear isomorphism at
++`ContinuousLinearEquiv.continuousAlternatingMapCongrLeft`.
++
++This is `ContinuousAlternatingMap.compContinuousLinearMap` as an equivalence. -/
+ @[simps -fullyApplied apply]
+ def _root_.ContinuousLinearEquiv.continuousAlternatingMapCongrLeftEquiv (e : M ≃L[R] M') :
+     M [⋀^ι]→L[R] N ≃ M' [⋀^ι]→L[R] N where

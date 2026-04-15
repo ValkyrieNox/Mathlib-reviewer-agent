@@ -1,0 +1,215 @@
+diff --git a/Mathlib/Algebra/AddConstMap/Basic.lean b/Mathlib/Algebra/AddConstMap/Basic.lean
+index b3a8daec259b34..0dfa4efd723269 100644
+--- a/Mathlib/Algebra/AddConstMap/Basic.lean
++++ b/Mathlib/Algebra/AddConstMap/Basic.lean
+@@ -234,6 +234,7 @@ theorem map_fract {R : Type*} [LinearOrderedRing R] [FloorRing R] [AddGroup H]
+     f (Int.fract x) = f x - ⌊x⌋ • b :=
+   map_sub_int' ..
+ 
++open scoped Relator in
+ /-- Auxiliary lemmas for the "monotonicity on a fundamental interval implies monotonicity" lemmas.
+ We formulate it for any relation so that the proof works both for `Monotone` and `StrictMono`. -/
+ protected theorem rel_map_of_Icc [LinearOrderedAddCommGroup G] [Archimedean G] [AddGroup H]
+diff --git a/Mathlib/Algebra/BigOperators/Group/List/Basic.lean b/Mathlib/Algebra/BigOperators/Group/List/Basic.lean
+index f779f823a4585a..ab07effbbb42b7 100644
+--- a/Mathlib/Algebra/BigOperators/Group/List/Basic.lean
++++ b/Mathlib/Algebra/BigOperators/Group/List/Basic.lean
+@@ -58,6 +58,7 @@ theorem prod_flatten {l : List (List M)} : l.flatten.prod = (l.map List.prod).pr
+ @[deprecated (since := "2024-10-15")] alias prod_join := prod_flatten
+ @[deprecated (since := "2024-10-15")] alias sum_join := sum_flatten
+ 
++open scoped Relator in
+ @[to_additive]
+ theorem rel_prod {R : M → N → Prop} (h : R 1 1) (hf : (R ⇒ R ⇒ R) (· * ·) (· * ·)) :
+     (Forall₂ R ⇒ R) prod prod :=
+diff --git a/Mathlib/Algebra/Group/Subgroup/Basic.lean b/Mathlib/Algebra/Group/Subgroup/Basic.lean
+index 0d7085016f7c2a..f8615761a2b86d 100644
+--- a/Mathlib/Algebra/Group/Subgroup/Basic.lean
++++ b/Mathlib/Algebra/Group/Subgroup/Basic.lean
+@@ -96,6 +96,7 @@ theorem coe_prod (H : Subgroup G) (K : Subgroup N) :
+ theorem mem_prod {H : Subgroup G} {K : Subgroup N} {p : G × N} : p ∈ H.prod K ↔ p.1 ∈ H ∧ p.2 ∈ K :=
+   Iff.rfl
+ 
++open scoped Relator in
+ @[to_additive prod_mono]
+ theorem prod_mono : ((· ≤ ·) ⇒ (· ≤ ·) ⇒ (· ≤ ·)) (@prod G _ N _) (@prod G _ N _) :=
+   fun _s _s' hs _t _t' ht => Set.prod_mono hs ht
+diff --git a/Mathlib/Data/Fin/Basic.lean b/Mathlib/Data/Fin/Basic.lean
+index 75e03a0630c78a..c753e37cc33b27 100644
+--- a/Mathlib/Data/Fin/Basic.lean
++++ b/Mathlib/Data/Fin/Basic.lean
+@@ -1333,6 +1333,7 @@ section Rec
+ 
+ end Rec
+ 
++open scoped Relator in
+ theorem liftFun_iff_succ {α : Type*} (r : α → α → Prop) [IsTrans α r] {f : Fin (n + 1) → α} :
+     ((· < ·) ⇒ r) f f ↔ ∀ i : Fin n, r (f (castSucc i)) (f i.succ) := by
+   constructor
+diff --git a/Mathlib/Data/List/Nodup.lean b/Mathlib/Data/List/Nodup.lean
+index 5ff81beef7de08..ebce60c3c1b8af 100644
+--- a/Mathlib/Data/List/Nodup.lean
++++ b/Mathlib/Data/List/Nodup.lean
+@@ -27,6 +27,7 @@ protected theorem Pairwise.nodup {l : List α} {r : α → α → Prop} [IsIrref
+     Nodup l :=
+   h.imp ne_of_irrefl
+ 
++open scoped Relator in
+ theorem rel_nodup {r : α → β → Prop} (hr : Relator.BiUnique r) : (Forall₂ r ⇒ (· ↔ ·)) Nodup Nodup
+   | _, _, Forall₂.nil => by simp only [nodup_nil]
+   | _, _, Forall₂.cons hab h => by
+diff --git a/Mathlib/Data/List/Sections.lean b/Mathlib/Data/List/Sections.lean
+index 03bf99def29d61..7ba553dcf236e4 100644
+--- a/Mathlib/Data/List/Sections.lean
++++ b/Mathlib/Data/List/Sections.lean
+@@ -34,6 +34,7 @@ theorem mem_sections {L : List (List α)} {f} : f ∈ sections L ↔ Forall₂ (
+ theorem mem_sections_length {L : List (List α)} {f} (h : f ∈ sections L) : length f = length L :=
+   (mem_sections.1 h).length_eq
+ 
++open scoped Relator in
+ theorem rel_sections {r : α → β → Prop} :
+     (Forall₂ (Forall₂ r) ⇒ Forall₂ (Forall₂ r)) sections sections
+   | _, _, Forall₂.nil => Forall₂.cons Forall₂.nil Forall₂.nil
+diff --git a/Mathlib/Data/List/Sort.lean b/Mathlib/Data/List/Sort.lean
+index 18fc9240d47c01..8ee6d1fb2749ff 100644
+--- a/Mathlib/Data/List/Sort.lean
++++ b/Mathlib/Data/List/Sort.lean
+@@ -172,6 +172,7 @@ section Monotone
+ 
+ variable {n : ℕ} {α : Type u} {f : Fin n → α}
+ 
++open scoped Relator in
+ theorem sorted_ofFn_iff {r : α → α → Prop} : (ofFn f).Sorted r ↔ ((· < ·) ⇒ r) f f := by
+   simp_rw [Sorted, pairwise_iff_get, get_ofFn, Relator.LiftFun]
+   exact Iff.symm (Fin.rightInverse_cast _).surjective.forall₂
+diff --git a/Mathlib/Data/Multiset/Bind.lean b/Mathlib/Data/Multiset/Bind.lean
+index c2659cb8a4ced0..89a009c4056974 100644
+--- a/Mathlib/Data/Multiset/Bind.lean
++++ b/Mathlib/Data/Multiset/Bind.lean
+@@ -169,6 +169,7 @@ theorem bind_map_comm (m : Multiset α) (n : Multiset β) {f : α → β → γ}
+ theorem prod_bind [CommMonoid β] (s : Multiset α) (t : α → Multiset β) :
+     (s.bind t).prod = (s.map fun a => (t a).prod).prod := by simp [bind]
+ 
++open scoped Relator in
+ theorem rel_bind {r : α → β → Prop} {p : γ → δ → Prop} {s t} {f : α → Multiset γ}
+     {g : β → Multiset δ} (h : (r ⇒ Rel p) f g) (hst : Rel r s t) :
+     Rel p (s.bind f) (t.bind g) := by
+diff --git a/Mathlib/Data/Rel.lean b/Mathlib/Data/Rel.lean
+index cae0b3a83e60e8..7f45efe03f42d7 100644
+--- a/Mathlib/Data/Rel.lean
++++ b/Mathlib/Data/Rel.lean
+@@ -148,6 +148,7 @@ def image (s : Set α) : Set β := { y | ∃ x ∈ s, r x y }
+ theorem mem_image (y : β) (s : Set α) : y ∈ image r s ↔ ∃ x ∈ s, r x y :=
+   Iff.rfl
+ 
++open scoped Relator in
+ theorem image_subset : ((· ⊆ ·) ⇒ (· ⊆ ·)) r.image r.image := fun _ _ h _ ⟨x, xs, rxy⟩ =>
+   ⟨x, h xs, rxy⟩
+ 
+@@ -281,6 +282,7 @@ def core (s : Set β) := { x | ∀ y, r x y → y ∈ s }
+ theorem mem_core (x : α) (s : Set β) : x ∈ r.core s ↔ ∀ y, r x y → y ∈ s :=
+   Iff.rfl
+ 
++open scoped Relator in
+ theorem core_subset : ((· ⊆ ·) ⇒ (· ⊆ ·)) r.core r.core := fun _s _t h _x h' y rxy => h (h' y rxy)
+ 
+ theorem core_mono : Monotone r.core :=
+diff --git a/Mathlib/GroupTheory/FreeGroup/Basic.lean b/Mathlib/GroupTheory/FreeGroup/Basic.lean
+index 58e187e26c7f28..ebc5c63f0429f3 100644
+--- a/Mathlib/GroupTheory/FreeGroup/Basic.lean
++++ b/Mathlib/GroupTheory/FreeGroup/Basic.lean
+@@ -408,6 +408,7 @@ theorem quot_liftOn_mk (β : Type v) (f : List (α × Bool) → β)
+     (H : ∀ L₁ L₂, Red.Step L₁ L₂ → f L₁ = f L₂) : Quot.liftOn (mk L) f H = f L :=
+   rfl
+ 
++open scoped Relator in
+ @[to_additive (attr := simp)]
+ theorem quot_map_mk (β : Type v) (f : List (α × Bool) → List (β × Bool))
+     (H : (Red.Step ⇒ Red.Step) f f) : Quot.map f H (mk L) = mk (f L) :=
+diff --git a/Mathlib/Logic/Relator.lean b/Mathlib/Logic/Relator.lean
+index 17ab1660850b26..b1756ac9aa85fa 100644
+--- a/Mathlib/Logic/Relator.lean
++++ b/Mathlib/Logic/Relator.lean
+@@ -32,7 +32,7 @@ def LiftFun (f : α → γ) (g : β → δ) : Prop :=
+   ∀⦃a b⦄, R a b → S (f a) (g b)
+ 
+ /-- `(R ⇒ S) f g` means `LiftFun R S f g`. -/
+-infixr:40 " ⇒ " => LiftFun
++scoped infixr:40 " ⇒ " => LiftFun
+ 
+ end
+ 
+diff --git a/Mathlib/Order/Antisymmetrization.lean b/Mathlib/Order/Antisymmetrization.lean
+index 115c76391eab30..dd89c7f0ea9774 100644
+--- a/Mathlib/Order/Antisymmetrization.lean
++++ b/Mathlib/Order/Antisymmetrization.lean
+@@ -287,6 +287,7 @@ theorem ofAntisymmetrization_lt_ofAntisymmetrization_iff {a b : Antisymmetrizati
+ @[mono]
+ theorem toAntisymmetrization_mono : Monotone (@toAntisymmetrization α (· ≤ ·) _) := fun _ _ => id
+ 
++open scoped Relator in
+ private theorem liftFun_antisymmRel (f : α →o β) :
+     ((AntisymmRel.setoid α (· ≤ ·)).r ⇒ (AntisymmRel.setoid β (· ≤ ·)).r) f f := fun _ _ h =>
+   ⟨f.mono h.1, f.mono h.2⟩
+diff --git a/Mathlib/Order/Filter/Extr.lean b/Mathlib/Order/Filter/Extr.lean
+index 5f405e77557b17..47f385006fb4c4 100644
+--- a/Mathlib/Order/Filter/Extr.lean
++++ b/Mathlib/Order/Filter/Extr.lean
+@@ -79,7 +79,7 @@ universe u v w x
+ 
+ variable {α : Type u} {β : Type v} {γ : Type w} {δ : Type x}
+ 
+-open Set Filter
++open Set Filter Relator
+ 
+ open Filter
+ 
+diff --git a/Mathlib/Order/Filter/Germ/Basic.lean b/Mathlib/Order/Filter/Germ/Basic.lean
+index 9d6edfa9fcb8b0..88c4e08c8cd96a 100644
+--- a/Mathlib/Order/Filter/Germ/Basic.lean
++++ b/Mathlib/Order/Filter/Germ/Basic.lean
+@@ -53,6 +53,7 @@ filter, germ
+ 
+ assert_not_exists OrderedSemiring
+ 
++open scoped Relator
+ namespace Filter
+ 
+ variable {α β γ δ : Type*} {l : Filter α} {f g h : α → β}
+diff --git a/Mathlib/Order/Fin/Tuple.lean b/Mathlib/Order/Fin/Tuple.lean
+index 2e27990eb02585..57a757058363e3 100644
+--- a/Mathlib/Order/Fin/Tuple.lean
++++ b/Mathlib/Order/Fin/Tuple.lean
+@@ -52,6 +52,7 @@ open Set Fin Matrix Function
+ 
+ variable {α : Type*}
+ 
++open scoped Relator in
+ lemma liftFun_vecCons {n : ℕ} (r : α → α → Prop) [IsTrans α r] {f : Fin (n + 1) → α} {a : α} :
+     ((· < ·) ⇒ r) (vecCons a f) (vecCons a f) ↔ r a (f 0) ∧ ((· < ·) ⇒ r) f f := by
+   simp only [liftFun_iff_succ r, forall_iff_succ, cons_val_succ, cons_val_zero, ← succ_castSucc,
+diff --git a/Mathlib/Topology/Constructions.lean b/Mathlib/Topology/Constructions.lean
+index 717f188b07f731..6639ea7c094c81 100644
+--- a/Mathlib/Topology/Constructions.lean
++++ b/Mathlib/Topology/Constructions.lean
+@@ -1335,6 +1335,7 @@ theorem Continuous.quotient_liftOn' {f : X → Y} (h : Continuous f)
+     Continuous (fun x => Quotient.liftOn' x f hs : Quotient s → Y) :=
+   h.quotient_lift hs
+ 
++open scoped Relator in
+ @[continuity, fun_prop]
+ theorem Continuous.quotient_map' {t : Setoid Y} {f : X → Y} (hf : Continuous f)
+     (H : (s.r ⇒ t.r) f f) : Continuous (Quotient.map' f H) :=
+diff --git a/Mathlib/Topology/Order/LocalExtr.lean b/Mathlib/Topology/Order/LocalExtr.lean
+index a7efdda9b4c784..1733162c66d052 100644
+--- a/Mathlib/Topology/Order/LocalExtr.lean
++++ b/Mathlib/Topology/Order/LocalExtr.lean
+@@ -222,6 +222,8 @@ nonrec theorem IsLocalExtrOn.comp_antitone (hf : IsLocalExtrOn f s a) {g : β 
+     (hg : Antitone g) : IsLocalExtrOn (g ∘ f) s a :=
+   hf.comp_antitone hg
+ 
++open scoped Relator
++
+ nonrec theorem IsLocalMin.bicomp_mono [Preorder δ] {op : β → γ → δ}
+     (hop : ((· ≤ ·) ⇒ (· ≤ ·) ⇒ (· ≤ ·)) op op) (hf : IsLocalMin f a) {g : α → γ}
+     (hg : IsLocalMin g a) : IsLocalMin (fun x => op (f x) (g x)) a :=

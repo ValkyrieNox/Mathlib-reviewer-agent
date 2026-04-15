@@ -1,0 +1,1293 @@
+{
+  "number": 28953,
+  "title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+  "state": "CLOSED",
+  "body": "---\r\n\r\n- [x] depends on: #28909\r\n- [x] depends on: #28948\r\n- [x] depends on: #28955\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include at least one commit authored by each\r\nco-author among the commits in the pull request. If necessary, you may \r\ncreate empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nWhen merging, all the commits will be squashed into a single commit listing all co-authors.\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-08-26T10:25:09Z",
+  "updatedAt": "2025-08-27T08:37:55Z",
+  "closedAt": "2025-08-26T22:40:05Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "data-analysis",
+  "author": {
+    "login": "grunweg"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "file-removed",
+        "color": "c2e0c6",
+        "description": "A Lean module was (re)moved without a `deprecated_module` annotation"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3223573738,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [e68729735c](https://github.com/leanprover-community/mathlib4/pull/28953/commits/25756dcca60f295af81d0c063172f297e008c5bd)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Data.Complex.FiniteDimensional`|-1606|\n| `Mathlib.Data.Complex.Cardinality`|-1449|\n| `Mathlib.Data.Complex.Order`|-1277|\n| `Mathlib.Data.Complex.Norm`|-1276|\n| `Mathlib.Analysis.Complex.Norm`|1276|\n| `Mathlib.Analysis.Complex.Order`|1277|\n| `Mathlib.Analysis.Complex.Cardinality`|1449|\n| `Mathlib.LinearAlgebra.Complex.FiniteDimensional`|1606|\n\n</details>\n\n</details>\n\n---\n\n#### Declarations diff\n\nNo declarations were harmed in the making of this PR! 🐙\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n\n\n---\n\n\nnote: file ``Mathlib/Data/Complex/FiniteDimensional.lean` was renamed to `Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n\nnote: file ``Mathlib/Data/Complex/Norm.lean` was renamed to `Mathlib/Analysis/Complex/Norm.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n\nnote: file ``Mathlib/Data/Complex/Order.lean` was renamed to `Mathlib/Analysis/Complex/Order.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n\nnote: file ``Mathlib/Data/Complex/Cardinality.lean` was renamed to `Mathlib/Analysis/Complex/Cardinality.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n",
+        "createdAt": "2025-08-26T10:26:19Z",
+        "updatedAt": "2025-08-26T20:44:57Z"
+      },
+      {
+        "databaseId": 3223584220,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "Fun times: now, Data/Complex/Order imports only Data/Complex/Norm --- should this also move to analysis?\r\n\r\nAfter moving that, there is `Data/Complex/FiniteDimensional` --- which is *mostly* not analysis (rather linear algebra) data stuff, except that it quotes the cardinality results. We don't have a `LinearAlgebra/Complex` directory, though... should we have one? What is the purpose of `Data`?",
+        "createdAt": "2025-08-26T10:29:51Z",
+        "updatedAt": "2025-08-26T10:33:50Z"
+      },
+      {
+        "databaseId": 3223955975,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "Moved `FiniteDimensional` also",
+        "createdAt": "2025-08-26T12:22:27Z",
+        "updatedAt": "2025-08-26T12:22:27Z"
+      },
+      {
+        "databaseId": 3223966525,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "> Fun times: now, Data/Complex/Order imports only Data/Complex/Norm --- should this also move to analysis?\r\n\r\nI believe so. The order more generally belongs to `RCLike`, which is under `Analysis` already.",
+        "createdAt": "2025-08-26T12:26:00Z",
+        "updatedAt": "2025-08-26T12:26:00Z"
+      },
+      {
+        "databaseId": 3224935098,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by YaelDillies.",
+        "createdAt": "2025-08-26T16:37:58Z",
+        "updatedAt": "2025-08-26T16:37:58Z"
+      },
+      {
+        "databaseId": 3224977494,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#28909~~\n* ~~leanprover-community/mathlib4#28948~~\n* ~~leanprover-community/mathlib4#28955~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2025-08-26T16:49:29Z",
+        "updatedAt": "2025-08-26T16:49:29Z"
+      },
+      {
+        "databaseId": 3225674454,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "Updated and re-ordered.",
+        "createdAt": "2025-08-26T20:44:18Z",
+        "updatedAt": "2025-08-26T20:44:18Z"
+      },
+      {
+        "databaseId": 3225779396,
+        "author": {
+          "login": "riccardobrasca",
+          "isBot": false
+        },
+        "body": "Very nice, thanks!\r\n\r\nbors merge",
+        "createdAt": "2025-08-26T21:23:42Z",
+        "updatedAt": "2025-08-26T21:23:42Z"
+      },
+      {
+        "databaseId": 3225948740,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [CI Success](https://github.com/leanprover-community/mathlib4/actions/runs/17251224649/job/48956734036)",
+        "createdAt": "2025-08-26T22:40:04Z",
+        "updatedAt": "2025-08-26T22:40:04Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "234c126a73256587bfda9b5b65adee88ee44bc3b",
+          "message": "One more",
+          "authoredDate": "2025-08-26T10:24:00Z",
+          "committedDate": "2025-08-26T16:13:45Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "948160c61019485ac962c766cc5255439020d980",
+          "message": "Data.Complex.Norm",
+          "authoredDate": "2025-08-26T10:28:01Z",
+          "committedDate": "2025-08-26T16:13:45Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "428d891791fe649069e14c3e95289afec7be7934",
+          "message": "Data.Complex.Order, is this sensible?",
+          "authoredDate": "2025-08-26T10:30:33Z",
+          "committedDate": "2025-08-26T16:13:45Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "a2c9b52c4bbdac1cbc9e710a95659063513855a0",
+          "message": "fix",
+          "authoredDate": "2025-08-26T14:43:07Z",
+          "committedDate": "2025-08-26T16:14:09Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7d5ecca0f488566b70f50f353f915c9771920f9c",
+          "message": "RFC: Data.Complex.FiniteDimensional",
+          "authoredDate": "2025-08-26T12:19:09Z",
+          "committedDate": "2025-08-26T16:14:09Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 13,
+          "deletions": 13,
+          "changedFilesIfAvailable": 14
+        }
+      },
+      {
+        "commit": {
+          "oid": "004eb6f5196b730f1fa16527f364184022df33ae",
+          "message": "Seal the deal",
+          "authoredDate": "2025-08-26T12:21:05Z",
+          "committedDate": "2025-08-26T16:14:09Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5791a7ebe53782658c8c4282905072f5e7984f78",
+          "message": "Reorder",
+          "authoredDate": "2025-08-26T17:19:38Z",
+          "committedDate": "2025-08-26T17:19:38Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 6,
+          "deletions": 6,
+          "changedFilesIfAvailable": 5
+        }
+      },
+      {
+        "commit": {
+          "oid": "25756dcca60f295af81d0c063172f297e008c5bd",
+          "message": "Move to Complex.FiniteDimensional to LinearAlgebra",
+          "authoredDate": "2025-08-26T17:20:30Z",
+          "committedDate": "2025-08-26T20:43:39Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 15,
+          "deletions": 15,
+          "changedFilesIfAvailable": 14
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3156466640,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "etc...\r\n\r\nmaintainer delegate",
+        "submittedAt": "2025-08-26T16:37:33Z"
+      },
+      {
+        "databaseId": 3156480104,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-08-26T16:40:20Z"
+      },
+      {
+        "databaseId": 3156617210,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-08-26T17:22:08Z"
+      },
+      {
+        "databaseId": 3157018034,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "and yet more below",
+        "submittedAt": "2025-08-26T19:26:27Z"
+      },
+      {
+        "databaseId": 3157090638,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-08-26T19:48:32Z"
+      },
+      {
+        "databaseId": 3157127402,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-08-26T19:59:44Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5Ymy7r",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+        "line": null,
+        "originalLine": 9,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2301548472,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Order!",
+              "createdAt": "2025-08-26T16:36:23Z",
+              "updatedAt": "2025-08-26T16:37:33Z",
+              "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+              "line": null,
+              "originalLine": 9,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2301557610,
+              "author": {
+                "login": "mattrobball",
+                "isBot": false
+              },
+              "body": "That seems to do with `LinearAlgebra` more so than anything else. ",
+              "createdAt": "2025-08-26T16:40:20Z",
+              "updatedAt": "2025-08-26T16:40:20Z",
+              "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+              "line": null,
+              "originalLine": 9,
+              "replyTo": {
+                "databaseId": 2301548472
+              }
+            },
+            {
+              "databaseId": 2301650850,
+              "author": {
+                "login": "grunweg",
+                "isBot": false
+              },
+              "body": "You mean `Complex.FiniteDimensional`? Sure! There is no `Complex` folder inside `LinearAlgebra`, though --- would you prefer that I create one?",
+              "createdAt": "2025-08-26T17:22:08Z",
+              "updatedAt": "2025-08-26T17:22:08Z",
+              "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+              "line": null,
+              "originalLine": 9,
+              "replyTo": {
+                "databaseId": 2301548472
+              }
+            },
+            {
+              "databaseId": 2302010667,
+              "author": {
+                "login": "mattrobball",
+                "isBot": false
+              },
+              "body": "I mean complex linear algebra is an essential thing to life. So yes.",
+              "createdAt": "2025-08-26T19:59:44Z",
+              "updatedAt": "2025-08-26T19:59:44Z",
+              "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+              "line": null,
+              "originalLine": 9,
+              "replyTo": {
+                "databaseId": 2301548472
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5YmzBV",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/Complex/Conformal.lean",
+        "line": null,
+        "originalLine": 12,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2301548936,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Order!",
+              "createdAt": "2025-08-26T16:36:36Z",
+              "updatedAt": "2025-08-26T16:37:33Z",
+              "path": "Mathlib/Analysis/Complex/Conformal.lean",
+              "line": null,
+              "originalLine": 12,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5YmzDj",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/Complex/Exponential.lean",
+        "line": null,
+        "originalLine": 10,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2301549149,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Order!",
+              "createdAt": "2025-08-26T16:36:43Z",
+              "updatedAt": "2025-08-26T16:37:33Z",
+              "path": "Mathlib/Analysis/Complex/Exponential.lean",
+              "line": null,
+              "originalLine": 10,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5YmzLx",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+        "line": null,
+        "originalLine": 8,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2301549880,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Order!",
+              "createdAt": "2025-08-26T16:37:04Z",
+              "updatedAt": "2025-08-26T16:37:33Z",
+              "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+              "line": null,
+              "originalLine": 8,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5YmzOW",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Analysis/PSeriesComplex.lean",
+        "line": null,
+        "originalLine": 9,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2301550120,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Order!",
+              "createdAt": "2025-08-26T16:37:11Z",
+              "updatedAt": "2025-08-26T16:37:33Z",
+              "path": "Mathlib/Analysis/PSeriesComplex.lean",
+              "line": null,
+              "originalLine": 9,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5Yn03B",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+        "line": null,
+        "originalLine": 12,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2301931601,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Order",
+              "createdAt": "2025-08-26T19:25:42Z",
+              "updatedAt": "2025-08-26T19:26:27Z",
+              "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+              "line": null,
+              "originalLine": 12,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2301985748,
+              "author": {
+                "login": "grunweg",
+                "isBot": false
+              },
+              "body": "Right - but let's agree on where to move this file before I'll re-sort the imports twice.",
+              "createdAt": "2025-08-26T19:48:32Z",
+              "updatedAt": "2025-08-26T19:48:32Z",
+              "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+              "line": null,
+              "originalLine": 12,
+              "replyTo": {
+                "databaseId": 2301931601
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-08-26T10:25:10Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "label": {
+          "name": "WIP"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-08-26T10:26:20Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "file-removed"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-08-26T12:22:13Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "currentTitle": "chore: remove last Analysis imports from Data",
+        "previousTitle": "Data analysis"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-08-26T12:24:13Z",
+        "actor": {
+          "login": "mathlib4-dependent-issues-bot"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-08-26T12:25:23Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "beforeCommit": {
+          "oid": "f6033a4520b8f49b995c54de403401ed32a5859d"
+        },
+        "afterCommit": {
+          "oid": "a140ad0438bb48ace29fb1b82463a31d64985228"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-08-26T14:41:05Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "source": {
+          "number": 28966,
+          "title": "[Merged by Bors] - chore: move most of Data/Matrix to LinearAlgebra",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/28966"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-08-26T15:29:01Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "beforeCommit": {
+          "oid": "474dd6a2d7056f9eb7eefdb56976a18bb1df9216"
+        },
+        "afterCommit": {
+          "oid": "91e996618cd77830368d31a1f09bca8131d216e5"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-08-26T16:14:48Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "beforeCommit": {
+          "oid": "91e996618cd77830368d31a1f09bca8131d216e5"
+        },
+        "afterCommit": {
+          "oid": "004eb6f5196b730f1fa16527f364184022df33ae"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-08-26T16:16:39Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "label": {
+          "name": "WIP"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-08-26T16:16:39Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-08-26T16:16:58Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "requestedReviewer": {
+          "login": "YaelDillies"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-08-26T16:37:59Z",
+        "actor": null,
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-08-26T20:43:52Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "beforeCommit": {
+          "oid": "dca7646822e1522e3fa1088ae874af387eab85b5"
+        },
+        "afterCommit": {
+          "oid": "25756dcca60f295af81d0c063172f297e008c5bd"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-08-26T21:23:54Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-08-26T21:23:55Z",
+        "actor": null,
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-08-26T22:40:05Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+        "previousTitle": "chore: remove last Analysis imports from Data"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-08-26T22:40:05Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5Ymy7r",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+      "line": null,
+      "originalLine": 9,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2301548472,
+            "author": {
+              "login": "YaelDillies"
+            },
+            "body": "Order!",
+            "createdAt": "2025-08-26T16:36:23Z",
+            "updatedAt": "2025-08-26T16:37:33Z",
+            "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2301557610,
+            "author": {
+              "login": "mattrobball"
+            },
+            "body": "That seems to do with `LinearAlgebra` more so than anything else. ",
+            "createdAt": "2025-08-26T16:40:20Z",
+            "updatedAt": "2025-08-26T16:40:20Z",
+            "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": {
+              "databaseId": 2301548472
+            }
+          },
+          {
+            "databaseId": 2301650850,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "You mean `Complex.FiniteDimensional`? Sure! There is no `Complex` folder inside `LinearAlgebra`, though --- would you prefer that I create one?",
+            "createdAt": "2025-08-26T17:22:08Z",
+            "updatedAt": "2025-08-26T17:22:08Z",
+            "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": {
+              "databaseId": 2301548472
+            }
+          },
+          {
+            "databaseId": 2302010667,
+            "author": {
+              "login": "mattrobball"
+            },
+            "body": "I mean complex linear algebra is an essential thing to life. So yes.",
+            "createdAt": "2025-08-26T19:59:44Z",
+            "updatedAt": "2025-08-26T19:59:44Z",
+            "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": {
+              "databaseId": 2301548472
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2301548472,
+        "author": {
+          "login": "YaelDillies"
+        },
+        "body": "Order!",
+        "createdAt": "2025-08-26T16:36:23Z",
+        "updatedAt": "2025-08-26T16:37:33Z",
+        "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+        "line": null,
+        "originalLine": 9,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 2301557610,
+            "author": {
+              "login": "mattrobball"
+            },
+            "body": "That seems to do with `LinearAlgebra` more so than anything else. ",
+            "createdAt": "2025-08-26T16:40:20Z",
+            "updatedAt": "2025-08-26T16:40:20Z",
+            "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": {
+              "databaseId": 2301548472
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 2301650850,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "You mean `Complex.FiniteDimensional`? Sure! There is no `Complex` folder inside `LinearAlgebra`, though --- would you prefer that I create one?",
+            "createdAt": "2025-08-26T17:22:08Z",
+            "updatedAt": "2025-08-26T17:22:08Z",
+            "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": {
+              "databaseId": 2301548472
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 2302010667,
+            "author": {
+              "login": "mattrobball"
+            },
+            "body": "I mean complex linear algebra is an essential thing to life. So yes.",
+            "createdAt": "2025-08-26T19:59:44Z",
+            "updatedAt": "2025-08-26T19:59:44Z",
+            "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": {
+              "databaseId": 2301548472
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2301548472,
+          "author": {
+            "login": "YaelDillies"
+          },
+          "body": "Order!",
+          "createdAt": "2025-08-26T16:36:23Z",
+          "updatedAt": "2025-08-26T16:37:33Z",
+          "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+          "line": null,
+          "originalLine": 9,
+          "replyTo": null
+        },
+        {
+          "databaseId": 2301557610,
+          "author": {
+            "login": "mattrobball"
+          },
+          "body": "That seems to do with `LinearAlgebra` more so than anything else. ",
+          "createdAt": "2025-08-26T16:40:20Z",
+          "updatedAt": "2025-08-26T16:40:20Z",
+          "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+          "line": null,
+          "originalLine": 9,
+          "replyTo": {
+            "databaseId": 2301548472
+          }
+        },
+        {
+          "databaseId": 2301650850,
+          "author": {
+            "login": "grunweg"
+          },
+          "body": "You mean `Complex.FiniteDimensional`? Sure! There is no `Complex` folder inside `LinearAlgebra`, though --- would you prefer that I create one?",
+          "createdAt": "2025-08-26T17:22:08Z",
+          "updatedAt": "2025-08-26T17:22:08Z",
+          "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+          "line": null,
+          "originalLine": 9,
+          "replyTo": {
+            "databaseId": 2301548472
+          }
+        },
+        {
+          "databaseId": 2302010667,
+          "author": {
+            "login": "mattrobball"
+          },
+          "body": "I mean complex linear algebra is an essential thing to life. So yes.",
+          "createdAt": "2025-08-26T19:59:44Z",
+          "updatedAt": "2025-08-26T19:59:44Z",
+          "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+          "line": null,
+          "originalLine": 9,
+          "replyTo": {
+            "databaseId": 2301548472
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5YmzBV",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Analysis/Complex/Conformal.lean",
+      "line": null,
+      "originalLine": 12,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2301548936,
+            "author": {
+              "login": "YaelDillies"
+            },
+            "body": "Order!",
+            "createdAt": "2025-08-26T16:36:36Z",
+            "updatedAt": "2025-08-26T16:37:33Z",
+            "path": "Mathlib/Analysis/Complex/Conformal.lean",
+            "line": null,
+            "originalLine": 12,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2301548936,
+        "author": {
+          "login": "YaelDillies"
+        },
+        "body": "Order!",
+        "createdAt": "2025-08-26T16:36:36Z",
+        "updatedAt": "2025-08-26T16:37:33Z",
+        "path": "Mathlib/Analysis/Complex/Conformal.lean",
+        "line": null,
+        "originalLine": 12,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2301548936,
+          "author": {
+            "login": "YaelDillies"
+          },
+          "body": "Order!",
+          "createdAt": "2025-08-26T16:36:36Z",
+          "updatedAt": "2025-08-26T16:37:33Z",
+          "path": "Mathlib/Analysis/Complex/Conformal.lean",
+          "line": null,
+          "originalLine": 12,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5YmzDj",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Analysis/Complex/Exponential.lean",
+      "line": null,
+      "originalLine": 10,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2301549149,
+            "author": {
+              "login": "YaelDillies"
+            },
+            "body": "Order!",
+            "createdAt": "2025-08-26T16:36:43Z",
+            "updatedAt": "2025-08-26T16:37:33Z",
+            "path": "Mathlib/Analysis/Complex/Exponential.lean",
+            "line": null,
+            "originalLine": 10,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2301549149,
+        "author": {
+          "login": "YaelDillies"
+        },
+        "body": "Order!",
+        "createdAt": "2025-08-26T16:36:43Z",
+        "updatedAt": "2025-08-26T16:37:33Z",
+        "path": "Mathlib/Analysis/Complex/Exponential.lean",
+        "line": null,
+        "originalLine": 10,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2301549149,
+          "author": {
+            "login": "YaelDillies"
+          },
+          "body": "Order!",
+          "createdAt": "2025-08-26T16:36:43Z",
+          "updatedAt": "2025-08-26T16:37:33Z",
+          "path": "Mathlib/Analysis/Complex/Exponential.lean",
+          "line": null,
+          "originalLine": 10,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5YmzLx",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+      "line": null,
+      "originalLine": 8,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2301549880,
+            "author": {
+              "login": "YaelDillies"
+            },
+            "body": "Order!",
+            "createdAt": "2025-08-26T16:37:04Z",
+            "updatedAt": "2025-08-26T16:37:33Z",
+            "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+            "line": null,
+            "originalLine": 8,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2301549880,
+        "author": {
+          "login": "YaelDillies"
+        },
+        "body": "Order!",
+        "createdAt": "2025-08-26T16:37:04Z",
+        "updatedAt": "2025-08-26T16:37:33Z",
+        "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+        "line": null,
+        "originalLine": 8,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2301549880,
+          "author": {
+            "login": "YaelDillies"
+          },
+          "body": "Order!",
+          "createdAt": "2025-08-26T16:37:04Z",
+          "updatedAt": "2025-08-26T16:37:33Z",
+          "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+          "line": null,
+          "originalLine": 8,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5YmzOW",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Analysis/PSeriesComplex.lean",
+      "line": null,
+      "originalLine": 9,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2301550120,
+            "author": {
+              "login": "YaelDillies"
+            },
+            "body": "Order!",
+            "createdAt": "2025-08-26T16:37:11Z",
+            "updatedAt": "2025-08-26T16:37:33Z",
+            "path": "Mathlib/Analysis/PSeriesComplex.lean",
+            "line": null,
+            "originalLine": 9,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2301550120,
+        "author": {
+          "login": "YaelDillies"
+        },
+        "body": "Order!",
+        "createdAt": "2025-08-26T16:37:11Z",
+        "updatedAt": "2025-08-26T16:37:33Z",
+        "path": "Mathlib/Analysis/PSeriesComplex.lean",
+        "line": null,
+        "originalLine": 9,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2301550120,
+          "author": {
+            "login": "YaelDillies"
+          },
+          "body": "Order!",
+          "createdAt": "2025-08-26T16:37:11Z",
+          "updatedAt": "2025-08-26T16:37:33Z",
+          "path": "Mathlib/Analysis/PSeriesComplex.lean",
+          "line": null,
+          "originalLine": 9,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5Yn03B",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+      "line": null,
+      "originalLine": 12,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2301931601,
+            "author": {
+              "login": "YaelDillies"
+            },
+            "body": "Order",
+            "createdAt": "2025-08-26T19:25:42Z",
+            "updatedAt": "2025-08-26T19:26:27Z",
+            "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+            "line": null,
+            "originalLine": 12,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2301985748,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "Right - but let's agree on where to move this file before I'll re-sort the imports twice.",
+            "createdAt": "2025-08-26T19:48:32Z",
+            "updatedAt": "2025-08-26T19:48:32Z",
+            "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+            "line": null,
+            "originalLine": 12,
+            "replyTo": {
+              "databaseId": 2301931601
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2301931601,
+        "author": {
+          "login": "YaelDillies"
+        },
+        "body": "Order",
+        "createdAt": "2025-08-26T19:25:42Z",
+        "updatedAt": "2025-08-26T19:26:27Z",
+        "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+        "line": null,
+        "originalLine": 12,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 2301985748,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "Right - but let's agree on where to move this file before I'll re-sort the imports twice.",
+            "createdAt": "2025-08-26T19:48:32Z",
+            "updatedAt": "2025-08-26T19:48:32Z",
+            "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+            "line": null,
+            "originalLine": 12,
+            "replyTo": {
+              "databaseId": 2301931601
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2301931601,
+          "author": {
+            "login": "YaelDillies"
+          },
+          "body": "Order",
+          "createdAt": "2025-08-26T19:25:42Z",
+          "updatedAt": "2025-08-26T19:26:27Z",
+          "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+          "line": null,
+          "originalLine": 12,
+          "replyTo": null
+        },
+        {
+          "databaseId": 2301985748,
+          "author": {
+            "login": "grunweg"
+          },
+          "body": "Right - but let's agree on where to move this file before I'll re-sort the imports twice.",
+          "createdAt": "2025-08-26T19:48:32Z",
+          "updatedAt": "2025-08-26T19:48:32Z",
+          "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+          "line": null,
+          "originalLine": 12,
+          "replyTo": {
+            "databaseId": 2301931601
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "grunweg",
+      "reviewer": "YaelDillies",
+      "createdAt": "2025-08-26T16:16:58Z"
+    }
+  ],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 28966,
+      "title": "[Merged by Bors] - chore: move most of Data/Matrix to LinearAlgebra",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/28966",
+      "actor": "grunweg",
+      "createdAt": "2025-08-26T14:41:05Z"
+    }
+  ]
+}

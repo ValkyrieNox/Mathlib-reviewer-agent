@@ -1,0 +1,990 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12608
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9069-81c6-7bb1-b07b-e677dd12244f
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #12608.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` first, then I’ll judge the Lean changes strictly from those artifacts without assuming access to compiled post-change files.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12608
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12608
+ succeeded in 599ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index dce924ea5d5117..3367bdb54d8e4c 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -3645,6 +3645,7 @@ import Mathlib.Tactic.Conv
+ import Mathlib.Tactic.Convert
+ import Mathlib.Tactic.Core
+ import Mathlib.Tactic.DefEqTransformations
++import Mathlib.Tactic.DefaultFieldLinter
+ import Mathlib.Tactic.DeriveFintype
+ import Mathlib.Tactic.DeriveToExpr
+ import Mathlib.Tactic.DeriveTraversable
+diff --git a/Mathlib/Algebra/Group/Defs.lean b/Mathlib/Algebra/Group/Defs.lean
+index 7d973400a25690..1321b57907c4ae 100644
+--- a/Mathlib/Algebra/Group/Defs.lean
++++ b/Mathlib/Algebra/Group/Defs.lean
+@@ -5,6 +5,7 @@ Authors: Jeremy Avigad, Leonardo de Moura, Simon Hudon, Mario Carneiro
+ -/
+ import Mathlib.Init.Data.Int.Basic
+ import Mathlib.Init.ZeroOne
++import Mathlib.Tactic.DefaultFieldLinter
+ import Mathlib.Tactic.Lemma
+ import Mathlib.Tactic.TypeStar
+ import Mathlib.Tactic.Simps.Basic
+@@ -593,7 +594,9 @@ need right away.
+ class AddMonoid (M : Type u) extends AddSemigroup M, AddZeroClass M where
+   /-- Multiplication by a natural number.
+   Set this to `nsmulRec` unless `Module` diamonds are possible. -/
+-  protected nsmul : ℕ → M → M
++  protected nsmul : ℕ → M → M := by
++    exact_with_diamond_warning `nsmul `nsmulRec
++      "cause typeclass diamonds for `Module ℕ _`"
+   /-- Multiplication by `(0 : ℕ)` gives `0`. -/
+   protected nsmul_zero : ∀ x, nsmul 0 x = 0 := by intros; rfl
+   /-- Multiplication by `(n + 1 : ℕ)` behaves as expected. -/
+@@ -920,7 +923,9 @@ class SubNegMonoid (G : Type u) extends AddMonoid G, Neg G, Sub G where
+   protected sub_eq_add_neg : ∀ a b : G, a - b = a + -b := by intros; rfl
+   /-- Multiplication by an integer.
+   Set this to `zsmulRec` unless `Module` diamonds are possible. -/
+-  protected zsmul : ℤ → G → G
++  protected zsmul : ℤ → G → G := by
++    exact_with_diamond_warning `zsmul `zsmulRec
++      "cause typeclass diamonds for `Module ℤ _`"
+   protected zsmul_zero' : ∀ a : G, zsmul 0 a = 0 := by intros; rfl
+   protected zsmul_succ' (n : ℕ) (a : G) :
+       zsmul (Int.ofNat n.succ) a = zsmul (Int.ofNat n) a + a := by
+diff --git a/Mathlib/Tactic.lean b/Mathlib/Tactic.lean
+index aeff3690aa95c3..9011e3660dba53 100644
+--- a/Mathlib/Tactic.lean
++++ b/Mathlib/Tactic.lean
+@@ -41,6 +41,7 @@ import Mathlib.Tactic.Conv
+ import Mathlib.Tactic.Convert
+ import Mathlib.Tactic.Core
+ import Mathlib.Tactic.DefEqTransformations
++import Mathlib.Tactic.DefaultFieldLinter
+ import Mathlib.Tactic.DeriveFintype
+ import Mathlib.Tactic.DeriveToExpr
+ import Mathlib.Tactic.DeriveTraversable
+diff --git a/Mathlib/Tactic/DefaultFieldLinter.lean b/Mathlib/Tactic/DefaultFieldLinter.lean
+new file mode 100644
+index 00000000000000..ac3b902be83f8e
+--- /dev/null
++++ b/Mathlib/Tactic/DefaultFieldLinter.lean
+@@ -0,0 +1,38 @@
++/-
++Copyright (c) 2024 Eric Wieser. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Eric Wieser
++-/
++import Lean
++/-!
++# The `linter.structureDiamondDefaults` linter
++-/
++
++/--
++Linter to check if structure fields that are often implicated in typeclass diamonds are using
++implicit default values.
++-/
++register_option linter.structureDiamondDefaults : Bool := {
++  defValue := true
++  descr :=
++    "Linter to check if structure fields that are often implicated in typeclass diamonds are " ++
++    "using implicit default values." }
++
++/-- ``exact_with_diamond_warning `foo `foo_default "cause issues with Foo"`` is `exact foo_default`
++but with a linter warning about the provided field name and default -/
++elab "exact_with_diamond_warning" tgt:name default:name msg:str: tactic => do
++  -- stupid games because `ident` isn't allowed in the syntax parser (lean4#3328)
++  let tgt' := Lean.mkIdent tgt.getName
++  let default' := Lean.mkIdent default.getName
++  -- TODO: use "Try this" somehow, but we don't have the position info we need
++  let stx ← `(Lean.Parser.Command.whereStructField| $tgt' := $default')
++  let tac ← `(tactic| exact $default')
++  try
++    Lean.Elab.Tactic.withoutRecover <| Lean.Elab.Tactic.evalTactic <| tac
++  catch e =>
++    throwErrorAt e.getRef m!"While evaluating default {stx}:{Lean.indentD e.toMessageData}"
++  Lean.Linter.logLintIf linter.structureDiamondDefaults tgt <|
++    m!"Using default value{Lean.indentD stx}\n" ++
++    m!"which may {msg.getString}.\n" ++
++    m!"To silence this warning, write the above in your instance definition, " ++
++    m!"optionally replacing {default'} with a better implementation."
+diff --git a/scripts/noshake.json b/scripts/noshake.json
+index 41ef609ca6bfab..57d8992a5d483d 100644
+--- a/scripts/noshake.json
++++ b/scripts/noshake.json
+@@ -348,6 +348,7 @@
+   ["Mathlib.GroupTheory.Subgroup.Order", "Mathlib.GroupTheory.Submonoid.Order"],
+   "Mathlib.Algebra.Module.LinearMap.Basic": ["Mathlib.Algebra.Star.Basic"],
+   "Mathlib.Algebra.Homology.ModuleCat": ["Mathlib.Algebra.Homology.Homotopy"],
++  "Mathlib.Algebra.Group.Defs": ["Mathlib.Tactic.DefaultFieldLinter"],
+   "Mathlib.Algebra.GeomSum": ["Mathlib.Algebra.Order.BigOperators.Ring.Finset"],
+   "Mathlib.Algebra.Category.Ring.Basic":
+   ["Mathlib.CategoryTheory.ConcreteCategory.ReflectsIso"],
+diff --git a/test/default_field_linter.lean b/test/default_field_linter.lean
+new file mode 100644
+index 00000000000000..7613471ffa607e
+--- /dev/null
++++ b/test/default_field_linter.lean
+@@ -0,0 +1,70 @@
++import Mathlib.Algebra.Ring.Defs
++
++def Foo := Unit
++
++
++/--
++error: While evaluating default nsmul := nsmulRec:
++  failed to synthesize instance
++    Zero Foo
++---
++error: While evaluating default zsmul := zsmulRec:
++  failed to synthesize instance
++    Zero Foo
++-/
++#guard_msgs in
++instance : Ring Foo where
++  add_assoc _ _ _ := rfl
++  zero := ()
++  zero_add _ := rfl
++  add_zero _ := rfl
++  add_comm _ _ := rfl
++  mul _ _ := ()
++  left_distrib _ _ _ := rfl
++  right_distrib _ _ _ := rfl
++  zero_mul _ := rfl
++  mul_zero _ := rfl
++  mul_assoc _ _ _:= rfl
++  one := ()
++  one_mul _ := rfl
++  mul_one _ := rfl
++  add_left_neg _ := rfl
++
++-- this is the fix to the errors above
++instance : Zero Foo where
++  zero := ()
++
++instance : Add Foo where
++  add _ _ := ()
++
++instance : Neg Foo where
++  neg _ := ()
++
++/--
++warning: Using default value
++  nsmul := nsmulRec
++which may cause typeclass diamonds for `Module ℕ _`.
++To silence this warning, write the above in your instance definition, optionally replacing nsmulRec with a better implementation. [linter.structureDiamondDefaults]
++---
++warning: Using default value
++  zsmul := zsmulRec
++which may cause typeclass diamonds for `Module ℤ _`.
++To silence this warning, write the above in your instance definition, optionally replacing zsmulRec with a better implementation. [linter.structureDiamondDefaults]
++-/
++#guard_msgs in
++instance : Ring Foo where
++  add_assoc _ _ _ := rfl
++  zero := ()
++  zero_add _ := rfl
++  add_zero _ := rfl
++  add_comm _ _ := rfl
++  mul _ _ := ()
++  left_distrib _ _ _ := rfl
++  right_distrib _ _ _ := rfl
++  zero_mul _ := rfl
++  mul_zero _ := rfl
++  mul_assoc _ _ _:= rfl
++  one := ()
++  one_mul _ := rfl
++  mul_one _ := rfl
++  add_left_neg _ := rfl
+
+ succeeded in 700ms:
+{
+  "number": 12608,
+  "title": "feat: allow `nsmul` / `zsmul` to be omitted again, with a warning",
+  "state": "OPEN",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-05-02T23:12:15Z",
+  "updatedAt": "2024-07-31T08:13:58Z",
+  "closedAt": null,
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "eric-wieser/nsmul-lint",
+  "author": {
+    "login": "eric-wieser"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "awaiting-author",
+        "color": "f9d0c4",
+        "description": "A reviewer has asked the author a question or requested changes."
+      },
+      {
+        "name": "merge-conflict",
+        "color": "f99094",
+        "description": "The PR has a merge conflict with master, and needs manual merging. (this label is managed by a bot)"
+      },
+      {
+        "name": "t-meta",
+        "color": "33DBEC",
+        "description": "Tactics, attributes or user commands"
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2118807200,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by YaelDillies.",
+        "createdAt": "2024-05-18T12:23:19Z",
+        "updatedAt": "2024-05-18T12:23:19Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "5184289ad0a74db065ce9736ca49433ce46cfadd",
+          "message": "feat: allow `nsmul` to be omitted again",
+          "authoredDate": "2024-05-02T23:11:44Z",
+          "committedDate": "2024-05-02T23:13:34Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 70,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "ffa9722af7d1deeda598d4cef9e3b382a1458343",
+          "message": "longer test",
+          "authoredDate": "2024-05-02T23:19:29Z",
+          "committedDate": "2024-05-02T23:19:29Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 36,
+          "deletions": 1,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "3fd92ee3c3757b6dd98a5c104981d5acc72baed6",
+          "message": "module docstring",
+          "authoredDate": "2024-05-02T23:26:22Z",
+          "committedDate": "2024-05-02T23:26:22Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "a4b3808bff946239674b4dd159dc292e03232d58",
+          "message": "better message",
+          "authoredDate": "2024-05-02T23:50:38Z",
+          "committedDate": "2024-05-02T23:57:26Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 12,
+          "deletions": 8,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "5cce0b98867b9aa7a8ebc761268b3c5f7111f8b2",
+          "message": "doc",
+          "authoredDate": "2024-05-05T14:16:58Z",
+          "committedDate": "2024-05-05T14:16:58Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4b45f09c70c24574e49499755711e9edcf99b7a1",
+          "message": "shake",
+          "authoredDate": "2024-05-12T22:04:50Z",
+          "committedDate": "2024-05-12T22:04:50Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1ff28554b841a97dbb48a172f9697f195ffe0e2e",
+          "message": "Update Mathlib.lean",
+          "authoredDate": "2024-05-12T22:46:54Z",
+          "committedDate": "2024-05-12T22:46:54Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "130cb65c9a8960919872f52d2d596caa135f16cb",
+          "message": "Update Tactic.lean",
+          "authoredDate": "2024-05-12T22:47:19Z",
+          "committedDate": "2024-05-12T22:47:19Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2037121961,
+        "author": {
+          "login": "fpvandoorn",
+
+codex
+I have the core diff now. I’m pulling the rest of the PR metadata, especially review comments, to see whether there was prior concern about semantics or linter behavior.
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12608
+ succeeded in 800ms:
+          "login": "fpvandoorn",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-02T23:39:22Z"
+      },
+      {
+        "databaseId": 2037126059,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-02T23:43:50Z"
+      },
+      {
+        "databaseId": 2037127073,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-02T23:45:33Z"
+      },
+      {
+        "databaseId": 2037137104,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-03T00:02:20Z"
+      },
+      {
+        "databaseId": 2037595548,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-03T07:51:10Z"
+      },
+      {
+        "databaseId": 2064750616,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "I am happy with this and it is definitely better than the current situation. I know that people disagree on what default fields should eventually look like, though.\r\n\r\nmaintainer merge",
+        "submittedAt": "2024-05-18T12:23:08Z"
+      },
+      {
+        "databaseId": 2064920710,
+        "author": {
+          "login": "fpvandoorn",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-18T18:54:23Z"
+      },
+      {
+        "databaseId": 2064940784,
+        "author": {
+          "login": "fpvandoorn",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-18T19:18:04Z"
+      },
+      {
+        "databaseId": 2064941000,
+        "author": {
+          "login": "fpvandoorn",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-18T19:20:37Z"
+      },
+      {
+        "databaseId": 2064964579,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-05-19T00:34:08Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c48ek9u",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "test/default_field_linter.lean",
+        "line": 33,
+        "originalLine": 33,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1588529604,
+              "author": {
+                "login": "fpvandoorn",
+                "isBot": false
+              },
+              "body": "This was not needed when we had default values, right?",
+              "createdAt": "2024-05-02T23:38:16Z",
+              "updatedAt": "2024-05-02T23:39:32Z",
+              "path": "test/default_field_linter.lean",
+              "line": 33,
+              "originalLine": 33,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1588533542,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Correct: but writing things this way is maybe a good thing to teach anyway, as otherwise you don't have anywhere to put your `rfl` lemmas saying what the operation does. This approach also resulted in quite a large performance boost in #6262 over trying to inline everything.",
+              "createdAt": "2024-05-02T23:45:33Z",
+              "updatedAt": "2024-05-02T23:45:34Z",
+              "path": "test/default_field_linter.lean",
+              "line": 33,
+              "originalLine": 33,
+              "replyTo": {
+                "databaseId": 1588529604
+              }
+            },
+            {
+              "databaseId": 1605880823,
+              "author": {
+                "login": "fpvandoorn",
+                "isBot": false
+              },
+              "body": "Can you modify the `exact_with_diamond_warning` so that if no instance for the required class is found, it will use the value of the field with the corresponding name?.\r\n\r\nI think the behavior after this PR is still really bad for new users (and for teaching new users). It's hardly better than the status quo, and much worse than\r\n\r\nI don't even know why #6262 is done. The PR description lists one reason, which seems incredibly weak to me.\r\n\r\n> The motivation here is to make it more obvious when module diamonds are being introduced, or at least where they might be hiding; you can now simply search for nsmulRec in the source code.\r\n\r\nI agree that when constructing new groups from old ones, you should not use the default value, and I'm happy to have a linter for that in Mathlib, but not at the cost of being unable to define what a group is with beginners without explaining what `nsmulRec` is and why we even need `nsmul` as a field.\r\n\r\nFeel free to respond to these questions on Zulip, I believe no discussion about this happened before #6262 was merged.",
+              "createdAt": "2024-05-18T18:54:21Z",
+              "updatedAt": "2024-05-18T18:54:23Z",
+              "path": "test/default_field_linter.lean",
+              "line": 33,
+              "originalLine": 33,
+              "replyTo": {
+                "databaseId": 1588529604
+              }
+            },
+            {
+              "databaseId": 1605884717,
+              "author": {
+                "login": "fpvandoorn",
+                "isBot": false
+              },
+              "body": "Do you know why these errors happen? Do they happen when writing `nsmul := by exact nsmulRec`? Are you giving the expected type to the `exact` tactic?",
+              "createdAt": "2024-05-18T19:18:04Z",
+              "updatedAt": "2024-05-18T19:18:04Z",
+              "path": "test/default_field_linter.lean",
+              "line": 33,
+              "originalLine": 33,
+              "replyTo": {
+                "databaseId": 1588529604
+              }
+            },
+            {
+              "databaseId": 1605917422,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I believe these errors happen because `foo := bar` defaults have special elaboration behavior that change the order in which the constructor arguments are elaborated, while `foo := by exact bar` does the more standard \"meta variable populated by tactic\" thing.",
+              "createdAt": "2024-05-19T00:34:08Z",
+              "updatedAt": "2024-05-19T00:34:08Z",
+              "path": "test/default_field_linter.lean",
+              "line": 33,
+              "originalLine": 33,
+              "replyTo": {
+                "databaseId": 1588529604
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c48elEI",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "test/default_field_linter.lean",
+        "line": 53,
+        "originalLine": 49,
+        "diffSide": "RIGHT",
+        "comments": {
+
+exec
+/bin/bash -lc "sed -n '420,620p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12608
+ succeeded in 741ms:
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1588530237,
+              "author": {
+                "login": "fpvandoorn",
+                "isBot": false
+              },
+              "body": "I don't think this is really helpful for beginners. Of course they are not sure that something they don't understand is not an issue.",
+              "createdAt": "2024-05-02T23:39:20Z",
+              "updatedAt": "2024-05-02T23:39:22Z",
+              "path": "test/default_field_linter.lean",
+              "line": 53,
+              "originalLine": 49,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1588532864,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I guess this could be toned down; really the point is to make `nsmul := nsmulRec` appear in source so that a reviewer can pick on it.",
+              "createdAt": "2024-05-02T23:43:50Z",
+              "updatedAt": "2024-05-02T23:43:50Z",
+              "path": "test/default_field_linter.lean",
+              "line": 53,
+              "originalLine": 49,
+              "replyTo": {
+                "databaseId": 1588530237
+              }
+            },
+            {
+              "databaseId": 1588540539,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Edited.",
+              "createdAt": "2024-05-03T00:02:20Z",
+              "updatedAt": "2024-05-03T00:02:21Z",
+              "path": "test/default_field_linter.lean",
+              "line": 53,
+              "originalLine": 49,
+              "replyTo": {
+                "databaseId": 1588530237
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c48fbtR",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Tactic/DefaultFieldLinter.lean",
+        "line": 17,
+        "originalLine": 13,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1588863756,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Do I really have to write this docstring twice?",
+              "createdAt": "2024-05-03T07:51:10Z",
+              "updatedAt": "2024-05-03T07:51:10Z",
+              "path": "Mathlib/Tactic/DefaultFieldLinter.lean",
+              "line": 17,
+              "originalLine": 13,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c49JufD",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Tactic/DefaultFieldLinter.lean",
+        "line": 16,
+        "originalLine": 16,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1605879834,
+              "author": {
+                "login": "fpvandoorn",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n  defValue := false\r\n```\r\nWe can set it to `true` specifically for Mathlib.",
+              "createdAt": "2024-05-18T18:50:23Z",
+              "updatedAt": "2024-05-18T18:54:23Z",
+              "path": "Mathlib/Tactic/DefaultFieldLinter.lean",
+              "line": 16,
+              "originalLine": 16,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c49Jvds",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Tactic/DefaultFieldLinter.lean",
+        "line": 24,
+        "originalLine": 24,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1605885046,
+              "author": {
+                "login": "fpvandoorn",
+                "isBot": false
+              },
+              "body": "this has been merged",
+              "createdAt": "2024-05-18T19:20:34Z",
+              "updatedAt": "2024-05-18T19:20:38Z",
+              "path": "Mathlib/Tactic/DefaultFieldLinter.lean",
+              "line": 24,
+              "originalLine": 24,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2024-05-02T23:12:36Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "beforeCommit": {
+          "oid": "533076b1f10d21ce1f790a47cddeee8af5eb2138"
+        },
+        "afterCommit": {
+          "oid": "af3b147a2fbaa2d34c1a4ab39fea6f5a5c096d95"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2024-05-02T23:13:39Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "beforeCommit": {
+          "oid": "af3b147a2fbaa2d34c1a4ab39fea6f5a5c096d95"
+        },
+        "afterCommit": {
+          "oid": "5184289ad0a74db065ce9736ca49433ce46cfadd"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-05-02T23:47:05Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-05-02T23:47:05Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "label": {
+          "name": "t-meta"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-05-02T23:47:05Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "label": {
+          "name": "awaiting-CI"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-05-02T23:47:05Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "label": {
+          "name": "t-algebra"
+        }
+
+codex
+REVISE: The main issue is that the diff does not actually restore omission of `nsmul`/`zsmul` in the common inline structure-literal pattern promised by the PR: `test/default_field_linter.lean` explicitly records that `instance : Ring Foo where ...` still fails to elaborate omitted defaults unless separate `Zero`/`Add`/`Neg` instances are declared first, and the unresolved review thread in `pr.json` calls this out as still unacceptable for beginners. This change is therefore only a partial bridge, not a faithful restoration of the old default-field behavior; the `exact_with_diamond_warning` path should preserve omission for inline instance definitions and add the warning on top, rather than baking the current elaboration failure into the accepted behavior.
+tokens used
+20,854

@@ -1,0 +1,32 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 24815,
+    "title": "[Merged by Bors] - feat: subspace of tychonoff space is tychonoff"
+  },
+  "generated_review": "REVISE: The abstraction choice is good and the mathematics appears preserved, but the patch still leaves non-idiomatic public-term scaffolding that the review policy rejects: `Topology.IsEmbedding.t35Space` is constructed with explicit `@T35Space.mk _ _ ...` rather than ordinary constructor syntax, and the subtype instance is spelled with the four-component qualified name `Topology.IsInducing.subtypeVal.completelyRegularSpace` instead of a shorter opened/local form, so the final public statements are not yet in acceptable idiomatic shape.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2085695524,
+      "author": "j-loreaux",
+      "path": "Mathlib/Topology/Separation/CompletelyRegular.lean",
+      "line": null,
+      "original_line": 95,
+      "body": "we generally only allow `;` if the entire tactic sequence to close the goal fits on that line.\r\n```suggestion\r\n    rw [hf.isClosed_iff] at hK\r\n    obtain ⟨K, hK, rfl⟩ := hK\r\n    rw [mem_preimage] at hxK\r\n```"
+    }
+  ]
+}

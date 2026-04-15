@@ -1,0 +1,57 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 27157,
+    "title": "[Merged by Bors] - feat: add relNorm_algebraMap"
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/RingTheory/Ideal/Norm/RelNorm.lean",
+      "line": null,
+      "original_line": 244,
+      "body": "style nit:\r\n```suggestion\r\ntheorem relNorm_algebraMap (I : Ideal R) :\r\n    relNorm R (I.map (algebraMap R S)) =\r\n      I ^ Module.finrank (FractionRing R) (FractionRing S) := by\r\n```\r\n(to make it easier to spot the `=`)"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/RingTheory/Ideal/Norm/RelNorm.lean",
+      "line": null,
+      "original_line": 243,
+      "body": "Arguably this version is worth having too:\r\n```lean\r\ntheorem relNorm_algebraMap' {R'} [CommRing R'] (I : Ideal R') [Algebra R' R] [Algebra R' S] [IsScalarTower R' R S] :\r\n    relNorm R (I.map (algebraMap R' S)) =\r\n      I.map (algebraMap R' R) ^ Module.finrank (FractionRing R) (FractionRing S) := by\r\n  rw [← relNorm_algebraMap, Ideal.map_map, IsScalarTower.algebraMap_eq R' R S]\r\n```"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/RingTheory/Ideal/Norm/RelNorm.lean",
+      "line": 319,
+      "original_line": 247,
+      "body": "```suggestion\n    relNorm R (I.map (algebraMap R S)) = I ^ Module.finrank (FractionRing R) (FractionRing S) := by\n```\nOh. I didn't see that Eric wrote about that. Sorry for the noise."
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/RingTheory/Ideal/Norm/RelNorm.lean",
+      "line": 337,
+      "original_line": 265,
+      "body": "It took me a while to understand what this results says and how it compares to the unprimed version. Maybe a docstring could be useful here ;)"
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/RingTheory/Ideal/Norm/RelNorm.lean",
+      "line": null,
+      "original_line": 257,
+      "body": "Any reason not just:\r\n```suggestion\r\n  rw [← spanIntNorm_localization R _ _ P.primeCompl_le_nonZeroDivisors (Localization P'),\r\n    Ideal.map_pow, I.map_map, ← IsScalarTower.algebraMap_eq, IsScalarTower.algebraMap_eq R Rₚ,\r\n    ← I.map_map, ← (I.map _).span_singleton_generator, Ideal.map_span, Set.image_singleton,\r\n    spanNorm_singleton, Ideal.span_singleton_pow]\r\n```"
+    }
+  ]
+}

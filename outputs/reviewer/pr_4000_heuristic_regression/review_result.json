@@ -1,0 +1,1016 @@
+{
+  "case": {
+    "pr_id": 4000,
+    "title": "[Merged by Bors] - fix: re-port Init/Algebra/Order",
+    "author": "eric-wieser",
+    "mode": "dataset",
+    "base_ref": "master",
+    "head_ref": "report-init/algebra/order",
+    "is_draft": false,
+    "labels": [
+      "mathlib-port",
+      "ready-to-merge"
+    ],
+    "file_count": 3,
+    "files": [
+      "Mathlib/Init/Algebra/Functions.lean",
+      "Mathlib/Init/Algebra/Order.lean",
+      "Mathlib/Order/WithBot.lean"
+    ],
+    "comment_count": 3,
+    "review_count": 1,
+    "historical_thread_count": 1,
+    "source_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_04000_to_04999/pr_4000.json",
+    "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_04000_to_04999/pr_4000.diff"
+  },
+  "summary": {
+    "routing_count": 13,
+    "candidate_count": 11,
+    "finding_count": 7,
+    "support_evidence_count": 12,
+    "historical_thread_hit_count": 1
+  },
+  "routing": [
+    {
+      "slot_key": "proof_work",
+      "skim": true,
+      "deep": true,
+      "score": 6,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "proof-bearing declarations changed",
+        "proof structure changes"
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "skim": true,
+      "deep": true,
+      "score": 5,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers",
+        "new definitions may overlap with existing API"
+      ]
+    },
+    {
+      "slot_key": "compat_meta",
+      "skim": true,
+      "deep": true,
+      "score": 4,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "porting or alignment markers found"
+      ]
+    },
+    {
+      "slot_key": "documentation",
+      "skim": true,
+      "deep": true,
+      "score": 4,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "file_import_namespace_home",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "import or namespace level changes"
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "theorem or lemma statement changes"
+      ]
+    },
+    {
+      "slot_key": "naming",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "simp_rewrite_normal_form",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "rewrite or simp markers found"
+      ]
+    },
+    {
+      "slot_key": "typeclass_instance_design",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "instance or class related changes"
+      ]
+    },
+    {
+      "slot_key": "performance_transparency",
+      "skim": true,
+      "deep": false,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "instance/class changes may affect inference cost",
+        "new definitions or abbreviations added"
+      ]
+    },
+    {
+      "slot_key": "surface_style",
+      "skim": true,
+      "deep": false,
+      "score": 2,
+      "reasons": [
+        "always-on skim",
+        "default skim slot"
+      ]
+    },
+    {
+      "slot_key": "abstraction_ownership_source_core_bridge",
+      "skim": true,
+      "deep": false,
+      "score": 1,
+      "reasons": [
+        "always-on skim"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-f27931fa15f7",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 184,
+      "title": "new instance or typeclass-related declaration needs explicit design scrutiny",
+      "rationale": "The PR body explicitly mentions instance-related corrections, and the diff introduces typeclass or instance declarations. Typeclass-design rules treat new instances as high-impact changes because they affect global inference behavior.",
+      "suggested_action": "Re-check whether this really needs to be an instance, whether the inference behavior is intended, and whether an explicit lemma or local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-54150f007cab",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 392,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-ac1d30989a7c",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 398,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-509f6999c099",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Order.lean",
+      "line_hint": 404,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-5256ff8b4478",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Order/WithBot.lean",
+      "line_hint": 455,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-c28965e2ef4c",
+      "slot_key": "typeclass_instance_design",
+      "severity": "high",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Order/WithBot.lean",
+      "line_hint": 1217,
+      "title": "new instance declaration needs explicit design scrutiny",
+      "rationale": "The patch adds a new `instance` declaration. In Mathlib, instance additions are high-impact because they affect global typeclass inference and can change behavior far from the local file.",
+      "suggested_action": "Re-check whether this should really be an instance, whether the inferred scope is intended, and whether a named theorem or explicit local instance would be safer.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-b4531db7df92",
+      "slot_key": "simp_rewrite_normal_form",
+      "severity": "medium",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-412b98f2bc51"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Init/Algebra/Functions.lean",
+      "line_hint": 41,
+      "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+      "rationale": "The patch adds rewrite or simp code that unfolds definitions directly. Mathlib rewrite rules generally prefer existing API lemmas over `_def`-style unfolding because those proofs are more stable under refactors.",
+      "suggested_action": "Look for an existing lemma expressing the intended behavior and rewrite through that API instead of unfolding the definition directly.",
+      "modifier_class_hint": "manual_only",
+      "support_evidence": []
+    }
+  ],
+  "support_evidence": [
+    {
+      "slot_key": "proof_work",
+      "query": "theorem le_refl : ∀ a : α, a ≤ a",
+      "summary": "leansearch semantic matches for 'theorem le_refl : ∀ a : α, a ≤ a': le_refl, Preorder.le_refl, le_rfl",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": ∀ a : α, a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a type $\\alpha$ equipped with a preorder, it holds that $a \\le a$.",
+          "distance": 0.2314351201057434,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "Preorder.le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "type_signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a preorder $\\alpha$, the relation $a \\leq a$ holds, demonstrating the reflexivity of the preorder's $\\leq$ relation.",
+          "distance": 0.24359965324401855,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_rfl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a",
+          "informal_name": "Reflexivity of the ≤ Relation",
+          "informal_description": "For any element $a$, it holds that $a \\le a$.",
+          "distance": 0.18045276403427124,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instReflLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : @Std.Refl α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], Std.Refl fun x1 x2 => x1 ≤ x2",
+          "informal_name": "Reflexivity of the ≤ Relation in Preorders",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, the associated less-than-or-equal-to relation ($\\le$) is reflexive, meaning that for every element $x \\in \\alpha$, the inequality $x \\le x$ holds.",
+          "distance": 0.21744966506958008,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "proof_work",
+      "query": "le refl",
+      "summary": "leansearch semantic matches for 'le refl': instReflLe, instIsPreorderLe, instIsPartialOrderLe",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "instReflLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : @Std.Refl α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], Std.Refl fun x1 x2 => x1 ≤ x2",
+          "informal_name": "Reflexivity of the ≤ Relation in Preorders",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, the associated less-than-or-equal-to relation ($\\le$) is reflexive, meaning that for every element $x \\in \\alpha$, the inequality $x \\le x$ holds.",
+          "distance": 0.27105993032455444,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instIsPreorderLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : IsPreorder α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], IsPreorder α fun x1 x2 => x1 ≤ x2",
+          "informal_name": "The ≤ relation is a preorder",
+          "informal_description": "For any type $ \\alpha $ equipped with a preorder, the relation $ \\leq $ is a preorder, i.e., it is reflexive and transitive.",
+          "distance": 0.26642507314682007,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instIsPartialOrderLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[PartialOrder α] : IsPartialOrder α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : PartialOrder α], IsPartialOrder α fun x1 x2 => x1 ≤ x2",
+          "informal_name": "The ≤ Relation is a Partial Order",
+          "informal_description": "For any type $\\alpha$ equipped with a partial order structure, the relation $\\leq$ on $\\alpha$ is a partial order (i.e., it is reflexive, antisymmetric, and transitive).",
+          "distance": 0.2628456950187683,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_rfl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a",
+          "informal_name": "Reflexivity of the ≤ Relation",
+          "informal_description": "For any element $a$, it holds that $a \\le a$.",
+          "distance": 0.2532251477241516,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "query": "theorem le_refl : ∀ a : α, a ≤ a",
+      "summary": "leansearch semantic matches for 'theorem le_refl : ∀ a : α, a ≤ a': instIsPreorder_mathlib, Real.partialOrder, le_antisymm",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "instIsPreorder_mathlib",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "instance",
+          "signature": "[Preorder α] : Std.IsPreorder α",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α], Std.IsPreorder α",
+          "informal_name": "Preorder Structure on a Type",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, $\\alpha$ satisfies the standard preorder axioms of reflexivity and transitivity.",
+          "distance": 0.3294808268547058,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "Real.partialOrder",
+          "full_module_name": "Mathlib.Data.Real.Basic",
+          "kind": "instance",
+          "signature": ": PartialOrder ℝ",
+          "type_signature": "PartialOrder ℝ",
+          "informal_name": "The Partial Order on Real Numbers",
+          "informal_description": "The real numbers $\\mathbb{R}$ are equipped with the standard partial order structure defined by the less-than-or-equal-to relation $\\leq$, which satisfies reflexivity, antisymmetry, and transitivity. The strict order $<$ is defined as the conjunction of $\\leq$ and the negation of the converse relation.",
+          "distance": 0.3289673924446106,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_antisymm",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ b → b ≤ a → a = b",
+          "type_signature": "∀ {α : Type u_1} [inst : PartialOrder α] {a b : α}, a ≤ b → b ≤ a → a = b",
+          "informal_name": "Antisymmetry of $\\leq$",
+          "informal_description": "For any elements $a$ and $b$ in a partially ordered set, if $a \\leq b$ and $b \\leq a$, then $a = b$.",
+          "distance": 0.3254648447036743,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_of_forall_le",
+          "full_module_name": "Mathlib.Order.Basic",
+          "kind": "theorem",
+          "signature": "(H : ∀ c, c ≤ a → c ≤ b) : a ≤ b",
+          "type_signature": "∀ {α : Type u_2} [inst : Preorder α] {a b : α}, (∀ (c : α), c ≤ a → c ≤ b) → a ≤ b",
+          "informal_name": "Order-Theoretic Characterization of the Less-Than-or-Equal Relation",
+          "informal_description": "In a preorder, if for every element $ c $, the condition $ c \\leq a $ implies $ c \\leq b $, then it follows that $ a \\leq b $.",
+          "distance": 0.32502543926239014,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "query": "le refl",
+      "summary": "leansearch semantic matches for 'le refl': instReflLe, instIsPreorderLe, instIsPartialOrderLe",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "instReflLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : @Std.Refl α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], Std.Refl fun x1 x2 => x1 ≤ x2",
+          "informal_name": "Reflexivity of the ≤ Relation in Preorders",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, the associated less-than-or-equal-to relation ($\\le$) is reflexive, meaning that for every element $x \\in \\alpha$, the inequality $x \\le x$ holds.",
+          "distance": 0.27105993032455444,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instIsPreorderLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : IsPreorder α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], IsPreorder α fun x1 x2 => x1 ≤ x2",
+          "informal_name": "The ≤ relation is a preorder",
+          "informal_description": "For any type $ \\alpha $ equipped with a preorder, the relation $ \\leq $ is a preorder, i.e., it is reflexive and transitive.",
+          "distance": 0.26642507314682007,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instIsPartialOrderLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[PartialOrder α] : IsPartialOrder α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : PartialOrder α], IsPartialOrder α fun x1 x2 => x1 ≤ x2",
+          "informal_name": "The ≤ Relation is a Partial Order",
+          "informal_description": "For any type $\\alpha$ equipped with a partial order structure, the relation $\\leq$ on $\\alpha$ is a partial order (i.e., it is reflexive, antisymmetric, and transitive).",
+          "distance": 0.2628456950187683,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_rfl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a",
+          "informal_name": "Reflexivity of the ≤ Relation",
+          "informal_description": "For any element $a$, it holds that $a \\le a$.",
+          "distance": 0.2532251477241516,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "query": "theorem le_refl : ∀ a : α, a ≤ a",
+      "summary": "leansearch semantic matches for 'theorem le_refl : ∀ a : α, a ≤ a': le_refl, Preorder.le_refl, le_rfl",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": ∀ a : α, a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a type $\\alpha$ equipped with a preorder, it holds that $a \\le a$.",
+          "distance": 0.2314351201057434,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "Preorder.le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "type_signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a preorder $\\alpha$, the relation $a \\leq a$ holds, demonstrating the reflexivity of the preorder's $\\leq$ relation.",
+          "distance": 0.24359965324401855,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_rfl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a",
+          "informal_name": "Reflexivity of the ≤ Relation",
+          "informal_description": "For any element $a$, it holds that $a \\le a$.",
+          "distance": 0.18045276403427124,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instReflLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : @Std.Refl α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], Std.Refl fun x1 x2 => x1 ≤ x2",
+          "informal_name": "Reflexivity of the ≤ Relation in Preorders",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, the associated less-than-or-equal-to relation ($\\le$) is reflexive, meaning that for every element $x \\in \\alpha$, the inequality $x \\le x$ holds.",
+          "distance": 0.21744966506958008,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "query": "le refl",
+      "summary": "leansearch semantic matches for 'le refl': LinearOrder.toPartialOrder, le_iff_lt_or_eq, Real.partialOrder",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "LinearOrder.toPartialOrder",
+          "full_module_name": "Mathlib.Order.Defs.LinearOrder",
+          "kind": "definition",
+          "signature": "{α : Type u_2} → [self : LinearOrder α] → PartialOrder α",
+          "type_signature": "{α : Type u_2} → [self : LinearOrder α] → PartialOrder α",
+          "informal_name": "Linear order",
+          "informal_description": "A binary relation $\\leq$ on a set $S$ that is reflexive ($\\forall a, a \\leq a$), antisymmetric ($\\forall a, b, a \\leq b \\land b \\leq a \\rightarrow a = b$), transitive ($\\forall a, b, c, a \\leq b \\land b \\leq c \\rightarrow a \\leq c$), and total ($\\forall a, b, a \\leq b \\lor b \\leq a$)",
+          "distance": 0.33964431285858154,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_iff_lt_or_eq",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ b ↔ a < b ∨ a = b",
+          "type_signature": "∀ {α : Type u_1} [inst : PartialOrder α] {a b : α}, a ≤ b ↔ a < b ∨ a = b",
+          "informal_name": "The relation $\\leq$ is equivalent to $<$ or $=$",
+          "informal_description": "In a partially ordered set, for all elements $a$ and $b$, $a \\leq b$ if and only if $a < b$ or $a = b$.",
+          "distance": 0.33709973096847534,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "Real.partialOrder",
+          "full_module_name": "Mathlib.Data.Real.Basic",
+          "kind": "instance",
+          "signature": ": PartialOrder ℝ",
+          "type_signature": "PartialOrder ℝ",
+          "informal_name": "The Partial Order on Real Numbers",
+          "informal_description": "The real numbers $\\mathbb{R}$ are equipped with the standard partial order structure defined by the less-than-or-equal-to relation $\\leq$, which satisfies reflexivity, antisymmetry, and transitivity. The strict order $<$ is defined as the conjunction of $\\leq$ and the negation of the converse relation.",
+          "distance": 0.33210158348083496,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "FirstOrder.Language.preorderTheory",
+          "full_module_name": "Mathlib.ModelTheory.Order",
+          "kind": "definition",
+          "signature": ": L.Theory",
+          "type_signature": "(L : FirstOrder.Language) → [L.IsOrdered] → L.Theory",
+          "informal_name": "Preorder theory in an ordered first-order language",
+          "informal_description": "The first-order theory containing the two axioms asserting reflexivity and transitivity for the ≤ relation symbol in an ordered first-order language, specifically the set {∀x (x ≤ x), ∀x y z (x ≤ y ∧ y ≤ z → x ≤ z)}.",
+          "distance": 0.3301096558570862,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "query": "theorem le_refl : ∀ a : α, a ≤ a",
+      "summary": "leansearch semantic matches for 'theorem le_refl : ∀ a : α, a ≤ a': le_refl, Preorder.le_refl, le_rfl",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": ∀ a : α, a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a type $\\alpha$ equipped with a preorder, it holds that $a \\le a$.",
+          "distance": 0.2314351201057434,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "Preorder.le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "type_signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a preorder $\\alpha$, the relation $a \\leq a$ holds, demonstrating the reflexivity of the preorder's $\\leq$ relation.",
+          "distance": 0.24359965324401855,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_rfl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a",
+          "informal_name": "Reflexivity of the ≤ Relation",
+          "informal_description": "For any element $a$, it holds that $a \\le a$.",
+          "distance": 0.18045276403427124,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instReflLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : @Std.Refl α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], Std.Refl fun x1 x2 => x1 ≤ x2",
+          "informal_name": "Reflexivity of the ≤ Relation in Preorders",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, the associated less-than-or-equal-to relation ($\\le$) is reflexive, meaning that for every element $x \\in \\alpha$, the inequality $x \\le x$ holds.",
+          "distance": 0.21744966506958008,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "query": "le refl",
+      "summary": "leansearch semantic matches for 'le refl': instReflLe, instIsPreorderLe, instIsPartialOrderLe",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "instReflLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : @Std.Refl α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], Std.Refl fun x1 x2 => x1 ≤ x2",
+          "informal_name": "Reflexivity of the ≤ Relation in Preorders",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, the associated less-than-or-equal-to relation ($\\le$) is reflexive, meaning that for every element $x \\in \\alpha$, the inequality $x \\le x$ holds.",
+          "distance": 0.27105993032455444,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instIsPreorderLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : IsPreorder α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], IsPreorder α fun x1 x2 => x1 ≤ x2",
+          "informal_name": "The ≤ relation is a preorder",
+          "informal_description": "For any type $ \\alpha $ equipped with a preorder, the relation $ \\leq $ is a preorder, i.e., it is reflexive and transitive.",
+          "distance": 0.26642507314682007,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instIsPartialOrderLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[PartialOrder α] : IsPartialOrder α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : PartialOrder α], IsPartialOrder α fun x1 x2 => x1 ≤ x2",
+          "informal_name": "The ≤ Relation is a Partial Order",
+          "informal_description": "For any type $\\alpha$ equipped with a partial order structure, the relation $\\leq$ on $\\alpha$ is a partial order (i.e., it is reflexive, antisymmetric, and transitive).",
+          "distance": 0.2628456950187683,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_rfl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a",
+          "informal_name": "Reflexivity of the ≤ Relation",
+          "informal_description": "For any element $a$, it holds that $a \\le a$.",
+          "distance": 0.2532251477241516,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "simp_rewrite_normal_form",
+      "query": "theorem le_refl : ∀ a : α, a ≤ a",
+      "summary": "leansearch semantic matches for 'theorem le_refl : ∀ a : α, a ≤ a': le_refl, Preorder.le_refl, le_rfl",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": ∀ a : α, a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a type $\\alpha$ equipped with a preorder, it holds that $a \\le a$.",
+          "distance": 0.2314351201057434,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "Preorder.le_refl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "type_signature": "∀ {α : Type u_2} [self : Preorder α] (a : α), a ≤ a",
+          "informal_name": "Reflexivity of the Preorder Relation",
+          "informal_description": "For any element $a$ in a preorder $\\alpha$, the relation $a \\leq a$ holds, demonstrating the reflexivity of the preorder's $\\leq$ relation.",
+          "distance": 0.24359965324401855,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_rfl",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ a",
+          "type_signature": "∀ {α : Type u_1} [inst : Preorder α] {a : α}, a ≤ a",
+          "informal_name": "Reflexivity of the ≤ Relation",
+          "informal_description": "For any element $a$, it holds that $a \\le a$.",
+          "distance": 0.18045276403427124,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instReflLe",
+          "full_module_name": "Mathlib.Order.RelClasses",
+          "kind": "instance",
+          "signature": "[Preorder α] : @Std.Refl α (· ≤ ·)",
+          "type_signature": "∀ {α : Type u} [inst : Preorder α], Std.Refl fun x1 x2 => x1 ≤ x2",
+          "informal_name": "Reflexivity of the ≤ Relation in Preorders",
+          "informal_description": "For any type $\\alpha$ equipped with a preorder, the associated less-than-or-equal-to relation ($\\le$) is reflexive, meaning that for every element $x \\in \\alpha$, the inequality $x \\le x$ holds.",
+          "distance": 0.21744966506958008,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "simp_rewrite_normal_form",
+      "query": "le refl",
+      "summary": "leansearch semantic matches for 'le refl': LinearOrder.toPartialOrder, le_iff_lt_or_eq, Real.partialOrder",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "LinearOrder.toPartialOrder",
+          "full_module_name": "Mathlib.Order.Defs.LinearOrder",
+          "kind": "definition",
+          "signature": "{α : Type u_2} → [self : LinearOrder α] → PartialOrder α",
+          "type_signature": "{α : Type u_2} → [self : LinearOrder α] → PartialOrder α",
+          "informal_name": "Linear order",
+          "informal_description": "A binary relation $\\leq$ on a set $S$ that is reflexive ($\\forall a, a \\leq a$), antisymmetric ($\\forall a, b, a \\leq b \\land b \\leq a \\rightarrow a = b$), transitive ($\\forall a, b, c, a \\leq b \\land b \\leq c \\rightarrow a \\leq c$), and total ($\\forall a, b, a \\leq b \\lor b \\leq a$)",
+          "distance": 0.33964431285858154,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "le_iff_lt_or_eq",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "theorem",
+          "signature": ": a ≤ b ↔ a < b ∨ a = b",
+          "type_signature": "∀ {α : Type u_1} [inst : PartialOrder α] {a b : α}, a ≤ b ↔ a < b ∨ a = b",
+          "informal_name": "The relation $\\leq$ is equivalent to $<$ or $=$",
+          "informal_description": "In a partially ordered set, for all elements $a$ and $b$, $a \\leq b$ if and only if $a < b$ or $a = b$.",
+          "distance": 0.33709973096847534,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "Real.partialOrder",
+          "full_module_name": "Mathlib.Data.Real.Basic",
+          "kind": "instance",
+          "signature": ": PartialOrder ℝ",
+          "type_signature": "PartialOrder ℝ",
+          "informal_name": "The Partial Order on Real Numbers",
+          "informal_description": "The real numbers $\\mathbb{R}$ are equipped with the standard partial order structure defined by the less-than-or-equal-to relation $\\leq$, which satisfies reflexivity, antisymmetry, and transitivity. The strict order $<$ is defined as the conjunction of $\\leq$ and the negation of the converse relation.",
+          "distance": 0.33210158348083496,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "FirstOrder.Language.preorderTheory",
+          "full_module_name": "Mathlib.ModelTheory.Order",
+          "kind": "definition",
+          "signature": ": L.Theory",
+          "type_signature": "(L : FirstOrder.Language) → [L.IsOrdered] → L.Theory",
+          "informal_name": "Preorder theory in an ordered first-order language",
+          "informal_description": "The first-order theory containing the two axioms asserting reflexivity and transitivity for the ≤ relation symbol in an ordered first-order language, specifically the set {∀x (x ≤ x), ∀x y z (x ≤ y ∧ y ≤ z → x ≤ z)}.",
+          "distance": 0.3301096558570862,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "typeclass_instance_design",
+      "query": "class PartialOrder (α : Type u) extends Preorder α",
+      "summary": "leansearch semantic matches for 'class PartialOrder (α : Type u) extends Preorder α': PartialOrder.recOn, FirstOrder.Language.instModelPreorderTheoryOfPartialOrderTheory, PartialOrder.ext_lt",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "PartialOrder.recOn",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "definition",
+          "signature": "{α : Type u_2} →\n  {motive : PartialOrder α → Sort u} →\n    (t : PartialOrder α) →\n      ([toPreorder : Preorder α] →\n          (le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b) →\n            motive { toPreorder := toPreorder, le_antisymm := le_antisymm }) →\n        motive t",
+          "type_signature": "{α : Type u_2} →\n  {motive : PartialOrder α → Sort u} →\n    (t : PartialOrder α) →\n      ([toPreorder : Preorder α] →\n          (le_antisymm : ∀ (a b : α), a ≤ b → b ≤ a → a = b) →\n            motive { toPreorder := toPreorder, le_antisymm := le_antisymm }) →\n        motive t",
+          "informal_name": "Recursor for partial order structure",
+          "informal_description": "Given a method to define a property for a preorder on a type $\\alpha$ along with a proof of antisymmetry, this recursor extends that method to any partial order on $\\alpha$ by decomposing the partial order into its preorder and antisymmetry components.",
+          "distance": 0.270809531211853,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "FirstOrder.Language.instModelPreorderTheoryOfPartialOrderTheory",
+          "full_module_name": "Mathlib.ModelTheory.Order",
+          "kind": "instance",
+          "signature": "[h : M ⊨ L.partialOrderTheory] : M ⊨ L.preorderTheory",
+          "type_signature": "∀ (L : FirstOrder.Language) {M : Type w'} [inst : L.IsOrdered] [inst_1 : L.Structure M] [h : M ⊨ L.partialOrderTheory],\n  M ⊨ L.preorderTheory",
+          "informal_name": "Partial Order Theory Implies Preorder Theory",
+          "informal_description": "Any model of the partial order theory in an ordered first-order language is also a model of the preorder theory. This follows because the partial order axioms (reflexivity, transitivity, and antisymmetry) include all the preorder axioms (reflexivity and transitivity).",
+          "distance": 0.26913249492645264,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "PartialOrder.ext_lt",
+          "full_module_name": "Mathlib.Order.Basic",
+          "kind": "theorem",
+          "signature": "{A B : PartialOrder α}\n  (H :\n    ∀ x y : α,\n      (haveI := A;\n        x < y) ↔\n        x < y) :\n  A = B",
+          "type_signature": "∀ {α : Type u_2} {A B : PartialOrder α}, (∀ (x y : α), x < y ↔ x < y) → A = B",
+          "informal_name": "Equality of Partial Orders via Strict Order Equivalence",
+          "informal_description": "If two partial orders on a type $\\alpha$ have the same strict order relation $<$, then the partial orders are equal. Specifically, for all $x, y \\in \\alpha$, the equivalence $x < y$ under both partial orders implies that the partial orders themselves are identical.",
+          "distance": 0.2807307243347168,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "IsPartialOrder.recOn",
+          "full_module_name": "Mathlib.Order.Defs.Unbundled",
+          "kind": "definition",
+          "signature": "{α : Sort u_1} →\n  {r : α → α → Prop} →\n    {motive : IsPartialOrder α r → Sort u} →\n      (t : IsPartialOrder α r) → ([toIsPreorder : IsPreorder α r] → [toAntisymm : Std.Antisymm r] → motive ⋯) → motive t",
+          "type_signature": "{α : Sort u_1} →\n  {r : α → α → Prop} →\n    {motive : IsPartialOrder α r → Sort u} →\n      (t : IsPartialOrder α r) → ([toIsPreorder : IsPreorder α r] → [toAntisymm : Std.Antisymm r] → motive ⋯) → motive t",
+          "informal_name": "Recursor for partial orders",
+          "informal_description": "Given a partial order on a type $\\alpha$ defined by a relation $r$, to construct an object dependent on this partial order, it suffices to provide a construction that assumes $r$ is a preorder (reflexive and transitive) and satisfies antisymmetry (for all $a, b \\in \\alpha$, $r(a,b) \\land r(b,a) \\rightarrow a = b$).",
+          "distance": 0.2681778073310852,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "typeclass_instance_design",
+      "query": "Partial Order",
+      "summary": "leansearch semantic matches for 'Partial Order': IsPartialOrder, PartialOrder, PartialOrder.mk",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "IsPartialOrder",
+          "full_module_name": "Mathlib.Order.Defs.Unbundled",
+          "kind": "inductive",
+          "signature": "(α : Sort u_1) → (α → α → Prop) → Prop",
+          "type_signature": "(α : Sort u_1) → (α → α → Prop) → Prop",
+          "informal_name": "Partial order on $\\alpha$",
+          "informal_description": "A relation $ R $ on a set $ \\alpha $ is a partial order if it is reflexive ($ \\forall a \\in \\alpha, R(a, a) $), antisymmetric ($ \\forall a, b \\in \\alpha, R(a, b) \\land R(b, a) \\rightarrow a = b $), and transitive ($ \\forall a, b, c \\in \\alpha, R(a, b) \\land R(b, c) \\rightarrow R(a, c) $).",
+          "distance": 0.27489781379699707,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "PartialOrder",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "inductive",
+          "signature": "Type u_2 → Type u_2",
+          "type_signature": "Type u_2 → Type u_2",
+          "informal_name": "Partial order structure on a type",
+          "informal_description": "A partial order on a type $\\alpha$ is a structure consisting of a reflexive, antisymmetric, and transitive relation $\\leq$ on $\\alpha$.",
+          "distance": 0.24007487297058105,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "PartialOrder.mk",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "constructor",
+          "signature": "{α : Type u_2} → [toPreorder : Preorder α] → (∀ (a b : α), a ≤ b → b ≤ a → a = b) → PartialOrder α",
+          "type_signature": "{α : Type u_2} → [toPreorder : Preorder α] → (∀ (a b : α), a ≤ b → b ≤ a → a = b) → PartialOrder α",
+          "informal_name": "Constructor for partial order from preorder and antisymmetry",
+          "informal_description": "Given a preorder $\\leq$ on a type $\\alpha$ and a proof that $\\leq$ is antisymmetric (if $a \\leq b$ and $b \\leq a$ then $a = b$), this constructs the partial order structure on $\\alpha$.",
+          "distance": 0.29959535598754883,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "instIsPartialOrder_mathlib",
+          "full_module_name": "Mathlib.Order.Defs.PartialOrder",
+          "kind": "instance",
+          "signature": "[PartialOrder α] : Std.IsPartialOrder α",
+          "type_signature": "∀ {α : Type u_1} [inst : PartialOrder α], Std.IsPartialOrder α",
+          "informal_name": "Partial Order is a Standard Partial Order",
+          "informal_description": "A type equipped with a partial order structure is a standard partial order.",
+          "distance": 0.23061531782150269,
+          "source": "leansearch"
+        }
+      ]
+    }
+  ],
+  "historical_thread_hits": [
+    {
+      "path": "Mathlib/Init/Algebra/Order.lean",
+      "original_line": 172,
+      "body": "This should not have been an instance"
+    }
+  ],
+  "evaluation": {
+    "summary": {
+      "evaluation_mode": "heuristic",
+      "historical_thread_count": 1,
+      "matched_thread_count": 1,
+      "partial_thread_count": 0,
+      "matched_finding_count": 1,
+      "partially_matched_finding_count": 0,
+      "unmatched_thread_count": 0,
+      "unmatched_finding_count": 6,
+      "line_window": 25,
+      "recall_proxy": 1.0,
+      "precision_proxy": 0.143
+    },
+    "matched_threads": [
+      {
+        "thread_index": 0,
+        "path": "Mathlib/Init/Algebra/Order.lean",
+        "line": null,
+        "original_line": 172,
+        "body": "This should not have been an instance",
+        "matched_finding_id": "F-f27931fa15f7",
+        "matched_finding_title": "new instance or typeclass-related declaration needs explicit design scrutiny",
+        "matched_slot": "typeclass_instance_design",
+        "score": 6,
+        "diagnostics": {
+          "path_match": true,
+          "line_distance": 12,
+          "inferred_slot": "typeclass_instance_design",
+          "token_overlap": [
+            "instance"
+          ]
+        }
+      }
+    ],
+    "partial_threads": [],
+    "unmatched_threads": [],
+    "matched_findings": [
+      {
+        "finding_id": "F-f27931fa15f7",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance or typeclass-related declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 184
+      }
+    ],
+    "partially_matched_findings": [],
+    "unmatched_findings": [
+      {
+        "finding_id": "F-54150f007cab",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 392
+      },
+      {
+        "finding_id": "F-ac1d30989a7c",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 398
+      },
+      {
+        "finding_id": "F-509f6999c099",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Init/Algebra/Order.lean",
+        "line_hint": 404
+      },
+      {
+        "finding_id": "F-5256ff8b4478",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Order/WithBot.lean",
+        "line_hint": 455
+      },
+      {
+        "finding_id": "F-c28965e2ef4c",
+        "slot_key": "typeclass_instance_design",
+        "title": "new instance declaration needs explicit design scrutiny",
+        "file": "Mathlib/Order/WithBot.lean",
+        "line_hint": 1217
+      },
+      {
+        "finding_id": "F-b4531db7df92",
+        "slot_key": "simp_rewrite_normal_form",
+        "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+        "file": "Mathlib/Init/Algebra/Functions.lean",
+        "line_hint": 41
+      }
+    ]
+  }
+}

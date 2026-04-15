@@ -1,0 +1,112 @@
+diff --git a/.github/workflows/bors.yml b/.github/workflows/bors.yml
+index 47b6400a38924a..216b269f95a7d8 100644
+--- a/.github/workflows/bors.yml
++++ b/.github/workflows/bors.yml
+@@ -29,7 +29,7 @@ jobs:
+   style_lint:
+     if: github.repository == 'leanprover-community/mathlib4'
+     name: Lint style
+-    runs-on: ubuntu-latest
++    runs-on: bors
+     steps:
+       - name: cleanup
+         run: |
+@@ -38,13 +38,13 @@ jobs:
+       - uses: actions/checkout@v3
+ 
+       - name: Install bibtool
+-        if: ${{ 'ubuntu-latest' == 'ubuntu-latest' }}
++        if: ${{ 'bors' == 'ubuntu-latest' }}
+         run: |
+           sudo apt-get update
+           sudo apt-get install -y bibtool
+ 
+       - name: install Python
+-        if: ${{ 'ubuntu-latest' == 'ubuntu-latest' }}
++        if: ${{ 'bors' == 'ubuntu-latest' }}
+         uses: actions/setup-python@v4
+         with:
+           python-version: 3.8
+@@ -86,7 +86,7 @@ jobs:
+   build:
+     if: github.repository == 'leanprover-community/mathlib4'
+     name: Build
+-    runs-on: ubuntu-latest
++    runs-on: bors
+     steps:
+       - name: cleanup
+         run: |
+@@ -108,7 +108,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index 9fef9b0a3e5005..6663be9c91bd0a 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -92,7 +92,7 @@ jobs:
+   build:
+     if: github.repository == 'leanprover-community/mathlib4'
+     name: Build
+-    runs-on: ubuntu-latest
++    runs-on: pr
+     steps:
+       - name: cleanup
+         run: |
+@@ -114,7 +114,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2
+diff --git a/.github/workflows/build.yml.in b/.github/workflows/build.yml.in
+index c236ae7757f1f1..7c838bdefb5199 100644
+--- a/.github/workflows/build.yml.in
++++ b/.github/workflows/build.yml.in
+@@ -72,7 +72,7 @@ jobs:
+   build:
+     if: github.repository MAIN_OR_FORK 'leanprover-community/mathlib4'
+     name: BuildJOB_NAME
+-    runs-on: ubuntu-latest
++    runs-on: RUNS_ON
+     steps:
+       - name: cleanup
+         run: |
+@@ -94,7 +94,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2
+diff --git a/.github/workflows/build_fork.yml b/.github/workflows/build_fork.yml
+index b77c3cb9629888..4ddc5030ff6c26 100644
+--- a/.github/workflows/build_fork.yml
++++ b/.github/workflows/build_fork.yml
+@@ -112,7 +112,9 @@ jobs:
+           find Mathlib -name "*.lean" | LC_ALL=C sort | sed 's/\.lean//;s,/,.,g;s/^/import /' > Mathlib.lean
+ 
+       - name: get cache
+-        run: lake exe cache get
++        run: |
++          lake exe cache clean
++          lake exe cache get
+ 
+       - name: build mathlib
+         uses: liskin/gh-problem-matcher-wrap@v2

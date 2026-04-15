@@ -1,0 +1,576 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9153-eec9-7373-96aa-b830672b55bf
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #31217.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR #31217 from the provided artifacts only. I’m reading `pr.json` for context and `pr.diff` for the actual Lean changes before deciding whether the refinement is acceptable.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ succeeded in 0ms:
+{
+  "number": 31217,
+  "title": "[Merged by Bors] - feat: turn a closed walk into a cycle",
+  "state": "CLOSED",
+  "body": "From the ProofBench workshop\r\n\r\nCloses #23637, which does the same thing under a stronger hypothesis on the starting closed walk.\r\n\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-11-03T11:47:21Z",
+  "updatedAt": "2025-11-20T14:11:56Z",
+  "closedAt": "2025-11-20T13:23:32Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "cycle_bypass",
+  "author": {
+    "login": "YaelDillies"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-combinatorics",
+        "color": "33dbec",
+        "description": "Combinatorics"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "ocfnash"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "1168e9cc5651f55fb1ab9d41a2a5347e3187ef09",
+          "message": "feat: turn a closed walk into a cycle\nFrom the ProofBench workshop\n\nCloses #23637, which does the same thing under a stronger hypothesis on the starting closed walk.",
+          "authoredDate": "2025-11-03T11:46:56Z",
+          "committedDate": "2025-11-18T18:36:14Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 50,
+          "deletions": 18,
+          "changedFilesIfAvailable": 4
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 23637,
+      "title": "feat(Combinatorics/SimpleGraph): every circuit contains a cycle proof ",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/23637",
+      "actor": "YaelDillies",
+      "createdAt": "2025-11-03T11:52:48Z"
+    }
+  ]
+}
+
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ succeeded in 0ms:
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean b/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean
+index be6096db7b8c32..901ef62617562b 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean
+@@ -153,7 +153,7 @@ theorem isAcyclic_of_path_unique (h : ∀ (v w : V) (p q : G.Path v w), p = q) :
+   cases c with
+   | nil => cases hc.2.1 rfl
+   | cons ha c' =>
+-    simp only [Walk.cons_isTrail_iff, Walk.support_cons, List.tail_cons] at hc
++    simp only [Walk.isTrail_cons, Walk.support_cons, List.tail_cons] at hc
+     specialize h _ _ ⟨c', by simp only [Walk.isPath_def, hc.2]⟩ (Path.singleton ha.symm)
+     rw [Path.singleton, Subtype.mk.injEq] at h
+     simp [h] at hc
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Paths.lean b/Mathlib/Combinatorics/SimpleGraph/Paths.lean
+index 0d65222a7db516..dfb55c47aeb585 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Paths.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Paths.lean
+@@ -54,7 +54,7 @@ variable (G : SimpleGraph V) (G' : SimpleGraph V')
+ 
+ namespace Walk
+ 
+-variable {G} {u v w : V}
++variable {G} {u u' v w : V}
+ 
+ /-! ### Trails, paths, circuits, cycles -/
+ 
+@@ -132,9 +132,14 @@ theorem IsTrail.of_cons {u v w : V} {h : G.Adj u v} {p : G.Walk v w} :
+     (cons h p).IsTrail → p.IsTrail := by simp [isTrail_def]
+ 
+ @[simp]
+-theorem cons_isTrail_iff {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
++theorem isTrail_cons {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
+     (cons h p).IsTrail ↔ p.IsTrail ∧ s(u, v) ∉ p.edges := by simp [isTrail_def, and_comm]
+ 
++@[deprecated (since := "2025-11-03")] alias cons_isTrail_iff := isTrail_cons
++
++protected lemma IsTrail.cons {w : G.Walk u' v} (hw : w.IsTrail) (hu : G.Adj u u')
++    (hu' : s(u, u') ∉ w.edges) : (w.cons hu).IsTrail := by simp [*]
++
+ theorem IsTrail.reverse {u v : V} (p : G.Walk u v) (h : p.IsTrail) : p.reverse.IsTrail := by
+   simpa [isTrail_def] using h
+ 
+@@ -577,7 +582,7 @@ theorem notMem_edges_of_loop {v : V} {e : Sym2 V} {p : G.Path v v} :
+ 
+ theorem cons_isCycle {u v : V} (p : G.Path v u) (h : G.Adj u v)
+     (he : s(u, v) ∉ (p : G.Walk v u).edges) : (Walk.cons h ↑p).IsCycle := by
+-  simp [Walk.isCycle_def, Walk.cons_isTrail_iff, he]
++  simp [Walk.isCycle_def, Walk.isTrail_cons, he]
+ 
+ end Path
+ 
+@@ -586,7 +591,7 @@ end Path
+ 
+ namespace Walk
+ 
+-variable {G} [DecidableEq V]
++variable {G} [DecidableEq V] {u u' v v' : V}
+ 
+ /-- Given a walk, produces a walk from it by bypassing subwalks between repeated vertices.
+ The result is a path, as shown in `SimpleGraph.Walk.bypass_isPath`.
+@@ -601,12 +606,12 @@ def bypass {u v : V} : G.Walk u v → G.Walk u v
+       cons ha p'
+ 
+ @[simp]
+-theorem bypass_copy {u v u' v'} (p : G.Walk u v) (hu : u = u') (hv : v = v') :
++theorem bypass_copy (p : G.Walk u v) (hu : u = u') (hv : v = v') :
+     (p.copy hu hv).bypass = p.bypass.copy hu hv := by
+   subst_vars
+   rfl
+ 
+-theorem bypass_isPath {u v : V} (p : G.Walk u v) : p.bypass.IsPath := by
++theorem bypass_isPath (p : G.Walk u v) : p.bypass.IsPath := by
+   induction p with
+   | nil => simp!
+   | cons _ p' ih =>
+@@ -615,7 +620,7 @@ theorem bypass_isPath {u v : V} (p : G.Walk u v) : p.bypass.IsPath := by
+     · exact ih.dropUntil hs
+     · simp [*, cons_isPath_iff]
+ 
+-theorem length_bypass_le {u v : V} (p : G.Walk u v) : p.bypass.length ≤ p.length := by
++theorem length_bypass_le (p : G.Walk u v) : p.bypass.length ≤ p.length := by
+   induction p with
+   | nil => rfl
+   | cons _ _ ih =>
+@@ -628,7 +633,7 @@ theorem length_bypass_le {u v : V} (p : G.Walk u v) : p.bypass.length ≤ p.leng
+     · rw [length_cons, length_cons]
+       exact Nat.add_le_add_right ih 1
+ 
+-lemma bypass_eq_self_of_length_le {u v : V} (p : G.Walk u v) (h : p.length ≤ p.bypass.length) :
++lemma bypass_eq_self_of_length_le (p : G.Walk u v) (h : p.length ≤ p.bypass.length) :
+     p.bypass = p := by
+   induction p with
+   | nil => rfl
+@@ -647,10 +652,10 @@ lemma bypass_eq_self_of_length_le {u v : V} (p : G.Walk u v) (h : p.length ≤ p
+       rw [ih h]
+ 
+ /-- Given a walk, produces a path with the same endpoints using `SimpleGraph.Walk.bypass`. -/
+-def toPath {u v : V} (p : G.Walk u v) : G.Path u v :=
++def toPath (p : G.Walk u v) : G.Path u v :=
+   ⟨p.bypass, p.bypass_isPath⟩
+ 
+-theorem support_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.support ⊆ p.support := by
++theorem support_bypass_subset (p : G.Walk u v) : p.bypass.support ⊆ p.support := by
+   induction p with
+   | nil => simp!
+   | cons _ _ ih =>
+@@ -663,11 +668,11 @@ theorem support_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.support ⊆
+       apply List.cons_subset_cons
+       assumption
+ 
+-theorem support_toPath_subset {u v : V} (p : G.Walk u v) :
++theorem support_toPath_subset (p : G.Walk u v) :
+     (p.toPath : G.Walk u v).support ⊆ p.support :=
+   support_bypass_subset _
+ 
+-theorem darts_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.darts ⊆ p.darts := by
++theorem darts_bypass_subset (p : G.Walk u v) : p.bypass.darts ⊆ p.darts := by
+   induction p with
+   | nil => simp!
+   | cons _ _ ih =>
+@@ -678,15 +683,41 @@ theorem darts_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.darts ⊆ p.da
+     · rw [darts_cons]
+       exact List.cons_subset_cons _ ih
+ 
+-theorem edges_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.edges ⊆ p.edges :=
++theorem edges_bypass_subset (p : G.Walk u v) : p.bypass.edges ⊆ p.edges :=
+   List.map_subset _ p.darts_bypass_subset
+ 
+-theorem darts_toPath_subset {u v : V} (p : G.Walk u v) : (p.toPath : G.Walk u v).darts ⊆ p.darts :=
++theorem darts_toPath_subset (p : G.Walk u v) : (p.toPath : G.Walk u v).darts ⊆ p.darts :=
+   darts_bypass_subset _
+ 
+-theorem edges_toPath_subset {u v : V} (p : G.Walk u v) : (p.toPath : G.Walk u v).edges ⊆ p.edges :=
++theorem edges_toPath_subset (p : G.Walk u v) : (p.toPath : G.Walk u v).edges ⊆ p.edges :=
+   edges_bypass_subset _
+ 
++/-- Bypass repeated vertices like `Walk.bypass`, except the starting vertex.
++
++This is intended to be used for closed walks, for which `Walk.bypass` unhelpfully returns the empty
++walk. -/
++def cycleBypass : G.Walk v v → G.Walk v v
++  | .nil => .nil
++  | .cons hvv' w => .cons hvv' w.bypass
++
++@[simp] lemma cycleBypass_nil : (.nil : G.Walk v v).cycleBypass = .nil := rfl
++
++lemma edges_cycleBypass_subset : ∀ {w : G.Walk v v}, w.cycleBypass.edges ⊆ w.edges
++  | .nil => by simp
++  | .cons (v := v') hvv' w => by
++    classical
++    dsimp only [cycleBypass, edges_cons]
++    gcongr
++    exact edges_bypass_subset _
++
++lemma IsTrail.isCycle_cycleBypass : ∀ {w : G.Walk v v}, w ≠ .nil → w.IsTrail → w.cycleBypass.IsCycle
++  | .cons (v := v') hvv' w, _, hw => by
++    dsimp [cycleBypass]
++    refine ⟨⟨(bypass_isPath _).isTrail.cons _ fun hvv' ↦ ?_, by simp⟩, ?_⟩
++    · simp only [isTrail_cons] at hw
++      exact hw.2 <| edges_bypass_subset _ hvv'
++    · simpa using (bypass_isPath _).support_nodup
++
+ end Walk
+ 
+ /-! ### Mapping paths -/
+@@ -722,7 +753,7 @@ theorem map_isTrail_iff_of_injective (hinj : Function.Injective f) :
+   induction p with
+   | nil => simp
+   | cons _ _ ih =>
+-    rw [map_cons, cons_isTrail_iff, ih, cons_isTrail_iff]
++    rw [map_cons, isTrail_cons, ih, isTrail_cons]
+     apply and_congr_right'
+     rw [← Sym2.map_pair_eq, edges_map, ← List.mem_map_of_injective (Sym2.map.injective hinj)]
+ 
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Trails.lean b/Mathlib/Combinatorics/SimpleGraph/Trails.lean
+index e92c38e1cdbc99..4d395f377ad53f 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Trails.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Trails.lean
+@@ -52,7 +52,7 @@ theorem IsTrail.even_countP_edges_iff {u v : V} {p : G.Walk u v} (ht : p.IsTrail
+   induction p with
+   | nil => simp
+   | cons huv p ih =>
+-    rw [cons_isTrail_iff] at ht
++    rw [isTrail_cons] at ht
+     specialize ih ht.1
+     simp only [List.countP_cons, Ne, edges_cons, Sym2.mem_iff]
+     split_ifs with h
+diff --git a/Mathlib/Tactic/GCongr/CoreAttrs.lean b/Mathlib/Tactic/GCongr/CoreAttrs.lean
+index c3248997128612..949565622041b6 100644
+--- a/Mathlib/Tactic/GCongr/CoreAttrs.lean
++++ b/Mathlib/Tactic/GCongr/CoreAttrs.lean
+@@ -32,6 +32,7 @@ attribute [gcongr] mt
+   List.Sublist.append List.Sublist.append_left List.Sublist.append_right
+   List.Sublist.reverse List.drop_sublist_drop_left List.Sublist.drop
+   List.Perm.append_left List.Perm.append_right List.Perm.append List.Perm.map
++  List.cons_subset_cons
+   Nat.sub_le_sub_left Nat.sub_le_sub_right Nat.sub_lt_sub_left Nat.sub_lt_sub_right
+ 
+ end Mathlib.Tactic.GCongr
+
+codex
+I have the PR metadata and the full diff. I’m now checking the local context around the new `cycleBypass` and supporting lemmas to see whether the abstraction and proof shape stay faithful to the existing `Walk` API rather than introducing a brittle wrapper.
+exec
+/bin/bash -lc "sed -n '120,190p' Mathlib/Combinatorics/SimpleGraph/Paths.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ exited 2 in 0ms:
+sed: can't read Mathlib/Combinatorics/SimpleGraph/Paths.lean: No such file or directory
+
+exec
+/bin/bash -lc "sed -n '560,730p' Mathlib/Combinatorics/SimpleGraph/Paths.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ exited 2 in 0ms:
+sed: can't read Mathlib/Combinatorics/SimpleGraph/Paths.lean: No such file or directory
+
+exec
+/bin/bash -lc "sed -n '140,175p' Mathlib/Combinatorics/SimpleGraph/Acyclic.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ exited 2 in 0ms:
+sed: can't read Mathlib/Combinatorics/SimpleGraph/Acyclic.lean: No such file or directory
+
+exec
+/bin/bash -lc "sed -n '40,70p' Mathlib/Combinatorics/SimpleGraph/Trails.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ exited 2 in 0ms:
+sed: can't read Mathlib/Combinatorics/SimpleGraph/Trails.lean: No such file or directory
+
+codex
+The workspace only contains the review artifacts here, not the full checked-out mathlib sources, so I can’t read surrounding files directly. I’m continuing from `pr.diff` alone and treating it as the authoritative Lean text for this pass, which matches the review constraints.
+exec
+/bin/bash -lc 'rg -n "isCycle_def|isTrail_def|IsPath|cons_isPath_iff|support_nodup|dropUntil|cycleBypass|IsTrail.cons|isTrail_cons" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+I’m checking the exact proof ingredients that appear in the patch itself, since the repository checkout isn’t available. That lets me distinguish harmless API cleanup from a semantic mismatch in the new closed-walk construction.
+exec
+/bin/bash -lc 'grep -nE "isCycle_def|isTrail_def|IsPath|cons_isPath_iff|support_nodup|dropUntil|cycleBypass|IsTrail.cons|isTrail_cons" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ succeeded in 0ms:
+10:+    simp only [Walk.isTrail_cons, Walk.support_cons, List.tail_cons] at hc
+28:     (cons h p).IsTrail → p.IsTrail := by simp [isTrail_def]
+32:+theorem isTrail_cons {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
+33:     (cons h p).IsTrail ↔ p.IsTrail ∧ s(u, v) ∉ p.edges := by simp [isTrail_def, and_comm]
+35:+@[deprecated (since := "2025-11-03")] alias cons_isTrail_iff := isTrail_cons
+37:+protected lemma IsTrail.cons {w : G.Walk u' v} (hw : w.IsTrail) (hu : G.Adj u u')
+41:   simpa [isTrail_def] using h
+47:-  simp [Walk.isCycle_def, Walk.cons_isTrail_iff, he]
+48:+  simp [Walk.isCycle_def, Walk.isTrail_cons, he]
+71:-theorem bypass_isPath {u v : V} (p : G.Walk u v) : p.bypass.IsPath := by
+72:+theorem bypass_isPath (p : G.Walk u v) : p.bypass.IsPath := by
+76:@@ -615,7 +620,7 @@ theorem bypass_isPath {u v : V} (p : G.Walk u v) : p.bypass.IsPath := by
+77:     · exact ih.dropUntil hs
+78:     · simp [*, cons_isPath_iff]
+141:+def cycleBypass : G.Walk v v → G.Walk v v
+145:+@[simp] lemma cycleBypass_nil : (.nil : G.Walk v v).cycleBypass = .nil := rfl
+147:+lemma edges_cycleBypass_subset : ∀ {w : G.Walk v v}, w.cycleBypass.edges ⊆ w.edges
+151:+    dsimp only [cycleBypass, edges_cons]
+155:+lemma IsTrail.isCycle_cycleBypass : ∀ {w : G.Walk v v}, w ≠ .nil → w.IsTrail → w.cycleBypass.IsCycle
+157:+    dsimp [cycleBypass]
+159:+    · simp only [isTrail_cons] at hw
+161:+    · simpa using (bypass_isPath _).support_nodup
+171:+    rw [map_cons, isTrail_cons, ih, isTrail_cons]
+184:+    rw [isTrail_cons] at ht
+
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '120,175p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31217
+ succeeded in 0ms:
+   120	   | cons _ _ ih =>
+   121	@@ -678,15 +683,41 @@ theorem darts_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.darts ⊆ p.da
+   122	     · rw [darts_cons]
+   123	       exact List.cons_subset_cons _ ih
+   124	 
+   125	-theorem edges_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.edges ⊆ p.edges :=
+   126	+theorem edges_bypass_subset (p : G.Walk u v) : p.bypass.edges ⊆ p.edges :=
+   127	   List.map_subset _ p.darts_bypass_subset
+   128	 
+   129	-theorem darts_toPath_subset {u v : V} (p : G.Walk u v) : (p.toPath : G.Walk u v).darts ⊆ p.darts :=
+   130	+theorem darts_toPath_subset (p : G.Walk u v) : (p.toPath : G.Walk u v).darts ⊆ p.darts :=
+   131	   darts_bypass_subset _
+   132	 
+   133	-theorem edges_toPath_subset {u v : V} (p : G.Walk u v) : (p.toPath : G.Walk u v).edges ⊆ p.edges :=
+   134	+theorem edges_toPath_subset (p : G.Walk u v) : (p.toPath : G.Walk u v).edges ⊆ p.edges :=
+   135	   edges_bypass_subset _
+   136	 
+   137	+/-- Bypass repeated vertices like `Walk.bypass`, except the starting vertex.
+   138	+
+   139	+This is intended to be used for closed walks, for which `Walk.bypass` unhelpfully returns the empty
+   140	+walk. -/
+   141	+def cycleBypass : G.Walk v v → G.Walk v v
+   142	+  | .nil => .nil
+   143	+  | .cons hvv' w => .cons hvv' w.bypass
+   144	+
+   145	+@[simp] lemma cycleBypass_nil : (.nil : G.Walk v v).cycleBypass = .nil := rfl
+   146	+
+   147	+lemma edges_cycleBypass_subset : ∀ {w : G.Walk v v}, w.cycleBypass.edges ⊆ w.edges
+   148	+  | .nil => by simp
+   149	+  | .cons (v := v') hvv' w => by
+   150	+    classical
+   151	+    dsimp only [cycleBypass, edges_cons]
+   152	+    gcongr
+   153	+    exact edges_bypass_subset _
+   154	+
+   155	+lemma IsTrail.isCycle_cycleBypass : ∀ {w : G.Walk v v}, w ≠ .nil → w.IsTrail → w.cycleBypass.IsCycle
+   156	+  | .cons (v := v') hvv' w, _, hw => by
+   157	+    dsimp [cycleBypass]
+   158	+    refine ⟨⟨(bypass_isPath _).isTrail.cons _ fun hvv' ↦ ?_, by simp⟩, ?_⟩
+   159	+    · simp only [isTrail_cons] at hw
+   160	+      exact hw.2 <| edges_bypass_subset _ hvv'
+   161	+    · simpa using (bypass_isPath _).support_nodup
+   162	+
+   163	 end Walk
+   164	 
+   165	 /-! ### Mapping paths -/
+   166	@@ -722,7 +753,7 @@ theorem map_isTrail_iff_of_injective (hinj : Function.Injective f) :
+   167	   induction p with
+   168	   | nil => simp
+   169	   | cons _ _ ih =>
+   170	-    rw [map_cons, cons_isTrail_iff, ih, cons_isTrail_iff]
+   171	+    rw [map_cons, isTrail_cons, ih, isTrail_cons]
+   172	     apply and_congr_right'
+   173	     rw [← Sym2.map_pair_eq, edges_map, ← List.mem_map_of_injective (Sym2.map.injective hinj)]
+   174	 
+   175	diff --git a/Mathlib/Combinatorics/SimpleGraph/Trails.lean b/Mathlib/Combinatorics/SimpleGraph/Trails.lean
+
+codex
+APPROVED
+tokens used
+31,446

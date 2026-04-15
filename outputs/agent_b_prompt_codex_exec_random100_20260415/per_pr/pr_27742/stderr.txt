@@ -1,0 +1,460 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_27742
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9059-d09b-7663-8d5f-593f7eb78aa7
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #27742.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, with `pr.diff` as the primary evidence and `pr.json` only for the PR context. After that I’ll decide whether the Lean changes preserve the mathematical and API shape required by the checklist.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_27742
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_27742
+ succeeded in 801ms:
+{
+  "number": 27742,
+  "title": "[Merged by Bors] - feat(Nat/Nth): inequalities about Nat.nth",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include at least one commit authored by each\r\nco-author among the commits in the pull request. If necessary, you may \r\ncreate empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nWhen merging, all the commits will be squashed into a single commit listing all co-authors.\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-07-31T10:59:50Z",
+  "updatedAt": "2025-10-27T10:32:47Z",
+  "closedAt": "2025-10-27T10:32:47Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "nth_lemmas",
+  "author": {
+    "login": "ChrisHughes24"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-data",
+        "color": "33DBEC",
+        "description": "Data (lists, quotients, numbers, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "pechersky"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3139481264,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [f8b9dcc5a5](https://github.com/leanprover-community/mathlib4/pull/27742/commits/a41ed8e72cb00e24bad306aa31d0d9289793d163)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn`\n`+ le_nth_of_monotoneOn_of_surjOn`\n`+ nth_le_of_strictMonoOn_of_mapsTo`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-07-31T11:01:01Z",
+        "updatedAt": "2025-10-27T10:19:16Z"
+      },
+      {
+        "databaseId": 3425254779,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "-awaiting-author\r\n",
+        "createdAt": "2025-10-21T07:51:42Z",
+        "updatedAt": "2025-10-21T07:51:42Z"
+      },
+      {
+        "databaseId": 3425668917,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "-awaiting-author",
+        "createdAt": "2025-10-21T09:42:02Z",
+        "updatedAt": "2025-10-21T09:42:02Z"
+      },
+      {
+        "databaseId": 3426059405,
+        "author": {
+          "login": "pechersky",
+          "isBot": false
+        },
+        "body": "Thanks! maintainer merge",
+        "createdAt": "2025-10-21T11:17:42Z",
+        "updatedAt": "2025-10-21T11:17:42Z"
+      },
+      {
+        "databaseId": 3426338907,
+        "author": {
+          "login": "pechersky",
+          "isBot": false
+        },
+        "body": "maintainer merge ",
+        "createdAt": "2025-10-21T12:25:45Z",
+        "updatedAt": "2025-10-21T12:25:45Z"
+      },
+      {
+        "databaseId": 3426340343,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by pechersky.",
+        "createdAt": "2025-10-21T12:26:04Z",
+        "updatedAt": "2025-10-21T12:26:04Z"
+      },
+      {
+        "databaseId": 3438032044,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: ChrisHughes24 can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2025-10-23T16:42:28Z",
+        "updatedAt": "2025-10-23T16:42:28Z"
+      },
+      {
+        "databaseId": 3450520323,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2025-10-27T10:18:11Z",
+        "updatedAt": "2025-10-27T10:18:11Z"
+      },
+      {
+        "databaseId": 3450523168,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2025-10-27T10:18:53Z",
+        "updatedAt": "2025-10-27T10:18:53Z"
+      },
+      {
+        "databaseId": 3450523295,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Already running a review",
+        "createdAt": "2025-10-27T10:18:55Z",
+        "updatedAt": "2025-10-27T10:18:55Z"
+      },
+      {
+        "databaseId": 3450580703,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/18837538010/job/53741920380)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/18837538010/job/53741920378)\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/18837538010/job/53742793244)",
+        "createdAt": "2025-10-27T10:32:46Z",
+        "updatedAt": "2025-10-27T10:32:46Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "88eee3178393eeb2bd1cb5f559301a55e9c0220d",
+          "message": "feat(Nat/nth): inequalities about Nat.nth",
+          "authoredDate": "2025-07-31T10:59:16Z",
+          "committedDate": "2025-07-31T10:59:16Z",
+          "author": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "committer": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "additions": 58,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c4721962945ca2e1254e588dc76f22d337655482",
+          "message": "Apply suggestions from code review",
+          "authoredDate": "2025-09-06T09:31:57Z",
+          "committedDate": "2025-09-06T09:31:57Z",
+          "author": {
+            "name": "Chris Hughes",
+            "email": "33847686+ChrisHughes24@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "786020d67ac93a284a88b94527e573766177b37a",
+          "message": "golfing",
+          "authoredDate": "2025-09-07T07:00:36Z",
+          "committedDate": "2025-09-07T07:00:36Z",
+          "author": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "committer": {
+            "name": "ChrisHughes24",
+            "email": "chrishughes24@gmail.com"
+          },
+          "additions": 8,
+          "deletions": 15,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "412047a0946cf9bfe25a8c3bb06ffc4d258e1b4e",
+          "message": "Update Nth.lean",
+          "authoredDate": "2025-09-08T07:27:28Z",
+          "committedDate": "2025-09-08T07:27:28Z",
+          "author": {
+            "name": "Chris Hughes",
+            "email": "33847686+ChrisHughes24@users.noreply.github.com"
+
+ succeeded in 701ms:
+diff --git a/Mathlib/Data/Nat/Nth.lean b/Mathlib/Data/Nat/Nth.lean
+index 39fbffed4699e5..17158af53216dc 100644
+--- a/Mathlib/Data/Nat/Nth.lean
++++ b/Mathlib/Data/Nat/Nth.lean
+@@ -30,6 +30,12 @@ and provides lemmas that deal with this function and its connection to `Nat.coun
+ * `Nat.nth_eq_orderIsoOfNat`: For an infinitely-often true predicate, `nth` agrees with the
+   order-isomorphism of the subtype to the natural numbers.
+ 
++## Implementation details
++
++Much of the below was written before `Set.encard` existed and partly for this reason uses the
++pattern `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` rather than `n < {x | p x}.encard`.
++We should consider changing this.
++
+ There has been some discussion on the subject of whether both of `nth` and
+ `Nat.Subtype.orderIsoOfNat` should exist. See discussion
+ [here](https://github.com/leanprover-community/mathlib/pull/9457#pullrequestreview-767221180).
+@@ -275,6 +281,54 @@ lemma nth_mem_anti {a b : ℕ} (hab : a ≤ b) (h : p (nth p b)) : p (nth p a) :
+     rw [ha0]
+     rwa [hb0] at h
+ 
++/-- `Nat.nth p` is the least strictly monotone function whose image is contained in `setOf p` -/
++lemma nth_le_of_strictMonoOn_of_mapsTo {p : ℕ → Prop} (f : ℕ → ℕ)
++    (hmaps : Set.MapsTo f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))
++    (hmono : StrictMonoOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card }) {n : ℕ} :
++    nth p n ≤ f n := by
++  by_cases hn : (∀ hf : Set.Finite (setOf p), n < hf.toFinset.card)
++  · induction n using Nat.strong_induction_on with | _ n ih =>
++    rw [nth_eq_sInf]
++    refine csInf_le (by simp) ⟨hmaps hn, fun k hk => ?_⟩
++    have : f k < f n := by apply hmono <;> grind
++    grind
++  · push_neg at hn
++    rcases hn with ⟨hf, hn⟩
++    rw [nth, dif_pos hf, List.getD_eq_default _ _ (by simp [hn])]
++    exact Nat.zero_le _
++
++/-- `Nat.nth p` is the greatest monotone function whose image contains `setOf p`. -/
++lemma le_nth_of_monotoneOn_of_surjOn {p : ℕ → Prop} (f : ℕ → ℕ)
++    (hsurj : Set.SurjOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))
++    (hmono : MonotoneOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card }) {n : ℕ}
++    (hn : ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card) : f n ≤ nth p n := by
++  induction n with
++  | zero =>
++    rw [Nat.nth_zero]
++    refine le_csInf ⟨_, nth_mem _ hn⟩ fun b hb => ?_
++    rcases hsurj hb with ⟨k, hk, rfl⟩
++    exact hmono hn hk (Nat.zero_le _)
++  | succ n ih =>
++    rw [nth_eq_sInf]
++    refine le_csInf ?_ ?_
++    · use nth p (n + 1), nth_mem _ hn
++      exact fun k hk => nth_lt_nth' hk hn
++    rintro b ⟨hb, h⟩
++    rcases hsurj hb with ⟨m, hm, rfl⟩
++    apply hmono hn hm
++    rw [Nat.succ_le]
++    apply hmono.reflect_lt <;> grind
++
++/-- `Nat.nth p` is the unique strictly monotone function whose image is `setOf p`. -/
++lemma eq_nth_of_strictMonoOn_of_mapsTo_of_surjOn {p : ℕ → Prop} (f : ℕ → ℕ)
++    (hsurj : Set.SurjOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))
++    (hmaps : Set.MapsTo f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } (setOf p))
++    (hmono : StrictMonoOn f { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card }) :
++    Set.EqOn f (nth p) { n : ℕ | ∀ hf : Set.Finite (setOf p), n < hf.toFinset.card } :=
++  fun _ hi => le_antisymm
++    (Nat.le_nth_of_monotoneOn_of_surjOn _ hsurj hmono.monotoneOn hi)
++    (Nat.nth_le_of_strictMonoOn_of_mapsTo _ hmaps hmono)
++
+ lemma nth_comp_of_strictMono {n : ℕ} {f : ℕ → ℕ} (hf : StrictMono f)
+     (h0 : ∀ k, p k → k ∈ Set.range f) (h : ∀ hfi : (setOf p).Finite, n < hfi.toFinset.card) :
+     f (nth (fun i ↦ p (f i)) n) = nth p n := by
+
+codex
+REVISE: These lemmas are a bridge/view layer around `Nat.nth`, but the new public API still hard-codes the legacy validity predicate `∀ hf : Set.Finite (setOf p), n < hf.toFinset.card` in every statement, even though the diff’s own module comment points to `Set.encard` and the file already advertises the `nth_eq_orderIsoOfNat` viewpoint as the cleaner canonical organization; that leaves repeated finite-witness bookkeeping in the surface interface instead of factoring through a single canonical index notion, and the added proofs also introduce new ASCII lambdas (`fun ... =>`) where the file should use `↦`.
+tokens used
+25,512

@@ -1,0 +1,651 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26074
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d911a-6046-7b93-a65c-feb78f720210
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #26074.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR `#26074` from the provided artifacts only. I’m reading `pr.json` for context and `pr.diff` for the actual Lean changes, then I’ll decide strictly from that evidence.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26074
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26074
+ succeeded in 3599ms:
+{
+  "number": 26074,
+  "title": "[Merged by Bors] - feat(Dynamics/BirkhoffSum): add 2 lemmas for `birkhoffSum`/`birkhoffAverage` concerning `ae_eq` observables ",
+  "state": "CLOSED",
+  "body": "If two observables are `ae_eq` then the birkhoffSum/birkhoffAverage of those observables are `ae_eq`.\r\n\r\nMotivation: \r\n- Generally it is useful to be able to swap to observables which are `ae_eq`. \r\n- Specifically this is useful to prove Birkhoff's pointwise ergodic theorem by first proving the result for integrable and measurable observables and then using this to deduce the result with just the requirement of integrable.\r\n\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-06-18T08:41:44Z",
+  "updatedAt": "2025-08-18T01:42:38Z",
+  "closedAt": "2025-08-18T01:42:38Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "birkhoffSum-AE",
+  "author": {
+    "login": "oliver-butterley"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-dynamics",
+        "color": "33DBEC",
+        "description": "Dynamical Systems"
+      },
+      {
+        "name": "new-contributor",
+        "color": "8BBA68",
+        "description": "This PR was made by a contributor with at most 5 merged PRs. Welcome to the community!"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "sgouezel"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "199e1e1e1d79657ea7763f2365fde8c28b17c4fb",
+          "message": "add 4 lemmas",
+          "authoredDate": "2025-06-18T08:31:12Z",
+          "committedDate": "2025-06-18T08:31:12Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 59,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "a07bae16b29bb9d2d7368d2c9c00d765440c9bc5",
+          "message": "concise comment",
+          "authoredDate": "2025-06-18T08:34:03Z",
+          "committedDate": "2025-06-18T08:34:03Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b84788cb41a5c8484847b5bf4bd3eb31d7605318",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: Sebastien Gouezel <sebastien.gouezel@univ-rennes1.fr>",
+          "authoredDate": "2025-06-18T09:04:58Z",
+          "committedDate": "2025-06-18T09:04:58Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "51876429+oliver-butterley@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "93a2b58bef84f7a5416d094ebd1f620b807f29ca",
+          "message": "update ae notation, remove 2 lemmas",
+          "authoredDate": "2025-06-18T09:10:22Z",
+          "committedDate": "2025-06-18T09:10:22Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 19,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1de3175c278c8fecfc395531599db7a817d6e808",
+          "message": "QuasiMeasurePreserving",
+          "authoredDate": "2025-06-18T09:22:38Z",
+          "committedDate": "2025-06-18T09:22:38Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 9,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5665d276f2cec7614c16fa1d16df569b8fbc677b",
+          "message": "tidy comments",
+          "authoredDate": "2025-06-18T09:26:48Z",
+          "committedDate": "2025-06-18T09:26:48Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "cd47de3c451f4e9f663596a93505d6f0676ffb2c",
+          "message": "rename file",
+          "authoredDate": "2025-06-18T09:34:39Z",
+          "committedDate": "2025-06-18T09:34:39Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "02c342bf3eebcfbee5de82dd9a211a0a1ca10797",
+          "message": "file rename'",
+          "authoredDate": "2025-06-18T09:37:33Z",
+          "committedDate": "2025-06-18T09:37:33Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ecf636913b1f419965e208b8a15a0ad3517be3d9",
+          "message": "explicit R",
+          "authoredDate": "2025-06-19T07:18:06Z",
+          "committedDate": "2025-06-19T07:18:06Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+
+ succeeded in 4900ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 3735454aea4c3a..2ad25c0b70ddeb 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -3622,6 +3622,7 @@ import Mathlib.Deprecated.RingHom
+ import Mathlib.Dynamics.BirkhoffSum.Average
+ import Mathlib.Dynamics.BirkhoffSum.Basic
+ import Mathlib.Dynamics.BirkhoffSum.NormedSpace
++import Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving
+ import Mathlib.Dynamics.Circle.RotationNumber.TranslationNumber
+ import Mathlib.Dynamics.Ergodic.Action.Basic
+ import Mathlib.Dynamics.Ergodic.Action.OfMinimal
+diff --git a/Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean b/Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean
+new file mode 100644
+index 00000000000000..f1e6246b42b0c4
+--- /dev/null
++++ b/Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean
+@@ -0,0 +1,44 @@
++/-
++Copyright (c) 2025 Oliver Butterley. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Oliver Butterley, Lua Viana Reis
++-/
++import Mathlib.Dynamics.BirkhoffSum.Average
++import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
++
++/-!
++# Birkhoff sum and average for quasi measure preserving maps
++
++Given a map `f` and measure `μ`, under the assumption of `QuasiMeasurePreserving f μ μ` we prove:
++
++- `birkhoffSum_ae_eq_of_ae_eq`: if observables  `φ` and `ψ` are `μ`-a.e. equal then the
++  corresponding `birkhoffSum f` are `μ`-a.e. equal.
++
++- `birkhoffAverage_ae_eq_of_ae_eq`: if observables `φ` and `ψ` are `μ`-a.e. equal then the
++  corresponding `birkhoffAverage R f` are `μ`-a.e. equal.
++
++-/
++
++namespace MeasureTheory.Measure.QuasiMeasurePreserving
++
++open Filter
++
++variable {α M : Type*} [MeasurableSpace α] [AddCommMonoid M]
++variable {f : α → α} {μ : Measure α} {φ ψ : α → M}
++
++/-- If observables  `φ` and `ψ` are `μ`-a.e. equal then the corresponding `birkhoffSum` are
++`μ`-a.e. equal. -/
++theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :
++    birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n := by
++  apply Eventually.mono _ (fun _ => Finset.sum_congr rfl)
++  apply ae_all_iff.mpr (fun i => ?_)
++  exact (hf.iterate i).ae (hφ.mono (fun _ h _ => h))
++
++/-- If observables `φ` and `ψ` are `μ`-a.e. equal then the corresponding `birkhoffAverage` are
++ `μ`-a.e. equal. -/
++theorem birkhoffAverage_ae_eq_of_ae_eq (R : Type*) [DivisionSemiring R] [Module R M]
++    (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :
++    birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n :=
++  EventuallyEq.const_smul (birkhoffSum_ae_eq_of_ae_eq hf hφ n) (n : R)⁻¹
++
++end MeasureTheory.Measure.QuasiMeasurePreserving
+
+codex
+I have both reads in flight. Next I’m extracting the PR intent from `pr.json` and checking whether the diff preserves the existing mathematical API rather than introducing a wrapper or style regression.
+codex
+The diff is small and localized: a new `QuasiMeasurePreserving`-scoped file plus a top-level import. I’m checking the remaining PR metadata for any review context and then I’ll evaluate the two new lemmas against the existing Birkhoff/`ae_eq` abstractions.
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26074
+exec
+/bin/bash -lc "rg -n 'review|comment|thread|requested|changes' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26074
+ exited 127 in 3799ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 5299ms:
+      {
+        "commit": {
+          "oid": "9e325bb7a8434227771889d805c648d2cf8e625b",
+          "message": "section name and refine docstrings",
+          "authoredDate": "2025-06-19T09:39:59Z",
+          "committedDate": "2025-06-19T09:39:59Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 8,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b8e3dcde72c90dbc236a9eafb8402e50df7cffe5",
+          "message": "Merge branch 'leanprover-community:master' into birkhoffSum-AE",
+          "authoredDate": "2025-07-18T09:18:26Z",
+          "committedDate": "2025-07-18T09:18:26Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "51876429+oliver-butterley@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 63130,
+          "deletions": 27798,
+          "changedFilesIfAvailable": 3469
+        }
+      },
+      {
+        "commit": {
+          "oid": "701f471bb2bd514e369e8699ebeaac481c7d2ce6",
+          "message": "refinements",
+          "authoredDate": "2025-07-18T09:28:32Z",
+          "committedDate": "2025-07-18T09:28:32Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 13,
+          "deletions": 13,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ef6be248fb9b0b47bd75654fa54950206b5f0a2c",
+          "message": "⛳",
+          "authoredDate": "2025-08-15T04:59:14Z",
+          "committedDate": "2025-08-15T04:59:14Z",
+          "author": {
+            "name": "Lua V. R.",
+            "email": "me@lua.blog.br"
+          },
+          "committer": {
+            "name": "Lua V. R.",
+            "email": "me@lua.blog.br"
+          },
+          "additions": 3,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f6d8dcd89e0c5dd6d9439f3473388b37616ef0a8",
+          "message": "sebastien suggestion",
+          "authoredDate": "2025-08-15T05:02:58Z",
+          "committedDate": "2025-08-15T05:02:58Z",
+          "author": {
+            "name": "Lua V. R.",
+            "email": "me@lua.blog.br"
+          },
+          "committer": {
+            "name": "Lua V. R.",
+            "email": "me@lua.blog.br"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b285da6e748f022bd28a4dd53c9376b4ac2fc70b",
+          "message": "update docstring and correct namespace",
+          "authoredDate": "2025-08-17T05:26:51Z",
+          "committedDate": "2025-08-17T05:26:51Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4124aa75406ea32ff91f7c022d9c6ff3593fb57e",
+          "message": "Add Lua",
+          "authoredDate": "2025-08-17T05:33:06Z",
+          "committedDate": "2025-08-17T05:33:06Z",
+          "author": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "committer": {
+            "name": "Oliver Butterley",
+            "email": "oliver.butterley@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9804122c80d3277981066872281ed560045510cf",
+          "message": "Merge remote-tracking branch 'upstream/master' into birkhoffSum-AE",
+          "authoredDate": "2025-08-17T09:50:23Z",
+          "committedDate": "2025-08-17T09:50:23Z",
+          "author": {
+            "name": "Lua V. R.",
+            "email": "me@lua.blog.br"
+          },
+          "committer": {
+            "name": "Lua V. R.",
+            "email": "me@lua.blog.br"
+          },
+          "additions": 55065,
+          "deletions": 36732,
+          "changedFilesIfAvailable": 3330
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 4,
+      "title": "Generalize lemmas to PR and drop measurability assumption",
+      "url": "https://github.com/lua-vr/pointwise-birkhoff/pull/4",
+      "actor": "oliver-butterley",
+      "createdAt": "2025-06-19T15:16:27Z"
+    },
+    {
+      "type": null,
+      "number": 26923,
+      "title": "feat(Dynamics/BirkhoffSum): add the pointwise ergodic theorem (Birkhoff's)",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/26923",
+      "actor": "oliver-butterley",
+      "createdAt": "2025-07-09T08:06:03Z"
+    }
+  ]
+}
+
+codex
+REVISE: In `Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean`, the new proofs still use ASCII lambda arrows in several places (`fun _ => ...`, `fun i => ...`, `fun _ h _ => h`), which violates the stated Lean style requirement to use `↦`; from the diff the mathematical content and the choice to organize these lemmas around the `QuasiMeasurePreserving` owner abstraction look appropriate, but this style regression should be fixed before approval.
+tokens used
+15,310

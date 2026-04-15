@@ -1,0 +1,43 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 34249,
+    "title": "feat(GroupTheory/GroupAction/Hom): connect existing definitions `MulDistribMulActionHom` and `DistribMulActionHom` using `to_additive`"
+  },
+  "generated_review": "REVISE: This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": null,
+      "original_line": 575,
+      "body": "Silly nitpick:\n```suggestion\n/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/\n```"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": 641,
+      "original_line": 641,
+      "body": "```suggestion\ninstance DistribMulActionHom.instFunLike [AddMonoid A] [DistribMulAction M A] [AddMonoid B]\n```\nIt's not immediately clear to me why we can't get `to_additive` to generate this: did you try?\nSimilarly in some locations below."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": 652,
+      "original_line": 652,
+      "body": "The name here should be just `instFunLike`, you can even just omit it and Lean will supply:\n```suggestion\n@[to_additive existing (dont_translate := M N) (relevant_arg := A)]\ninstance : FunLike (A →ₑ*[φ] B) A B where\n```"
+    }
+  ]
+}

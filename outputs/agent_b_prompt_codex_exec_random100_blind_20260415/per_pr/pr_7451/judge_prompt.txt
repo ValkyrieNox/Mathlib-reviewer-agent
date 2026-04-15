@@ -1,0 +1,113 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 7451,
+    "title": "[Merged by Bors] - chore: remove `Nat.bitwise'`"
+  },
+  "generated_review": "REVISE: As a core/canonical rewrite from the bespoke `bitwise'`/`lor'`/`land'`/`lxor'` layer to the owner `Nat.bitwise`/`Nat.xor` API, the mathematical content looks faithful from the diff, but the final public surface still violates the stated interface/style constraints by introducing multiple new ASCII lambda arrows `fun ... =>` in declarations and proof terms (for example the new `Nat.ldiff` definition, `bitwise_eq_binaryRec`, and the new injectivity lemmas), so those should be rewritten with `↦` before approval.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": 53,
+      "original_line": 53,
+      "body": "Is there a version of this theorem for `bitwise`?\nThere is `bitwise_bit`, which is a similar theorem, but with `f false false` as the hypothesis. This theorem was only added to support the now-removed proof of equality between the `bitwise`s, so I figured it didn't have to be ported.\n\nI could bring it back with the alternate hypotheses, if you think that's usefull?\nI think it is useful, and we tend to have a rule that mathlib shouldn't lose theorems.\nI was hoping it wouldn't be too difficult to prove.\nIt was not too bad, we now have a proof of `bitwise_bit'` as well"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "original_line": 107,
+      "body": "```suggestion\r\n#align nat.lxor_bit Nat.xor_bit\r\n```\r\n`nat.xor_bit` doesn't exist."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": 104,
+      "original_line": 104,
+      "body": "I think perhaps we should keep this as\r\n```lean\r\nlemma bitwise_eq_binaryRec :\r\n  bitwise f =\r\n    binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>\r\n      binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n)\r\n```\r\nwhat do you think @ChrisHughes24?\nI agree\nI've brought back `bitwise_eq_binaryRec`. The proof is a bit messier than before, since I tried avoiding bringing back `bitwise'_of_ne` as an intermediary result, and instead used the lower level `binaryRec_of_ne_zero`.\r\n```lean\r\nlemma binaryRec_of_ne_zero {C : ℕ → Sort*} {z : C 0} {f n} (h : n ≠ 0) :\r\n    binaryRec z f n = bit_decomp n ▸ f (bodd n) (div2 n) (binaryRec z f (div2 n))\r\n```\r\n\r\nI'd be curious to hear your thought about this proof. Is it OK, or should we bring back `bitwise'_of_ne_zero` (with the former definition of `bitwise'` inlined)?\nI think this is fine"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "original_line": 62,
+      "body": "This lemma actually exists in mathlib3, so we should keep the align.\nAh, I went by the mismatched diff you posted before. I guess the lemma got removed in the port, but it did exist before?\nThe only mismatch is now `nat.bitwise_bit_aux`. This is an auxiliary theorem which the new `Nat.bitwise_bit` no longer needs, so I removed it. Does the \"mathlib should not lose theorems\" rule also apply to such purely auxiliary results?\nI have no idea what happened!\nRemoving auxiliary theorems is ok, but you should use `#noalign`\nAllright, I've added the noalign, it should match up now."
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "original_line": 103,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    bitwise f =\n```"
+    },
+    {
+      "thread_index": 5,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "original_line": 91,
+      "body": "```suggestion\r\nlemma bitwise_bit' {f : Bool → Bool → Bool} (a : Bool) (m : Nat) (b : Bool) (n : Nat)\r\n```"
+    },
+    {
+      "thread_index": 6,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "original_line": 21,
+      "body": "I assume you meant to drop the prime too:\r\n```suggestion\r\n`lor`, `land` and `xor`, which are defined in core.\r\n```\nYes I did. These primes are easy to overlook, thanks for double-checking"
+    },
+    {
+      "thread_index": 7,
+      "path": "Mathlib/Logic/Basic.lean",
+      "line": null,
+      "original_line": 700,
+      "body": "I don't think this change belongs in this PR; I'm going to revert it and see what breaks.\nI don't remember changing this file, it might be part of a merge gone wrong?\nIndeed. That was a mistake on my side."
+    },
+    {
+      "thread_index": 8,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "original_line": 123,
+      "body": "These are both non-terminal `simp`s; can you squeeze them?\nDone"
+    },
+    {
+      "thread_index": 9,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "original_line": 221,
+      "body": "I ended up making a pretty major refactor here; I'll split it to a standalone PR to make it easier to review.\nOn second thoughts, nevermind"
+    },
+    {
+      "thread_index": 10,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": 211,
+      "original_line": 211,
+      "body": "I replaced this proof with one using `binaryRec'`, now that we have `bitwise_bit` proven first."
+    },
+    {
+      "thread_index": 11,
+      "path": "Mathlib/Data/Num/Lemmas.lean",
+      "line": 886,
+      "original_line": 886,
+      "body": "```suggestion\r\ntheorem bitwise_toNat {f : Num → Num → Num} {g : Bool → Bool → Bool} (p : PosNum → PosNum → Num)\r\n```\r\nI think this is the correct name if it's about `Num.toNat` or something. And the name usually describes the LHS, so maybe swap the direction of the equality."
+    },
+    {
+      "thread_index": 12,
+      "path": "Mathlib/Data/Num/Lemmas.lean",
+      "line": 924,
+      "original_line": 924,
+      "body": "```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = Nat.lor m n := by\r\n```\r\nThis is just correcting other people's mistakes I know, but we might as well tidy it up, here and everywhere else.\nI think we should do this in a follow-up PR, where we also fix this to\r\n```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = m ||| n := by\r\n```\nokay. I'll let you do the merging, but I approve."
+    }
+  ]
+}

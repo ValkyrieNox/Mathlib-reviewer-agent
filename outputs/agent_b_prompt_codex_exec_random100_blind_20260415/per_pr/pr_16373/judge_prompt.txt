@@ -1,0 +1,36 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 16373,
+    "title": "[Merged by Bors] - feat(ModelTheory/Order): From order to structure and back"
+  },
+  "generated_review": "REVISE: At the `bridge/view` layer, making `Language.order.orderStructure` a `def` is reasonable, but the diff removes the old `orderedStructure_LE` path and does not add a replacement instance/theorem showing that the explicitly chosen structure `Language.order.orderStructure M` is itself `Language.order.OrderedStructure`; as a result, once users opt into `letI := Language.order.orderStructure M`, the canonical route from `Preorder`/`PartialOrder`/`LinearOrder` back to models of `Language.order.preorderTheory`/`partialOrderTheory`/`linearOrderTheory` is no longer recovered by the public API, so the order-to-structure bridge is left semantically incomplete.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/ModelTheory/Order.lean",
+      "line": null,
+      "original_line": 79,
+      "body": "```suggestion\r\nlemma order.relation_eq_leSymb : (R : Language.order.Relations 2) → R = leSymb\r\n```\r\nsince it's a rewriting lemma, right?"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/ModelTheory/Order.lean",
+      "line": null,
+      "original_line": 305,
+      "body": "```suggestion\r\n  le a b := Structure.RelMap (leSymb : L.Relations 2) ![a,b]\r\n```"
+    }
+  ]
+}

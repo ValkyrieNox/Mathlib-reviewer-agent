@@ -1,0 +1,849 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_8617
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d903d-ce42-73c0-8864-eb2babc9cd82
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #8617.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR #8617 from the two provided artifacts only. I’ll read `pr.json` for context and `pr.diff` for the actual Lean changes, then decide whether the refinement preserves the mathematical and API shape.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_8617
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_8617
+ succeeded in 504ms:
+{
+  "number": 8617,
+  "title": "[Merged by Bors] - chore: delete `LinearMap.extendScalars` which duplicates `LinearMap.baseChange`",
+  "state": "CLOSED",
+  "body": "For consistency, we also rename `Submodule.extendScalars` to `Submodule.baseChange` and likewise for `LieSubmodule`.\r\n\r\n---\r\n\r\nThe interacts with #8583 which I think it is simpler to merge first, and thus I will mark as a dependency here.\r\n\r\n- [x] depends on: #8583\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-11-24T15:49:21Z",
+  "updatedAt": "2023-11-25T18:55:24Z",
+  "closedAt": "2023-11-25T18:55:21Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "ocfnash/linear_ext_scalars",
+  "author": {
+    "login": "ocfnash"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1825993969,
+        "author": null,
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#8583~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2023-11-24T18:46:51Z",
+        "updatedAt": "2023-11-24T18:46:51Z"
+      },
+      {
+        "databaseId": 1826398062,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/6990690681/job/19020445580)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/6990690681/job/19020445500)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/6990690681/job/19020445650)",
+        "createdAt": "2023-11-25T18:55:20Z",
+        "updatedAt": "2023-11-25T18:55:20Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "9657d15682d7f992d9cd2ddf9fb87923d766935b",
+          "message": "chore: delete `LinearMap.extendScalars` which duplicates `LinearMap.baseChange`",
+          "authoredDate": "2023-11-24T15:45:27Z",
+          "committedDate": "2023-11-24T15:45:27Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 11,
+          "deletions": 29,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "185681d4a560362a2c59848ca0dbbb35f2242a3f",
+          "message": "Rename `Submodule.extendScalars` to `Submodule.baseChange` for consistency with `LinearMap.baseChange`",
+          "authoredDate": "2023-11-24T15:47:33Z",
+          "committedDate": "2023-11-24T15:47:33Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 10,
+          "deletions": 10,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c7cb58c9a863efef57bbf1e9d0722fde09161899",
+          "message": "Merge branch 'master' into ocfnash/linear_ext_scalars",
+          "authoredDate": "2023-11-24T18:57:57Z",
+          "committedDate": "2023-11-24T18:57:57Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 332,
+          "deletions": 153,
+          "changedFilesIfAvailable": 9
+        }
+      },
+      {
+        "commit": {
+          "oid": "0c681cab989a903251e505300720d792b087db40",
+          "message": "Fix remaining references",
+          "authoredDate": "2023-11-24T19:10:15Z",
+          "committedDate": "2023-11-24T19:10:15Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 40,
+          "deletions": 35,
+          "changedFilesIfAvailable": 5
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1748351349,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-11-24T19:13:15Z"
+      },
+      {
+        "databaseId": 1749222514,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks :tada:\r\n\r\nbors merge",
+        "submittedAt": "2023-11-25T18:01:20Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c41ec3W",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+        "line": 464,
+        "originalLine": 464,
+        "diffSide": "LEFT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1404600430,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "This is the key point: this definition is an exact duplicate of `LinearMap.baseChange` and so should not have been introduced.",
+              "createdAt": "2023-11-24T19:13:14Z",
+              "updatedAt": "2023-11-24T19:13:30Z",
+              "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+              "line": 464,
+              "originalLine": 464,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-11-24T15:49:21Z",
+        "actor": {
+          "login": "ocfnash"
+        },
+        "label": {
+          "name": "WIP"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-11-24T15:49:21Z",
+        "actor": {
+          "login": "ocfnash"
+        },
+        "label": {
+          "name": "awaiting-CI"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-11-24T15:49:21Z",
+        "actor": {
+          "login": "ocfnash"
+        },
+        "label": {
+          "name": "t-algebra"
+
+ succeeded in 846ms:
+diff --git a/Mathlib/Algebra/Lie/BaseChange.lean b/Mathlib/Algebra/Lie/BaseChange.lean
+index c7c4432367158e..f7d73e38f5afb5 100644
+--- a/Mathlib/Algebra/Lie/BaseChange.lean
++++ b/Mathlib/Algebra/Lie/BaseChange.lean
+@@ -6,6 +6,7 @@ Authors: Oliver Nash
+ import Mathlib.Algebra.Algebra.RestrictScalars
+ import Mathlib.Algebra.Lie.TensorProduct
+ import Mathlib.LinearAlgebra.TensorProduct.Tower
++import Mathlib.RingTheory.TensorProduct
+ 
+ #align_import algebra.lie.base_change from "leanprover-community/mathlib"@"9264b15ee696b7ca83f13c8ad67c83d6eb70b730"
+ 
+@@ -152,8 +153,8 @@ variable [CommRing R] [LieRing L] [LieAlgebra R L]
+   [CommRing A] [Algebra R A]
+ 
+ @[simp]
+-lemma LieModule.toEndomorphism_extendScalars (x : L) :
+-    toEndomorphism A (A ⊗[R] L) (A ⊗[R] M) (1 ⊗ₜ x) = (toEndomorphism R L M x).extendScalars A := by
++lemma LieModule.toEndomorphism_baseChange (x : L) :
++    toEndomorphism A (A ⊗[R] L) (A ⊗[R] M) (1 ⊗ₜ x) = (toEndomorphism R L M x).baseChange A := by
+   ext; simp
+ 
+ namespace LieSubmodule
+@@ -164,9 +165,11 @@ open LieModule
+ 
+ variable {R L M} in
+ /-- If `A` is an `R`-algebra, any Lie submodule of a Lie module `M` with coefficients in `R` may be
+-pushed forward to a Lie submodule of `A ⊗ M` with coefficients in `A`. -/
+-def extendScalars : LieSubmodule A (A ⊗[R] L) (A ⊗[R] M) :=
+-  { (N : Submodule R M).extendScalars A with
++pushed forward to a Lie submodule of `A ⊗ M` with coefficients in `A`.
++
++This "base change" operation is also known as "extension of scalars". -/
++def baseChange : LieSubmodule A (A ⊗[R] L) (A ⊗[R] M) :=
++  { (N : Submodule R M).baseChange A with
+     lie_mem := by
+       intro x m hm
+       simp only [AddSubsemigroup.mem_carrier, AddSubmonoid.mem_toSubsemigroup,
+@@ -176,56 +179,56 @@ def extendScalars : LieSubmodule A (A ⊗[R] L) (A ⊗[R] M) :=
+       · change toEndomorphism A (A ⊗[R] L) (A ⊗[R] M) _ _ ∈ _
+         simp_rw [Finsupp.total_apply, Finsupp.sum, map_sum, map_smul, toEndomorphism_apply_apply]
+         suffices ∀ n : (N : Submodule R M).map (TensorProduct.mk R A M 1),
+-            ⁅a ⊗ₜ[R] y, (n : A ⊗[R] M)⁆ ∈ (N : Submodule R M).extendScalars A by
++            ⁅a ⊗ₜ[R] y, (n : A ⊗[R] M)⁆ ∈ (N : Submodule R M).baseChange A by
+           exact Submodule.sum_mem _ fun n _ ↦ Submodule.smul_mem _ _ (this n)
+         rintro ⟨-, ⟨n : M, hn : n ∈ N, rfl⟩⟩
+-        exact Submodule.tmul_mem_extendScalars_of_mem _ (N.lie_mem hn)
++        exact Submodule.tmul_mem_baseChange_of_mem _ (N.lie_mem hn)
+       · rw [add_lie]
+-        exact ((N : Submodule R M).extendScalars A).add_mem hy hz }
++        exact ((N : Submodule R M).baseChange A).add_mem hy hz }
+ 
+ @[simp]
+-lemma coe_extendScalars :
+-    (N.extendScalars A : Submodule A (A ⊗[R] M)) = (N : Submodule R M).extendScalars A :=
++lemma coe_baseChange :
++    (N.baseChange A : Submodule A (A ⊗[R] M)) = (N : Submodule R M).baseChange A :=
+   rfl
+ 
+ variable {N}
+ 
+ variable {R A L M} in
+-lemma tmul_mem_extendScalars_of_mem (a : A) {m : M} (hm : m ∈ N) :
+-    a ⊗ₜ[R] m ∈ N.extendScalars A :=
+-  (N : Submodule R M).tmul_mem_extendScalars_of_mem a hm
++lemma tmul_mem_baseChange_of_mem (a : A) {m : M} (hm : m ∈ N) :
++    a ⊗ₜ[R] m ∈ N.baseChange A :=
++  (N : Submodule R M).tmul_mem_baseChange_of_mem a hm
+ 
+-lemma mem_extendScalars_iff {m : A ⊗[R] M} :
+-    m ∈ N.extendScalars A ↔
++lemma mem_baseChange_iff {m : A ⊗[R] M} :
++    m ∈ N.baseChange A ↔
+     m ∈ Submodule.span A ((N : Submodule R M).map (TensorProduct.mk R A M 1)) :=
+   Iff.rfl
+ 
+ @[simp]
+-lemma extendScalars_bot : (⊥ : LieSubmodule R L M).extendScalars A = ⊥ := by
+-  simp only [extendScalars, bot_coeSubmodule, Submodule.extendScalars_bot,
++lemma baseChange_bot : (⊥ : LieSubmodule R L M).baseChange A = ⊥ := by
++  simp only [baseChange, bot_coeSubmodule, Submodule.baseChange_bot,
+     Submodule.bot_toAddSubmonoid]
+   rfl
+ 
+ @[simp]
+-lemma extendScalars_top : (⊤ : LieSubmodule R L M).extendScalars A = ⊤ := by
+-  simp only [extendScalars, top_coeSubmodule, Submodule.extendScalars_top,
++lemma baseChange_top : (⊤ : LieSubmodule R L M).baseChange A = ⊤ := by
++  simp only [baseChange, top_coeSubmodule, Submodule.baseChange_top,
+     Submodule.bot_toAddSubmonoid]
+   rfl
+ 
+-lemma lie_extendScalars {I : LieIdeal R L} {N : LieSubmodule R L M} :
+-    ⁅I, N⁆.extendScalars A = ⁅I.extendScalars A, N.extendScalars A⁆ := by
++lemma lie_baseChange {I : LieIdeal R L} {N : LieSubmodule R L M} :
++    ⁅I, N⁆.baseChange A = ⁅I.baseChange A, N.baseChange A⁆ := by
+   set s : Set (A ⊗[R] M) := { m | ∃ x ∈ I, ∃ n ∈ N, 1 ⊗ₜ ⁅x, n⁆ = m}
+   have : (TensorProduct.mk R A M 1) '' {m | ∃ x ∈ I, ∃ n ∈ N, ⁅x, n⁆ = m} = s := by ext; simp
+-  rw [← coe_toSubmodule_eq_iff, coe_extendScalars, lieIdeal_oper_eq_linear_span',
+-    Submodule.extendScalars_span, this, lieIdeal_oper_eq_linear_span']
++  rw [← coe_toSubmodule_eq_iff, coe_baseChange, lieIdeal_oper_eq_linear_span',
++    Submodule.baseChange_span, this, lieIdeal_oper_eq_linear_span']
+   refine le_antisymm (Submodule.span_mono ?_) (Submodule.span_le.mpr ?_)
+   · rintro - ⟨x, hx, m, hm, rfl⟩
+-    exact ⟨1 ⊗ₜ x, tmul_mem_extendScalars_of_mem 1 hx,
+-           1 ⊗ₜ m, tmul_mem_extendScalars_of_mem 1 hm, by simp⟩
++    exact ⟨1 ⊗ₜ x, tmul_mem_baseChange_of_mem 1 hx,
++           1 ⊗ₜ m, tmul_mem_baseChange_of_mem 1 hm, by simp⟩
+   · rintro - ⟨x, hx, m, hm, rfl⟩
+     revert m
+     apply Submodule.span_induction
+-      (p := fun x' ↦ ∀ m' ∈ N.extendScalars A, ⁅x', m'⁆ ∈ Submodule.span A s) hx
++      (p := fun x' ↦ ∀ m' ∈ N.baseChange A, ⁅x', m'⁆ ∈ Submodule.span A s) hx
+     · rintro _ ⟨y : L, hy : y ∈ I, rfl⟩ m hm
+       apply Submodule.span_induction (p := fun m' ↦ ⁅(1 : A) ⊗ₜ[R] y, m'⁆ ∈ Submodule.span A s) hm
+       · rintro - ⟨m', hm' : m' ∈ N, rfl⟩
+diff --git a/Mathlib/Algebra/Lie/Killing.lean b/Mathlib/Algebra/Lie/Killing.lean
+index bd5609de8e13a6..57e5312f970bb7 100644
+--- a/Mathlib/Algebra/Lie/Killing.lean
++++ b/Mathlib/Algebra/Lie/Killing.lean
+@@ -238,12 +238,12 @@ lemma lowerCentralSeries_one_inf_center_le_ker_traceForm :
+     have _i : NoZeroSMulDivisors R A := NoZeroSMulDivisors.trans R (FractionRing R) A
+     rw [← map_zero (algebraMap R A)] at this
+     exact NoZeroSMulDivisors.algebraMap_injective R A this
+-  rw [← LinearMap.trace_extendScalars, LinearMap.extendScalars_comp, ← toEndomorphism_extendScalars,
+-    ← toEndomorphism_extendScalars]
++  rw [← LinearMap.trace_baseChange, LinearMap.baseChange_comp, ← toEndomorphism_baseChange,
++    ← toEndomorphism_baseChange]
+   replace hz : 1 ⊗ₜ z ∈ lowerCentralSeries A (A ⊗[R] L) (A ⊗[R] L) 1 := by
+     simp only [lowerCentralSeries_succ, lowerCentralSeries_zero] at hz ⊢
+-    rw [← LieSubmodule.extendScalars_top, ← LieSubmodule.lie_extendScalars]
+-    exact Submodule.tmul_mem_extendScalars_of_mem 1 hz
++    rw [← LieSubmodule.baseChange_top, ← LieSubmodule.lie_baseChange]
++    exact Submodule.tmul_mem_baseChange_of_mem 1 hz
+   replace hzc : 1 ⊗ₜ[R] z ∈ LieAlgebra.center A (A ⊗[R] L) := by
+     simp only [mem_maxTrivSubmodule] at hzc ⊢
+     intro y
+diff --git a/Mathlib/Algebra/Lie/Nilpotent.lean b/Mathlib/Algebra/Lie/Nilpotent.lean
+index 0db1e4f5089759..e778405f8bd04f 100644
+--- a/Mathlib/Algebra/Lie/Nilpotent.lean
++++ b/Mathlib/Algebra/Lie/Nilpotent.lean
+@@ -866,11 +866,11 @@ variable (R A L M : Type*) [CommRing R] [LieRing L] [LieAlgebra R L]
+   [CommRing A] [Algebra R A]
+ 
+ @[simp]
+-lemma LieSubmodule.lowerCentralSeries_tensor_eq_extendScalars (k : ℕ) :
++lemma LieSubmodule.lowerCentralSeries_tensor_eq_baseChange (k : ℕ) :
+     lowerCentralSeries A (A ⊗[R] L) (A ⊗[R] M) k =
+-    (lowerCentralSeries R L M k).extendScalars A := by
++    (lowerCentralSeries R L M k).baseChange A := by
+   induction' k with k ih; simp
+-  simp only [lowerCentralSeries_succ, ih, ← extendScalars_top, lie_extendScalars]
++  simp only [lowerCentralSeries_succ, ih, ← baseChange_top, lie_baseChange]
+ 
+ instance LieModule.instIsNilpotentTensor [IsNilpotent R L M] :
+     IsNilpotent A (A ⊗[R] L) (A ⊗[R] M) := by
+diff --git a/Mathlib/LinearAlgebra/TensorProduct/Tower.lean b/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
+index af618a1a3e1de5..eadb31e280940f 100644
+--- a/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
++++ b/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
+@@ -451,30 +451,6 @@ end AlgebraTensorModule
+ 
+ end TensorProduct
+ 
+-namespace LinearMap
+-
+-open TensorProduct
+-
+-variable {R M₁ M₂ M₃ : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
+-  [AddCommMonoid M₁] [Module R M₁] [AddCommMonoid M₂] [Module R M₂] [AddCommMonoid M₃] [Module R M₃]
+-  (f : M₁ →ₗ[R] M₂) (g : M₂ →ₗ[R] M₃)
+-
+-/-- If `A` is an `R`-algebra, any `R`-linear map `M₁ → M₂` naturally induces an `A`-linear map
+-`A ⊗ M₁ → A ⊗ M₂`. -/
+-def extendScalars : A ⊗[R] M₁ →ₗ[A] A ⊗[R] M₂ :=
+-  TensorProduct.AlgebraTensorModule.map LinearMap.id f
+-
+-@[simp]
+-lemma extendScalars_tmul (a : A) (m : M₁) :
+-    f.extendScalars A (a ⊗ₜ m) = a ⊗ₜ f m :=
+-  rfl
+-
+-lemma extendScalars_comp :
+-    (g ∘ₗ f).extendScalars A = g.extendScalars A ∘ₗ f.extendScalars A := by
+-  ext; simp
+-
+-end LinearMap
+-
+ namespace Submodule
+ 
+ open TensorProduct
+@@ -483,16 +459,18 @@ variable {R M : Type*} (A : Type*) [CommSemiring R] [Semiring A] [Algebra R A]
+   [AddCommMonoid M] [Module R M] (p : Submodule R M)
+ 
+ /-- If `A` is an `R`-algebra, any `R`-submodule `p` of an `R`-module `M` may be pushed forward to
+-an `A`-submodule of `A ⊗ M`. -/
+-def extendScalars : Submodule A (A ⊗[R] M) :=
++an `A`-submodule of `A ⊗ M`.
++
++This "base change" operation is also known as "extension of scalars". -/
++def baseChange : Submodule A (A ⊗[R] M) :=
+   span A <| p.map (TensorProduct.mk R A M 1)
+ 
+ @[simp]
+-lemma extendScalars_bot : (⊥ : Submodule R M).extendScalars A = ⊥ := by simp [extendScalars]
++lemma baseChange_bot : (⊥ : Submodule R M).baseChange A = ⊥ := by simp [baseChange]
+ 
+ @[simp]
+-lemma extendScalars_top : (⊤ : Submodule R M).extendScalars A = ⊤ := by
+-  rw [extendScalars, map_top, eq_top_iff']
++lemma baseChange_top : (⊤ : Submodule R M).baseChange A = ⊤ := by
++  rw [baseChange, map_top, eq_top_iff']
+   intro x
+   refine x.induction_on (by simp) (fun a y ↦ ?_) (fun _ _ ↦ Submodule.add_mem _)
+   rw [← mul_one a, ← smul_eq_mul, ← smul_tmul']
+@@ -500,15 +478,15 @@ lemma extendScalars_top : (⊤ : Submodule R M).extendScalars A = ⊤ := by
+   simp
+ 
+ variable {A p} in
+-lemma tmul_mem_extendScalars_of_mem (a : A) {m : M} (hm : m ∈ p) :
+-    a ⊗ₜ[R] m ∈ p.extendScalars A := by
++lemma tmul_mem_baseChange_of_mem (a : A) {m : M} (hm : m ∈ p) :
++    a ⊗ₜ[R] m ∈ p.baseChange A := by
+   rw [← mul_one a, ← smul_eq_mul, ← smul_tmul']
+-  exact smul_mem (extendScalars A p) a (subset_span ⟨m, hm, rfl⟩)
++  exact smul_mem (baseChange A p) a (subset_span ⟨m, hm, rfl⟩)
+ 
+ @[simp]
+-lemma extendScalars_span (s : Set M) :
+-    (span R s).extendScalars A = span A (TensorProduct.mk R A M 1 '' s) := by
+-  simp only [extendScalars, map_coe]
++lemma baseChange_span (s : Set M) :
++    (span R s).baseChange A = span A (TensorProduct.mk R A M 1 '' s) := by
++  simp only [baseChange, map_coe]
+   refine le_antisymm (span_le.mpr ?_) (span_mono <| Set.image_subset _ subset_span)
+   rintro - ⟨m : M, hm : m ∈ span R s, rfl⟩
+   apply span_induction (p := fun m' ↦ (1 : A) ⊗ₜ[R] m' ∈ span A (TensorProduct.mk R A M 1 '' s)) hm
+diff --git a/Mathlib/LinearAlgebra/Trace.lean b/Mathlib/LinearAlgebra/Trace.lean
+index f95a37189c610b..9a3d8b6b8a8f40 100644
+--- a/Mathlib/LinearAlgebra/Trace.lean
++++ b/Mathlib/LinearAlgebra/Trace.lean
+@@ -329,9 +329,9 @@ lemma trace_comp_eq_mul_of_commute_of_isNilpotent [IsReduced R] {f g : Module.En
+   rw [hμ, comp_add, map_add, hg, add_zero, this, LinearMap.map_smul, smul_eq_mul]
+ 
+ @[simp]
+-lemma trace_extendScalars [Module.Free R M] [Module.Finite R M]
++lemma trace_baseChange [Module.Free R M] [Module.Finite R M]
+     (f : M →ₗ[R] M) (A : Type*) [CommRing A] [Algebra R A] :
+-    trace A _ (f.extendScalars A) = algebraMap R A (trace R _ f) := by
++    trace A _ (f.baseChange A) = algebraMap R A (trace R _ f) := by
+   let b := Module.Free.chooseBasis R M
+   let b' := Algebra.TensorProduct.basis A b
+   change _ = (algebraMap R A : R →+ A) _
+diff --git a/Mathlib/RingTheory/TensorProduct.lean b/Mathlib/RingTheory/TensorProduct.lean
+index 83ab46252e3719..133f63a7e3aebf 100644
+--- a/Mathlib/RingTheory/TensorProduct.lean
++++ b/Mathlib/RingTheory/TensorProduct.lean
+@@ -64,7 +64,9 @@ variable (r : R) (f g : M →ₗ[R] N)
+ 
+ variable (A)
+
+codex
+The diff is mostly a cleanup/rename around scalar extension versus the existing base-change abstraction. I’m reading the rest of the tensor-product changes now to check whether the PR truly deletes duplicate wrappers rather than accidentally changing the owner API shape.
+exec
+/bin/bash -lc "sed -n '260,420p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_8617
+ succeeded in 0ms:
+ variable (A)
+ 
+-/-- `baseChange A f` for `f : M →ₗ[R] N` is the `A`-linear map `A ⊗[R] M →ₗ[A] A ⊗[R] N`. -/
++/-- `baseChange A f` for `f : M →ₗ[R] N` is the `A`-linear map `A ⊗[R] M →ₗ[A] A ⊗[R] N`.
++
++This "base change" operation is also known as "extension of scalars". -/
+ def baseChange (f : M →ₗ[R] N) : A ⊗[R] M →ₗ[A] A ⊗[R] N :=
+   AlgebraTensorModule.map (LinearMap.id : A →ₗ[A] A) f
+ #align linear_map.base_change LinearMap.baseChange
+@@ -99,6 +101,10 @@ theorem baseChange_smul : (r • f).baseChange A = r • f.baseChange A := by
+   simp [baseChange_tmul]
+ #align linear_map.base_change_smul LinearMap.baseChange_smul
+ 
++lemma baseChange_comp {P : Type*} [AddCommMonoid P] [Module R P] (g : N →ₗ[R] P) :
++    (g ∘ₗ f).baseChange A = g.baseChange A ∘ₗ f.baseChange A := by
++  ext; simp
++
+ variable (R A M N)
+ 
+ /-- `baseChange` as a linear map. -/
+@@ -1109,8 +1115,8 @@ variable {R M₁ M₂ ι ι₂ : Type*} (A : Type*)
+   [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
+ 
+ @[simp]
+-lemma toMatrix_extendScalars (f : M₁ →ₗ[R] M₂) (b₁ : Basis ι R M₁) (b₂ : Basis ι₂ R M₂) :
+-    toMatrix (basis A b₁) (basis A b₂) (f.extendScalars A) =
++lemma toMatrix_baseChange (f : M₁ →ₗ[R] M₂) (b₁ : Basis ι R M₁) (b₂ : Basis ι₂ R M₂) :
++    toMatrix (basis A b₁) (basis A b₂) (f.baseChange A) =
+     (toMatrix b₁ b₂ f).map (algebraMap R A) := by
+   ext; simp [toMatrix_apply]
+ 
+
+codex
+I’ve got the main change set: `LinearMap.extendScalars` is deleted in favor of the existing `LinearMap.baseChange`, and the same owner vocabulary is propagated to `Submodule` and `LieSubmodule`. I’m doing one more pass over the diff text itself for leftover duplicate names and any sign that the rename breaks the source/core/bridge layering.
+exec
+/bin/bash -lc 'rg -n "extendScalars|baseChange" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_8617
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc 'tail -n 40 pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_8617
+ succeeded in 0ms:
+   let b := Module.Free.chooseBasis R M
+   let b' := Algebra.TensorProduct.basis A b
+   change _ = (algebraMap R A : R →+ A) _
+diff --git a/Mathlib/RingTheory/TensorProduct.lean b/Mathlib/RingTheory/TensorProduct.lean
+index 83ab46252e3719..133f63a7e3aebf 100644
+--- a/Mathlib/RingTheory/TensorProduct.lean
++++ b/Mathlib/RingTheory/TensorProduct.lean
+@@ -64,7 +64,9 @@ variable (r : R) (f g : M →ₗ[R] N)
+ 
+ variable (A)
+ 
+-/-- `baseChange A f` for `f : M →ₗ[R] N` is the `A`-linear map `A ⊗[R] M →ₗ[A] A ⊗[R] N`. -/
++/-- `baseChange A f` for `f : M →ₗ[R] N` is the `A`-linear map `A ⊗[R] M →ₗ[A] A ⊗[R] N`.
++
++This "base change" operation is also known as "extension of scalars". -/
+ def baseChange (f : M →ₗ[R] N) : A ⊗[R] M →ₗ[A] A ⊗[R] N :=
+   AlgebraTensorModule.map (LinearMap.id : A →ₗ[A] A) f
+ #align linear_map.base_change LinearMap.baseChange
+@@ -99,6 +101,10 @@ theorem baseChange_smul : (r • f).baseChange A = r • f.baseChange A := by
+   simp [baseChange_tmul]
+ #align linear_map.base_change_smul LinearMap.baseChange_smul
+ 
++lemma baseChange_comp {P : Type*} [AddCommMonoid P] [Module R P] (g : N →ₗ[R] P) :
++    (g ∘ₗ f).baseChange A = g.baseChange A ∘ₗ f.baseChange A := by
++  ext; simp
++
+ variable (R A M N)
+ 
+ /-- `baseChange` as a linear map. -/
+@@ -1109,8 +1115,8 @@ variable {R M₁ M₂ ι ι₂ : Type*} (A : Type*)
+   [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
+ 
+ @[simp]
+-lemma toMatrix_extendScalars (f : M₁ →ₗ[R] M₂) (b₁ : Basis ι R M₁) (b₂ : Basis ι₂ R M₂) :
+-    toMatrix (basis A b₁) (basis A b₂) (f.extendScalars A) =
++lemma toMatrix_baseChange (f : M₁ →ₗ[R] M₂) (b₁ : Basis ι R M₁) (b₂ : Basis ι₂ R M₂) :
++    toMatrix (basis A b₁) (basis A b₂) (f.baseChange A) =
+     (toMatrix b₁ b₂ f).map (algebraMap R A) := by
+   ext; simp [toMatrix_apply]
+ 
+
+exec
+/bin/bash -lc "grep -nE \"extendScalars|baseChange\" pr.diff | sed -n '1,220p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_8617
+ succeeded in 101ms:
+17:-lemma LieModule.toEndomorphism_extendScalars (x : L) :
+18:-    toEndomorphism A (A ⊗[R] L) (A ⊗[R] M) (1 ⊗ₜ x) = (toEndomorphism R L M x).extendScalars A := by
+19:+lemma LieModule.toEndomorphism_baseChange (x : L) :
+20:+    toEndomorphism A (A ⊗[R] L) (A ⊗[R] M) (1 ⊗ₜ x) = (toEndomorphism R L M x).baseChange A := by
+29:-def extendScalars : LieSubmodule A (A ⊗[R] L) (A ⊗[R] M) :=
+30:-  { (N : Submodule R M).extendScalars A with
+34:+def baseChange : LieSubmodule A (A ⊗[R] L) (A ⊗[R] M) :=
+35:+  { (N : Submodule R M).baseChange A with
+39:@@ -176,56 +179,56 @@ def extendScalars : LieSubmodule A (A ⊗[R] L) (A ⊗[R] M) :=
+43:-            ⁅a ⊗ₜ[R] y, (n : A ⊗[R] M)⁆ ∈ (N : Submodule R M).extendScalars A by
+44:+            ⁅a ⊗ₜ[R] y, (n : A ⊗[R] M)⁆ ∈ (N : Submodule R M).baseChange A by
+47:-        exact Submodule.tmul_mem_extendScalars_of_mem _ (N.lie_mem hn)
+48:+        exact Submodule.tmul_mem_baseChange_of_mem _ (N.lie_mem hn)
+50:-        exact ((N : Submodule R M).extendScalars A).add_mem hy hz }
+51:+        exact ((N : Submodule R M).baseChange A).add_mem hy hz }
+54:-lemma coe_extendScalars :
+55:-    (N.extendScalars A : Submodule A (A ⊗[R] M)) = (N : Submodule R M).extendScalars A :=
+56:+lemma coe_baseChange :
+57:+    (N.baseChange A : Submodule A (A ⊗[R] M)) = (N : Submodule R M).baseChange A :=
+63:-lemma tmul_mem_extendScalars_of_mem (a : A) {m : M} (hm : m ∈ N) :
+64:-    a ⊗ₜ[R] m ∈ N.extendScalars A :=
+65:-  (N : Submodule R M).tmul_mem_extendScalars_of_mem a hm
+66:+lemma tmul_mem_baseChange_of_mem (a : A) {m : M} (hm : m ∈ N) :
+67:+    a ⊗ₜ[R] m ∈ N.baseChange A :=
+68:+  (N : Submodule R M).tmul_mem_baseChange_of_mem a hm
+70:-lemma mem_extendScalars_iff {m : A ⊗[R] M} :
+71:-    m ∈ N.extendScalars A ↔
+72:+lemma mem_baseChange_iff {m : A ⊗[R] M} :
+73:+    m ∈ N.baseChange A ↔
+78:-lemma extendScalars_bot : (⊥ : LieSubmodule R L M).extendScalars A = ⊥ := by
+79:-  simp only [extendScalars, bot_coeSubmodule, Submodule.extendScalars_bot,
+80:+lemma baseChange_bot : (⊥ : LieSubmodule R L M).baseChange A = ⊥ := by
+81:+  simp only [baseChange, bot_coeSubmodule, Submodule.baseChange_bot,
+86:-lemma extendScalars_top : (⊤ : LieSubmodule R L M).extendScalars A = ⊤ := by
+87:-  simp only [extendScalars, top_coeSubmodule, Submodule.extendScalars_top,
+88:+lemma baseChange_top : (⊤ : LieSubmodule R L M).baseChange A = ⊤ := by
+89:+  simp only [baseChange, top_coeSubmodule, Submodule.baseChange_top,
+93:-lemma lie_extendScalars {I : LieIdeal R L} {N : LieSubmodule R L M} :
+94:-    ⁅I, N⁆.extendScalars A = ⁅I.extendScalars A, N.extendScalars A⁆ := by
+95:+lemma lie_baseChange {I : LieIdeal R L} {N : LieSubmodule R L M} :
+96:+    ⁅I, N⁆.baseChange A = ⁅I.baseChange A, N.baseChange A⁆ := by
+99:-  rw [← coe_toSubmodule_eq_iff, coe_extendScalars, lieIdeal_oper_eq_linear_span',
+100:-    Submodule.extendScalars_span, this, lieIdeal_oper_eq_linear_span']
+101:+  rw [← coe_toSubmodule_eq_iff, coe_baseChange, lieIdeal_oper_eq_linear_span',
+102:+    Submodule.baseChange_span, this, lieIdeal_oper_eq_linear_span']
+105:-    exact ⟨1 ⊗ₜ x, tmul_mem_extendScalars_of_mem 1 hx,
+106:-           1 ⊗ₜ m, tmul_mem_extendScalars_of_mem 1 hm, by simp⟩
+107:+    exact ⟨1 ⊗ₜ x, tmul_mem_baseChange_of_mem 1 hx,
+108:+           1 ⊗ₜ m, tmul_mem_baseChange_of_mem 1 hm, by simp⟩
+112:-      (p := fun x' ↦ ∀ m' ∈ N.extendScalars A, ⁅x', m'⁆ ∈ Submodule.span A s) hx
+113:+      (p := fun x' ↦ ∀ m' ∈ N.baseChange A, ⁅x', m'⁆ ∈ Submodule.span A s) hx
+125:-  rw [← LinearMap.trace_extendScalars, LinearMap.extendScalars_comp, ← toEndomorphism_extendScalars,
+126:-    ← toEndomorphism_extendScalars]
+127:+  rw [← LinearMap.trace_baseChange, LinearMap.baseChange_comp, ← toEndomorphism_baseChange,
+128:+    ← toEndomorphism_baseChange]
+131:-    rw [← LieSubmodule.extendScalars_top, ← LieSubmodule.lie_extendScalars]
+132:-    exact Submodule.tmul_mem_extendScalars_of_mem 1 hz
+133:+    rw [← LieSubmodule.baseChange_top, ← LieSubmodule.lie_baseChange]
+134:+    exact Submodule.tmul_mem_baseChange_of_mem 1 hz
+146:-lemma LieSubmodule.lowerCentralSeries_tensor_eq_extendScalars (k : ℕ) :
+147:+lemma LieSubmodule.lowerCentralSeries_tensor_eq_baseChange (k : ℕ) :
+149:-    (lowerCentralSeries R L M k).extendScalars A := by
+150:+    (lowerCentralSeries R L M k).baseChange A := by
+152:-  simp only [lowerCentralSeries_succ, ih, ← extendScalars_top, lie_extendScalars]
+153:+  simp only [lowerCentralSeries_succ, ih, ← baseChange_top, lie_baseChange]
+175:-def extendScalars : A ⊗[R] M₁ →ₗ[A] A ⊗[R] M₂ :=
+179:-lemma extendScalars_tmul (a : A) (m : M₁) :
+180:-    f.extendScalars A (a ⊗ₜ m) = a ⊗ₜ f m :=
+183:-lemma extendScalars_comp :
+184:-    (g ∘ₗ f).extendScalars A = g.extendScalars A ∘ₗ f.extendScalars A := by
+197:-def extendScalars : Submodule A (A ⊗[R] M) :=
+201:+def baseChange : Submodule A (A ⊗[R] M) :=
+205:-lemma extendScalars_bot : (⊥ : Submodule R M).extendScalars A = ⊥ := by simp [extendScalars]
+206:+lemma baseChange_bot : (⊥ : Submodule R M).baseChange A = ⊥ := by simp [baseChange]
+209:-lemma extendScalars_top : (⊤ : Submodule R M).extendScalars A = ⊤ := by
+210:-  rw [extendScalars, map_top, eq_top_iff']
+211:+lemma baseChange_top : (⊤ : Submodule R M).baseChange A = ⊤ := by
+212:+  rw [baseChange, map_top, eq_top_iff']
+216:@@ -500,15 +478,15 @@ lemma extendScalars_top : (⊤ : Submodule R M).extendScalars A = ⊤ := by
+220:-lemma tmul_mem_extendScalars_of_mem (a : A) {m : M} (hm : m ∈ p) :
+221:-    a ⊗ₜ[R] m ∈ p.extendScalars A := by
+222:+lemma tmul_mem_baseChange_of_mem (a : A) {m : M} (hm : m ∈ p) :
+223:+    a ⊗ₜ[R] m ∈ p.baseChange A := by
+225:-  exact smul_mem (extendScalars A p) a (subset_span ⟨m, hm, rfl⟩)
+226:+  exact smul_mem (baseChange A p) a (subset_span ⟨m, hm, rfl⟩)
+229:-lemma extendScalars_span (s : Set M) :
+230:-    (span R s).extendScalars A = span A (TensorProduct.mk R A M 1 '' s) := by
+231:-  simp only [extendScalars, map_coe]
+232:+lemma baseChange_span (s : Set M) :
+233:+    (span R s).baseChange A = span A (TensorProduct.mk R A M 1 '' s) := by
+234:+  simp only [baseChange, map_coe]
+246:-lemma trace_extendScalars [Module.Free R M] [Module.Finite R M]
+247:+lemma trace_baseChange [Module.Free R M] [Module.Finite R M]
+249:-    trace A _ (f.extendScalars A) = algebraMap R A (trace R _ f) := by
+250:+    trace A _ (f.baseChange A) = algebraMap R A (trace R _ f) := by
+262:-/-- `baseChange A f` for `f : M →ₗ[R] N` is the `A`-linear map `A ⊗[R] M →ₗ[A] A ⊗[R] N`. -/
+263:+/-- `baseChange A f` for `f : M →ₗ[R] N` is the `A`-linear map `A ⊗[R] M →ₗ[A] A ⊗[R] N`.
+266: def baseChange (f : M →ₗ[R] N) : A ⊗[R] M →ₗ[A] A ⊗[R] N :=
+268: #align linear_map.base_change LinearMap.baseChange
+269:@@ -99,6 +101,10 @@ theorem baseChange_smul : (r • f).baseChange A = r • f.baseChange A := by
+270:   simp [baseChange_tmul]
+271: #align linear_map.base_change_smul LinearMap.baseChange_smul
+273:+lemma baseChange_comp {P : Type*} [AddCommMonoid P] [Module R P] (g : N →ₗ[R] P) :
+274:+    (g ∘ₗ f).baseChange A = g.baseChange A ∘ₗ f.baseChange A := by
+279: /-- `baseChange` as a linear map. -/
+284:-lemma toMatrix_extendScalars (f : M₁ →ₗ[R] M₂) (b₁ : Basis ι R M₁) (b₂ : Basis ι₂ R M₂) :
+285:-    toMatrix (basis A b₁) (basis A b₂) (f.extendScalars A) =
+286:+lemma toMatrix_baseChange (f : M₁ →ₗ[R] M₂) (b₁ : Basis ι R M₁) (b₂ : Basis ι₂ R M₂) :
+287:+    toMatrix (basis A b₁) (basis A b₂) (f.baseChange A) =
+
+codex
+APPROVED
+tokens used
+28,639

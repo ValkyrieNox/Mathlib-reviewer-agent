@@ -1,0 +1,316 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 12266,
+    "title": "[Merged by Bors] - feat(Topology/PartitionOfUnity): add variations of partition of unity for locally compact T2 space"
+  },
+  "generated_review": "REVISE: At the bridge/helper layer, `BumpCovering.exists_isSubordinate_of_locallyFinite_of_prop_t2space` exposes an arbitrary predicate `p` and its Urysohn witness as public API even though the diff only uses it to obtain the concrete compact-support specialization, so this should be made private/local or replaced by the concrete theorem rather than adding a non-canonical public entry; in addition, the new patch still introduces several ASCII lambdas `fun ... =>` contrary to the required Unicode style, and the docstring for `exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space` no longer matches its actual locally compact `T2` / compact-set statement.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 708,
+      "body": "Can you extract this to a standalone `unitInterval.prod_mem` theorem in the other file?\nsure, done."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 14,
+      "body": "This is a lot of new imports. Please move the new contents to a new file. \r\n\r\nAlso, pleasure use `#min_imports` at the bottom of the file to minimize imports.\nI reduced the imports with `#min_imports`. Should I still move the new contents to a new file?"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 478,
+      "body": "please indent proofs 2 spaces. Also use dot-notation here \r\n```suggestion\r\n  obtain ⟨U, V, hUV⟩ := normal_separation hs.isClosed_compl ht\r\n```\nAlso break up `hUV` in more hypotheses (and please do these things throughout your other proofs as well)."
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 475,
+      "body": "Can you (first) prove a lemma for the complement of `s` (i.e. assume `s` is closed, disjoint with `t` and conclude that `tsupport f` is disjoint from `s`). All other Urysohn's lemmas are formulated that way.\nsorry, I noticed that this lemma with `NormalSpace` replaced by `T2Space` and `LocallyCompactSpace` is essentially proven above as `exists_continuous_one_zero_of_isCompact` under `RegularSpace` and `LocallyCompactSpace`, so I removed it."
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "```suggestion\r\nlemma exists_forall_tsupport_iUnion_one_iUnion_of_isOpen_isClosed [T4Space X]\r\n```\nMore importantly: how does this relate to the results about partitions of unity, e.g. `exists_isSubordinate_of_locallyFinite` in `Topology.PartitionOfUnity`? That seems more general.\nthank you for your review!\r\nsorry that it took me a while and that the intention of this PR wasn't unclear. Here I wanted to remove `T4Space` (`NormalSpace`) using #12459. `exists_isSubordinate_of_locallyFinite` in `Topology.PartitionOfUnity` depends on `NormapSpace`, so I cannot do it usisng partition of unity. Does this make sense? If so, I continue editing this PR.\nAh, if you weaken the assumptions here to `T2Space` then that is valuable.\nWhile the proof of `BumpCovering.exists_isSubordinate_of_locallyFinite_of_prop` needs `NormalSpace X` to get a subcovering with some properties, you can use the rest of the results (e.g., `BumpCovering.toPartitionOfUnity`) to simplify your proof. BTW, is `[R1Space X]` enough or you need `[T2Space X]`?\nAlso, please reformulate the result as existence of a `PartitionOfUnity` subordinate to your covering. This will work much better with the rest of the library.\n@urkud I tried to use `PartitionOfUnity` (in the file `PartitionOfUnity.lean`), but even the trivial case gets very long, I am sure this is not what you intended but I don't know how to do it. Could you help? Do you mean to prove basic lemmas using `R1Space` `LocallyCompactSpace` instead of `NormalSpace` `ParacompactSpace`?\nI'm going to have a look tomorrow."
+    },
+    {
+      "thread_index": 5,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 498,
+      "body": "```suggestion\r\nfamily of open sets `{s i}_i` such that `t ⊆ ⋃ i, s i`, there is a family of continuous function\r\n```"
+    },
+    {
+      "thread_index": 6,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 317,
+      "body": "This shouldn't be a `simp` lemma: `DFunLike.coe` is the simp normal form, not `toFun`.\nsorry, I removed `simp`\nThis lemma should be stated in the other direction as `toFun_eq_coe`, and tagged `@[simp]`.\nah I see! done"
+    },
+    {
+      "thread_index": 7,
+      "path": "Mathlib/Topology/UnitInterval.lean",
+      "line": null,
+      "original_line": 223,
+      "body": "Could you please cherry-pick changes to this file to a new PR? Then we can already merge this part (with the only change: make this lemma protected).\nsure. done #17844"
+    },
+    {
+      "thread_index": 8,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "Is it just [exists_open_between_and_isCompact_closure](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Separation.html#exists_open_between_and_isCompact_closure)?\noh yes, I didn't notice that.\r\n\r\nWhat do you think of the sketch of a proof of a shrinking lemma below? I would have to use an induction over a finite set, for which I would have to find the right APIs...\ndone with the shrinking lemma.\n@fpvandoorn I tried to make `PartitionOfFunction` through `BumpCovering`. The current problem is that [BumpCovering.exists_isSubordinate_of_locallyFinite_of_prop](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/PartitionOfUnity.html#BumpCovering.exists_isSubordinate_of_locallyFinite_of_prop) depends on `NormalSpace X` through [exists_subset_iUnion_closure_subset](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/ShrinkingLemma.html#exists_subset_iUnion_closure_subset). While I could write a variation of [ShrinkingLemma.PartialRefinement.exists_gt](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/ShrinkingLemma.html#ShrinkingLemma.PartialRefinement.exists_gt), I don't know how to assure that the maximal element has relatively compact open covers, except duplicating all the API's with that condition. How should I proceed?\n@urkud @fpvandoorn I think I'm done with `PartitionOfUnity`."
+    },
+    {
+      "thread_index": 9,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 318,
+      "body": "```suggestion\r\n@[simp] lemma toFun_eq_coe : f.toFun i = f := rfl\r\n```"
+    },
+    {
+      "thread_index": 10,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 643,
+      "body": "Can you explain this example witha docqtring?\nI made it a theorem and added a docstring, although I am not sure where this should be and whether it follows the naming convention correctly.\r\n\r\nActually this is the theorem I wanted to add. Then it is required to formulate it as a theorem on `PartitionOfUnity`, so I did it, but API of `PartitionOfUnity` is not directly usable in my case #12290 https://github.com/yoh-tanimoto/mathlib4/blob/yoh/yoh/RMK/linearRMK.lean"
+    },
+    {
+      "thread_index": 11,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 62,
+      "body": "```suggestion\r\n  p_refined {i} (hi : i ∈ carrier) : p (toFun i)\r\n```"
+    },
+    {
+      "thread_index": 12,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 150,
+      "body": "```suggestion\r\n  p_refined {i} hi := by\r\n```"
+    },
+    {
+      "thread_index": 13,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 265,
+      "body": "```suggestion\r\n/-- In a locally compact Hausdorff space `X`, if `s` is a compact set, `v` is a partial refinement,\r\n```"
+    },
+    {
+      "thread_index": 14,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 284,
+      "body": "```suggestion\r\n    have (j) (hj : j ≠ i) : x ∉ v j := by\r\n```"
+    },
+    {
+      "thread_index": 15,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 294,
+      "body": "```suggestion\r\n    obtain rfl : j = i := by\r\n```"
+    },
+    {
+      "thread_index": 16,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 301,
+      "body": "```suggestion\r\n  refine ⟨⟨update v i vi, insert i v.carrier, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩\r\n```"
+    },
+    {
+      "thread_index": 17,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 342,
+      "body": "```suggestion\r\nis contained in the corresponding original open set. -/\r\n```"
+    },
+    {
+      "thread_index": 18,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 362,
+      "body": "```suggestion\r\n```"
+    },
+    {
+      "thread_index": 19,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 13,
+      "body": "```suggestion\r\n```"
+    },
+    {
+      "thread_index": 20,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 682,
+      "body": "The line of sight rule is useful here for clarity, namely keep the main branch of your code unindented\r\n```suggestion\r\n  intro i x\r\n  constructor\r\n  · exact f.nonneg' i x\r\n  by_cases h0 : f i x = 0\r\n  · rw [h0]\r\n    exact zero_le_one\r\n  rw [← Finset.sum_singleton (f ·  x) i]\r\n  apply le_trans _ (f.sum_le_one' x)\r\n  rw [finsum_eq_sum (f ·  x) (by exact?)]\r\n  simp only [Finite.toFinset_setOf, ne_eq]\r\n  gcongr with z hz\r\n  rw [Finset.eq_of_mem_singleton hz]\r\n  simp only [Finset.mem_filter, Finset.mem_univ, true_and]\r\n  exact h0\r\n```\r\n+a few golfs sprinkled in (untested)"
+    },
+    {
+      "thread_index": 21,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 367,
+      "body": "```suggestion\r\n  obtain ⟨g, hgs, hgt, (hicc : 0 ≤ g x ∧ g x ≤ 1)⟩ := exists_continuous_zero_one_of_isCompact hs ht hd\r\n```"
+    },
+    {
+      "thread_index": 22,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 383,
+      "body": "```suggestion\r\n    constructor <;> linarith\r\n```"
+    },
+    {
+      "thread_index": 23,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 317,
+      "body": "```suggestion\r\n@[simp] lemma toFun_eq_coe : f.toFun = f := rfl\r\n```\r\n(sorry!)"
+    },
+    {
+      "thread_index": 24,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 442,
+      "body": "```suggestion\r\n  have hVU' i : V i ⊆ U i := subset_closure.trans (hVU i)\r\n```"
+    },
+    {
+      "thread_index": 25,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 292,
+      "body": "```suggestion\r\n      (v.subset_iUnion (Set.mem_of_mem_inter_left hx))\r\n```"
+    },
+    {
+      "thread_index": 26,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": 378,
+      "original_line": 381,
+      "body": "```suggestion\r\n```"
+    },
+    {
+      "thread_index": 27,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 379,
+      "body": "```suggestion\r\n    exact ⟨(hicc x).2, (hicc x).1⟩\r\n```"
+    },
+    {
+      "thread_index": 28,
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 378,
+      "body": "```suggestion\r\n    simpa [and_comm] using hicc x\r\n```\r\nhopefully works?"
+    },
+    {
+      "thread_index": 29,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 448,
+      "body": "```suggestion\r\n  have hsupp i : support (f i) ⊆ V i := support_subset_iff'.2 (hf0 i)\r\n```"
+    },
+    {
+      "thread_index": 30,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 464,
+      "body": "```suggestion\r\n    ∀ i, HasCompactSupport (f i) :=\r\n```"
+    },
+    {
+      "thread_index": 31,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 471,
+      "body": "```suggestion\r\n  simpa using\r\n    exists_isSubordinate_of_locallyFinite_of_prop_t2space (fun _ => True)\r\n      (fun _ _ ht hs hd =>\r\n        (exists_continuous_zero_one_of_isCompact' hs ht hd.symm).imp fun _ hf => ⟨trivial, hf⟩)\r\n      hs U ho hf hU\r\n```"
+    },
+    {
+      "thread_index": 32,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 630,
+      "body": "For readability, could you avoid starting the return type on the same line as an hypothesis if you are going to break a line in the middle?\r\n```suggestion\r\n    (hU : s ⊆ ⋃ i, U i) :\r\n    ∃ f : PartitionOfUnity ι X s, f.IsSubordinate U ∧ ∀ i, HasCompactSupport (f i) :=\r\n```\r\nSame everywhere else\nI see, done"
+    },
+    {
+      "thread_index": 33,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 653,
+      "body": "```suggestion\r\n  obtain ⟨f, hfsub, hfcp⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite_t2space htcp s\r\n    hs (locallyFinite_of_finite _) hst\r\n```"
+    },
+    {
+      "thread_index": 34,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 676,
+      "body": "```suggestion\r\n  rw [finsum_eq_sum (f · x) (by exact toFinite (support (f · x)))]\r\n```\nI had to revert this because it gave an error"
+    },
+    {
+      "thread_index": 35,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 50,
+      "body": "Do you think you could split the refactor of adding this `p` argument to a separate PR?\nThanks for your review! Sure, I will do it\n#18827"
+    },
+    {
+      "thread_index": 36,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 306,
+      "body": "Why this change?\nIf I continued on the same line it would exceed 100 char so I would have to break it. In that case, I thought I was told to start the return type in the new line, or did I understand incorrectly?\r\nhttps://github.com/leanprover-community/mathlib4/pull/12266#discussion_r1835697686\nBut it doesn't seem like\nBut it doesn't seem like you are changing anything on this line, so it should not go past the 100 chars?\nsorry, I was looking at a wrong line. you are right, I restored the original line break"
+    },
+    {
+      "thread_index": 37,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 379,
+      "body": "Similarly here\nrestored"
+    },
+    {
+      "thread_index": 38,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 669,
+      "body": "```suggestion\r\n  refine ⟨f.nonneg' i x, ?_\r\n```\r\nif you like"
+    },
+    {
+      "thread_index": 39,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 670,
+      "body": "Can you avoid `toFun` everywhere?\r\n```suggestion\r\n  by_cases h0 : f i x = 0\r\n```\nIf I don't put `.toFun`, `rw [h0]` fails. What should I do?\r\n(and why should I avoid `.toFun`?)\nI think that's because you are using `.nonneg'` instead of `.nonneg` above\nI tried to avoid `toFun` as much as possible"
+    },
+    {
+      "thread_index": 40,
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": 269,
+      "original_line": 269,
+      "body": "```suggestion\r\n    (hs : IsCompact s) (i : ι) (hi : i ∉ v) :\r\n```\nthis gives an error \"failed to synthesize Membership ι (PartialRefinement u s fun w ↦ IsCompact (closure w))\", I revert it."
+    },
+    {
+      "thread_index": 41,
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 639,
+      "body": "```suggestion\r\n/-- A variation of **Urysohn's lemma**.\r\n\r\nIn a locally compact T2 space `X`, for a compact set `t` and a\r\n```\r\nand rewrap below"
+    }
+  ]
+}

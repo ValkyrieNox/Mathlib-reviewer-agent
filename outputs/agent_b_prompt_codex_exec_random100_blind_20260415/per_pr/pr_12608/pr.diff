@@ -1,0 +1,190 @@
+diff --git a/Mathlib.lean b/Mathlib.lean
+index dce924ea5d5117..3367bdb54d8e4c 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -3645,6 +3645,7 @@ import Mathlib.Tactic.Conv
+ import Mathlib.Tactic.Convert
+ import Mathlib.Tactic.Core
+ import Mathlib.Tactic.DefEqTransformations
++import Mathlib.Tactic.DefaultFieldLinter
+ import Mathlib.Tactic.DeriveFintype
+ import Mathlib.Tactic.DeriveToExpr
+ import Mathlib.Tactic.DeriveTraversable
+diff --git a/Mathlib/Algebra/Group/Defs.lean b/Mathlib/Algebra/Group/Defs.lean
+index 7d973400a25690..1321b57907c4ae 100644
+--- a/Mathlib/Algebra/Group/Defs.lean
++++ b/Mathlib/Algebra/Group/Defs.lean
+@@ -5,6 +5,7 @@ Authors: Jeremy Avigad, Leonardo de Moura, Simon Hudon, Mario Carneiro
+ -/
+ import Mathlib.Init.Data.Int.Basic
+ import Mathlib.Init.ZeroOne
++import Mathlib.Tactic.DefaultFieldLinter
+ import Mathlib.Tactic.Lemma
+ import Mathlib.Tactic.TypeStar
+ import Mathlib.Tactic.Simps.Basic
+@@ -593,7 +594,9 @@ need right away.
+ class AddMonoid (M : Type u) extends AddSemigroup M, AddZeroClass M where
+   /-- Multiplication by a natural number.
+   Set this to `nsmulRec` unless `Module` diamonds are possible. -/
+-  protected nsmul : ℕ → M → M
++  protected nsmul : ℕ → M → M := by
++    exact_with_diamond_warning `nsmul `nsmulRec
++      "cause typeclass diamonds for `Module ℕ _`"
+   /-- Multiplication by `(0 : ℕ)` gives `0`. -/
+   protected nsmul_zero : ∀ x, nsmul 0 x = 0 := by intros; rfl
+   /-- Multiplication by `(n + 1 : ℕ)` behaves as expected. -/
+@@ -920,7 +923,9 @@ class SubNegMonoid (G : Type u) extends AddMonoid G, Neg G, Sub G where
+   protected sub_eq_add_neg : ∀ a b : G, a - b = a + -b := by intros; rfl
+   /-- Multiplication by an integer.
+   Set this to `zsmulRec` unless `Module` diamonds are possible. -/
+-  protected zsmul : ℤ → G → G
++  protected zsmul : ℤ → G → G := by
++    exact_with_diamond_warning `zsmul `zsmulRec
++      "cause typeclass diamonds for `Module ℤ _`"
+   protected zsmul_zero' : ∀ a : G, zsmul 0 a = 0 := by intros; rfl
+   protected zsmul_succ' (n : ℕ) (a : G) :
+       zsmul (Int.ofNat n.succ) a = zsmul (Int.ofNat n) a + a := by
+diff --git a/Mathlib/Tactic.lean b/Mathlib/Tactic.lean
+index aeff3690aa95c3..9011e3660dba53 100644
+--- a/Mathlib/Tactic.lean
++++ b/Mathlib/Tactic.lean
+@@ -41,6 +41,7 @@ import Mathlib.Tactic.Conv
+ import Mathlib.Tactic.Convert
+ import Mathlib.Tactic.Core
+ import Mathlib.Tactic.DefEqTransformations
++import Mathlib.Tactic.DefaultFieldLinter
+ import Mathlib.Tactic.DeriveFintype
+ import Mathlib.Tactic.DeriveToExpr
+ import Mathlib.Tactic.DeriveTraversable
+diff --git a/Mathlib/Tactic/DefaultFieldLinter.lean b/Mathlib/Tactic/DefaultFieldLinter.lean
+new file mode 100644
+index 00000000000000..ac3b902be83f8e
+--- /dev/null
++++ b/Mathlib/Tactic/DefaultFieldLinter.lean
+@@ -0,0 +1,38 @@
++/-
++Copyright (c) 2024 Eric Wieser. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Eric Wieser
++-/
++import Lean
++/-!
++# The `linter.structureDiamondDefaults` linter
++-/
++
++/--
++Linter to check if structure fields that are often implicated in typeclass diamonds are using
++implicit default values.
++-/
++register_option linter.structureDiamondDefaults : Bool := {
++  defValue := true
++  descr :=
++    "Linter to check if structure fields that are often implicated in typeclass diamonds are " ++
++    "using implicit default values." }
++
++/-- ``exact_with_diamond_warning `foo `foo_default "cause issues with Foo"`` is `exact foo_default`
++but with a linter warning about the provided field name and default -/
++elab "exact_with_diamond_warning" tgt:name default:name msg:str: tactic => do
++  -- stupid games because `ident` isn't allowed in the syntax parser (lean4#3328)
++  let tgt' := Lean.mkIdent tgt.getName
++  let default' := Lean.mkIdent default.getName
++  -- TODO: use "Try this" somehow, but we don't have the position info we need
++  let stx ← `(Lean.Parser.Command.whereStructField| $tgt' := $default')
++  let tac ← `(tactic| exact $default')
++  try
++    Lean.Elab.Tactic.withoutRecover <| Lean.Elab.Tactic.evalTactic <| tac
++  catch e =>
++    throwErrorAt e.getRef m!"While evaluating default {stx}:{Lean.indentD e.toMessageData}"
++  Lean.Linter.logLintIf linter.structureDiamondDefaults tgt <|
++    m!"Using default value{Lean.indentD stx}\n" ++
++    m!"which may {msg.getString}.\n" ++
++    m!"To silence this warning, write the above in your instance definition, " ++
++    m!"optionally replacing {default'} with a better implementation."
+diff --git a/scripts/noshake.json b/scripts/noshake.json
+index 41ef609ca6bfab..57d8992a5d483d 100644
+--- a/scripts/noshake.json
++++ b/scripts/noshake.json
+@@ -348,6 +348,7 @@
+   ["Mathlib.GroupTheory.Subgroup.Order", "Mathlib.GroupTheory.Submonoid.Order"],
+   "Mathlib.Algebra.Module.LinearMap.Basic": ["Mathlib.Algebra.Star.Basic"],
+   "Mathlib.Algebra.Homology.ModuleCat": ["Mathlib.Algebra.Homology.Homotopy"],
++  "Mathlib.Algebra.Group.Defs": ["Mathlib.Tactic.DefaultFieldLinter"],
+   "Mathlib.Algebra.GeomSum": ["Mathlib.Algebra.Order.BigOperators.Ring.Finset"],
+   "Mathlib.Algebra.Category.Ring.Basic":
+   ["Mathlib.CategoryTheory.ConcreteCategory.ReflectsIso"],
+diff --git a/test/default_field_linter.lean b/test/default_field_linter.lean
+new file mode 100644
+index 00000000000000..7613471ffa607e
+--- /dev/null
++++ b/test/default_field_linter.lean
+@@ -0,0 +1,70 @@
++import Mathlib.Algebra.Ring.Defs
++
++def Foo := Unit
++
++
++/--
++error: While evaluating default nsmul := nsmulRec:
++  failed to synthesize instance
++    Zero Foo
++---
++error: While evaluating default zsmul := zsmulRec:
++  failed to synthesize instance
++    Zero Foo
++-/
++#guard_msgs in
++instance : Ring Foo where
++  add_assoc _ _ _ := rfl
++  zero := ()
++  zero_add _ := rfl
++  add_zero _ := rfl
++  add_comm _ _ := rfl
++  mul _ _ := ()
++  left_distrib _ _ _ := rfl
++  right_distrib _ _ _ := rfl
++  zero_mul _ := rfl
++  mul_zero _ := rfl
++  mul_assoc _ _ _:= rfl
++  one := ()
++  one_mul _ := rfl
++  mul_one _ := rfl
++  add_left_neg _ := rfl
++
++-- this is the fix to the errors above
++instance : Zero Foo where
++  zero := ()
++
++instance : Add Foo where
++  add _ _ := ()
++
++instance : Neg Foo where
++  neg _ := ()
++
++/--
++warning: Using default value
++  nsmul := nsmulRec
++which may cause typeclass diamonds for `Module ℕ _`.
++To silence this warning, write the above in your instance definition, optionally replacing nsmulRec with a better implementation. [linter.structureDiamondDefaults]
++---
++warning: Using default value
++  zsmul := zsmulRec
++which may cause typeclass diamonds for `Module ℤ _`.
++To silence this warning, write the above in your instance definition, optionally replacing zsmulRec with a better implementation. [linter.structureDiamondDefaults]
++-/
++#guard_msgs in
++instance : Ring Foo where
++  add_assoc _ _ _ := rfl
++  zero := ()
++  zero_add _ := rfl
++  add_zero _ := rfl
++  add_comm _ _ := rfl
++  mul _ _ := ()
++  left_distrib _ _ _ := rfl
++  right_distrib _ _ _ := rfl
++  zero_mul _ := rfl
++  mul_zero _ := rfl
++  mul_assoc _ _ _:= rfl
++  one := ()
++  one_mul _ := rfl
++  mul_one _ := rfl
++  add_left_neg _ := rfl

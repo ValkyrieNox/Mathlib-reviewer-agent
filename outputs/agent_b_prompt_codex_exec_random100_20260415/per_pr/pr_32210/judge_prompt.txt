@@ -1,0 +1,36 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 32210,
+    "title": "feat: iteratedFDeriv as a linear map on test functions"
+  },
+  "generated_review": "REVISE: The new `TestFunction` API still leaves a duplicate wheel at the `bridge/view` layer: `iteratedFDerivLM` is just the smooth `⊤`-specialization of `iteratedFDerivWithOrderLM`, but it is introduced as a second independent definition with parallel lemmas instead of a thin `abbrev`/recall, which expands an already crowded `{FDeriv/iteratedFDeriv} × {LM/CLM} × {WithOrder/⊤}` surface without adding new mathematics and cuts against the same deduplication this PR applies in `ContDiffMapSupportedIn`; I would keep the with-order construction as the owner and expose the smooth case only as a lightweight alias/bridge, and while touching this API, switch `iteratedFDerivWithOrderLM_apply_of_gt` to the more natural hypothesis `n < k + i` rather than `¬ (k + i ≤ n)`.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+      "line": 466,
+      "original_line": 462,
+      "body": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+      "line": 486,
+      "original_line": 482,
+      "body": "As I commented on Luigi's PR #30240, I think this (and the other declarations that already exist like this) should be an `abbrev`. I think the fears about the `if` showing up are overblown, and it would be better to have fewer distinct definitions floating around. Currently, we're talking about having *all* of the following:\n\n`{iteratedFDeriv, FDeriv} × {LM, CLM} × {WithOrder, ⊤} × {TestFunctions, Distributions}` which is already 16 (!!) closely related declarations. It would be nice to cut those in half."
+    }
+  ]
+}

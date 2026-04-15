@@ -1,0 +1,640 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d914e-ddc6-70a3-b30a-fdf9bbd2ffed
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #25142.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll assess the change strictly from those artifacts and decide whether the diff preserves the intended Lean/mathematical API.
+exec
+/bin/bash -lc 'wc -l pr.diff pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+ succeeded in 3499ms:
+diff --git a/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean b/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean
+index b21619ae8a5a04..a8171a9f172e2f 100644
+--- a/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean
++++ b/Mathlib/Analysis/NormedSpace/Alternating/Basic.lean
+@@ -452,7 +452,10 @@ def ContinuousAlternatingMap.compContinuousLinearMapCLM (f : E →L[𝕜] F) :
+       (g.norm_compContinuousLinearMap_le f).trans_eq (mul_comm _ _)
+ 
+ /-- Given a continuous linear isomorphism between the domains,
+-generate a continuous linear isomorphism between the spaces of continuous alternating maps. -/
++generate a continuous linear isomorphism between the spaces of continuous alternating maps.
++
++This is `ContinuousAlternatingMap.compContinuousLinearMap` as an equivalence,
++and is the continuous version of `AlternatingMap.domLCongr`. -/
+ @[simps apply]
+ def ContinuousLinearEquiv.continuousAlternatingMapCongrLeft (f : E ≃L[𝕜] F) :
+     E [⋀^ι]→L[𝕜] G ≃L[𝕜] (F [⋀^ι]→L[𝕜] G) where
+diff --git a/Mathlib/LinearAlgebra/Alternating/Basic.lean b/Mathlib/LinearAlgebra/Alternating/Basic.lean
+index dd9214086284d8..9d3af31254a3f1 100644
+--- a/Mathlib/LinearAlgebra/Alternating/Basic.lean
++++ b/Mathlib/LinearAlgebra/Alternating/Basic.lean
+@@ -565,7 +565,11 @@ section DomLcongr
+ variable (ι R N)
+ variable (S : Type*) [Semiring S] [Module S N] [SMulCommClass R S N]
+ 
+-/-- Construct a linear equivalence between maps from a linear equivalence between domains. -/
++/-- Construct a linear equivalence between maps from a linear equivalence between domains.
++
++This is `AlternatingMap.compLinearMap` as an isomorphism,
++and the alternating version of `LinearEquiv.multilinearMapCongrLeft`.
++It could also have been called `LinearEquiv.alternatingMapCongrLeft`. -/
+ @[simps apply]
+ def domLCongr (e : M ≃ₗ[R] M₂) : M [⋀^ι]→ₗ[R] N ≃ₗ[S] (M₂ [⋀^ι]→ₗ[R] N) where
+   toFun f := f.compLinearMap e.symm
+@@ -894,6 +898,20 @@ variable {R' : Type*} {M'' M₂'' N'' N₂'' : Type*} [CommSemiring R'] [AddComm
+   [AddCommMonoid M₂''] [AddCommMonoid N''] [AddCommMonoid N₂''] [Module R' M''] [Module R' M₂'']
+   [Module R' N''] [Module R' N₂'']
+ 
++/-- An isomorphism of multilinear maps given an isomorphism between their codomains.
++
++This is `Linear.compAlternatingMap` as an isomorphism,
++and the alternating version of `LinearEquiv.multilinearMapCongrRight`. -/
++@[simps!]
++def LinearEquiv.alternatingMapCongrRight (e : N'' ≃ₗ[R'] N₂'') :
++    M''[⋀^ι]→ₗ[R'] N'' ≃ₗ[R'] (M'' [⋀^ι]→ₗ[R'] N₂'') where
++  toFun f := e.compAlternatingMap f
++  invFun f := e.symm.compAlternatingMap f
++  map_add' _ _ := by ext; simp
++  map_smul' _ _ := by ext; simp
++  left_inv _ := by ext; simp
++  right_inv _ := by ext; simp
++
+ /-- The space of constant maps is equivalent to the space of maps that are alternating with respect
+ to an empty family. -/
+ @[simps]
+@@ -904,4 +922,3 @@ def AlternatingMap.constLinearEquivOfIsEmpty [IsEmpty ι] : N'' ≃ₗ[R'] (M''
+   invFun f := f 0
+   left_inv _ := rfl
+   right_inv f := ext fun _ => AlternatingMap.congr_arg f <| Subsingleton.elim _ _
+-
+diff --git a/Mathlib/LinearAlgebra/Multilinear/Basic.lean b/Mathlib/LinearAlgebra/Multilinear/Basic.lean
+index 27421d69d29246..4dabc278bb43ff 100644
+--- a/Mathlib/LinearAlgebra/Multilinear/Basic.lean
++++ b/Mathlib/LinearAlgebra/Multilinear/Basic.lean
+@@ -882,14 +882,26 @@ variable [AddCommMonoid M₃] [Module S M₃] [Module R M₃] [SMulCommClass R S
+ variable (S) in
+ /-- `LinearMap.compMultilinearMap` as an `S`-linear map. -/
+ @[simps]
+-def _root_.LinearMap.compMultilinearMapₗ [Semiring S] [Module S M₂] [Module S M₃]
+-    [SMulCommClass R S M₂] [SMulCommClass R S M₃] [LinearMap.CompatibleSMul M₂ M₃ S R]
+-    (g : M₂ →ₗ[R] M₃) :
++def _root_.LinearMap.compMultilinearMapₗ [LinearMap.CompatibleSMul M₂ M₃ S R] (g : M₂ →ₗ[R] M₃) :
+     MultilinearMap R M₁ M₂ →ₗ[S] MultilinearMap R M₁ M₃ where
+   toFun := g.compMultilinearMap
+   map_add' := g.compMultilinearMap_add
+   map_smul' := g.compMultilinearMap_smul
+ 
++variable (S) in
++/-- An isomorphism of multilinear maps given an isomorphism between their codomains.
++
++This is `LinearMap.compMultilinearMap` as an `S`-linear equivalence,
++and the multilinear version of `LinearEquiv.congrRight`. -/
++@[simps! apply symm_apply]
++def _root_.LinearEquiv.multilinearMapCongrRight
++    [LinearMap.CompatibleSMul M₂ M₃ S R] [LinearMap.CompatibleSMul M₃ M₂ S R] (g : M₂ ≃ₗ[R] M₃) :
++    MultilinearMap R M₁ M₂ ≃ₗ[S] MultilinearMap R M₁ M₃ where
++  __ := g.toLinearMap.compMultilinearMapₗ S
++  invFun := g.symm.toLinearMap.compMultilinearMapₗ S
++  left_inv _ := by ext; simp
++  right_inv _ := by ext; simp
++
+ variable (R S M₁ M₂ M₃)
+ 
+ section OfSubsingleton
+@@ -1048,6 +1060,18 @@ sending a multilinear map `g` to `g (f₁ ⬝ , ..., fₙ ⬝ )` is linear in `g
+   map_add' := fun _ _ ↦ rfl
+   map_smul' := fun _ _ ↦ rfl
+ 
++/-- An isomorphism of multilinear maps given an isomorphism between their domains.
++
++This is `MultilinearMap.compLinearMap` as a linear equivalence,
++and the multilinear version of `LinearEquiv.congrLeft`. -/
++@[simps! apply symm_apply]
++def _root_.LinearEquiv.multilinearMapCongrLeft (e : Π (i : ι), M₁ i ≃ₗ[R] M₁' i) :
++    (MultilinearMap R M₁' M₂) ≃ₗ[R] MultilinearMap R M₁ M₂ where
++  __ := compLinearMapₗ (e · |>.toLinearMap)
++  invFun := compLinearMapₗ (e · |>.symm.toLinearMap)
++  left_inv _ := by ext; simp
++  right_inv _ := by ext; simp
++
+ /-- If `f` is a collection of linear maps, then the construction `MultilinearMap.compLinearMap`
+ sending a multilinear map `g` to `g (f₁ ⬝ , ..., fₙ ⬝ )` is linear in `g` and multilinear in
+ `f₁, ..., fₙ`. -/
+diff --git a/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean b/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean
+index be2f6b9c756e13..7ea2fbb251f1e8 100644
+--- a/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean
++++ b/Mathlib/Topology/Algebra/Module/Alternating/Basic.lean
+@@ -333,7 +333,12 @@ theorem _root_.ContinuousLinearMap.compContinuousAlternatingMap_coe (g : N →L[
+   rfl
+ 
+ /-- A continuous linear equivalence of domains
+-defines an equivalence between continuous alternating maps. -/
++defines an equivalence between continuous alternating maps.
++
++This is available as a continuous linear isomorphism at
++`ContinuousLinearEquiv.continuousAlternatingMapCongrLeft`.
++
++This is `ContinuousAlternatingMap.compContinuousLinearMap` as an equivalence. -/
+ @[simps -fullyApplied apply]
+ def _root_.ContinuousLinearEquiv.continuousAlternatingMapCongrLeftEquiv (e : M ≃L[R] M') :
+     M [⋀^ι]→L[R] N ≃ M' [⋀^ι]→L[R] N where
+
+ succeeded in 3898ms:
+  130 pr.diff
+  263 pr.json
+  393 total
+
+ succeeded in 3898ms:
+{
+  "number": 25142,
+  "title": "[Merged by Bors] - feat: congruence in the domain and codomain of MultilinearMap",
+  "state": "CLOSED",
+  "body": "I found myself wanting these in #25141\r\n\r\nWe already have some of these results with inconsistent names elsewhere; for now this just adds crosslinks, we can unify the names later.\r\n\r\nThe names are a little inconsistent here; for the domain we have:\r\n\r\n* `LinearEquiv.multilinearMapCongrLeft` (new in this PR)\r\n* `AlternatingMap.domLCongr`\r\n* `ContinuousLinearEquiv.continuousMultilinearMapCongrRight`\r\n* `ContinuousLinearEquiv.continuousAlternatingMapCongrLeft`\r\n  * `ContinuousLinearEquiv.continuousAlternatingMapCongrLeftEquiv` (not a linear equiv)\r\n\r\nand for the range:\r\n\r\n* `LinearEquiv.multilinearMapCongrRight` (new in this PR)\r\n* `LinearEquiv.alternatingMapCongrRight` (new in this PR)\r\n* `ContinuousLinearEquiv.continuousMultilinearMapCongrRight`\r\n* `ContinuousLinearEquiv.continuousAlternatingMapCongrRight`\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-05-24T01:34:20Z",
+  "updatedAt": "2025-05-27T15:11:36Z",
+  "closedAt": "2025-05-27T15:11:33Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "eric-wieser/multilinear-congr",
+  "author": {
+    "login": "eric-wieser"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "4fbf41e6ca24d5748d55eecd391b2d1397b2e9f9",
+          "message": "feat: congruence in the domain and codomain of MultilinearMap",
+          "authoredDate": "2025-05-24T01:33:19Z",
+          "committedDate": "2025-05-24T01:33:19Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 24,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "2ad3615a8222eddb9623f1a9640b470e0a6afafe",
+          "message": "docstring",
+          "authoredDate": "2025-05-24T01:35:41Z",
+          "committedDate": "2025-05-24T01:35:41Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "51b596c1ecd391e9f97b721f298831406078a8ad",
+          "message": "golf",
+          "authoredDate": "2025-05-24T01:38:11Z",
+          "committedDate": "2025-05-24T01:38:11Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 5,
+          "deletions": 9,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3148d708ca669b8bbb4d961e33848263464f1a46",
+          "message": "docstrings",
+          "authoredDate": "2025-05-24T01:39:00Z",
+          "committedDate": "2025-05-24T01:39:00Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "8b2e5e987e3e76b2e608dd24dab22b55be6dd4db",
+          "message": "xref",
+          "authoredDate": "2025-05-24T14:51:08Z",
+          "committedDate": "2025-05-24T14:51:08Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "02de969a5a7af96a0bc2795d3970d31e237c3986",
+          "message": "more xrefs",
+          "authoredDate": "2025-05-24T15:01:07Z",
+          "committedDate": "2025-05-24T15:01:07Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 27,
+          "deletions": 4,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "828887ea040e4d0fc25761ceed0e33681241032a",
+          "message": "reduce diff",
+          "authoredDate": "2025-05-24T15:02:40Z",
+          "committedDate": "2025-05-24T15:02:40Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "56ab2655d8ef4933c057aff6f98e763773705e26",
+          "message": "fix docstring",
+          "authoredDate": "2025-05-24T15:03:34Z",
+          "committedDate": "2025-05-24T15:03:34Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4b3e72d2a9c5ce8f27141585313227a7f6a74a7c",
+          "message": "Update Mathlib/Topology/Algebra/Module/Alternating/Basic.lean\n\nCo-authored-by: Yaël Dillies <yael.dillies@gmail.com>",
+          "authoredDate": "2025-05-26T09:45:52Z",
+          "committedDate": "2025-05-26T09:45:52Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d103af0a1f99ad9a12f8e0379e4aec9d714a0eaa",
+          "message": "rename",
+          "authoredDate": "2025-05-27T11:24:21Z",
+          "committedDate": "2025-05-27T11:24:21Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+
+codex
+I have the two artifacts open. Next step is to extract the PR context from `pr.json` and then inspect the exact Lean changes in `pr.diff` for API shape, semantics, and style risks.
+codex
+`pr.diff` is small and focused: two new canonical equivalences for multilinear maps, one for alternating maps, and a few cross-reference/docstring updates. I’m checking whether any of those wrappers are redundant, mislayered, or semantically mismatched relative to the surrounding owner APIs.
+exec
+/bin/bash -lc "sed -n '221,320p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+exec
+/bin/bash -lc 'rg -n "multilinearMapCongr|alternatingMapCongr|domLCongr|compMultilinearMapₗ|compLinearMapₗ|CompatibleSMul|continuousAlternatingMapCongrLeft" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+ exited 127 in 1901ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 2500ms:
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 5,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 25141,
+      "title": "feat: basis for multilinear maps",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/25141",
+      "actor": "eric-wieser",
+      "createdAt": "2025-05-24T11:39:48Z"
+    },
+    {
+      "type": null,
+      "number": 25182,
+      "title": "[Merged by Bors] - feat: `(M →* N₁) ≃* (M →* N₂)` if `N₁ ≃* N₂`",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/25182",
+      "actor": "eric-wieser",
+      "createdAt": "2025-05-25T12:30:53Z"
+    }
+  ]
+}
+
+codex
+I want one more pass on the surrounding variable context in `Multilinear/Basic.lean`, because the only nontrivial change is that one helper’s binder list was shortened before the new equivalence was built on top of it.
+exec
+/bin/bash -lc "sed -n '860,915p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+exec
+/bin/bash -lc "grep -n \"variable \\[AddCommMonoid M₃\\]\\|variable (S) in\\|def _root_\\.LinearMap\\.compMultilinearMapₗ\\|def _root_\\.LinearEquiv\\.multilinearMapCongrRight\\|def _root_\\.LinearEquiv\\.multilinearMapCongrLeft\" -n pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+ succeeded in 1703ms:
+ succeeded in 1700ms:
+64:@@ -882,14 +882,26 @@ variable [AddCommMonoid M₃] [Module S M₃] [Module R M₃] [SMulCommClass R S
+65: variable (S) in
+68:-def _root_.LinearMap.compMultilinearMapₗ [Semiring S] [Module S M₂] [Module S M₃]
+71:+def _root_.LinearMap.compMultilinearMapₗ [LinearMap.CompatibleSMul M₂ M₃ S R] (g : M₂ →ₗ[R] M₃) :
+77:+variable (S) in
+83:+def _root_.LinearEquiv.multilinearMapCongrRight
+103:+def _root_.LinearEquiv.multilinearMapCongrLeft (e : Π (i : ι), M₁ i ≃ₗ[R] M₁' i) :
+
+exec
+/bin/bash -lc "sed -n '56,92p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25142
+ succeeded in 1101ms:
+   invFun f := f 0
+   left_inv _ := rfl
+   right_inv f := ext fun _ => AlternatingMap.congr_arg f <| Subsingleton.elim _ _
+-
+diff --git a/Mathlib/LinearAlgebra/Multilinear/Basic.lean b/Mathlib/LinearAlgebra/Multilinear/Basic.lean
+index 27421d69d29246..4dabc278bb43ff 100644
+--- a/Mathlib/LinearAlgebra/Multilinear/Basic.lean
++++ b/Mathlib/LinearAlgebra/Multilinear/Basic.lean
+@@ -882,14 +882,26 @@ variable [AddCommMonoid M₃] [Module S M₃] [Module R M₃] [SMulCommClass R S
+ variable (S) in
+ /-- `LinearMap.compMultilinearMap` as an `S`-linear map. -/
+ @[simps]
+-def _root_.LinearMap.compMultilinearMapₗ [Semiring S] [Module S M₂] [Module S M₃]
+-    [SMulCommClass R S M₂] [SMulCommClass R S M₃] [LinearMap.CompatibleSMul M₂ M₃ S R]
+-    (g : M₂ →ₗ[R] M₃) :
++def _root_.LinearMap.compMultilinearMapₗ [LinearMap.CompatibleSMul M₂ M₃ S R] (g : M₂ →ₗ[R] M₃) :
+     MultilinearMap R M₁ M₂ →ₗ[S] MultilinearMap R M₁ M₃ where
+   toFun := g.compMultilinearMap
+   map_add' := g.compMultilinearMap_add
+   map_smul' := g.compMultilinearMap_smul
+ 
++variable (S) in
++/-- An isomorphism of multilinear maps given an isomorphism between their codomains.
++
++This is `LinearMap.compMultilinearMap` as an `S`-linear equivalence,
++and the multilinear version of `LinearEquiv.congrRight`. -/
++@[simps! apply symm_apply]
++def _root_.LinearEquiv.multilinearMapCongrRight
++    [LinearMap.CompatibleSMul M₂ M₃ S R] [LinearMap.CompatibleSMul M₃ M₂ S R] (g : M₂ ≃ₗ[R] M₃) :
++    MultilinearMap R M₁ M₂ ≃ₗ[S] MultilinearMap R M₁ M₃ where
++  __ := g.toLinearMap.compMultilinearMapₗ S
++  invFun := g.symm.toLinearMap.compMultilinearMapₗ S
++  left_inv _ := by ext; simp
++  right_inv _ := by ext; simp
++
+ variable (R S M₁ M₂ M₃)
+ 
+
+codex
+APPROVED
+tokens used
+21,497

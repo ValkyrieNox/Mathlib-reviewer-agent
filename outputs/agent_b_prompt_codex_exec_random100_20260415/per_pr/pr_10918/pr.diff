@@ -1,0 +1,84 @@
+diff --git a/Mathlib/Algebra/Module/Basic.lean b/Mathlib/Algebra/Module/Basic.lean
+index 0f333b84d80d62..62b19d248d3301 100644
+--- a/Mathlib/Algebra/Module/Basic.lean
++++ b/Mathlib/Algebra/Module/Basic.lean
+@@ -565,6 +565,7 @@ is the result `smul_eq_zero`: a scalar multiple is `0` iff either argument is `0
+ 
+ It is a generalization of the `NoZeroDivisors` class to heterogeneous multiplication.
+ -/
++@[mk_iff]
+ class NoZeroSMulDivisors (R M : Type*) [Zero R] [Zero M] [SMul R M] : Prop where
+   /-- If scalar multiplication yields zero, either the scalar or the vector was zero. -/
+   eq_zero_or_eq_zero_of_smul_eq_zero : ∀ {c : R} {x : M}, c • x = 0 → c = 0 ∨ x = 0
+diff --git a/Mathlib/Algebra/Module/Torsion.lean b/Mathlib/Algebra/Module/Torsion.lean
+index e6d665b78942bf..ee5159a65f2d6c 100644
+--- a/Mathlib/Algebra/Module/Torsion.lean
++++ b/Mathlib/Algebra/Module/Torsion.lean
+@@ -738,13 +738,6 @@ lemma torsion_int {G} [AddCommGroup G] :
+   refine ((isOfFinAddOrder_iff_zsmul_eq_zero (x := x)).trans ?_).symm
+   simp [mem_nonZeroDivisors_iff_ne_zero]
+ 
+-lemma AddMonoid.IsTorsionFree_iff_noZeroSMulDivisors {G : Type*} [AddCommGroup G] :
+-    AddMonoid.IsTorsionFree G ↔ NoZeroSMulDivisors ℤ G := by
+-  rw [Submodule.noZeroSMulDivisors_iff_torsion_eq_bot,
+-    AddMonoid.isTorsionFree_iff_torsion_eq_bot,
+-    ← Submodule.toAddSubgroup_injective.eq_iff,
+-    Submodule.torsion_int, Submodule.bot_toAddSubgroup]
+-
+ end Torsion
+ 
+ namespace QuotientTorsion
+diff --git a/Mathlib/GroupTheory/Subgroup/Pointwise.lean b/Mathlib/GroupTheory/Subgroup/Pointwise.lean
+index a7f6bee21f5acb..192e8271df530c 100644
+--- a/Mathlib/GroupTheory/Subgroup/Pointwise.lean
++++ b/Mathlib/GroupTheory/Subgroup/Pointwise.lean
+@@ -33,7 +33,7 @@ open Pointwise
+ 
+ variable {α G A S : Type*}
+ 
+-@[to_additive (attr := simp)]
++@[to_additive (attr := simp, norm_cast)]
+ theorem inv_coe_set [InvolutiveInv G] [SetLike S G] [InvMemClass S G] {H : S} : (H : Set G)⁻¹ = H :=
+   Set.ext fun _ => inv_mem_iff
+ #align inv_coe_set inv_coe_set
+@@ -49,6 +49,14 @@ lemma op_smul_coe_set [Group G] [SetLike S G] [SubgroupClass S G] {s : S} {a : G
+     MulOpposite.op a • (s : Set G) = s := by
+   ext; simp [Set.mem_smul_set_iff_inv_smul_mem, mul_mem_cancel_right, ha]
+ 
++@[to_additive (attr := simp, norm_cast)]
++lemma coe_mul_coe [SetLike S G] [DivInvMonoid G] [SubgroupClass S G] (H : S) :
++    H * H = (H : Set G) := by aesop (add simp mem_mul)
++
++@[to_additive (attr := simp, norm_cast)]
++lemma coe_div_coe [SetLike S G] [DivisionMonoid G] [SubgroupClass S G] (H : S) :
++    H / H = (H : Set G) := by simp [div_eq_mul_inv]
++
+ variable [Group G] [AddGroup A] {s : Set G}
+ 
+ namespace Subgroup
+diff --git a/Mathlib/GroupTheory/Torsion.lean b/Mathlib/GroupTheory/Torsion.lean
+index 69f588b23c277e..c74d3db32dae9d 100644
+--- a/Mathlib/GroupTheory/Torsion.lean
++++ b/Mathlib/GroupTheory/Torsion.lean
+@@ -449,3 +449,21 @@ theorem IsTorsionFree.quotient_torsion : IsTorsionFree <| G ⧸ torsion G := fun
+ #align add_is_torsion_free.quotient_torsion AddIsTorsionFree.quotient_torsion
+ 
+ end CommGroup
++
++lemma isTorsionFree_iff_noZeroSMulDivisors_nat {M : Type*} [AddMonoid M] :
++    AddMonoid.IsTorsionFree M ↔ NoZeroSMulDivisors ℕ M := by
++  simp_rw [AddMonoid.IsTorsionFree, isOfFinAddOrder_iff_nsmul_eq_zero, not_exists, not_and,
++    pos_iff_ne_zero, noZeroSMulDivisors_iff, forall_swap (β := ℕ)]
++  exact forall₂_congr fun _ _ ↦ by tauto
++
++lemma isTorsionFree_iff_noZeroSMulDivisors_int [AddGroup G] :
++    AddMonoid.IsTorsionFree G ↔ NoZeroSMulDivisors ℤ G := by
++  simp_rw [AddMonoid.IsTorsionFree, isOfFinAddOrder_iff_zsmul_eq_zero, not_exists, not_and,
++    noZeroSMulDivisors_iff, forall_swap (β := ℤ)]
++  exact forall₂_congr fun _ _ ↦ by tauto
++
++@[deprecated] -- 2024-02-29
++alias AddMonoid.IsTorsionFree_iff_noZeroSMulDivisors := isTorsionFree_iff_noZeroSMulDivisors_int
++
++lemma IsTorsionFree.of_noZeroSMulDivisors {M : Type*} [AddMonoid M] [NoZeroSMulDivisors ℕ M] :
++    AddMonoid.IsTorsionFree M := isTorsionFree_iff_noZeroSMulDivisors_nat.2 ‹_›

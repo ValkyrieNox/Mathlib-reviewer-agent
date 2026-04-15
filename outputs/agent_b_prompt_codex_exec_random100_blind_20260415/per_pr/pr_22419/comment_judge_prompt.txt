@@ -1,0 +1,42 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 22419,
+    "title": "[Merged by Bors] - chore: scope ⇒ notation to Relator"
+  },
+  "generated_review": "REVISE: `Mathlib/Logic/Relator.lean` changes `⇒` from a global infix to a scoped notation, but `Mathlib/Order/Filter/Extr.lean` is updated only from `open Set Filter` to `open Set Filter Relator`, which opens the namespace rather than the notation scope; unlike the other touched files that use `open scoped Relator`, this diff does not show the needed scope activation for the later `⇒` uses in that file, so the rewrite is not yet consistently correct.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1976366685,
+      "author": "vihdzp",
+      "path": "Mathlib/Logic/Relator.lean",
+      "line": 34,
+      "original_line": 34,
+      "body": "Off-topic, but this is a very unhelpful docstring. It'd probably be better to just replace it by `@[inherit_doc]` and mention the notation in `LiftFun`'s docstring."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 1976383375,
+      "author": "adomani",
+      "path": "Mathlib/Logic/Relator.lean",
+      "line": 34,
+      "original_line": 34,
+      "body": "I'd be happy to merge a PR with a docstring improvement!"
+    }
+  ]
+}

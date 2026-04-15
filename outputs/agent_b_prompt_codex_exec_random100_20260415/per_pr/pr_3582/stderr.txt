@@ -1,0 +1,1037 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_3582
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9043-7779-74e0-89a6-0cc65ebb9dd6
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #3582.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR #3582 from the provided artifacts only. I’m reading `pr.json` for title/body/context and `pr.diff` for the actual Lean changes before deciding whether the refinement is acceptable.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_3582
+exec
+/bin/bash -lc "sed -n '1,260p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_3582
+ succeeded in 944ms:
+{
+  "number": 3582,
+  "title": "[Merged by Bors] - feat: use more function coercions in `apply_fun`",
+  "state": "CLOSED",
+  "body": "When `apply_fun f` is applied to the main goal, it creates the expression `Function.Injective f`, which requires that `f` be a function. Now `apply_fun` will insert a function coercion here if needed. Furthermore, `apply_fun` is now aware of `Equiv.injective`.\r\n\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-04-21T18:03:41Z",
+  "updatedAt": "2023-04-23T00:19:34Z",
+  "closedAt": "2023-04-23T00:19:28Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "kmill_apply_fun_coe",
+  "author": {
+    "login": "kmill"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1518893764,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2023-04-22T23:10:45Z",
+        "updatedAt": "2023-04-22T23:10:45Z"
+      },
+      {
+        "databaseId": 1518903209,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/4775225160/jobs/8489366460)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/4775225160/jobs/8489366426)",
+        "createdAt": "2023-04-23T00:19:27Z",
+        "updatedAt": "2023-04-23T00:19:27Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "ba7a2406a2d98284060422538cd91bbbc2d3b33e",
+          "message": "feat: use more function coercions in `apply_fun`\n\nWhen `apply_fun f` is applied to the main goal, it creates the expression `Function.Injective f`, which requires that `f` be a function. Now `apply_fun` will insert a function here if needed. Furthermore, `apply_fun` is now aware of `Equiv.injective`.",
+          "authoredDate": "2023-04-21T18:00:18Z",
+          "committedDate": "2023-04-21T18:02:16Z",
+          "author": {
+            "name": "Kyle Miller",
+            "email": "kmill31415@gmail.com"
+          },
+          "committer": {
+            "name": "Kyle Miller",
+            "email": "kmill31415@gmail.com"
+          },
+          "additions": 46,
+          "deletions": 11,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "be2af708cd66d894299ffa6a715168a285ef7f59",
+          "message": "make more robust",
+          "authoredDate": "2023-04-21T22:52:13Z",
+          "committedDate": "2023-04-21T22:52:13Z",
+          "author": {
+            "name": "Kyle Miller",
+            "email": "kmill31415@gmail.com"
+          },
+          "committer": {
+            "name": "Kyle Miller",
+            "email": "kmill31415@gmail.com"
+          },
+          "additions": 53,
+          "deletions": 33,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "f08be540dce6e9560ec49e6351e60c3e353d0bad",
+          "message": "Handle named placeholders",
+          "authoredDate": "2023-04-22T11:02:50Z",
+          "committedDate": "2023-04-22T11:02:50Z",
+          "author": {
+            "name": "Kyle Miller",
+            "email": "kmill31415@gmail.com"
+          },
+          "committer": {
+            "name": "Kyle Miller",
+            "email": "kmill31415@gmail.com"
+          },
+          "additions": 75,
+          "deletions": 22,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1396211959,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-21T18:07:43Z"
+      },
+      {
+        "databaseId": 1396253433,
+        "author": {
+          "login": "kmill",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-21T18:45:03Z"
+      },
+      {
+        "databaseId": 1396476522,
+        "author": {
+          "login": "kmill",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-21T23:14:55Z"
+      },
+      {
+        "databaseId": 1396504570,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T01:05:43Z"
+      },
+      {
+        "databaseId": 1396520985,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T02:09:26Z"
+      },
+      {
+        "databaseId": 1396691035,
+        "author": {
+          "login": "kmill",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T11:10:00Z"
+      },
+      {
+        "databaseId": 1396802249,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T23:10:40Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4svY8_",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Tactic/ApplyFun.lean",
+        "line": null,
+        "originalLine": 77,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1174043844,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Can we use `Qq` here and let the elaborator deal with inserting coercions? I think we essentially did that in Lean 3.\r\n\r\nCc @gebner",
+              "createdAt": "2023-04-21T18:07:43Z",
+              "updatedAt": "2023-04-21T18:07:43Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1174071146,
+              "author": {
+                "login": "kmill",
+                "isBot": false
+              },
+              "body": "Doesn't qq elaborate at read time, not at run time? It shouldn't be able to make use of coercions if f ends up with the wrong type.\r\n\r\nI could elaborate an expression with f substituted in using syntax quotations, but this change seemed epsilon easier. Ideally it would make use of the expected type too, but this is an improvement as I was just passing by.",
+              "createdAt": "2023-04-21T18:45:02Z",
+              "updatedAt": "2023-04-21T18:45:03Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            },
+            {
+              "databaseId": 1174219108,
+              "author": {
+                "login": "kmill",
+                "isBot": false
+              },
+              "body": "Hmm, `ensureFun` ended up being wrong (it created metavariables that never got solved for). Now the PR is using `Term.elabTermEnsuringType` and taking into account the expected type, as well as trying to solve for those metavariables.\r\n\r\nThere's a small issue that if you use holes (like `apply_fun f ?_`) it doesn't create new goals for the holes. This was already an issue, but the function that is most likely to be able to help (`withCollectingNewGoalsFrom`) can only return a single expression.",
+              "createdAt": "2023-04-21T23:14:55Z",
+              "updatedAt": "2023-04-21T23:15:07Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            },
+            {
+              "databaseId": 1174242068,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Could we work around this, by instead of constructing the pair of expressions `(g', ginj)`, just build a pair containing both, all inside `withCollectingNewGoalsFrom`, and then immediate decompose the pair expression to finish the function?",
+              "createdAt": "2023-04-22T01:05:43Z",
+              "updatedAt": "2023-04-22T01:05:43Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+
+ succeeded in 1551ms:
+diff --git a/Mathlib/Tactic/ApplyFun.lean b/Mathlib/Tactic/ApplyFun.lean
+index 2085705d6a113f..da518c1a9eee26 100644
+--- a/Mathlib/Tactic/ApplyFun.lean
++++ b/Mathlib/Tactic/ApplyFun.lean
+@@ -23,7 +23,7 @@ open Lean Parser Tactic Elab Tactic Meta
+ initialize registerTraceClass `apply_fun
+ 
+ /-- Apply a function to a hypothesis. -/
+-def applyFunHyp (f : TSyntax `term) (using? : Option Expr) (h : FVarId) (g : MVarId) :
++def applyFunHyp (f : Term) (using? : Option Expr) (h : FVarId) (g : MVarId) :
+     TacticM (List MVarId) := do
+   let d ← h.getDecl
+   let (prf, newGoals) ← match (← whnfR (← instantiateMVars d.type)).getAppFnArgs with
+@@ -61,15 +61,48 @@ def applyFunHyp (f : TSyntax `term) (using? : Option Expr) (h : FVarId) (g : MVa
+   return g :: newGoals
+ 
+ /-- Failure message for `applyFunTarget`. -/
+-def applyFunTargetFailure (f : Expr) : MetaM (List MVarId) := do
++def applyFunTargetFailure (f : Term) : MetaM (List MVarId) := do
+   throwError "`apply_fun` could not apply `{f}` to the main goal."
+ 
++/-- Given a metavariable `ginj` of type `Injective f`, try to prove it.
++Returns whether it was successful. -/
++def maybeProveInjective (ginj : Expr) (using? : Option Expr) : MetaM Bool := do
++  -- Try the `using` clause
++  if let some u := using? then
++    if ← isDefEq ginj u then
++      ginj.mvarId!.assign u
++      return true
++    else
++      let err ← mkHasTypeButIsExpectedMsg (← inferType u) (← inferType ginj)
++      throwError "Using clause {err}"
++  -- Try an assumption
++  try ginj.mvarId!.assumption; return true catch _ => pure ()
++  -- Try using that this is an equivalence
++  -- Note: if `f` is itself a metavariable, this can cause it to become an equivalence;
++  -- perhaps making sure `f` is an equivalence would be correct, but maybe users
++  -- shouldn't do `apply_fun _`.
++  let ok ← observing? do
++    let [] ← ginj.mvarId!.apply (← mkConstWithFreshMVarLevels ``Equiv.injective) | failure
++  if ok.isSome then return true
++  return false
++
+ /-- Apply a function to the main goal. -/
+-def applyFunTarget (f : Expr) (using? : Option Expr) (g : MVarId) : MetaM (List MVarId) := do
++def applyFunTarget (f : Term) (using? : Option Expr) (g : MVarId) : TacticM (List MVarId) := do
++  -- handle applying a two-argument theorem whose first argument is f
++  let handle (thm : Name) : TacticM (List MVarId) := do
++    let ng ← mkFreshExprMVar none
++    let (pf, gs) ← withCollectingNewGoalsFrom (tagSuffix := `apply_fun) <|
++      withoutRecover <| runTermElab do
++        let pf ← Term.elabTermEnsuringType (← `($(mkIdent thm) $f $(← Term.exprToSyntax ng)))
++                    (← g.getType)
++        Term.synthesizeSyntheticMVarsUsingDefault
++        return pf
++    g.assign pf
++    return ng.mvarId! :: gs
+   match (← g.getType).getAppFnArgs with
+-  | (``Ne, #[_, _, _]) => g.apply (← mkAppM ``ne_of_apply_ne #[f])
++  | (``Ne, #[_, _, _]) => handle ``ne_of_apply_ne
+   | (``Not, #[p]) => match p.getAppFnArgs with
+-    | (``Eq, #[_, _, _]) => g.apply (← mkAppM ``ne_of_apply_ne #[f])
++    | (``Eq, #[_, _, _]) => handle ``ne_of_apply_ne
+     | _ => applyFunTargetFailure f
+   -- TODO Once `Order.Hom.Basic` has been ported, verify these work.
+   -- | (``LE.le, _) => g.apply (← mkAppM ``OrderIso.le_iff_le #[f])
+@@ -77,15 +110,27 @@ def applyFunTarget (f : Expr) (using? : Option Expr) (g : MVarId) : MetaM (List
+   -- | (``LT.lt, _) => g.apply (← mkAppM ``OrderIso.lt_iff_lt #[f])
+   -- | (``GT.gt, _) => g.apply (← mkAppM ``OrderIso.lt_iff_lt #[f])
+   | (``Eq, #[_, _, _]) => do
+-    let ng ← mkFreshExprMVar (← mkAppM ``Function.Injective #[f])
+-    -- Try the `using` clause
+-    if let some u := using? then _ ← isDefEq ng u
+-    -- Try an assumption
+-    try ng.mvarId!.assumption catch _ =>
+-      -- TODO Once `Logic.Equiv.Basic` has been ported, verify this works.
+-      -- try return ← ng.mvarId!.apply (mkConst ``Equiv.injective) catch _ =>
+-      pure ()
+-    g.apply ng
++    -- g' is for the `f lhs = f rhs` goal
++    let g' ← mkFreshExprSyntheticOpaqueMVar (← mkFreshTypeMVar) (← g.getTag)
++    -- ginj is for the `Injective f` goal
++    let ginj ← mkFreshExprSyntheticOpaqueMVar (← mkFreshTypeMVar) (appendTag (← g.getTag) `inj)
++    -- `withCollectingNewGoalsFrom` does not expect the goal to be closed, so here is "the goal"
++    let gDefer ← mkFreshExprMVar (← g.getType)
++    let (_, gs) ← withCollectingNewGoalsFrom (tagSuffix := `apply_fun) <|
++      withoutRecover <| runTermElab do
++        let inj ← Term.elabTerm (← ``(Function.Injective $f)) none
++        _ ← isDefEq (← inferType ginj) inj
++        let pf ← Term.elabAppArgs ginj #[] #[.expr g'] (← g.getType) false false
++        let pf ← Term.ensureHasType (← g.getType) pf
++        -- In the current context, let's try proving injectivity since it might fill in some holes
++        _ ← withAssignableSyntheticOpaque <| maybeProveInjective ginj using?
++        Term.synthesizeSyntheticMVarsUsingDefault
++        gDefer.mvarId!.assign pf
++        -- Return `inj` so that `withCollectingNewGoalsFrom` detects holes in `f`.
++        return inj
++    g.assign gDefer
++    -- Perhaps ginj was assigned by `proveInjective`, but it's OK putting `ginj` in the list.
++    return [g'.mvarId!, ginj.mvarId!] ++ gs
+   | _ => applyFunTargetFailure f
+ 
+ /--
+@@ -117,6 +162,9 @@ example (X Y Z : Type) (f : X → Y) (g : Y → Z) (H : Injective <| g ∘ f) :
+   apply_fun g at h
+   exact H h
+ ```
++
++The function `f` is handled similarly to how it would be handled by `refine` in that `f` can contain
++placeholders. Named placeholders (like `?a` or `?_`) will produce new goals.
+  -/
+ syntax (name := applyFun) "apply_fun " term (ppSpace location)? (" using " term)? : tactic
+ 
+@@ -125,6 +173,5 @@ elab_rules : tactic | `(tactic| apply_fun $f $[$loc]? $[using $P]?) => do
+   withLocation (expandOptLocation (Lean.mkOptionalNode loc))
+     (atLocal := fun h ↦ do replaceMainGoal <| ← applyFunHyp f P h (← getMainGoal))
+     (atTarget := withMainContext do
+-      let f ← elabTermForApply f
+-      liftMetaTactic fun g => applyFunTarget f P g)
++      replaceMainGoal <| ← applyFunTarget f P (← getMainGoal))
+     (failed := fun _ ↦ throwError "apply_fun failed")
+diff --git a/test/apply_fun.lean b/test/apply_fun.lean
+index c823a792d47bde..29fb6116007b49 100644
+--- a/test/apply_fun.lean
++++ b/test/apply_fun.lean
+@@ -7,6 +7,51 @@ import Mathlib.Data.Fintype.Card
+ 
+ open Function
+ 
++example (f : ℕ → ℕ) (h : f x = f y) : x = y := by
++  apply_fun f
++  · guard_target = f x = f y
++    assumption
++  · guard_target = Injective f
++    sorry
++
++example (f : ℕ → ℕ → ℕ) (h : f 1 x = f 1 y) (hinj : ∀ n, Injective (f n)) : x = y := by
++  apply_fun f ?foo
++  guard_target = f ?foo x = f ?foo y
++  case foo => exact 1
++  · exact h
++  · apply hinj
++
++-- Uses `refine`-style rules for placeholders:
++example (f : ℕ → ℕ → ℕ) : x = y := by
++  fail_if_success apply_fun f _
++  sorry
++
++example (f : ℕ → ℕ → ℕ) (h : f 1 x = f 1 y) (hinj : Injective (f 1)) : x = y := by
++  apply_fun f _ using hinj
++  -- Solves for the hole using unification since it makes use of the `using` clause.
++  guard_target = f 1 x = f 1 y
++  assumption
++
++-- A test to show a perhaps unexpected consequence of how injectivity is auto-proved:
++example (f : ℕ → ℕ → ℕ) (h : f 1 x = f 1 y) (hinj : Injective (f 1)) : x = y := by
++  apply_fun f _
++  -- Solves for the hole using unification since `hinj` is pulled in by `assumption`.
++  guard_target = f 1 x = f 1 y
++  assumption
++
++-- A test to show a perhaps unexpected consequence of how injectivity is auto-proved:
++example (f : ℕ → ℕ) (h : f x = f y) (hinj : Injective f) : x = y := by
++  apply_fun _
++  guard_target = f x = f y
++  assumption
++
++-- Make sure named holes generate new goals for `≠`
++example (f : ℕ → ℕ → ℕ) (h : f 1 x ≠ f 1 y) : x ≠ y := by
++  apply_fun f ?foo
++  guard_target = f ?foo x ≠ f ?foo y
++  case foo => exact 1
++  assumption
++
+ example (X Y Z : Type) (f : X → Y) (g : Y → Z) (H : Injective $ g ∘ f) : Injective f := by
+   intros x x' h
+   apply_fun g at h
+@@ -43,6 +88,10 @@ example (n m : ℕ) (f : ℕ → ℕ) (h : f n ≠ f m) : n ≠ m := by
+   apply_fun f
+   exact h
+ 
++example (n m : ℕ) (f : ℕ ≃ ℕ) (h : f n ≠ f m) : n ≠ m := by
++  apply_fun f
++  exact h
++
+ example (n m : ℕ) (f : ℕ → ℕ) (w : Function.Injective f) (h : f n = f m) : n = m := by
+   apply_fun f
+   assumption
+@@ -55,6 +104,18 @@ example (n m : ℕ) (f : ℕ → ℕ) (w : Function.Injective f ∧ true) (h : f
+   apply_fun f using w.1
+   assumption
+ 
++example (f : ℕ ≃ ℕ) (h : f x = f y) : x = y := by
++  apply_fun f
++  assumption
++
++example (f : ℕ ≃ ℕ) (h : f x = f y) : x = y := by
++  apply_fun f using f.injective
++  assumption
++
++example {x y : ℕ} (h : Equiv.refl ℕ x = Equiv.refl ℕ y) : x = y := by
++  apply_fun Equiv.refl ℕ
++  assumption
++
+ example (a b : List α) (P : a = b) : True := by
+   apply_fun List.length at P
+   trivial
+
+codex
+The change is concentrated in `Mathlib/Tactic/ApplyFun.lean` plus tactic tests. I’m checking the rest of the diff and the review-thread context for whether the new elaboration strategy introduces semantic regressions, especially around placeholder handling and injectivity proof search.
+exec
+/bin/bash -lc "jq '.reviewThreads.nodes[] | {path, isResolved, isOutdated, comments: [.comments.nodes[] | {author: .author.login, body}]}' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_3582
+codex
+I have the full test tail now. The remaining check is whether the review discussion exposes any unresolved semantic concern that still survives in the final diff, rather than just implementation churn that was already addressed.
+ exited 1 in 7699ms:
+bwrap: Failed to make / slave: Permission denied
+
+codex
+The `jq` read failed in this sandbox, so I’m pulling the relevant `pr.json` section directly. I only need enough of the thread history to see whether the final diff addressed the placeholder/new-goal issue raised during review.
+exec
+/bin/bash -lc "rg -n 'reviewThreads|Could we work around this|Handle named placeholders|withCollectingNewGoalsFrom|unexpected consequence|Equiv.injective' pr.json pr.diff && sed -n '140,280p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_3582
+ exited 127 in 601ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "grep -nE 'reviewThreads|Could we work around this|Handle named placeholders|withCollectingNewGoalsFrom|unexpected consequence|Equiv.injective' pr.json pr.diff; sed -n '140,320p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_3582
+ succeeded in 901ms:
+pr.json:5:  "body": "When `apply_fun f` is applied to the main goal, it creates the expression `Function.Injective f`, which requires that `f` be a function. Now `apply_fun` will insert a function coercion here if needed. Furthermore, `apply_fun` is now aware of `Equiv.injective`.\r\n\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+pr.json:59:          "message": "feat: use more function coercions in `apply_fun`\n\nWhen `apply_fun f` is applied to the main goal, it creates the expression `Function.Injective f`, which requires that `f` be a function. Now `apply_fun` will insert a function here if needed. Furthermore, `apply_fun` is now aware of `Equiv.injective`.",
+pr.json:97:          "message": "Handle named placeholders",
+pr.json:189:  "reviewThreads": {
+pr.json:237:              "body": "Hmm, `ensureFun` ended up being wrong (it created metavariables that never got solved for). Now the PR is using `Term.elabTermEnsuringType` and taking into account the expected type, as well as trying to solve for those metavariables.\r\n\r\nThere's a small issue that if you use holes (like `apply_fun f ?_`) it doesn't create new goals for the holes. This was already an issue, but the function that is most likely to be able to help (`withCollectingNewGoalsFrom`) can only return a single expression.",
+pr.json:253:              "body": "Could we work around this, by instead of constructing the pair of expressions `(g', ginj)`, just build a pair containing both, all inside `withCollectingNewGoalsFrom`, and then immediate decompose the pair expression to finish the function?",
+pr.json:285:              "body": "@semorrison That's a fun idea for a hack. I found another solution, where you create some metavariables outside `withCollectingNewGoalsFrom` and then assign them from within. There were two things that ended up needing some care: (1) you need to return an expression that definitely contains all the new metavariables from placeholders (and it can't just be a metavariable that has a type that contains these metavariables!) and (2) you need to avoid assigning the goal metavariable from within, since `withCollectingNewGoalsFrom` uses `getMainTag` to name anonymous placeholders.",
+pr.json:447:  "reviewThreadsEnriched": [
+pr.json:494:            "body": "Hmm, `ensureFun` ended up being wrong (it created metavariables that never got solved for). Now the PR is using `Term.elabTermEnsuringType` and taking into account the expected type, as well as trying to solve for those metavariables.\r\n\r\nThere's a small issue that if you use holes (like `apply_fun f ?_`) it doesn't create new goals for the holes. This was already an issue, but the function that is most likely to be able to help (`withCollectingNewGoalsFrom`) can only return a single expression.",
+pr.json:510:            "body": "Could we work around this, by instead of constructing the pair of expressions `(g', ginj)`, just build a pair containing both, all inside `withCollectingNewGoalsFrom`, and then immediate decompose the pair expression to finish the function?",
+pr.json:542:            "body": "@semorrison That's a fun idea for a hack. I found another solution, where you create some metavariables outside `withCollectingNewGoalsFrom` and then assign them from within. There were two things that ended up needing some care: (1) you need to return an expression that definitely contains all the new metavariables from placeholders (and it can't just be a metavariable that has a type that contains these metavariables!) and (2) you need to avoid assigning the goal metavariable from within, since `withCollectingNewGoalsFrom` uses `getMainTag` to name anonymous placeholders.",
+pr.json:607:            "body": "Hmm, `ensureFun` ended up being wrong (it created metavariables that never got solved for). Now the PR is using `Term.elabTermEnsuringType` and taking into account the expected type, as well as trying to solve for those metavariables.\r\n\r\nThere's a small issue that if you use holes (like `apply_fun f ?_`) it doesn't create new goals for the holes. This was already an issue, but the function that is most likely to be able to help (`withCollectingNewGoalsFrom`) can only return a single expression.",
+pr.json:624:            "body": "Could we work around this, by instead of constructing the pair of expressions `(g', ginj)`, just build a pair containing both, all inside `withCollectingNewGoalsFrom`, and then immediate decompose the pair expression to finish the function?",
+pr.json:658:            "body": "@semorrison That's a fun idea for a hack. I found another solution, where you create some metavariables outside `withCollectingNewGoalsFrom` and then assign them from within. There were two things that ended up needing some care: (1) you need to return an expression that definitely contains all the new metavariables from placeholders (and it can't just be a metavariable that has a type that contains these metavariables!) and (2) you need to avoid assigning the goal metavariable from within, since `withCollectingNewGoalsFrom` uses `getMainTag` to name anonymous placeholders.",
+pr.json:725:          "body": "Hmm, `ensureFun` ended up being wrong (it created metavariables that never got solved for). Now the PR is using `Term.elabTermEnsuringType` and taking into account the expected type, as well as trying to solve for those metavariables.\r\n\r\nThere's a small issue that if you use holes (like `apply_fun f ?_`) it doesn't create new goals for the holes. This was already an issue, but the function that is most likely to be able to help (`withCollectingNewGoalsFrom`) can only return a single expression.",
+pr.json:741:          "body": "Could we work around this, by instead of constructing the pair of expressions `(g', ginj)`, just build a pair containing both, all inside `withCollectingNewGoalsFrom`, and then immediate decompose the pair expression to finish the function?",
+pr.json:773:          "body": "@semorrison That's a fun idea for a hack. I found another solution, where you create some metavariables outside `withCollectingNewGoalsFrom` and then assign them from within. There were two things that ended up needing some care: (1) you need to return an expression that definitely contains all the new metavariables from placeholders (and it can't just be a metavariable that has a type that contains these metavariables!) and (2) you need to avoid assigning the goal metavariable from within, since `withCollectingNewGoalsFrom` uses `getMainTag` to name anonymous placeholders.",
+pr.diff:40:+    let [] ← ginj.mvarId!.apply (← mkConstWithFreshMVarLevels ``Equiv.injective) | failure
+pr.diff:50:+    let (pf, gs) ← withCollectingNewGoalsFrom (tagSuffix := `apply_fun) <|
+pr.diff:77:-      -- try return ← ng.mvarId!.apply (mkConst ``Equiv.injective) catch _ =>
+pr.diff:84:+    -- `withCollectingNewGoalsFrom` does not expect the goal to be closed, so here is "the goal"
+pr.diff:86:+    let (_, gs) ← withCollectingNewGoalsFrom (tagSuffix := `apply_fun) <|
+pr.diff:96:+        -- Return `inj` so that `withCollectingNewGoalsFrom` detects holes in `f`.
+pr.diff:155:+-- A test to show a perhaps unexpected consequence of how injectivity is auto-proved:
+pr.diff:162:+-- A test to show a perhaps unexpected consequence of how injectivity is auto-proved:
+          "login": "kmill",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-21T23:14:55Z"
+      },
+      {
+        "databaseId": 1396504570,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T01:05:43Z"
+      },
+      {
+        "databaseId": 1396520985,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T02:09:26Z"
+      },
+      {
+        "databaseId": 1396691035,
+        "author": {
+          "login": "kmill",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T11:10:00Z"
+      },
+      {
+        "databaseId": 1396802249,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-04-22T23:10:40Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4svY8_",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Tactic/ApplyFun.lean",
+        "line": null,
+        "originalLine": 77,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1174043844,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Can we use `Qq` here and let the elaborator deal with inserting coercions? I think we essentially did that in Lean 3.\r\n\r\nCc @gebner",
+              "createdAt": "2023-04-21T18:07:43Z",
+              "updatedAt": "2023-04-21T18:07:43Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1174071146,
+              "author": {
+                "login": "kmill",
+                "isBot": false
+              },
+              "body": "Doesn't qq elaborate at read time, not at run time? It shouldn't be able to make use of coercions if f ends up with the wrong type.\r\n\r\nI could elaborate an expression with f substituted in using syntax quotations, but this change seemed epsilon easier. Ideally it would make use of the expected type too, but this is an improvement as I was just passing by.",
+              "createdAt": "2023-04-21T18:45:02Z",
+              "updatedAt": "2023-04-21T18:45:03Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            },
+            {
+              "databaseId": 1174219108,
+              "author": {
+                "login": "kmill",
+                "isBot": false
+              },
+              "body": "Hmm, `ensureFun` ended up being wrong (it created metavariables that never got solved for). Now the PR is using `Term.elabTermEnsuringType` and taking into account the expected type, as well as trying to solve for those metavariables.\r\n\r\nThere's a small issue that if you use holes (like `apply_fun f ?_`) it doesn't create new goals for the holes. This was already an issue, but the function that is most likely to be able to help (`withCollectingNewGoalsFrom`) can only return a single expression.",
+              "createdAt": "2023-04-21T23:14:55Z",
+              "updatedAt": "2023-04-21T23:15:07Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            },
+            {
+              "databaseId": 1174242068,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Could we work around this, by instead of constructing the pair of expressions `(g', ginj)`, just build a pair containing both, all inside `withCollectingNewGoalsFrom`, and then immediate decompose the pair expression to finish the function?",
+              "createdAt": "2023-04-22T01:05:43Z",
+              "updatedAt": "2023-04-22T01:05:43Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            },
+            {
+              "databaseId": 1174254741,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "I'll mark as `awaiting-author` for now, but I don't mind whether you either try this hack, or just add a comment somewhere to the effect that `apply_fun f ?_` will forget the additional goals.",
+              "createdAt": "2023-04-22T02:09:25Z",
+              "updatedAt": "2023-04-22T02:09:26Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            },
+            {
+              "databaseId": 1174381007,
+              "author": {
+                "login": "kmill",
+                "isBot": false
+              },
+              "body": "@semorrison That's a fun idea for a hack. I found another solution, where you create some metavariables outside `withCollectingNewGoalsFrom` and then assign them from within. There were two things that ended up needing some care: (1) you need to return an expression that definitely contains all the new metavariables from placeholders (and it can't just be a metavariable that has a type that contains these metavariables!) and (2) you need to avoid assigning the goal metavariable from within, since `withCollectingNewGoalsFrom` uses `getMainTag` to name anonymous placeholders.",
+              "createdAt": "2023-04-22T11:09:59Z",
+              "updatedAt": "2023-04-22T11:10:26Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            },
+            {
+              "databaseId": 1174477907,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Nice!",
+              "createdAt": "2023-04-22T23:10:39Z",
+              "updatedAt": "2023-04-22T23:10:40Z",
+              "path": "Mathlib/Tactic/ApplyFun.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": {
+                "databaseId": 1174043844
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-04-21T18:04:15Z",
+
+codex
+The main implementation looks internally coherent so far, but I want one closer pass over the local-hypothesis path too. The target path changed substantially; the `at h` path only had a type change in the diff, so I’m checking whether that change silently widens behavior there as well.
+exec
+/bin/bash -lc "sed -n '1,170p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_3582
+ succeeded in 700ms:
+diff --git a/Mathlib/Tactic/ApplyFun.lean b/Mathlib/Tactic/ApplyFun.lean
+index 2085705d6a113f..da518c1a9eee26 100644
+--- a/Mathlib/Tactic/ApplyFun.lean
++++ b/Mathlib/Tactic/ApplyFun.lean
+@@ -23,7 +23,7 @@ open Lean Parser Tactic Elab Tactic Meta
+ initialize registerTraceClass `apply_fun
+ 
+ /-- Apply a function to a hypothesis. -/
+-def applyFunHyp (f : TSyntax `term) (using? : Option Expr) (h : FVarId) (g : MVarId) :
++def applyFunHyp (f : Term) (using? : Option Expr) (h : FVarId) (g : MVarId) :
+     TacticM (List MVarId) := do
+   let d ← h.getDecl
+   let (prf, newGoals) ← match (← whnfR (← instantiateMVars d.type)).getAppFnArgs with
+@@ -61,15 +61,48 @@ def applyFunHyp (f : TSyntax `term) (using? : Option Expr) (h : FVarId) (g : MVa
+   return g :: newGoals
+ 
+ /-- Failure message for `applyFunTarget`. -/
+-def applyFunTargetFailure (f : Expr) : MetaM (List MVarId) := do
++def applyFunTargetFailure (f : Term) : MetaM (List MVarId) := do
+   throwError "`apply_fun` could not apply `{f}` to the main goal."
+ 
++/-- Given a metavariable `ginj` of type `Injective f`, try to prove it.
++Returns whether it was successful. -/
++def maybeProveInjective (ginj : Expr) (using? : Option Expr) : MetaM Bool := do
++  -- Try the `using` clause
++  if let some u := using? then
++    if ← isDefEq ginj u then
++      ginj.mvarId!.assign u
++      return true
++    else
++      let err ← mkHasTypeButIsExpectedMsg (← inferType u) (← inferType ginj)
++      throwError "Using clause {err}"
++  -- Try an assumption
++  try ginj.mvarId!.assumption; return true catch _ => pure ()
++  -- Try using that this is an equivalence
++  -- Note: if `f` is itself a metavariable, this can cause it to become an equivalence;
++  -- perhaps making sure `f` is an equivalence would be correct, but maybe users
++  -- shouldn't do `apply_fun _`.
++  let ok ← observing? do
++    let [] ← ginj.mvarId!.apply (← mkConstWithFreshMVarLevels ``Equiv.injective) | failure
++  if ok.isSome then return true
++  return false
++
+ /-- Apply a function to the main goal. -/
+-def applyFunTarget (f : Expr) (using? : Option Expr) (g : MVarId) : MetaM (List MVarId) := do
++def applyFunTarget (f : Term) (using? : Option Expr) (g : MVarId) : TacticM (List MVarId) := do
++  -- handle applying a two-argument theorem whose first argument is f
++  let handle (thm : Name) : TacticM (List MVarId) := do
++    let ng ← mkFreshExprMVar none
++    let (pf, gs) ← withCollectingNewGoalsFrom (tagSuffix := `apply_fun) <|
++      withoutRecover <| runTermElab do
++        let pf ← Term.elabTermEnsuringType (← `($(mkIdent thm) $f $(← Term.exprToSyntax ng)))
++                    (← g.getType)
++        Term.synthesizeSyntheticMVarsUsingDefault
++        return pf
++    g.assign pf
++    return ng.mvarId! :: gs
+   match (← g.getType).getAppFnArgs with
+-  | (``Ne, #[_, _, _]) => g.apply (← mkAppM ``ne_of_apply_ne #[f])
++  | (``Ne, #[_, _, _]) => handle ``ne_of_apply_ne
+   | (``Not, #[p]) => match p.getAppFnArgs with
+-    | (``Eq, #[_, _, _]) => g.apply (← mkAppM ``ne_of_apply_ne #[f])
++    | (``Eq, #[_, _, _]) => handle ``ne_of_apply_ne
+     | _ => applyFunTargetFailure f
+   -- TODO Once `Order.Hom.Basic` has been ported, verify these work.
+   -- | (``LE.le, _) => g.apply (← mkAppM ``OrderIso.le_iff_le #[f])
+@@ -77,15 +110,27 @@ def applyFunTarget (f : Expr) (using? : Option Expr) (g : MVarId) : MetaM (List
+   -- | (``LT.lt, _) => g.apply (← mkAppM ``OrderIso.lt_iff_lt #[f])
+   -- | (``GT.gt, _) => g.apply (← mkAppM ``OrderIso.lt_iff_lt #[f])
+   | (``Eq, #[_, _, _]) => do
+-    let ng ← mkFreshExprMVar (← mkAppM ``Function.Injective #[f])
+-    -- Try the `using` clause
+-    if let some u := using? then _ ← isDefEq ng u
+-    -- Try an assumption
+-    try ng.mvarId!.assumption catch _ =>
+-      -- TODO Once `Logic.Equiv.Basic` has been ported, verify this works.
+-      -- try return ← ng.mvarId!.apply (mkConst ``Equiv.injective) catch _ =>
+-      pure ()
+-    g.apply ng
++    -- g' is for the `f lhs = f rhs` goal
++    let g' ← mkFreshExprSyntheticOpaqueMVar (← mkFreshTypeMVar) (← g.getTag)
++    -- ginj is for the `Injective f` goal
++    let ginj ← mkFreshExprSyntheticOpaqueMVar (← mkFreshTypeMVar) (appendTag (← g.getTag) `inj)
++    -- `withCollectingNewGoalsFrom` does not expect the goal to be closed, so here is "the goal"
++    let gDefer ← mkFreshExprMVar (← g.getType)
++    let (_, gs) ← withCollectingNewGoalsFrom (tagSuffix := `apply_fun) <|
++      withoutRecover <| runTermElab do
++        let inj ← Term.elabTerm (← ``(Function.Injective $f)) none
++        _ ← isDefEq (← inferType ginj) inj
++        let pf ← Term.elabAppArgs ginj #[] #[.expr g'] (← g.getType) false false
++        let pf ← Term.ensureHasType (← g.getType) pf
++        -- In the current context, let's try proving injectivity since it might fill in some holes
++        _ ← withAssignableSyntheticOpaque <| maybeProveInjective ginj using?
++        Term.synthesizeSyntheticMVarsUsingDefault
++        gDefer.mvarId!.assign pf
++        -- Return `inj` so that `withCollectingNewGoalsFrom` detects holes in `f`.
++        return inj
++    g.assign gDefer
++    -- Perhaps ginj was assigned by `proveInjective`, but it's OK putting `ginj` in the list.
++    return [g'.mvarId!, ginj.mvarId!] ++ gs
+   | _ => applyFunTargetFailure f
+ 
+ /--
+@@ -117,6 +162,9 @@ example (X Y Z : Type) (f : X → Y) (g : Y → Z) (H : Injective <| g ∘ f) :
+   apply_fun g at h
+   exact H h
+ ```
++
++The function `f` is handled similarly to how it would be handled by `refine` in that `f` can contain
++placeholders. Named placeholders (like `?a` or `?_`) will produce new goals.
+  -/
+ syntax (name := applyFun) "apply_fun " term (ppSpace location)? (" using " term)? : tactic
+ 
+@@ -125,6 +173,5 @@ elab_rules : tactic | `(tactic| apply_fun $f $[$loc]? $[using $P]?) => do
+   withLocation (expandOptLocation (Lean.mkOptionalNode loc))
+     (atLocal := fun h ↦ do replaceMainGoal <| ← applyFunHyp f P h (← getMainGoal))
+     (atTarget := withMainContext do
+-      let f ← elabTermForApply f
+-      liftMetaTactic fun g => applyFunTarget f P g)
++      replaceMainGoal <| ← applyFunTarget f P (← getMainGoal))
+     (failed := fun _ ↦ throwError "apply_fun failed")
+diff --git a/test/apply_fun.lean b/test/apply_fun.lean
+index c823a792d47bde..29fb6116007b49 100644
+--- a/test/apply_fun.lean
++++ b/test/apply_fun.lean
+@@ -7,6 +7,51 @@ import Mathlib.Data.Fintype.Card
+ 
+ open Function
+ 
++example (f : ℕ → ℕ) (h : f x = f y) : x = y := by
++  apply_fun f
++  · guard_target = f x = f y
++    assumption
++  · guard_target = Injective f
++    sorry
++
++example (f : ℕ → ℕ → ℕ) (h : f 1 x = f 1 y) (hinj : ∀ n, Injective (f n)) : x = y := by
++  apply_fun f ?foo
++  guard_target = f ?foo x = f ?foo y
++  case foo => exact 1
++  · exact h
++  · apply hinj
++
++-- Uses `refine`-style rules for placeholders:
++example (f : ℕ → ℕ → ℕ) : x = y := by
++  fail_if_success apply_fun f _
++  sorry
++
++example (f : ℕ → ℕ → ℕ) (h : f 1 x = f 1 y) (hinj : Injective (f 1)) : x = y := by
++  apply_fun f _ using hinj
++  -- Solves for the hole using unification since it makes use of the `using` clause.
++  guard_target = f 1 x = f 1 y
++  assumption
++
++-- A test to show a perhaps unexpected consequence of how injectivity is auto-proved:
++example (f : ℕ → ℕ → ℕ) (h : f 1 x = f 1 y) (hinj : Injective (f 1)) : x = y := by
++  apply_fun f _
++  -- Solves for the hole using unification since `hinj` is pulled in by `assumption`.
++  guard_target = f 1 x = f 1 y
++  assumption
++
++-- A test to show a perhaps unexpected consequence of how injectivity is auto-proved:
++example (f : ℕ → ℕ) (h : f x = f y) (hinj : Injective f) : x = y := by
++  apply_fun _
++  guard_target = f x = f y
++  assumption
++
++-- Make sure named holes generate new goals for `≠`
++example (f : ℕ → ℕ → ℕ) (h : f 1 x ≠ f 1 y) : x ≠ y := by
++  apply_fun f ?foo
+
+codex
+APPROVED
+tokens used
+66,132

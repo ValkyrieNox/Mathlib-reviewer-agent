@@ -1,0 +1,82 @@
+{
+  "pr_id": 33996,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 57.901,
+  "decision": "APPROVED",
+  "decision_reason": null,
+  "format_ok": true,
+  "historical_thread_count": 2,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_33000_to_33999/pr_33996.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_33000_to_33999/pr_33996.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_33000_to_33999/pr_33996.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/evaluation.json",
+  "last_message": "APPROVED",
+  "stdout_tail": "APPROVED\n",
+  "stderr_tail": "` works as both a tactic and a conv tactic.\n+\n+See also the `ring` tactic for solving a goal which is an equation in the language\n+of commutative (semi)rings.\n+\n * `ring_nf!` will use a more aggressive reducibility setting to identify atoms.\n-* `ring_nf (config := cfg)` allows for additional configuration:\n+* `ring_nf (config := cfg)` allows for additional configuration (see `RingNF.Config`):\n   * `red`: the reducibility setting (overridden by `!`)\n   * `zetaDelta`: if true, local let variables can be unfolded (overridden by `!`)\n   * `recursive`: if true, `ring_nf` will also recurse into atoms\n-* `ring_nf` works as both a tactic and a conv tactic.\n-  In tactic mode, `ring_nf at h` can be used to rewrite in a hypothesis.\n+* `ring_nf at l1 l2 ...` can be used to rewrite at the given locations.\n \n+Examples:\n This can be used non-terminally to normalize ring expressions in the goal such as\n `⊢ P (x + x + x)` ~> `⊢ P (x * 3)`, as well as being able to prove some equations that\n `ring` cannot because they involve ring reasoning inside a subterm, such as\n@@ -159,25 +165,27 @@ elab (name := ringNF) \"ring_nf\" tk:\"!\"? cfg:optConfig loc:(location)? : tactic =\n   let m := AtomM.recurse s cfg.toConfig evalExpr (cleanup cfg)\n   transformAtLocation (m ·) \"ring_nf\" loc cfg.failIfUnchanged false\n \n-@[inherit_doc ringNF] macro \"ring_nf!\" cfg:optConfig loc:(location)? : tactic =>\n+@[tactic_alt ringNF] macro \"ring_nf!\" cfg:optConfig loc:(location)? : tactic =>\n   `(tactic| ring_nf ! $cfg:optConfig $(loc)?)\n \n @[inherit_doc ringNF] syntax (name := ringNFConv) \"ring_nf\" \"!\"? optConfig : conv\n \n /--\n-Tactic for solving equations of *commutative* (semi)rings, allowing variables in the exponent.\n-\n-* This version of `ring1` uses `ring_nf` to simplify in atoms.\n-* The variant `ring1_nf!` will use a more aggressive reducibility setting\n+* `ring1_nf` additionally uses `ring_nf` to simplify in atoms.\n+* `ring1_nf!` will use a more aggressive reducibility setting\n   to determine equality of atoms.\n -/\n+tactic_extension ring1\n+\n+@[tactic_alt ring1]\n elab (name := ring1NF) \"ring1_nf\" tk:\"!\"? cfg:optConfig : tactic => do\n   let mut cfg ← elabConfig cfg\n   if tk.isSome then cfg := { cfg with red := .default, zetaDelta := true }\n   let s ← IO.mkRef {}\n   liftMetaMAtMain fun g ↦ AtomM.RecurseM.run s cfg.toConfig evalExpr (cleanup cfg) <| proveEq g\n \n-@[inherit_doc ring1NF] macro \"ring1_nf!\" cfg:optConfig : tactic =>\n+@[tactic_alt ring1]\n+macro \"ring1_nf!\" cfg:optConfig : tactic =>\n   `(tactic| ring1_nf ! $cfg:optConfig)\n \n /-- Elaborator for the `ring_nf` tactic. -/\n@@ -194,14 +202,13 @@ elab (name := ring1NF) \"ring1_nf\" tk:\"!\"? cfg:optConfig : tactic => do\n   `(conv| ring_nf ! $cfg:optConfig)\n \n /--\n-Tactic for evaluating expressions in *commutative* (semi)rings, allowing for variables in the\n+`ring` solves equations in *commutative* (semi)rings, allowing for variables in the\n exponent. If the goal is not appropriate for `ring` (e.g. not an equality) `ring_nf` will be\n-suggested.\n+suggested. See also `ring1`, which fails if the goal is not an equality.\n \n * `ring!` will use a more aggressive reducibility setting to determine equality of atoms.\n-* `ring1` fails if the target is not an equality.\n \n-For example:\n+Examples:\n ```\n example (n : ℕ) (m : ℤ) : 2^(n+1) * m = 2 * 2^n * m := by ring\n example (a b : ℤ) (n : ℕ) : (a + b)^(n + 2) = (a^2 + b^2 + a * b + b * a) * (a + b)^n := by ring\n@@ -215,7 +222,7 @@ macro (name := ring) \"ring\" : tactic =>\n   \\nNote that `ring` works primarily in *commutative* rings. \\\n   If you have a noncommutative ring, abelian group or module, consider using \\\n   `noncomm_ring`, `abel` or `module` instead.\")\n-@[inherit_doc ring] macro \"ring!\" : tactic =>\n+@[tactic_alt ring] macro \"ring!\" : tactic =>\n   `(tactic| first | ring1! | try_this ring_nf!\n   \"\\n\\nThe `ring!` tactic failed to close the goal. Use `ring_nf!` to obtain a normal form.\n   \\nNote that `ring!` works primarily in *commutative* rings. \\\n\ncodex\nAPPROVED\ntokens used\n17,629\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 10.22,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 2,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "The generated review contains no substantive issue, so it does not match either historical review thread.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The generated review is only an approval and does not express the thread’s documentation concern about clarifying what “location” refers to."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The generated review does not capture the thread’s specific concern about whether the documentation/inheritance mechanism is attached to the correct syntax definition."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not express the thread’s documentation concern about clarifying what “location” refers to.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture the thread’s specific concern about whether the documentation/inheritance mechanism is attached to the correct syntax definition.\"}],\"judgment_summary\":\"The generated review contains no substantive issue, so it does not match either historical review thread.\"}\n",
+    "judge_stderr_tail": "OpenAI Codex v0.120.0 (research preview)\n--------\nworkdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33996\nmodel: gpt-5.4\nprovider: openai\napproval: never\nsandbox: read-only\nreasoning effort: medium\nreasoning summaries: none\nsession id: 019d915a-faa7-70f1-831c-1c57ee856379\n--------\nuser\n{\n  \"task\": \"Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 33996,\n    \"title\": \"[Merged by Bors] - doc(Tactic): improve `ring`/`ring1`/`ring_nf` tactic docstring\"\n  },\n  \"generated_review\": \"APPROVED\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Tactic/Ring/RingNF.lean\",\n      \"line\": 152,\n      \"original_line\": 152,\n      \"body\": \"Should it be mentioned that locations can be hypotheses or the main goal, or is this understood? (I haven't checked how the other documentation handles this.)\\nExisting docstrings (e.g. for `rewrite`) tend to use \\\"location\\\" as a known concept. I wonder if we can have a nice way to link to the [location parser](https://leanprover-community.github.io/mathlib4_docs/Init/Tactics.html#Lean.Parser.Tactic.location): \\\"at the given `Lean.Parser.Tactic.location`\\\" reads a bit awkward.\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Tactic/Ring/RingNF.lean\",\n      \"line\": 171,\n      \"original_line\": 171,\n      \"body\": \"So the syntax definition can use inherit_doc, while the elab definition uses tactic_alt? Did I understand this correctly?\\nThe *tactic* syntax definition should use tactic_alt (while the `elab` can do whatever the author wants, the documentation belongs to the syntax). Here, the `macro` counts as tactic syntax. But there is not (yet!) such a thing for *conv* syntax. So we use `inherit_docs` here to go from tactic syntax to conv syntax.\\nMakes sense, thanks!\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not express the thread’s documentation concern about clarifying what “location” refers to.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture the thread’s specific concern about whether the documentation/inheritance mechanism is attached to the correct syntax definition.\"}],\"judgment_summary\":\"The generated review contains no substantive issue, so it does not match either historical review thread.\"}\ntokens used\n16,955\n"
+  },
+  "source_record": {
+    "index": 95,
+    "pr_id": 33996,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_33000_to_33999/pr_33996.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_33000_to_33999/pr_33996.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_33000_to_33999/pr_33996.diff",
+    "removed_field_counts": {
+      "comments": 4,
+      "reviews": 4,
+      "reviewThreads": 2,
+      "reviewThreadsEnriched": 2,
+      "timelineItems": 7,
+      "reviewRequestHistory": 0
+    }
+  }
+}

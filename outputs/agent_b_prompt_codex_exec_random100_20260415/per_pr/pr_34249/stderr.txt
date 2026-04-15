@@ -1,0 +1,1044 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d904f-2eb5-7332-82f5-8a12f90f8713
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #34249.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#34249` from the two provided artifacts only. I’ll read `pr.json` for title/body/review context and `pr.diff` for the Lean changes, then decide based strictly on that evidence.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+ succeeded in 804ms:
+  599 pr.json
+  387 pr.diff
+  986 total
+
+ succeeded in 944ms:
+{
+  "number": 34249,
+  "title": "feat(GroupTheory/GroupAction/Hom): connect existing definitions `MulDistribMulActionHom` and `DistribMulActionHom` using `to_additive`",
+  "state": "OPEN",
+  "body": "In this PR, we defined `MulDistribMulActionHom` corresponding to `DistribMulActionHom`, which will be used in the multiplicative version of non-Abelian group cohomology.\r\n\r\n---\r\n<!-- Your PR title will become the first line of the commit message.\r\n\r\nIn this box, the text above the `---` (if not empty) will be appended\r\nto the commit message, and can be used to give additional context or\r\ndetails. Please leave a blank newline before the `---`, otherwise GitHub\r\nwill format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2026-01-22T08:09:50Z",
+  "updatedAt": "2026-03-19T02:30:12Z",
+  "closedAt": null,
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "hom_mul_dist_mul_act",
+  "author": {
+    "login": "xyzw12345"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "awaiting-author",
+        "color": "f9d0c4",
+        "description": "A reviewer has asked the author a question or requested changes."
+      },
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "ocfnash"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3783085441,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [7048ffa529](https://github.com/leanprover-community/mathlib4/pull/34249/commits/3e3b7074866fe126206b54d3aa376b3d3666273f)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ DistribMulAction.distribMulActionFunLike`\n`+ DistribMulActionHom.ext_ring`\n`+ MulDistribMulActionHom`\n`+ MulDistribMulActionHomClass`\n`+ MulDistribMulActionSemiHomClass`\n`+ _root_.DistriMulActionHom.coe_zero`\n`+ _root_.DistriMulActionHom.zero_apply`\n`+ _root_.DistribMulActionHom.comp`\n`+ _root_.DistribMulActionHom.id`\n`+ _root_.DistribMulActionHom.inverse`\n`+ _root_.MulDistribMulActionSemiHomClass.toMulDistribMulActionHom`\n`+ instance : MulDistribMulActionSemiHomClass (A →ₑ*[φ] B) φ A B`\n`+ instance [AddMonoid A] [DistribMulAction M A] [AddMonoid B] [DistribMulAction N B] :`\n`+ instance [Monoid A] [MulDistribMulAction M A] : One (A →*[M] A)`\n`+ instance [MulDistribMulActionSemiHomClass F φ A B] : CoeTC F (A →ₑ*[φ] B)`\n`+ instance _root_.DistriMulActionHom.instZero`\n`+ map_inv`\n`+ map_mul`\n`+ mulDistribMulActionFunLike`\n`+ toMonoidHom_injective`\n`- coe_zero`\n`- ext_ring`\n`- instance : DistribMulActionSemiHomClass (A →ₑ+[φ] B) φ A B`\n`- instance : FunLike (A →ₑ+[φ] B) A B`\n`- instance : Inhabited (A →ₑ+[φ] B)`\n`- instance : One (A →+[M] A)`\n`- instance : Zero (A →ₑ+[φ] B)`\n`- instance [DistribMulActionSemiHomClass F φ A B] : CoeTC F (A →ₑ+[φ] B)`\n`- map_add`\n`- map_neg`\n`- toAddMonoidHom_injective`\n`- zero_apply`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/pr_summary/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/pr_summary/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `scripts/pr_summary/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/reporting/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2026-01-22T08:11:01Z",
+        "updatedAt": "2026-03-19T02:30:12Z"
+      },
+      {
+        "databaseId": 3872164510,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "body": "I’m currently travelling without a laptop but I will take a look at this next week when I return home. Please feel free to seek other reviewers in the meantime.",
+        "createdAt": "2026-02-09T14:45:53Z",
+        "updatedAt": "2026-02-09T14:45:53Z"
+      },
+      {
+        "databaseId": 3936004190,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: xyzw12345 can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2026-02-20T16:53:37Z",
+        "updatedAt": "2026-02-20T16:53:37Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "e2eccda5a8b2a59136ca3f46784981c8d1435e04",
+          "message": "initialize_branch",
+          "authoredDate": "2026-01-22T08:03:37Z",
+          "committedDate": "2026-01-22T08:03:37Z",
+          "author": {
+            "name": "xyzw12345",
+            "email": "wangjt2020@163.com"
+          },
+          "committer": {
+            "name": "xyzw12345",
+            "email": "wangjt2020@163.com"
+          },
+          "additions": 171,
+          "deletions": 66,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "1e1167ceaef51c122a4be1b7e816a60a5c5b947a",
+          "message": "clean up",
+          "authoredDate": "2026-01-22T08:06:34Z",
+          "committedDate": "2026-01-22T08:06:34Z",
+          "author": {
+            "name": "xyzw12345",
+            "email": "wangjt2020@163.com"
+          },
+          "committer": {
+            "name": "xyzw12345",
+            "email": "wangjt2020@163.com"
+          },
+          "additions": 6,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "fb806e311a53aadb999f7e899acaaad119705699",
+          "message": "fix lemma",
+          "authoredDate": "2026-01-22T08:16:43Z",
+          "committedDate": "2026-01-22T08:16:43Z",
+          "author": {
+            "name": "xyzw12345",
+            "email": "wangjt2020@163.com"
+          },
+          "committer": {
+            "name": "xyzw12345",
+            "email": "wangjt2020@163.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3e3b7074866fe126206b54d3aa376b3d3666273f",
+          "message": "Update Mathlib/GroupTheory/GroupAction/Hom.lean\n\nCo-authored-by: Oliver Nash <7734364+ocfnash@users.noreply.github.com>",
+          "authoredDate": "2026-03-19T02:28:54Z",
+          "committedDate": "2026-03-19T02:28:54Z",
+          "author": {
+            "name": "Jingting Wang",
+            "email": "wangjt2020@163.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3832994666,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks!\n\nPlease merge master before sending this to bors. Some very minor nitpicks but otherwise LGTM.\n\nbors d+",
+        "submittedAt": "2026-02-20T16:53:35Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5v0fV3",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+        "line": null,
+        "originalLine": 575,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2834060645,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "Silly nitpick:\n```suggestion\n/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/\n```",
+              "createdAt": "2026-02-20T16:34:58Z",
+              "updatedAt": "2026-02-20T16:53:35Z",
+              "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+              "line": null,
+              "originalLine": 575,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5v0mFN",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+        "line": 641,
+        "originalLine": 641,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2834097715,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "```suggestion\ninstance DistribMulActionHom.instFunLike [AddMonoid A] [DistribMulAction M A] [AddMonoid B]\n```\nIt's not immediately clear to me why we can't get `to_additive` to generate this: did you try?",
+              "createdAt": "2026-02-20T16:42:59Z",
+              "updatedAt": "2026-02-20T16:53:35Z",
+              "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+
+ succeeded in 851ms:
+diff --git a/Mathlib/Algebra/GroupWithZero/Action/Defs.lean b/Mathlib/Algebra/GroupWithZero/Action/Defs.lean
+index 8d3d6ca58741a2..ca1e1ebec4bdb9 100644
+--- a/Mathlib/Algebra/GroupWithZero/Action/Defs.lean
++++ b/Mathlib/Algebra/GroupWithZero/Action/Defs.lean
+@@ -345,6 +345,9 @@ class DistribMulAction (M A : Type*) [Monoid M] [AddMonoid A] extends MulAction
+   /-- Scalar multiplication distributes across addition -/
+   smul_add : ∀ (a : M) (x y : A), a • (x + y) = a • x + a • y
+ 
++attribute [to_additive existing (dont_translate := M) (relevant_arg := N) DistribMulAction]
++  MulDistribMulAction
++
+ section
+ 
+ variable [Monoid M] [AddMonoid A] [DistribMulAction M A]
+diff --git a/Mathlib/GroupTheory/GroupAction/Hom.lean b/Mathlib/GroupTheory/GroupAction/Hom.lean
+index 6414057b665578..328c64dd72e9c3 100644
+--- a/Mathlib/GroupTheory/GroupAction/Hom.lean
++++ b/Mathlib/GroupTheory/GroupAction/Hom.lean
+@@ -547,16 +547,24 @@ variable {M : Type*} [Monoid M]
+ variable {N : Type*} [Monoid N]
+ variable {P : Type*} [Monoid P]
+ variable (φ : M →* N) (φ' : N →* M) (ψ : N →* P) (χ : M →* P)
+-variable (A : Type*) [AddMonoid A] [DistribMulAction M A]
+-variable (B : Type*) [AddMonoid B] [DistribMulAction N B]
+-variable (B₁ : Type*) [AddMonoid B₁] [DistribMulAction M B₁]
+-variable (C : Type*) [AddMonoid C] [DistribMulAction P C]
++variable (A : Type*) [Monoid A] [MulDistribMulAction M A]
++variable (B : Type*) [Monoid B] [MulDistribMulAction N B]
++variable (B₁ : Type*) [Monoid B₁] [MulDistribMulAction M B₁]
++variable (C : Type*) [Monoid C] [MulDistribMulAction P C]
+ 
+-variable (A' : Type*) [AddGroup A'] [DistribMulAction M A']
+-variable (B' : Type*) [AddGroup B'] [DistribMulAction N B']
++variable (A' : Type*) [Group A'] [MulDistribMulAction M A']
++variable (B' : Type*) [Group B'] [MulDistribMulAction N B']
++
++attribute [to_additive existing (dont_translate := M) (relevant_arg := N) DistribMulAction]
++  MulDistribMulAction
+ 
+ /-- Equivariant additive monoid homomorphisms. -/
+-structure DistribMulActionHom extends A →ₑ[φ] B, A →+ B
++structure DistribMulActionHom (A : Type*) [AddMonoid A] [DistribMulAction M A] (B : Type*)
++    [AddMonoid B] [DistribMulAction N B] extends A →ₑ[φ] B, A →+ B
++
++/-- Equivariant monoid homomorphisms. -/
++@[to_additive (dont_translate := M N) (relevant_arg := A) DistribMulActionHom]
++structure MulDistribMulActionHom extends A →ₑ[φ] B, A →* B
+ 
+ /-- Reinterpret an equivariant additive monoid homomorphism as an additive monoid homomorphism. -/
+ add_decl_doc DistribMulActionHom.toAddMonoidHom
+@@ -564,6 +572,12 @@ add_decl_doc DistribMulActionHom.toAddMonoidHom
+ /-- Reinterpret an equivariant additive monoid homomorphism as an equivariant function. -/
+ add_decl_doc DistribMulActionHom.toMulActionHom
+ 
++/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/
++add_decl_doc MulDistribMulActionHom.toMonoidHom
++
++/-- Reinterpret an equivariant monoid homomorphism as an equivariant function. -/
++add_decl_doc MulDistribMulActionHom.toMulActionHom
++
+ @[inherit_doc]
+ notation:25 (name := «DistribMulActionHomLocal≺»)
+   A " →ₑ+[" φ:25 "] " B:0 => DistribMulActionHom φ A B
+@@ -572,6 +586,14 @@ notation:25 (name := «DistribMulActionHomLocal≺»)
+ notation:25 (name := «DistribMulActionHomIdLocal≺»)
+   A " →+[" M:25 "] " B:0 => DistribMulActionHom (MonoidHom.id M) A B
+ 
++@[inherit_doc]
++notation:25 (name := «MulDistribMulActionHomLocal≺»)
++  A " →ₑ*[" φ:25 "] " B:0 => MulDistribMulActionHom φ A B
++
++@[inherit_doc]
++notation:25 (name := «MulDistribMulActionHomIdLocal≺»)
++  A " →*[" M:25 "] " B:0 => MulDistribMulActionHom (MonoidHom.id M) A B
++
+ -- QUESTION/TODO : Impose that `φ` is a morphism of monoids?
+ 
+ /-- `DistribMulActionSemiHomClass F φ A B` states that `F` is a type of morphisms
+@@ -594,34 +616,80 @@ abbrev DistribMulActionHomClass (F : Type*) (M : outParam Type*)
+     [DistribMulAction M A] [DistribMulAction M B] [FunLike F A B] :=
+     DistribMulActionSemiHomClass F (MonoidHom.id M) A B
+ 
+-namespace DistribMulActionHom
++/-- `MulDistribMulActionSemiHomClass F φ A B` states that `F` is a type of morphisms
++  preserving the monoid structure and equivariant with respect to `φ`.
++  You should extend this class when you extend `MulDistribMulActionSemiHom`. -/
++@[to_additive existing (dont_translate := M N) (relevant_arg := A) DistribMulActionSemiHomClass]
++class MulDistribMulActionSemiHomClass (F : Type*)
++    {M N : outParam Type*} (φ : outParam (M → N))
++    (A B : outParam Type*)
++    [Monoid M] [Monoid N]
++    [Monoid A] [Monoid B] [MulDistribMulAction M A] [MulDistribMulAction N B]
++    [FunLike F A B] : Prop
++    extends MulActionSemiHomClass F φ A B, MonoidHomClass F A B
++
++/-- `MulDistribMulActionHomClass F M A B` states that `F` is a type of morphisms preserving
++  the monoid structure and equivariant with respect to the action of `M`.
++    It is an abbreviation to `MulDistribMulActionHomClass F (MonoidHom.id M) A B`
++You should extend this class when you extend `MulDistribMulActionHom`. -/
++@[to_additive existing (dont_translate := M) (relevant_arg := A) DistribMulActionHomClass]
++abbrev MulDistribMulActionHomClass (F : Type*) (M : outParam Type*)
++    (A B : outParam Type*) [Monoid M] [Monoid A] [Monoid B]
++    [MulDistribMulAction M A] [MulDistribMulAction M B] [FunLike F A B] :=
++    MulDistribMulActionSemiHomClass F (MonoidHom.id M) A B
++
++instance DistribMulAction.distribMulActionFunLike [AddMonoid A] [DistribMulAction M A] [AddMonoid B]
++    [DistribMulAction N B] : FunLike (A →ₑ+[φ] B) A B where
++  coe m := m.toFun
++  coe_injective' f g h := by
++    rcases f with ⟨tF, _, _⟩; rcases g with ⟨tG, _, _⟩
++    cases tF; cases tG; congr
++
++namespace MulDistribMulActionHom
+ 
+-instance : FunLike (A →ₑ+[φ] B) A B where
++@[to_additive existing (dont_translate := M N) (relevant_arg := A)
++  DistribMulAction.distribMulActionFunLike]
++instance mulDistribMulActionFunLike : FunLike (A →ₑ*[φ] B) A B where
+   coe m := m.toFun
+   coe_injective' f g h := by
+     rcases f with ⟨tF, _, _⟩; rcases g with ⟨tG, _, _⟩
+     cases tF; cases tG; congr
+ 
+-instance : DistribMulActionSemiHomClass (A →ₑ+[φ] B) φ A B where
++@[to_additive (dont_translate := M N) (relevant_arg := A)]
++instance : MulDistribMulActionSemiHomClass (A →ₑ*[φ] B) φ A B where
+   map_smulₛₗ m := m.map_smul'
+-  map_zero := DistribMulActionHom.map_zero'
+-  map_add := DistribMulActionHom.map_add'
++  map_one := MulDistribMulActionHom.map_one'
++  map_mul := MulDistribMulActionHom.map_mul'
+ 
+ variable {φ φ' A B B₁}
+ variable {F : Type*} [FunLike F A B]
+ 
+-/-- Turn an element of a type `F` satisfying `MulActionHomClass F M X Y` into an actual
+-`MulActionHom`. This is declared as the default coercion from `F` to `MulActionHom M X Y`. -/
+-@[coe]
++/-- Turn an element of a type `F` satisfying `DistribMulActionHomClass F M X Y` into an actual
++`DistribMulActionHom`. This is declared as the default coercion from `F` to
++`DistribMulActionHom M X Y`. -/
+ def _root_.DistribMulActionSemiHomClass.toDistribMulActionHom
++    [AddMonoid A] [DistribMulAction M A] [AddMonoid B] [DistribMulAction N B]
+     [DistribMulActionSemiHomClass F φ A B]
+     (f : F) : A →ₑ+[φ] B :=
+   { (f : A →+ B), (f : A →ₑ[φ] B) with }
+ 
+-/-- Any type satisfying `MulActionHomClass` can be cast into `MulActionHom`
+-via `MulActionHomClass.toMulActionHom`. -/
+-instance [DistribMulActionSemiHomClass F φ A B] : CoeTC F (A →ₑ+[φ] B) :=
+-  ⟨DistribMulActionSemiHomClass.toDistribMulActionHom⟩
++/-- Turn an element of a type `F` satisfying `MulDistribMulActionHomClass F M X Y` into an actual
++`MulDistribMulActionHom`. This is declared as the default coercion from `F` to
++`MulDistribMulActionHom M X Y`. -/
++@[to_additive existing (attr := coe) (dont_translate := M N) (relevant_arg := A)
++  DistribMulActionSemiHomClass.toDistribMulActionHom]
++def _root_.MulDistribMulActionSemiHomClass.toMulDistribMulActionHom
++    [MulDistribMulActionSemiHomClass F φ A B]
++    (f : F) : A →ₑ*[φ] B :=
++  { (f : A →* B), (f : A →ₑ[φ] B) with }
++
++/-- Any type satisfying `MulDistribMulActionSemiHomClass` can be cast into `MulDistribMulActionHom`
++via `MulDistribMulActionSemiHomClass.toMulDistribMulActionHom`. -/
++@[to_additive (dont_translate := M N) (relevant_arg := A)
++/-- Any type satisfying `DistribMulActionSemiHomClass` can be cast into `DistribMulActionHom`
++via `DistribMulActionSemiHomClass.toDistribMulActionHom`. -/]
++instance [MulDistribMulActionSemiHomClass F φ A B] : CoeTC F (A →ₑ*[φ] B) :=
++  ⟨MulDistribMulActionSemiHomClass.toMulDistribMulActionHom⟩
+ 
+ /-- If `DistribMulAction` of `M` and `N` on `A` commute,
+ then for each `c : M`, `(c • ·)` is an `N`-action additive homomorphism. -/
+@@ -632,117 +700,152 @@ def _root_.SMulCommClass.toDistribMulActionHom {M} (N A : Type*) [Monoid N] [Add
+     DistribSMul.toAddMonoidHom _ c with
+     toFun := (c • ·) }
+ 
+-@[simp]
+-theorem toFun_eq_coe (f : A →ₑ+[φ] B) : f.toFun = f := rfl
++@[to_additive (attr := simp) (dont_translate := M N) (relevant_arg := A)]
++theorem toFun_eq_coe (f : A →ₑ*[φ] B) : f.toFun = f := rfl
+ 
+-@[norm_cast]
+-theorem coe_fn_coe (f : A →ₑ+[φ] B) : ⇑(f : A →+ B) = f :=
++@[to_additive (attr := norm_cast) (dont_translate := M N) (relevant_arg := A)]
++theorem coe_fn_coe (f : A →ₑ*[φ] B) : ⇑(f : A →* B) = f :=
+   rfl
+ 
+-@[norm_cast]
+-theorem coe_fn_coe' (f : A →ₑ+[φ] B) : ⇑(f : A →ₑ[φ] B) = f :=
++@[to_additive (attr := norm_cast) (dont_translate := M N) (relevant_arg := A)]
++theorem coe_fn_coe' (f : A →ₑ*[φ] B) : ⇑(f : A →ₑ[φ] B) = f :=
+   rfl
+ 
+-@[ext]
+-theorem ext {f g : A →ₑ+[φ] B} : (∀ x, f x = g x) → f = g :=
++@[to_additive (attr := ext) (dont_translate := M N) (relevant_arg := A)]
++theorem ext {f g : A →ₑ*[φ] B} : (∀ x, f x = g x) → f = g :=
+   DFunLike.ext f g
+ 
+-protected theorem congr_fun {f g : A →ₑ+[φ] B} (h : f = g) (x : A) : f x = g x :=
++@[to_additive (dont_translate := M N) (relevant_arg := A)]
++protected theorem congr_fun {f g : A →ₑ*[φ] B} (h : f = g) (x : A) : f x = g x :=
+   DFunLike.congr_fun h _
+ 
+-theorem toMulActionHom_injective {f g : A →ₑ+[φ] B} (h : (f : A →ₑ[φ] B) = (g : A →ₑ[φ] B)) :
++@[to_additive (dont_translate := M N) (relevant_arg := A)]
++theorem toMulActionHom_injective {f g : A →ₑ*[φ] B} (h : (f : A →ₑ[φ] B) = (g : A →ₑ[φ] B)) :
+     f = g := by
+   ext a
+   exact MulActionHom.congr_fun h a
+ 
+-theorem toAddMonoidHom_injective {f g : A →ₑ+[φ] B} (h : (f : A →+ B) = (g : A →+ B)) : f = g := by
++@[to_additive (dont_translate := M N) (relevant_arg := A)]
++theorem toMonoidHom_injective {f g : A →ₑ*[φ] B} (h : (f : A →* B) = (g : A →* B)) : f = g := by
+   ext a
+   exact DFunLike.congr_fun h a
+ 
+-protected theorem map_zero (f : A →ₑ+[φ] B) : f 0 = 0 :=
+-  map_zero f
++@[to_additive (dont_translate := M N) (relevant_arg := A)]
++protected theorem map_zero (f : A →ₑ*[φ] B) : f 1 = 1 :=
++  map_one f
+ 
+-protected theorem map_add (f : A →ₑ+[φ] B) (x y : A) : f (x + y) = f x + f y :=
+-  map_add f x y
++@[to_additive (dont_translate := M N) (relevant_arg := A)]
++protected theorem map_mul (f : A →ₑ*[φ] B) (x y : A) : f (x * y) = f x * f y :=
++  map_mul f x y
+ 
+-protected theorem map_neg (f : A' →ₑ+[φ] B') (x : A') : f (-x) = -f x :=
+-  map_neg f x
++@[to_additive (dont_translate := M N) (relevant_arg := A')]
++protected theorem map_inv (f : A' →ₑ*[φ] B') (x : A') : f x⁻¹ = (f x)⁻¹ :=
++  map_inv f x
+ 
+-protected theorem map_sub (f : A' →ₑ+[φ] B') (x y : A') : f (x - y) = f x - f y :=
+-  map_sub f x y
++@[to_additive (dont_translate := M N) (relevant_arg := A')]
++protected theorem map_sub (f : A' →ₑ*[φ] B') (x y : A') : f (x / y) = f x / f y :=
++  map_div f x y
+ 
+-protected theorem map_smulₑ (f : A →ₑ+[φ] B) (m : M) (x : A) : f (m • x) = (φ m) • f x :=
++@[to_additive (dont_translate := M N) (relevant_arg := A)]
++protected theorem map_smulₑ (f : A →ₑ*[φ] B) (m : M) (x : A) : f (m • x) = (φ m) • f x :=
+   map_smulₛₗ f m x
+ 
+ variable (M)
+ 
+ /-- The identity map as an equivariant additive monoid homomorphism. -/
+-protected def id : A →+[M] A :=
++protected def _root_.DistribMulActionHom.id [AddMonoid A] [DistribMulAction M A] : A →+[M] A :=
+   ⟨MulActionHom.id _, rfl, fun _ _ => rfl⟩
+ 
+-@[simp]
+-theorem id_apply (x : A) : DistribMulActionHom.id M x = x := by
++/-- The identity map as an equivariant monoid homomorphism. -/
++@[to_additive existing (dont_translate := M) (relevant_arg := A)]
++protected def id : A →*[M] A :=
++  ⟨MulActionHom.id _, rfl, fun _ _ => rfl⟩
++
++@[to_additive (attr := simp) (dont_translate := M) (relevant_arg := A)]
+
+codex
+I’ve got the PR metadata and the first part of the diff. I’m reading the remaining hunk now to check whether the new multiplicative API is a clean `to_additive` companion or whether it leaves mismatched names, wrappers, or duplicated owner abstractions behind.
+exec
+/bin/bash -lc "sed -n '261,420p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+ succeeded in 701ms:
++theorem id_apply (x : A) : MulDistribMulActionHom.id M x = x := by
+   rfl
+ 
+ variable {M C ψ χ}
+ 
+-instance : Zero (A →ₑ+[φ] B) :=
++instance _root_.DistriMulActionHom.instZero
++    [AddMonoid A] [DistribMulAction M A] [AddMonoid B] [DistribMulAction N B] : Zero (A →ₑ+[φ] B) :=
+   ⟨{ (0 : A →+ B) with map_smul' := fun m _ => by simp }⟩
+ 
+-instance : One (A →+[M] A) :=
+-  ⟨DistribMulActionHom.id M⟩
++@[to_additive (dont_translate := M) (relevant_arg := A)]
++instance [Monoid A] [MulDistribMulAction M A] : One (A →*[M] A) :=
++  ⟨MulDistribMulActionHom.id M⟩
+ 
+ @[simp]
+-theorem coe_zero : ⇑(0 : A →ₑ+[φ] B) = 0 :=
++theorem _root_.DistriMulActionHom.coe_zero {A : Type*} [AddMonoid A] [DistribMulAction M A]
++    {B : Type*} [AddMonoid B] [DistribMulAction N B] : ⇑(0 : A →ₑ+[φ] B) = 0 :=
+   rfl
+ 
+-@[simp]
+-theorem coe_one : ⇑(1 : A →+[M] A) = id :=
++@[to_additive (attr := simp) (dont_translate := M) (relevant_arg := A)]
++theorem coe_one : ⇑(1 : A →*[M] A) = id :=
+   rfl
+ 
+-theorem zero_apply (a : A) : (0 : A →ₑ+[φ] B) a = 0 :=
++theorem _root_.DistriMulActionHom.zero_apply {A : Type*} [AddMonoid A] [DistribMulAction M A]
++    {B : Type*} [AddMonoid B] [DistribMulAction N B] (a : A) : (0 : A →ₑ+[φ] B) a = 0 :=
+   rfl
+ 
+-theorem one_apply (a : A) : (1 : A →+[M] A) a = a :=
++@[to_additive (dont_translate := M) (relevant_arg := A)]
++theorem one_apply (a : A) : (1 : A →*[M] A) a = a :=
+   rfl
+ 
+-instance : Inhabited (A →ₑ+[φ] B) :=
++instance [AddMonoid A] [DistribMulAction M A] [AddMonoid B] [DistribMulAction N B] :
++    Inhabited (A →ₑ+[φ] B) :=
+   ⟨0⟩
+ 
+ /-- Composition of two equivariant additive monoid homomorphisms. -/
+-def comp (g : B →ₑ+[ψ] C) (f : A →ₑ+[φ] B) [κ : MonoidHom.CompTriple φ ψ χ] :
+-    A →ₑ+[χ] C :=
++def _root_.DistribMulActionHom.comp [AddMonoid A] [DistribMulAction M A]
++  [AddMonoid B] [DistribMulAction N B] [AddMonoid C] [DistribMulAction P C]
++  (g : B →ₑ+[ψ] C) (f : A →ₑ+[φ] B)
++    [κ : MonoidHom.CompTriple φ ψ χ] :  A →ₑ+[χ] C :=
+   { MulActionHom.comp (g : B →ₑ[ψ] C) (f : A →ₑ[φ] B),
+     AddMonoidHom.comp (g : B →+ C) (f : A →+ B) with }
+ 
+-@[simp]
+-theorem comp_apply
+-    (g : B →ₑ+[ψ] C) (f : A →ₑ+[φ] B) [MonoidHom.CompTriple φ ψ χ] (x : A) : g.comp f x = g (f x) :=
+-  rfl
++/-- Composition of two equivariant monoid homomorphisms. -/
++@[to_additive existing (dont_translate := M N P) (relevant_arg := A)]
++def comp (g : B →ₑ*[ψ] C) (f : A →ₑ*[φ] B)
++    [κ : MonoidHom.CompTriple φ ψ χ] :  A →ₑ*[χ] C :=
++  { MulActionHom.comp (g : B →ₑ[ψ] C) (f : A →ₑ[φ] B),
++    MonoidHom.comp (g : B →* C) (f : A →* B) with }
+ 
+-@[simp]
+-theorem id_comp (f : A →ₑ+[φ] B) : comp (DistribMulActionHom.id N) f = f :=
++@[to_additive (attr := simp) (dont_translate := M N P) (relevant_arg := A)]
++theorem comp_apply (g : B →ₑ*[ψ] C) (f : A →ₑ*[φ] B) [MonoidHom.CompTriple φ ψ χ] (x : A) :
++    g.comp f x = g (f x) := rfl
++
++@[to_additive (attr := simp) (dont_translate := M N) (relevant_arg := A)]
++theorem id_comp (f : A →ₑ*[φ] B) : comp (MulDistribMulActionHom.id N) f = f :=
+   ext fun x => by rw [comp_apply, id_apply]
+ 
+-@[simp]
+-theorem comp_id (f : A →ₑ+[φ] B) : f.comp (DistribMulActionHom.id M) = f :=
++@[to_additive (attr := simp) (dont_translate := M N) (relevant_arg := A)]
++theorem comp_id (f : A →ₑ*[φ] B) : f.comp (MulDistribMulActionHom.id M) = f :=
+   ext fun x => by rw [comp_apply, id_apply]
+ 
+-@[simp]
+-theorem comp_assoc {Q D : Type*} [Monoid Q] [AddMonoid D] [DistribMulAction Q D]
++@[to_additive (attr := simp) (dont_translate := M N P Q) (relevant_arg := A)]
++theorem comp_assoc {Q D : Type*} [Monoid Q] [Monoid D] [MulDistribMulAction Q D]
+     {η : P →* Q} {θ : M →* Q} {ζ : N →* Q}
+-    (h : C →ₑ+[η] D) (g : B →ₑ+[ψ] C) (f : A →ₑ+[φ] B)
++    (h : C →ₑ*[η] D) (g : B →ₑ*[ψ] C) (f : A →ₑ*[φ] B)
+     [MonoidHom.CompTriple φ ψ χ] [MonoidHom.CompTriple χ η θ]
+     [MonoidHom.CompTriple ψ η ζ] [MonoidHom.CompTriple φ ζ θ] :
+     h.comp (g.comp f) = (h.comp g).comp f :=
+   ext fun _ => rfl
+ 
+ /-- The inverse of a bijective `DistribMulActionHom` is a `DistribMulActionHom`. -/
+-@[simps]
+-def inverse (f : A →+[M] B₁) (g : B₁ → A) (h₁ : Function.LeftInverse g f)
+-    (h₂ : Function.RightInverse g f) : B₁ →+[M] A :=
++def _root_.DistribMulActionHom.inverse [AddMonoid A] [DistribMulAction M A]
++    [AddMonoid B₁] [DistribMulAction M B₁] (f : A →+[M] B₁) (g : B₁ → A)
++    (h₁ : Function.LeftInverse g f) (h₂ : Function.RightInverse g f) : B₁ →+[M] A :=
+   { (f : A →+ B₁).inverse g h₁ h₂, f.toMulActionHom.inverse g h₁ h₂ with toFun := g }
+ 
++/-- The inverse of a bijective `MulDistribMulActionHom` is a `MulDistribMulActionHom`. -/
++@[to_additive existing (attr := simp) (dont_translate := M) (relevant_arg := A)]
++def inverse (f : A →*[M] B₁) (g : B₁ → A) (h₁ : Function.LeftInverse g f)
++    (h₂ : Function.RightInverse g f) : B₁ →*[M] A :=
++  { (f : A →* B₁).inverse g h₁ h₂, f.toMulActionHom.inverse g h₁ h₂ with toFun := g }
++
++end MulDistribMulActionHom
++
+ section Semiring
+ 
+ variable (R : Type*) [Semiring R] [MulSemiringAction M R]
+@@ -754,13 +857,12 @@ variable [AddMonoid N'] [DistribMulAction S N']
+ 
+ variable {σ : R →* S}
+ @[ext]
+-theorem ext_ring {f g : R →ₑ+[σ] N'} (h : f 1 = g 1) : f = g := by
++theorem DistribMulActionHom.ext_ring {f g : R →ₑ+[σ] N'} (h : f 1 = g 1) : f = g := by
+   ext x
+   rw [← mul_one x, ← smul_eq_mul, f.map_smulₑ, g.map_smulₑ, h]
+ 
+ end Semiring
+ 
+-end DistribMulActionHom
+ 
+ variable (R : Type*) [Semiring R] [MulSemiringAction M R]
+ variable (R' : Type*) [Ring R'] [MulSemiringAction M R']
+
+ succeeded in 999ms:
+              "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+              "line": 641,
+              "originalLine": 641,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2834136198,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "Similarly in some locations below.",
+              "createdAt": "2026-02-20T16:50:54Z",
+              "updatedAt": "2026-02-20T16:53:35Z",
+              "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+              "line": 641,
+              "originalLine": 641,
+              "replyTo": {
+                "databaseId": 2834097715
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5v0nZA",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+        "line": 652,
+        "originalLine": 652,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2834104844,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "The name here should be just `instFunLike`, you can even just omit it and Lean will supply:\n```suggestion\n@[to_additive existing (dont_translate := M N) (relevant_arg := A)]\ninstance : FunLike (A →ₑ*[φ] B) A B where\n```",
+              "createdAt": "2026-02-20T16:44:23Z",
+              "updatedAt": "2026-02-20T16:53:35Z",
+              "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+              "line": 652,
+              "originalLine": 652,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-01-22T08:33:56Z",
+        "actor": {
+          "login": "xyzw12345"
+        },
+        "label": {
+          "name": "t-algebra"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2026-01-22T08:34:00Z",
+        "actor": {
+          "login": "xyzw12345"
+        },
+        "requestedReviewer": {
+          "login": "eric-wieser"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2026-01-26T01:01:53Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "dagurtomas"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2026-01-26T09:32:32Z",
+        "actor": {
+          "login": "kbuzzard"
+        },
+        "source": {
+          "number": 31613,
+          "title": "feat(RepresentationTheory/GroupCohomology): Non-abelian Group Cohomology",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/31613"
+        }
+      },
+      {
+        "__typename": "UnassignedEvent",
+        "createdAt": "2026-02-05T17:30:30Z",
+        "actor": {
+          "login": "dagurtomas"
+        },
+        "assignee": {
+          "login": "dagurtomas"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2026-02-09T01:00:38Z",
+        "actor": {
+          "login": "mathlib-triage"
+        },
+        "assignee": {
+          "login": "ocfnash"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-02-20T16:54:02Z",
+        "actor": {
+          "login": "mathlib-triage"
+        },
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2026-02-20T16:54:22Z",
+        "actor": {
+          "login": "ocfnash"
+        },
+        "currentTitle": "feat(GroupTheory/GroupAction/Hom): connect existing definitions `MulDistribMulActionHom` and `DistribMulActionHom` using `to_additive`",
+        "previousTitle": "feat(GroupTheory/GroupAction/Hom): Add `MulDistribMulActionHom` corresponding to `DistribMulActionHom`"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-10T20:17:40Z",
+        "actor": {
+          "login": "tb65536"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5v0fV3",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": null,
+      "originalLine": 575,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2834060645,
+            "author": {
+              "login": "ocfnash"
+            },
+            "body": "Silly nitpick:\n```suggestion\n/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/\n```",
+            "createdAt": "2026-02-20T16:34:58Z",
+            "updatedAt": "2026-02-20T16:53:35Z",
+            "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+            "line": null,
+            "originalLine": 575,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2834060645,
+        "author": {
+          "login": "ocfnash"
+        },
+        "body": "Silly nitpick:\n```suggestion\n/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/\n```",
+        "createdAt": "2026-02-20T16:34:58Z",
+        "updatedAt": "2026-02-20T16:53:35Z",
+        "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+        "line": null,
+        "originalLine": 575,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2834060645,
+          "author": {
+            "login": "ocfnash"
+          },
+          "body": "Silly nitpick:\n```suggestion\n/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/\n```",
+          "createdAt": "2026-02-20T16:34:58Z",
+          "updatedAt": "2026-02-20T16:53:35Z",
+          "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+          "line": null,
+          "originalLine": 575,
+          "replyTo": null
+
+codex
+The main issue is becoming clearer from the diff itself: beyond the remaining `FunLike` naming nit, the additive API appears to have been reshaped in a way that may expose misspelled root-level names. I’m checking the exact declaration names in the patch one more time before deciding whether that’s just cosmetic or a public-API regression.
+exec
+/bin/bash -lc "rg -n \"DistriMulActionHom|DistribMulActionHom\\.distribMulActionFunLike|mulDistribMulActionFunLike|instFunLike|to_additive\" pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+ exited 127 in 550ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+`rg` isn’t available in this environment, so I’m doing a direct text scan with basic shell tools. I only need to confirm whether the diff really leaves the additive declarations under the wrong namespace and whether that, together with the unresolved review thread, is enough to require revision.
+exec
+/bin/bash -lc "grep -nE 'DistriMulActionHom|DistribMulAction\\.distribMulActionFunLike|mulDistribMulActionFunLike|instFunLike|to_additive' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+ succeeded in 849ms:
+9:+attribute [to_additive existing (dont_translate := M) (relevant_arg := N) DistribMulAction]
+37:+attribute [to_additive existing (dont_translate := M) (relevant_arg := N) DistribMulAction]
+46:+@[to_additive (dont_translate := M N) (relevant_arg := A) DistribMulActionHom]
+87:+@[to_additive existing (dont_translate := M N) (relevant_arg := A) DistribMulActionSemiHomClass]
+100:+@[to_additive existing (dont_translate := M) (relevant_arg := A) DistribMulActionHomClass]
+106:+instance DistribMulAction.distribMulActionFunLike [AddMonoid A] [DistribMulAction M A] [AddMonoid B]
+116:+@[to_additive existing (dont_translate := M N) (relevant_arg := A)
+117:+  DistribMulAction.distribMulActionFunLike]
+118:+instance mulDistribMulActionFunLike : FunLike (A →ₑ*[φ] B) A B where
+125:+@[to_additive (dont_translate := M N) (relevant_arg := A)]
+155:+@[to_additive existing (attr := coe) (dont_translate := M N) (relevant_arg := A)
+164:+@[to_additive (dont_translate := M N) (relevant_arg := A)
+178:+@[to_additive (attr := simp) (dont_translate := M N) (relevant_arg := A)]
+183:+@[to_additive (attr := norm_cast) (dont_translate := M N) (relevant_arg := A)]
+189:+@[to_additive (attr := norm_cast) (dont_translate := M N) (relevant_arg := A)]
+195:+@[to_additive (attr := ext) (dont_translate := M N) (relevant_arg := A)]
+200:+@[to_additive (dont_translate := M N) (relevant_arg := A)]
+205:+@[to_additive (dont_translate := M N) (relevant_arg := A)]
+212:+@[to_additive (dont_translate := M N) (relevant_arg := A)]
+219:+@[to_additive (dont_translate := M N) (relevant_arg := A)]
+225:+@[to_additive (dont_translate := M N) (relevant_arg := A)]
+231:+@[to_additive (dont_translate := M N) (relevant_arg := A')]
+237:+@[to_additive (dont_translate := M N) (relevant_arg := A')]
+242:+@[to_additive (dont_translate := M N) (relevant_arg := A)]
+256:+@[to_additive existing (dont_translate := M) (relevant_arg := A)]
+260:+@[to_additive (attr := simp) (dont_translate := M) (relevant_arg := A)]
+267:+instance _root_.DistriMulActionHom.instZero
+273:+@[to_additive (dont_translate := M) (relevant_arg := A)]
+279:+theorem _root_.DistriMulActionHom.coe_zero {A : Type*} [AddMonoid A] [DistribMulAction M A]
+285:+@[to_additive (attr := simp) (dont_translate := M) (relevant_arg := A)]
+290:+theorem _root_.DistriMulActionHom.zero_apply {A : Type*} [AddMonoid A] [DistribMulAction M A]
+295:+@[to_additive (dont_translate := M) (relevant_arg := A)]
+319:+@[to_additive existing (dont_translate := M N P) (relevant_arg := A)]
+327:+@[to_additive (attr := simp) (dont_translate := M N P) (relevant_arg := A)]
+331:+@[to_additive (attr := simp) (dont_translate := M N) (relevant_arg := A)]
+337:+@[to_additive (attr := simp) (dont_translate := M N) (relevant_arg := A)]
+343:+@[to_additive (attr := simp) (dont_translate := M N P Q) (relevant_arg := A)]
+363:+@[to_additive existing (attr := simp) (dont_translate := M) (relevant_arg := A)]
+
+codex
+REVISE: This bridge-layer refactor still looks incomplete from the diff: it introduces additive declarations under the misspelled root namespace `_root_.DistriMulActionHom` (`instZero`, `coe_zero`, `zero_apply`), which appears to move canonical `DistribMulActionHom` API into a bogus owner and so risks a public-facing naming regression, and it also leaves the `FunLike` instance as bespoke `DistribMulAction.distribMulActionFunLike` / `mulDistribMulActionFunLike` instead of the expected anonymous/`instFunLike` shape called out in the unresolved review thread, so the `to_additive`-based connection is not yet organized around the existing canonical interface.
+tokens used
+34,232

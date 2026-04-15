@@ -1,0 +1,1761 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9066-f1ec-7170-b134-bf140fc4361d
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #2432.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll base the review strictly on those artifacts and check for semantic or abstraction-level regressions in the Lean changes.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+ succeeded in 901ms:
+ 1193 pr.json
+  391 pr.diff
+ 1584 total
+
+ succeeded in 905ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 40a3777a6308e1..bc1c2b853f384e 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -271,6 +271,7 @@ import Mathlib.CategoryTheory.Products.Associator
+ import Mathlib.CategoryTheory.Products.Basic
+ import Mathlib.CategoryTheory.Products.Bifunctor
+ import Mathlib.CategoryTheory.Sigma.Basic
++import Mathlib.CategoryTheory.Skeletal
+ import Mathlib.CategoryTheory.Sums.Basic
+ import Mathlib.CategoryTheory.Thin
+ import Mathlib.CategoryTheory.Types
+diff --git a/Mathlib/CategoryTheory/Skeletal.lean b/Mathlib/CategoryTheory/Skeletal.lean
+new file mode 100644
+index 00000000000000..06eaed7cbf66c5
+--- /dev/null
++++ b/Mathlib/CategoryTheory/Skeletal.lean
+@@ -0,0 +1,373 @@
++/-
++Copyright (c) 2020 Bhavik Mehta. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Bhavik Mehta
++
++! This file was ported from Lean 3 source module category_theory.skeletal
++! leanprover-community/mathlib commit 28aa996fc6fb4317f0083c4e6daf79878d81be33
++! Please do not edit these lines, except to modify the commit id
++! if you have ported upstream changes.
++-/
++import Mathlib.CategoryTheory.Adjunction.Basic
++import Mathlib.CategoryTheory.Category.Preorder
++import Mathlib.CategoryTheory.IsomorphismClasses
++import Mathlib.CategoryTheory.Thin
++
++/-!
++# Skeleton of a category
++
++Define skeletal categories as categories in which any two isomorphic objects are equal.
++
++Construct the skeleton of an arbitrary category by taking isomorphism classes, and show it is a
++skeleton of the original category.
++
++In addition, construct the skeleton of a thin category as a partial ordering, and (noncomputably)
++show it is a skeleton of the original category. The advantage of this special case being handled
++separately is that lemmas and definitions about orderings can be used directly, for example for the
++subobject lattice. In addition, some of the commutative diagrams about the functors commute
++definitionally on the nose which is convenient in practice.
++-/
++
++
++universe v₁ v₂ v₃ u₁ u₂ u₃
++
++namespace CategoryTheory
++
++open Category
++
++variable (C : Type u₁) [Category.{v₁} C]
++
++variable (D : Type u₂) [Category.{v₂} D]
++
++variable {E : Type u₃} [Category.{v₃} E]
++
++/-- A category is skeletal if isomorphic objects are equal. -/
++def Skeletal : Prop :=
++  ∀ ⦃X Y : C⦄, IsIsomorphic X Y → X = Y
++#align category_theory.skeletal CategoryTheory.Skeletal
++
++/-- `IsSkeletonOf C D F` says that `F : D ⥤ C` exhibits `D` as a skeletal full subcategory of `C`,
++in particular `F` is a (strong) equivalence and `D` is skeletal.
++-/
++structure IsSkeletonOf (F : D ⥤ C) where
++  /-- The category `D` has isomorphic objects equal -/
++  skel : Skeletal D
++  /-- The functor `F` is an equivalence -/
++  eqv : IsEquivalence F
++#align category_theory.is_skeleton_of CategoryTheory.IsSkeletonOf
++
++attribute [local instance] isIsomorphicSetoid
++
++variable {C D}
++
++/-- If `C` is thin and skeletal, then any naturally isomorphic functors to `C` are equal. -/
++theorem Functor.eq_of_iso {F₁ F₂ : D ⥤ C} [Quiver.IsThin C] (hC : Skeletal C) (hF : F₁ ≅ F₂) :
++    F₁ = F₂ :=
++  Functor.ext (fun X => hC ⟨hF.app X⟩) fun _ _ _ => Subsingleton.elim _ _
++#align category_theory.functor.eq_of_iso CategoryTheory.Functor.eq_of_iso
++
++/-- If `C` is thin and skeletal, `D ⥤ C` is skeletal.
++`CategoryTheory.functor_thin` shows it is thin also.
++-/
++theorem functor_skeletal [Quiver.IsThin C] (hC : Skeletal C) : Skeletal (D ⥤ C) := fun _ _ h =>
++  h.elim (Functor.eq_of_iso hC)
++#align category_theory.functor_skeletal CategoryTheory.functor_skeletal
++
++variable (C D)
++
++/-- Construct the skeleton category as the induced category on the isomorphism classes, and derive
++its category structure.
++-/
++def Skeleton : Type u₁ := InducedCategory C Quotient.out 
++#align category_theory.skeleton CategoryTheory.Skeleton
++
++instance [Inhabited C] : Inhabited (Skeleton C) :=
++  ⟨⟦default⟧⟩
++
++-- Porting note: previously `Skeleton` used `deriving Category` 
++noncomputable instance : Category (Skeleton C) := by 
++  apply InducedCategory.category 
++
++/-- The functor from the skeleton of `C` to `C`. -/
++@[simps!]
++noncomputable def fromSkeleton : Skeleton C ⥤ C :=
++  inducedFunctor _ 
++#align category_theory.from_skeleton CategoryTheory.fromSkeleton
++
++-- Porting note: previously `fromSkeleton` used `deriving Faithful, Full` 
++noncomputable instance : Full <| fromSkeleton C := by 
++  apply InducedCategory.full
++noncomputable instance : Faithful <| fromSkeleton C := by 
++  apply InducedCategory.faithful
++
++instance : EssSurj (fromSkeleton C) where mem_essImage X := ⟨Quotient.mk' X, Quotient.mk_out X⟩
++
++-- Porting note: named this instance
++noncomputable instance fromSkeleton.isEquivalence : IsEquivalence (fromSkeleton C) :=
++  Equivalence.ofFullyFaithfullyEssSurj (fromSkeleton C)
++
++/-- The equivalence between the skeleton and the category itself. -/
++noncomputable def skeletonEquivalence : Skeleton C ≌ C :=
++  (fromSkeleton C).asEquivalence
++#align category_theory.skeleton_equivalence CategoryTheory.skeletonEquivalence
++
++theorem skeleton_skeletal : Skeletal (Skeleton C) := by
++  rintro X Y ⟨h⟩
++  have : X.out ≈ Y.out := ⟨(fromSkeleton C).mapIso h⟩
++  simpa using Quotient.sound this
++#align category_theory.skeleton_skeletal CategoryTheory.skeleton_skeletal
++
++/-- The `skeleton` of `C` given by choice is a skeleton of `C`. -/
++noncomputable def skeletonIsSkeleton : IsSkeletonOf C (Skeleton C) (fromSkeleton C) where
++  skel := skeleton_skeletal C
++  eqv := fromSkeleton.isEquivalence C
++#align category_theory.skeleton_is_skeleton CategoryTheory.skeletonIsSkeleton
++
++section
++
++variable {C D}
++
++/-- Two categories which are categorically equivalent have skeletons with equivalent objects.
++-/
++noncomputable def Equivalence.skeletonEquiv (e : C ≌ D) : Skeleton C ≃ Skeleton D :=
++  let f := ((skeletonEquivalence C).trans e).trans (skeletonEquivalence D).symm
++  { toFun := f.functor.obj
++    invFun := f.inverse.obj
++    left_inv := fun X => skeleton_skeletal C ⟨(f.unitIso.app X).symm⟩
++    right_inv := fun Y => skeleton_skeletal D ⟨f.counitIso.app Y⟩ }
++#align category_theory.equivalence.skeleton_equiv CategoryTheory.Equivalence.skeletonEquiv
++
++end
++
++/-- Construct the skeleton category by taking the quotient of objects. This construction gives a
++preorder with nice definitional properties, but is only really appropriate for thin categories.
++If your original category is not thin, you probably want to be using `skeleton` instead of this.
++-/
++def ThinSkeleton : Type u₁ :=
++  Quotient (isIsomorphicSetoid C)
++#align category_theory.thin_skeleton CategoryTheory.ThinSkeleton
++
++instance inhabitedThinSkeleton [Inhabited C] : Inhabited (ThinSkeleton C) :=
++  ⟨@Quotient.mk' C (isIsomorphicSetoid C) default⟩
++#align category_theory.inhabited_thin_skeleton CategoryTheory.inhabitedThinSkeleton
++
++instance ThinSkeleton.preorder : Preorder (ThinSkeleton C)
++    where
++  le :=
++    @Quotient.lift₂ C C _ (isIsomorphicSetoid C) (isIsomorphicSetoid C) 
++      (fun X Y => Nonempty (X ⟶ Y))
++        (by
++          rintro _ _ _ _ ⟨i₁⟩ ⟨i₂⟩
++          exact
++            propext
++              ⟨Nonempty.map fun f => i₁.inv ≫ f ≫ i₂.hom, 
++                Nonempty.map fun f => i₁.hom ≫ f ≫ i₂.inv⟩)
++  le_refl := by
++    refine' Quotient.ind fun a => _
++    exact ⟨𝟙 _⟩
++  le_trans a b c := Quotient.inductionOn₃ a b c fun A B C => Nonempty.map2 (· ≫ ·)
++#align category_theory.thin_skeleton.preorder CategoryTheory.ThinSkeleton.preorder
++ 
++/-- The functor from a category to its thin skeleton. -/
++@[simps]
++def toThinSkeleton : C ⥤ ThinSkeleton C where
++  obj := @Quotient.mk' C _
++  map f := homOfLE (Nonempty.intro f)
++#align category_theory.to_thin_skeleton CategoryTheory.toThinSkeleton
++
++/-!
++The constructions here are intended to be used when the category `C` is thin, even though
++some of the statements can be shown without this assumption.
++-/
++
++
++namespace ThinSkeleton
++
++/-- The thin skeleton is thin. -/
++instance thin : Quiver.IsThin (ThinSkeleton C) := fun _ _ =>
++  ⟨by
++    rintro ⟨⟨f₁⟩⟩ ⟨⟨_⟩⟩
++    rfl⟩
++#align category_theory.thin_skeleton.thin CategoryTheory.ThinSkeleton.thin
++
++variable {C} {D}
++
++/-- A functor `C ⥤ D` computably lowers to a functor `ThinSkeleton C ⥤ ThinSkeleton D`. -/
++@[simps]
++def map (F : C ⥤ D) : ThinSkeleton C ⥤ ThinSkeleton D where
++  obj := Quotient.map F.obj fun X₁ X₂ ⟨hX⟩ => ⟨F.mapIso hX⟩
++  map {X} {Y} := Quotient.recOnSubsingleton₂ X Y fun x y k => homOfLE (k.le.elim fun t => ⟨F.map t⟩)
++#align category_theory.thin_skeleton.map CategoryTheory.ThinSkeleton.map
++
++theorem comp_toThinSkeleton (F : C ⥤ D) : F ⋙ toThinSkeleton D = toThinSkeleton C ⋙ map F :=
++  rfl
++#align category_theory.thin_skeleton.comp_to_thin_skeleton CategoryTheory.ThinSkeleton.comp_toThinSkeleton
++
++/-- Given a natural transformation `F₁ ⟶ F₂`, induce a natural transformation `map F₁ ⟶ map F₂`.-/
++def mapNatTrans {F₁ F₂ : C ⥤ D} (k : F₁ ⟶ F₂) : map F₁ ⟶ map F₂
++    where app X := Quotient.recOnSubsingleton X fun x => ⟨⟨⟨k.app x⟩⟩⟩
++#align category_theory.thin_skeleton.map_nat_trans CategoryTheory.ThinSkeleton.mapNatTrans
++
++/- Porting note: `map₂ObjMap`, `map₂Functor`, and `map₂NatTrans` were all extracted 
++from the original `map₂` proof. Lean needed an extensive amount explicit type 
++annotations to figure things out. This also translated into repeated deterministic 
++timeouts. The extracted defs allow for explicit motives for the multiple 
++descents to the quotients.
++
++It would be better to prove that 
++`ThinSkeleton (C × D) ≌ ThinSkeleton C × ThinSkeleton D` 
++which is more immediate from comparing the preorders. Then one could get 
++`map₂` by currying.
++-/
++/-- Given a bifunctor, we descend to a function on objects of `ThinSkeleton` -/
++def map₂ObjMap (F : C ⥤ D ⥤ E) : ThinSkeleton C → ThinSkeleton D → ThinSkeleton E := 
++  fun x y =>
++    @Quotient.map₂ C D (isIsomorphicSetoid C) (isIsomorphicSetoid D) E (isIsomorphicSetoid E) 
++      (fun X Y => (F.obj X).obj Y)
++          (fun X₁ _ ⟨hX⟩ _ Y₂ ⟨hY⟩ => ⟨(F.obj X₁).mapIso hY ≪≫ (F.mapIso hX).app Y₂⟩) x y
++
++/-- For each `x : ThinSkeleton C`, we promote `map₂ObjMap F x` to a functor -/
++def map₂Functor (F : C ⥤ D ⥤ E) : ThinSkeleton C → ThinSkeleton D ⥤ ThinSkeleton E := 
++  fun x => 
++    { obj := fun y => map₂ObjMap F x y
++      map := fun {y₁} {y₂} => @Quotient.recOnSubsingleton C (isIsomorphicSetoid C) 
++        (fun x => (y₁ ⟶  y₂) → (map₂ObjMap F x y₁ ⟶  map₂ObjMap F x y₂)) _ x fun X 
++          => Quotient.recOnSubsingleton₂ y₁ y₂ fun Y₁ Y₂ hY =>
++            homOfLE (hY.le.elim fun g => ⟨(F.obj X).map g⟩) }
++
++/-- This provides natural transformations `map₂Functor F x₁ ⟶  map₂Functor F x₂` given 
++`x₁ ⟶  x₂` -/
++def map₂NatTrans (F : C ⥤ D ⥤ E) : {x₁ x₂ : ThinSkeleton C} → (x₁ ⟶  x₂) →  
++    (map₂Functor F x₁ ⟶  map₂Functor F x₂) := fun {x₁} {x₂} => 
++  @Quotient.recOnSubsingleton₂ C C (isIsomorphicSetoid C) (isIsomorphicSetoid C) 
+
+ succeeded in 1195ms:
+{
+  "number": 2432,
+  "title": "[Merged by Bors] - feat: port CategoryTheory.Skeletal ",
+  "state": "CLOSED",
+  "body": "---\n<!-- The text above the `---` will become the commit message when your\nPR is merged. Please leave a blank newline before the `---`, otherwise\nGitHub will format the text above it as a title.\n\nTo indicate co-authors, include lines at the bottom of the commit message\n(that is, before the `---`) using the following format:\n\nCo-authored-by: Author Name <author@email.com>\n\nAny other comments you want to keep out of the PR commit should go\nbelow the `---`, and placed outside this HTML comment, or else they\nwill be invisible to reviewers.\n\nIf this PR depends on other PRs, please list them below this comment,\nusing the following format:\n- [ ] depends on: #abc [optional extra text]\n- [ ] depends on: #xyz [optional extra text]\n-->\n- [x] depends on: #2394\n\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\n",
+  "createdAt": "2023-02-22T03:30:33Z",
+  "updatedAt": "2023-02-22T19:59:12Z",
+  "closedAt": "2023-02-22T19:59:08Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "port/CategoryTheory.Skeletal",
+  "author": {
+    "login": "mattrobball"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "mathlib-port",
+        "color": "006B75",
+        "description": "This is a port of a theory file from mathlib."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1439426830,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#2394~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2023-02-22T04:35:00Z",
+        "updatedAt": "2023-02-22T04:35:00Z"
+      },
+      {
+        "databaseId": 1439887357,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "body": "Fixed the docstrings. Should be good now. ",
+        "createdAt": "2023-02-22T11:48:03Z",
+        "updatedAt": "2023-02-22T11:48:03Z"
+      },
+      {
+        "databaseId": 1440716928,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/4246394566/jobs/7383144599)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/4246394566/jobs/7383144796)",
+        "createdAt": "2023-02-22T19:59:07Z",
+        "updatedAt": "2023-02-22T19:59:07Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "3e5b86a522d1b553d552b83f7813791c89b231db",
+          "message": "feat: port CategoryTheory.Skeletal",
+          "authoredDate": "2023-02-20T16:41:11Z",
+          "committedDate": "2023-02-20T16:41:11Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 0
+        }
+      },
+      {
+        "commit": {
+          "oid": "3c6803a9eef568cbd8404d0db9e668c01f2c8a4f",
+          "message": "Initial file copy from mathport",
+          "authoredDate": "2023-02-20T16:41:11Z",
+          "committedDate": "2023-02-20T16:41:11Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 345,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "07c4fc5fb9fdfd7009f42d3749d698dad196f7a4",
+          "message": "automated fixes\n\nMathbin -> Mathlib\n\nfix certain import statements\n\nmove \"by\" to end of line\n\nadd import to Mathlib.lean",
+          "authoredDate": "2023-02-20T16:41:11Z",
+          "committedDate": "2023-02-20T16:41:11Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 6,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "5412e5a7beea5ce35002e322b4a38b9cd393d1ec",
+          "message": "Squashed commit of the following:\n\ncommit 658c05bcd3e25fba0b90a3d871a6d13e5e0496a8\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 11:33:14 2023 -0500\n\n    fix borked import file\n\n    3rd time = 🧿?\n\ncommit f4bbf9e9431e0a844757552fc72e85ae9aa6a78a\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 11:28:03 2023 -0500\n\n    fix borked import file for real\n\ncommit eb6a39ef03674aaebea4c8bda40b5ba034d212a6\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 11:20:11 2023 -0500\n\n    fix errors; lint\n\ncommit acc53943eedb6feb4a13c3055f101ca663d94a54\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 09:41:55 2023 -0500\n\n    fix weird merge\n\ncommit a388072fee3db25d8da58423cf31f6a1367f355f\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 09:40:16 2023 -0500\n\n    :wqaSquashed commit of the following:\n\n    commit 8f688834c49993c79921e0afc71fa9ccbb76c2ad\n    Merge: 405cecc8 eab0a098\n    Author: Matthew Ballard <matt@mrb.email>\n    Date:   Mon Feb 20 09:37:07 2023 -0500\n\n        Merge branch 'master' into port/CategoryTheory.Category.Cat\n\n    commit 405cecc8a84ba71400c2c62111bb2f4af345d911\n    Author: Matthew Ballard <matt@mrb.email>\n    Date:   Sun Feb 19 08:48:18 2023 -0500\n\n        fix errors; lint\n\n    commit 25b73831798574ad738915a65319211df3bb00ce\n    Author: Matthew Ballard <matt@mrb.email>\n    Date:   Sun Feb 19 08:11:21 2023 -0500\n\n        remove script\n\n    commit dfa581d0f0c88b68f62b5276404409cec48057d1\n    Author: Matthew Ballard <matt@mrb.email>\n    Date:   Sun Feb 19 08:10:44 2023 -0500\n\n        Squashed commit of the following:\n\n        commit 24c70cbb23f140fc451716c7d346ac4c19888da6\n        Merge: 38a89b87 18f8822c\n        Author: Matthew Ballard <matt@mrb.email>\n        Date:   Thu Feb 16 20:20:59 2023 -0500\n\n            Merge remote-tracking branch 'refs/remotes/origin/port/CategoryTheory.DiscreteCategory' into port/CategoryTheory.DiscreteCategory\n\n        commit 38a89b87e6655d9e89c6b89032e22096d94d24b5\n        Author: Matthew Ballard <matt@mrb.email>\n        Date:   Thu Feb 16 20:20:24 2023 -0500\n\n            lint some more\n\n        commit 18f8822c79724d281f17886fd67d55461d5a867e\n        Merge: eb146446 68e722a8\n        Author: Matthew Robert Ballard <100034030+mattrobball@users.noreply.github.com>\n        Date:   Thu Feb 16 20:16:53 2023 -0500\n\n            Merge branch 'master' into port/CategoryTheory.DiscreteCategory\n\n        commit eb1464469358a6a9502a0b8ddaba399068e45293\n        Author: Matthew Ballard <matt@mrb.email>\n        Date:   Thu Feb 16 20:14:21 2023 -0500\n\n            lint\n\n        commit 8860e0dbee2c5b58a3e890ba3447af0443052316\n        Author: adamtopaz <github@adamtopaz.com>\n        Date:   Thu Feb 16 17:33:00 2023 -0700\n\n            get file to build\n\n        commit 22034856ebc97b161fcc7b9d476049ebeeb8daca\n        Author: adamtopaz <github@adamtopaz.com>\n        Date:   Tue Feb 14 22:06:54 2023 -0700\n\n            automated fixes\n\n            Mathbin -> Mathlib\n\n            fix certain import statements\n\n            move \"by\" to end of line\n\n            add import to Mathlib.lean\n\n        commit 10bf4bb690318c385e5fa84948e4d987ad115bd9\n        Author: adamtopaz <github@adamtopaz.com>\n        Date:   Tue Feb 14 22:06:54 2023 -0700\n\n            Initial file copy from mathport\n\n        commit 82e25124b8f38e2494e781bf4c1fd0ab432effc0\n        Author: adamtopaz <github@adamtopaz.com>\n        Date:   Tue Feb 14 22:06:54 2023 -0700\n\n            feat: port CategoryTheory.DiscreteCategory\n\n    commit 64556c5cdbdcf14cc9fbdba3ee969df186a92c66\n    Author: Matthew Ballard <matt@mrb.email>\n    Date:   Sun Feb 19 08:08:19 2023 -0500\n\n        automated fixes\n\n        Mathbin -> Mathlib\n\n        fix certain import statements\n\n        move \"by\" to end of line\n\n        add import to Mathlib.lean\n\n    commit e14a0f5dd1306c8c397175601b946a3f4df6ee83\n    Author: Matthew Ballard <matt@mrb.email>\n    Date:   Sun Feb 19 08:08:19 2023 -0500\n\n        Initial file copy from mathport\n\n    commit 967e14a61dc35153f4e5c563c799c1bd81d10c0e\n    Author: Matthew Ballard <matt@mrb.email>\n    Date:   Sun Feb 19 08:08:19 2023 -0500\n\n        feat: port CategoryTheory.Category.Cat\n\ncommit f6f3b75cdb0805953f94585390ab728582b0272a\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 09:37:50 2023 -0500\n\n    automated fixes\n\n    Mathbin -> Mathlib\n\n    fix certain import statements\n\n    move \"by\" to end of line\n\n    add import to Mathlib.lean\n\ncommit 7fb21a3fcb4ff4cfb5f6597e30c3f5b07b606893\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 09:37:50 2023 -0500\n\n    Initial file copy from mathport\n\ncommit a2c9da6c3998d7f53aae3b25642950c2cba97957\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Mon Feb 20 09:37:50 2023 -0500\n\n    feat: port CategoryTheory.IsomorphismClasses",
+          "authoredDate": "2023-02-20T16:41:59Z",
+          "committedDate": "2023-02-20T16:41:59Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 617,
+          "deletions": 0,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "170e5511a5becbe6a0fab9e27fe8d70f3560507a",
+          "message": "Squashed commit of the following:\n\ncommit 0e077343138b6fee647400c24e7070429f8f3577\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Thu Feb 16 14:38:55 2023 -0500\n\n    restore lost import line\n\ncommit 3603497c98fe27899475c05bedd76d299af605b4\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Thu Feb 16 14:25:11 2023 -0500\n\n    add missing aligns for fields; lint\n\ncommit cda62ddb04c2afb8dae55cce4676d1967252af07\nMerge: ccb1de54 6fa803ed\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Thu Feb 16 14:07:03 2023 -0500\n\n    Merge branch 'master' into port/CategoryTheory.Adjunction.Basic\n\ncommit ccb1de541ebe73e857f02ff9b674fe4509be6ffd\nAuthor: mpenciak <matej.penciak@gmail.com>\nDate:   Wed Feb 15 17:26:37 2023 -0500\n\n    fix most linter issues\n\ncommit 5b11f3d9912b56e6f758fc83ca9cfa78f48770f3\nAuthor: mpenciak <matej.penciak@gmail.com>\nDate:   Wed Feb 15 14:29:42 2023 -0500\n\n    fill in some docstrings\n\ncommit 4d3bf86b12c08c68db4784ed37f47b96aceef3ee\nAuthor: Johan Commelin <johan@commelin.net>\nDate:   Tue Feb 14 07:42:47 2023 +0100\n\n    fix two simpNF lints\n\ncommit 0e48e0e5e009a59784fe9f418ec5d0bb502c6c93\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Mon Feb 13 12:30:08 2023 -0500\n\n    fix comments\n\ncommit 671edf63e9b9de977d878dcc2bd4481dd330aba4\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Mon Feb 13 11:32:00 2023 -0500\n\n    delete linter command\n\ncommit 0914b9d0a55cc46a3204805ae989da5192f9bbbb\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Mon Feb 13 11:31:31 2023 -0500\n\n    break long lines\n\ncommit 1f56a41b344cb16296a6c6fc4260aa26fdd0f809\nAuthor: mpenciak <matej.penciak@gmail.com>\nDate:   Mon Feb 13 01:14:36 2023 -0500\n\n    filled in last sorry\n\ncommit fc93825bf7c5d5d772835cfa2d58f7c04939e7cb\nMerge: 3278d7df a4297454\nAuthor: Johan Commelin <johan@commelin.net>\nDate:   Sat Feb 11 17:21:51 2023 +0100\n\n    Merge branch 'master' into port/CategoryTheory.Adjunction.Basic\n\ncommit 3278d7dfbbe23ee4a65f304d478c30b1733ab5ae\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Sat Feb 11 06:49:21 2023 -0500\n\n    only one error left\n\ncommit cfe5dc1f7ceede7309c956343bdca17cbe0de5c7\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Fri Feb 10 20:43:41 2023 -0500\n\n    some progress\n\ncommit 3809ccc0b0ee4a43f39dc0d9da06299fd64fe6e3\nMerge: e0de1980 8306c5ff\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Thu Feb 9 13:50:33 2023 -0500\n\n    Merge remote-tracking branch 'origin/port/CategoryTheory.Equivalence' into port/CategoryTheory.Adjunction.Basic\n\ncommit e0de19809e25a0da91f9b856757b72ef74403e29\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Thu Feb 9 13:49:59 2023 -0500\n\n    automated fixes\n\n    Mathbin -> Mathlib\n\n    fix certain import statements\n\n    move \"by\" to end of line\n\n    add import to Mathlib.lean\n\ncommit 5bde22616c0eb101abbbb494ca351efbaa58e2a1\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Thu Feb 9 13:49:57 2023 -0500\n\n    Initial file copy from mathport\n\ncommit bcc402f2fcb6d43de80c6eaac7fcfc1f038186b7\nAuthor: Matej Penciak <matej.penciak@gmail.com>\nDate:   Thu Feb 9 13:49:56 2023 -0500\n\n    feat: port CategoryTheory.Adjunction.Basic\n\ncommit 8306c5ff6cf09e66a02e6822d1678665db32e20c\nMerge: 68bcb258 6c1fbbf5\nAuthor: Henrik Böving <hargonix@gmail.com>\nDate:   Thu Feb 9 18:41:54 2023 +0100\n\n    Merge remote-tracking branch 'origin/master' into port/CategoryTheory.Equivalence\n\ncommit 68bcb25836d05802bd01597aea7c554a927cc3f7\nMerge: e6ec9246 bac7310c\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Thu Feb 9 11:51:47 2023 -0500\n\n    Merge branch 'master' into port/CategoryTheory.Equivalence\n\ncommit e6ec92461ccdb71348ed8a5cc8970ccdd0bd3fe7\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 15:26:24 2023 -0500\n\n    update slice naming\n\ncommit cf945f0fd56fff6aaa43ac7f7e78742b56625e7b\nMerge: 0c247c70 ce383e4b\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 15:25:02 2023 -0500\n\n    Merge branch 'slice' into port/CategoryTheory.Equivalence\n\ncommit ce383e4b8827543f5159043d7336daf84397233f\nAuthor: thorimur <68410468+thorimur@users.noreply.github.com>\nDate:   Wed Feb 8 15:14:47 2023 -0500\n\n    minor changes to `Tactic.Core`\n    * use `m` instead of `TacticM` now that we use `MonadExcept`\n    * simplify code for `iterateRange`\n    * minor docs tweaks\n\ncommit 80596f2643b17886668466a6c58802db2692817c\nAuthor: thorimur <68410468+thorimur@users.noreply.github.com>\nDate:   Wed Feb 8 14:58:19 2023 -0500\n\n    test: add simple `rhs`/`lhs` tests\n\ncommit 2c56111eafac3bdc6298b3b4bfec8bc209fc8c92\nAuthor: thorimur <68410468+thorimur@users.noreply.github.com>\nDate:   Wed Feb 8 14:57:53 2023 -0500\n\n    use `Mathport` syntax\n    * use existing docs\n    * fix docs typos\n\ncommit 0c247c701c0a6f511f9483a88d9c38e7966af99a\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 14:19:58 2023 -0500\n\n    fix final long line\n\ncommit 2c8c8a74a92cf0e19914fe47d679e40adde0564d\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 14:15:47 2023 -0500\n\n    fix refl error and lint errors\n\ncommit 7140d1c4c844f59c3f16ba2e2a3681cec306643c\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 12:48:18 2023 -0500\n\n    fix all but refl error\n\ncommit 06c4b46a9f84cfe531b1b717b18934bb10622385\nMerge: 88ac2d09 6bae31a1\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 12:23:47 2023 -0500\n\n    Merge branch 'slice' into port/CategoryTheory.Equivalence\n\ncommit 6bae31a152336995e8aa9bc953fc9aa7ae266df0\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 12:05:58 2023 -0500\n\n    fix test/slice.lean\n\ncommit 388aaa03c4b09f991b25b230ffa4086bb9ffafc1\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:51:12 2023 -0500\n\n    fix module docs\n\ncommit 88ac2d092283f14cb556320e9eb71ca0eccee8f4\nMerge: 8256a85b 720d3112\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:33:05 2023 -0500\n\n    Merge branch 'slice' into port/CategoryTheory.Equivalence\n\ncommit 8256a85b5a1300254f6311e8dc6520d7be89787d\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:32:20 2023 -0500\n\n    minor changes\n\ncommit 720d3112e3d6761c8520455cad9a208bf4f14380\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:30:40 2023 -0500\n\n    add module documentation(?)\n\ncommit 319fa30f96cbc9d4bdaeb654f12da65ee34c1c29\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:11:35 2023 -0500\n\n    modify documentation lines\n\ncommit 69bbb9346f7e9bad98ef050eac82c1a63d55dcdc\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:08:38 2023 -0500\n\n    add slice to global import file\n\ncommit 3c369ce1bb7ec4a6689730f20ab566dc48c28129\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:05:43 2023 -0500\n\n    move iteration tactics to core\n\ncommit adb9495093314e4df79c094197e8646d395d0de4\nMerge: 84ddfcb9 c16c0c41\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:01:49 2023 -0500\n\n    Merge branch 'master' into slice\n\ncommit 84ddfcb900a73c679d770e47eebe2fdb7770e579\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 10:00:38 2023 -0500\n\n    add documentation and clean up\n\ncommit ef7ef69d790cee30f8d56ffdce215e9451058ae7\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 09:37:50 2023 -0500\n\n    remove rewriteTarget'; change MonadExceptOf to MonadExcept\n\ncommit eedfb6167e983bd14ec76e3cbead7978121cc103\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 09:36:08 2023 -0500\n\n    remove equivalence.lean\n\ncommit afafdf07856bc3dc0cf1d12594ddd95af69fef1a\nMerge: c76b450c c16c0c41\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Wed Feb 8 09:15:56 2023 -0500\n\n    Merge branch 'master' into port/CategoryTheory.Equivalence\n\ncommit 92e65beac07e193b862f7f15a68bdb38af99da6f\nAuthor: thorimur <68410468+thorimur@users.noreply.github.com>\nDate:   Tue Feb 7 16:09:09 2023 -0500\n\n    test: create `slice.lean` test file\n\ncommit 91f541a86962d4423416dd7573883a95bbb71934\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Tue Feb 7 14:00:33 2023 -0500\n\n    add example and equivalence file for testing\n\ncommit f0f65020500fe71f52cca6477686ec43400ee9a2\nAuthor: Matthew Ballard <matt@mrb.email>\nDate:   Fri Feb 3 17:00:44 2023 -0500\n\n    seems to work\n\ncommit c76b450c682b2e03c93f9f4c5251a0bd37af0a55\nMerge: afd9aed6 98c12958\nAuthor: Ruben Van de Velde <65514131+Ruben-VandeVelde@users.noreply.github.com>\nDate:   Tue Jan 17 14:29:14 2023 +0100\n\n    Merge branch 'master' into port/CategoryTheory.Equivalence\n\ncommit afd9aed6550ed5f7bc5eb86cc41ba21af45bfa20\nAuthor: Henrik Böving <hargonix@gmail.com>\nDate:   Mon Jan 2 13:21:50 2023 +0100\n\n    push it as far as possible\n\ncommit bc9467dcbd72b32db46289f388ecfe931d10aeca\nAuthor: Henrik Böving <hargonix@gmail.com>\nDate:   Sun Jan 1 17:57:13 2023 +0100\n\n    Mathbin -> Mathlib; add import to Mathlib.lean\n\ncommit 01c7d9eb2cc39f51491c395482a7bf80340eb3bf\nAuthor: Henrik Böving <hargonix@gmail.com>\nDate:   Sun Jan 1 17:57:13 2023 +0100\n\n    Initial file copy from mathport",
+          "authoredDate": "2023-02-20T16:43:15Z",
+          "committedDate": "2023-02-20T16:43:15Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 678,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "243b175c7d591b3408c82faf02e0b3e6a17e55ee",
+          "message": "fix some",
+          "authoredDate": "2023-02-20T20:20:56Z",
+          "committedDate": "2023-02-20T20:20:56Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 30,
+          "deletions": 20,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e5f0d4aee4150061bf3e544c9a1334b6bf967fdd",
+          "message": "fix all but one error",
+          "authoredDate": "2023-02-20T21:37:51Z",
+          "committedDate": "2023-02-20T21:37:51Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 30,
+          "deletions": 33,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1464e00ed766ae4cca961495be850d9c905a7b11",
+          "message": "merge master",
+          "authoredDate": "2023-02-21T17:45:34Z",
+          "committedDate": "2023-02-21T17:45:34Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 6703,
+          "deletions": 88,
+          "changedFilesIfAvailable": 25
+
+codex
+I’ve got the PR metadata and the first half of the diff. I’m reading the rest of `Mathlib/CategoryTheory/Skeletal.lean` now to check whether the new abstraction matches the existing category-theory API rather than just being a direct port.
+exec
+/bin/bash -lc "sed -n '261,420p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+ succeeded in 0ms:
++    (fun x x' : ThinSkeleton C => (x ⟶  x') → (map₂Functor F x ⟶  map₂Functor F x')) _ x₁ x₂ 
++    (fun X₁ X₂ f => { app := fun y =>   
++      Quotient.recOnSubsingleton y fun Y => homOfLE (f.le.elim fun f' => ⟨(F.map f').app Y⟩) }) 
++
++-- TODO: state the lemmas about what happens when you compose with `toThinSkeleton`
++/-- A functor `C ⥤ D ⥤ E` computably lowers to a functor
++`ThinSkeleton C ⥤ ThinSkeleton D ⥤ ThinSkeleton E` -/
++@[simps]
++def map₂ (F : C ⥤ D ⥤ E) : ThinSkeleton C ⥤ ThinSkeleton D ⥤ ThinSkeleton E where 
++  obj := map₂Functor F
++  map := map₂NatTrans F 
++#align category_theory.thin_skeleton.map₂ CategoryTheory.ThinSkeleton.map₂
++
++variable (C)
++
++section
++
++variable [Quiver.IsThin C]
++
++instance toThinSkeleton_faithful : Faithful (toThinSkeleton C) where
++#align category_theory.thin_skeleton.to_thin_skeleton_faithful CategoryTheory.ThinSkeleton.toThinSkeleton_faithful
++
++/-- Use `Quotient.out` to create a functor out of the thin skeleton. -/
++@[simps]
++noncomputable def fromThinSkeleton : ThinSkeleton C ⥤ C where
++  obj := Quotient.out
++  map {x} {y} :=
++    Quotient.recOnSubsingleton₂ x y fun X Y f =>
++      (Nonempty.some (Quotient.mk_out X)).hom ≫ f.le.some ≫ (Nonempty.some (Quotient.mk_out Y)).inv
++#align category_theory.thin_skeleton.from_thin_skeleton CategoryTheory.ThinSkeleton.fromThinSkeleton
++
++noncomputable instance fromThinSkeletonEquivalence : IsEquivalence (fromThinSkeleton C) where
++  inverse := toThinSkeleton C
++  counitIso := NatIso.ofComponents (fun X => Nonempty.some (Quotient.mk_out X)) (by aesop_cat)
++  unitIso := NatIso.ofComponents (fun x => Quotient.recOnSubsingleton x fun X =>
++          eqToIso (Quotient.sound ⟨(Nonempty.some (Quotient.mk_out X)).symm⟩)) (fun _ => rfl)
++#align category_theory.thin_skeleton.from_thin_skeleton_equivalence CategoryTheory.ThinSkeleton.fromThinSkeletonEquivalence
++
++/-- The equivalence between the thin skeleton and the category itself. -/
++noncomputable def equivalence : ThinSkeleton C ≌ C :=
++  (fromThinSkeleton C).asEquivalence
++#align category_theory.thin_skeleton.equivalence CategoryTheory.ThinSkeleton.equivalence
++
++variable {C}
++
++theorem equiv_of_both_ways {X Y : C} (f : X ⟶ Y) (g : Y ⟶ X) : X ≈ Y :=
++  ⟨iso_of_both_ways f g⟩
++#align category_theory.thin_skeleton.equiv_of_both_ways CategoryTheory.ThinSkeleton.equiv_of_both_ways
++
++instance thinSkeletonPartialOrder : PartialOrder (ThinSkeleton C) :=
++  { CategoryTheory.ThinSkeleton.preorder C with
++    le_antisymm :=
++      Quotient.ind₂
++        (by
++          rintro _ _ ⟨f⟩ ⟨g⟩
++          apply Quotient.sound (equiv_of_both_ways f g)) }
++#align category_theory.thin_skeleton.thin_skeleton_partial_order CategoryTheory.ThinSkeleton.thinSkeletonPartialOrder
++
++theorem skeletal : Skeletal (ThinSkeleton C) := fun X Y =>
++  Quotient.inductionOn₂ X Y fun _ _ h => h.elim fun i => i.1.le.antisymm i.2.le
++#align category_theory.thin_skeleton.skeletal CategoryTheory.ThinSkeleton.skeletal
++
++theorem map_comp_eq (F : E ⥤ D) (G : D ⥤ C) : map (F ⋙ G) = map F ⋙ map G :=
++  Functor.eq_of_iso skeletal <|
++    NatIso.ofComponents (fun X => Quotient.recOnSubsingleton X fun x => Iso.refl _) (by aesop_cat)
++#align category_theory.thin_skeleton.map_comp_eq CategoryTheory.ThinSkeleton.map_comp_eq
++
++theorem map_id_eq : map (𝟭 C) = 𝟭 (ThinSkeleton C) :=
++  Functor.eq_of_iso skeletal <|
++    NatIso.ofComponents (fun X => Quotient.recOnSubsingleton X fun x => Iso.refl _) (by aesop_cat)
++#align category_theory.thin_skeleton.map_id_eq CategoryTheory.ThinSkeleton.map_id_eq
++
++theorem map_iso_eq {F₁ F₂ : D ⥤ C} (h : F₁ ≅ F₂) : map F₁ = map F₂ :=
++  Functor.eq_of_iso skeletal
++    { hom := mapNatTrans h.hom
++      inv := mapNatTrans h.inv }
++#align category_theory.thin_skeleton.map_iso_eq CategoryTheory.ThinSkeleton.map_iso_eq
++
++/-- `fromThinSkeleton C` exhibits the thin skeleton as a skeleton. -/
++noncomputable def thinSkeletonIsSkeleton : IsSkeletonOf C (ThinSkeleton C) (fromThinSkeleton C)
++    where
++  skel := skeletal
++  eqv := ThinSkeleton.fromThinSkeletonEquivalence C
++#align category_theory.thin_skeleton.thin_skeleton_is_skeleton CategoryTheory.ThinSkeleton.thinSkeletonIsSkeleton
++
++noncomputable instance isSkeletonOfInhabited :
++    Inhabited (IsSkeletonOf C (ThinSkeleton C) (fromThinSkeleton C)) :=
++  ⟨thinSkeletonIsSkeleton⟩
++#align category_theory.thin_skeleton.is_skeleton_of_inhabited CategoryTheory.ThinSkeleton.isSkeletonOfInhabited
++
++end
++
++variable {C}
++
++/-- An adjunction between thin categories gives an adjunction between their thin skeletons. -/
++def lowerAdjunction (R : D ⥤ C) (L : C ⥤ D) (h : L ⊣ R) : ThinSkeleton.map L ⊣ ThinSkeleton.map R :=
++  Adjunction.mkOfUnitCounit
++    { unit :=
++        {
++          app := fun X => by
++            letI := isIsomorphicSetoid C
++            refine' Quotient.recOnSubsingleton X fun x => homOfLE ⟨h.unit.app x⟩ }
++      -- TODO: make quotient.rec_on_subsingleton' so the letI isn't needed
++      counit :=
++        {
++          app := fun X => by
++            letI := isIsomorphicSetoid D
++            refine' Quotient.recOnSubsingleton X fun x => homOfLE ⟨h.counit.app x⟩ } }
++#align category_theory.thin_skeleton.lower_adjunction CategoryTheory.ThinSkeleton.lowerAdjunction
++
++end ThinSkeleton
++
++open ThinSkeleton
++
++section
++
++variable {C} {α : Type _} [PartialOrder α]
++
++/--
++When `e : C ≌ α` is a categorical equivalence from a thin category `C` to some partial order `α`,
++the `ThinSkeleton C` is order isomorphic to `α`.
++-/
++noncomputable def Equivalence.thinSkeletonOrderIso [Quiver.IsThin C] (e : C ≌ α) :
++    ThinSkeleton C ≃o α :=
++  ((ThinSkeleton.equivalence C).trans e).toOrderIso
++#align category_theory.equivalence.thin_skeleton_order_iso CategoryTheory.Equivalence.thinSkeletonOrderIso
++
++end
++
++end CategoryTheory
++
+
+exec
+/bin/bash -lc "rg -n 'review|request changes|approved|comment|Skeletal|thin skeleton|docstrings' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+ exited 127 in 128ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+`pr.diff` is fully read. I’m checking `pr.json` for review context now, mainly whether earlier review discussion exposed semantic concerns beyond style or docstrings.
+exec
+/bin/bash -lc "grep -n '\"reviews\"\\|\"reviewThreads\"\\|\"files\"\\|\"comments\"\\|\"Skeletal\"\\|\"docstring' pr.json | sed -n '1,120p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+exec
+/bin/bash -lc "sed -n '220,520p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+ succeeded in 157ms:
+35:  "comments": {
+377:  "reviews": {
+441:  "reviewThreads": {
+451:        "comments": {
+494:        "comments": {
+537:        "comments": {
+580:        "comments": {
+767:      "comments": {
+875:      "comments": {
+983:      "comments": {
+1091:      "comments": {
+
+ succeeded in 299ms:
+          "changedFilesIfAvailable": 25
+        }
+      },
+      {
+        "commit": {
+          "oid": "0fddcb31ade16f70381dbdd6c104a226d0735e72",
+          "message": "experiment",
+          "authoredDate": "2023-02-21T19:34:05Z",
+          "committedDate": "2023-02-21T19:34:05Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 64,
+          "deletions": 28,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5bf716d6cbd436232ec7174c5419c36508357a6b",
+          "message": "fix last error finally",
+          "authoredDate": "2023-02-22T03:12:56Z",
+          "committedDate": "2023-02-22T03:12:56Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 41,
+          "deletions": 55,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "36ee3895c62708a2447c9b6b4cf292c150e0d520",
+          "message": "add clean proof",
+          "authoredDate": "2023-02-22T03:17:36Z",
+          "committedDate": "2023-02-22T03:17:36Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 7,
+          "deletions": 14,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9963a168479d46e5adbdf5fcc7ea5b7793783a75",
+          "message": "add some docs",
+          "authoredDate": "2023-02-22T03:26:24Z",
+          "committedDate": "2023-02-22T03:26:24Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 9,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "65d560d89235129d7b918e0e28174c1431f21db9",
+          "message": "Merge branch 'master' into port/CategoryTheory.Skeletal",
+          "authoredDate": "2023-02-22T04:36:16Z",
+          "committedDate": "2023-02-22T04:36:16Z",
+          "author": {
+            "name": "Matthew Robert Ballard",
+            "email": "100034030+mattrobball@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 3596,
+          "deletions": 17,
+          "changedFilesIfAvailable": 16
+        }
+      },
+      {
+        "commit": {
+          "oid": "a821a2caed77525dd5a1f980182362d25fc0a640",
+          "message": "move names in comments to current style",
+          "authoredDate": "2023-02-22T11:44:38Z",
+          "committedDate": "2023-02-22T11:44:38Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 8,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "0ecb833472d6dc4159440c63ab3bd28a75b3200e",
+          "message": "Merge remote-tracking branch 'refs/remotes/origin/port/CategoryTheory.Skeletal' into port/CategoryTheory.Skeletal",
+          "authoredDate": "2023-02-22T11:45:16Z",
+          "committedDate": "2023-02-22T11:45:16Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 3596,
+          "deletions": 17,
+          "changedFilesIfAvailable": 16
+        }
+      },
+      {
+        "commit": {
+          "oid": "2d8ddeced1af8a14347682d685e93a3aa951a8ce",
+          "message": "fix misname",
+          "authoredDate": "2023-02-22T11:47:09Z",
+          "committedDate": "2023-02-22T11:47:09Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1308666766,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "Please fix other docstrings too...",
+        "submittedAt": "2023-02-22T07:39:03Z"
+      },
+      {
+        "databaseId": 1309075726,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-02-22T11:46:13Z"
+      },
+      {
+        "databaseId": 1309075899,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-02-22T11:46:21Z"
+      },
+      {
+        "databaseId": 1309076049,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-02-22T11:46:27Z"
+      },
+      {
+        "databaseId": 1309077732,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-02-22T11:47:40Z"
+      },
+      {
+        "databaseId": 1310058264,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks :tada:\r\n\r\nbors merge",
+        "submittedAt": "2023-02-22T19:47:23Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4qexwW",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/Skeletal.lean",
+        "line": null,
+        "originalLine": 49,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1113934249,
+              "author": {
+                "login": "jcommelin",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n/-- `IsSkeletonOf C D F` says that `F : D ⥤ C` exhibits `D` as a skeletal full subcategory of `C`,\r\n```",
+              "createdAt": "2023-02-22T07:35:04Z",
+              "updatedAt": "2023-02-22T07:39:03Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+              "originalLine": 49,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1114214381,
+              "author": {
+                "login": "mattrobball",
+                "isBot": false
+              },
+              "body": "Done",
+              "createdAt": "2023-02-22T11:46:13Z",
+              "updatedAt": "2023-02-22T11:46:13Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+              "originalLine": 49,
+              "replyTo": {
+                "databaseId": 1113934249
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4qex0c",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/Skeletal.lean",
+        "line": null,
+        "originalLine": 70,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1113934673,
+              "author": {
+                "login": "jcommelin",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n`CategoryTheory.functor_thin` shows it is thin also.\r\n```",
+              "createdAt": "2023-02-22T07:35:28Z",
+              "updatedAt": "2023-02-22T07:39:03Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+              "originalLine": 70,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1114214512,
+              "author": {
+                "login": "mattrobball",
+                "isBot": false
+              },
+              "body": "Done",
+              "createdAt": "2023-02-22T11:46:21Z",
+              "updatedAt": "2023-02-22T11:46:21Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+
+exec
+/bin/bash -lc "sed -n '520,760p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+ succeeded in 500ms:
+              "line": null,
+              "originalLine": 70,
+              "replyTo": {
+                "databaseId": 1113934673
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4qex8b",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/Skeletal.lean",
+        "line": null,
+        "originalLine": 229,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1113935476,
+              "author": {
+                "login": "jcommelin",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n/-- For each `x : ThinSkeleton C`, we promote `map₂ObjMap F x` to a functor -/\r\n```",
+              "createdAt": "2023-02-22T07:36:14Z",
+              "updatedAt": "2023-02-22T07:39:03Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+              "originalLine": 229,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1114214617,
+              "author": {
+                "login": "mattrobball",
+                "isBot": false
+              },
+              "body": "Done",
+              "createdAt": "2023-02-22T11:46:27Z",
+              "updatedAt": "2023-02-22T11:46:27Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+              "originalLine": 229,
+              "replyTo": {
+                "databaseId": 1113935476
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4qeyA0",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/Skeletal.lean",
+        "line": null,
+        "originalLine": 247,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1113935908,
+              "author": {
+                "login": "jcommelin",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n-- TODO: state the lemmas about what happens when you compose with `toThinSkeleton`\r\n```",
+              "createdAt": "2023-02-22T07:36:39Z",
+              "updatedAt": "2023-02-22T07:39:03Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+              "originalLine": 247,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1114215731,
+              "author": {
+                "login": "mattrobball",
+                "isBot": false
+              },
+              "body": "Done",
+              "createdAt": "2023-02-22T11:47:39Z",
+              "updatedAt": "2023-02-22T11:47:40Z",
+              "path": "Mathlib/CategoryTheory/Skeletal.lean",
+              "line": null,
+              "originalLine": 247,
+              "replyTo": {
+                "databaseId": 1113935908
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-22T03:30:50Z",
+        "actor": {
+          "login": "mattrobball"
+        },
+        "label": {
+          "name": "mathlib-port"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-22T03:33:59Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-22T03:39:43Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-02-22T04:34:58Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-02-22T04:37:02Z",
+        "actor": {
+          "login": "mattrobball"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-22T04:37:02Z",
+        "actor": {
+          "login": "mattrobball"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-02-22T07:39:59Z",
+        "actor": {
+          "login": "jcommelin"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-22T07:39:59Z",
+        "actor": {
+          "login": "jcommelin"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-02-22T11:57:11Z",
+        "actor": {
+          "login": "mattrobball"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-22T11:57:11Z",
+        "actor": {
+          "login": "mattrobball"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-22T19:47:36Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-02-22T19:47:37Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-02-22T19:59:08Z",
+        "actor": {
+          "login": "bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat: port CategoryTheory.Skeletal ",
+        "previousTitle": "feat: port CategoryTheory.Skeletal "
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2023-02-22T19:59:09Z",
+        "actor": {
+          "login": "bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c4qexwW",
+
+codex
+I’ve finished reading the artifacts. I’m doing one more pass over the diff with line numbers to pin down whether any concern is semantic/API-level enough to justify `REVISE:` rather than just historical port style.
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '1,420p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2432
+ succeeded in 1002ms:
+     1	diff --git a/Mathlib.lean b/Mathlib.lean
+     2	index 40a3777a6308e1..bc1c2b853f384e 100644
+     3	--- a/Mathlib.lean
+     4	+++ b/Mathlib.lean
+     5	@@ -271,6 +271,7 @@ import Mathlib.CategoryTheory.Products.Associator
+     6	 import Mathlib.CategoryTheory.Products.Basic
+     7	 import Mathlib.CategoryTheory.Products.Bifunctor
+     8	 import Mathlib.CategoryTheory.Sigma.Basic
+     9	+import Mathlib.CategoryTheory.Skeletal
+    10	 import Mathlib.CategoryTheory.Sums.Basic
+    11	 import Mathlib.CategoryTheory.Thin
+    12	 import Mathlib.CategoryTheory.Types
+    13	diff --git a/Mathlib/CategoryTheory/Skeletal.lean b/Mathlib/CategoryTheory/Skeletal.lean
+    14	new file mode 100644
+    15	index 00000000000000..06eaed7cbf66c5
+    16	--- /dev/null
+    17	+++ b/Mathlib/CategoryTheory/Skeletal.lean
+    18	@@ -0,0 +1,373 @@
+    19	+/-
+    20	+Copyright (c) 2020 Bhavik Mehta. All rights reserved.
+    21	+Released under Apache 2.0 license as described in the file LICENSE.
+    22	+Authors: Bhavik Mehta
+    23	+
+    24	+! This file was ported from Lean 3 source module category_theory.skeletal
+    25	+! leanprover-community/mathlib commit 28aa996fc6fb4317f0083c4e6daf79878d81be33
+    26	+! Please do not edit these lines, except to modify the commit id
+    27	+! if you have ported upstream changes.
+    28	+-/
+    29	+import Mathlib.CategoryTheory.Adjunction.Basic
+    30	+import Mathlib.CategoryTheory.Category.Preorder
+    31	+import Mathlib.CategoryTheory.IsomorphismClasses
+    32	+import Mathlib.CategoryTheory.Thin
+    33	+
+    34	+/-!
+    35	+# Skeleton of a category
+    36	+
+    37	+Define skeletal categories as categories in which any two isomorphic objects are equal.
+    38	+
+    39	+Construct the skeleton of an arbitrary category by taking isomorphism classes, and show it is a
+    40	+skeleton of the original category.
+    41	+
+    42	+In addition, construct the skeleton of a thin category as a partial ordering, and (noncomputably)
+    43	+show it is a skeleton of the original category. The advantage of this special case being handled
+    44	+separately is that lemmas and definitions about orderings can be used directly, for example for the
+    45	+subobject lattice. In addition, some of the commutative diagrams about the functors commute
+    46	+definitionally on the nose which is convenient in practice.
+    47	+-/
+    48	+
+    49	+
+    50	+universe v₁ v₂ v₃ u₁ u₂ u₃
+    51	+
+    52	+namespace CategoryTheory
+    53	+
+    54	+open Category
+    55	+
+    56	+variable (C : Type u₁) [Category.{v₁} C]
+    57	+
+    58	+variable (D : Type u₂) [Category.{v₂} D]
+    59	+
+    60	+variable {E : Type u₃} [Category.{v₃} E]
+    61	+
+    62	+/-- A category is skeletal if isomorphic objects are equal. -/
+    63	+def Skeletal : Prop :=
+    64	+  ∀ ⦃X Y : C⦄, IsIsomorphic X Y → X = Y
+    65	+#align category_theory.skeletal CategoryTheory.Skeletal
+    66	+
+    67	+/-- `IsSkeletonOf C D F` says that `F : D ⥤ C` exhibits `D` as a skeletal full subcategory of `C`,
+    68	+in particular `F` is a (strong) equivalence and `D` is skeletal.
+    69	+-/
+    70	+structure IsSkeletonOf (F : D ⥤ C) where
+    71	+  /-- The category `D` has isomorphic objects equal -/
+    72	+  skel : Skeletal D
+    73	+  /-- The functor `F` is an equivalence -/
+    74	+  eqv : IsEquivalence F
+    75	+#align category_theory.is_skeleton_of CategoryTheory.IsSkeletonOf
+    76	+
+    77	+attribute [local instance] isIsomorphicSetoid
+    78	+
+    79	+variable {C D}
+    80	+
+    81	+/-- If `C` is thin and skeletal, then any naturally isomorphic functors to `C` are equal. -/
+    82	+theorem Functor.eq_of_iso {F₁ F₂ : D ⥤ C} [Quiver.IsThin C] (hC : Skeletal C) (hF : F₁ ≅ F₂) :
+    83	+    F₁ = F₂ :=
+    84	+  Functor.ext (fun X => hC ⟨hF.app X⟩) fun _ _ _ => Subsingleton.elim _ _
+    85	+#align category_theory.functor.eq_of_iso CategoryTheory.Functor.eq_of_iso
+    86	+
+    87	+/-- If `C` is thin and skeletal, `D ⥤ C` is skeletal.
+    88	+`CategoryTheory.functor_thin` shows it is thin also.
+    89	+-/
+    90	+theorem functor_skeletal [Quiver.IsThin C] (hC : Skeletal C) : Skeletal (D ⥤ C) := fun _ _ h =>
+    91	+  h.elim (Functor.eq_of_iso hC)
+    92	+#align category_theory.functor_skeletal CategoryTheory.functor_skeletal
+    93	+
+    94	+variable (C D)
+    95	+
+    96	+/-- Construct the skeleton category as the induced category on the isomorphism classes, and derive
+    97	+its category structure.
+    98	+-/
+    99	+def Skeleton : Type u₁ := InducedCategory C Quotient.out 
+   100	+#align category_theory.skeleton CategoryTheory.Skeleton
+   101	+
+   102	+instance [Inhabited C] : Inhabited (Skeleton C) :=
+   103	+  ⟨⟦default⟧⟩
+   104	+
+   105	+-- Porting note: previously `Skeleton` used `deriving Category` 
+   106	+noncomputable instance : Category (Skeleton C) := by 
+   107	+  apply InducedCategory.category 
+   108	+
+   109	+/-- The functor from the skeleton of `C` to `C`. -/
+   110	+@[simps!]
+   111	+noncomputable def fromSkeleton : Skeleton C ⥤ C :=
+   112	+  inducedFunctor _ 
+   113	+#align category_theory.from_skeleton CategoryTheory.fromSkeleton
+   114	+
+   115	+-- Porting note: previously `fromSkeleton` used `deriving Faithful, Full` 
+   116	+noncomputable instance : Full <| fromSkeleton C := by 
+   117	+  apply InducedCategory.full
+   118	+noncomputable instance : Faithful <| fromSkeleton C := by 
+   119	+  apply InducedCategory.faithful
+   120	+
+   121	+instance : EssSurj (fromSkeleton C) where mem_essImage X := ⟨Quotient.mk' X, Quotient.mk_out X⟩
+   122	+
+   123	+-- Porting note: named this instance
+   124	+noncomputable instance fromSkeleton.isEquivalence : IsEquivalence (fromSkeleton C) :=
+   125	+  Equivalence.ofFullyFaithfullyEssSurj (fromSkeleton C)
+   126	+
+   127	+/-- The equivalence between the skeleton and the category itself. -/
+   128	+noncomputable def skeletonEquivalence : Skeleton C ≌ C :=
+   129	+  (fromSkeleton C).asEquivalence
+   130	+#align category_theory.skeleton_equivalence CategoryTheory.skeletonEquivalence
+   131	+
+   132	+theorem skeleton_skeletal : Skeletal (Skeleton C) := by
+   133	+  rintro X Y ⟨h⟩
+   134	+  have : X.out ≈ Y.out := ⟨(fromSkeleton C).mapIso h⟩
+   135	+  simpa using Quotient.sound this
+   136	+#align category_theory.skeleton_skeletal CategoryTheory.skeleton_skeletal
+   137	+
+   138	+/-- The `skeleton` of `C` given by choice is a skeleton of `C`. -/
+   139	+noncomputable def skeletonIsSkeleton : IsSkeletonOf C (Skeleton C) (fromSkeleton C) where
+   140	+  skel := skeleton_skeletal C
+   141	+  eqv := fromSkeleton.isEquivalence C
+   142	+#align category_theory.skeleton_is_skeleton CategoryTheory.skeletonIsSkeleton
+   143	+
+   144	+section
+   145	+
+   146	+variable {C D}
+   147	+
+   148	+/-- Two categories which are categorically equivalent have skeletons with equivalent objects.
+   149	+-/
+   150	+noncomputable def Equivalence.skeletonEquiv (e : C ≌ D) : Skeleton C ≃ Skeleton D :=
+   151	+  let f := ((skeletonEquivalence C).trans e).trans (skeletonEquivalence D).symm
+   152	+  { toFun := f.functor.obj
+   153	+    invFun := f.inverse.obj
+   154	+    left_inv := fun X => skeleton_skeletal C ⟨(f.unitIso.app X).symm⟩
+   155	+    right_inv := fun Y => skeleton_skeletal D ⟨f.counitIso.app Y⟩ }
+   156	+#align category_theory.equivalence.skeleton_equiv CategoryTheory.Equivalence.skeletonEquiv
+   157	+
+   158	+end
+   159	+
+   160	+/-- Construct the skeleton category by taking the quotient of objects. This construction gives a
+   161	+preorder with nice definitional properties, but is only really appropriate for thin categories.
+   162	+If your original category is not thin, you probably want to be using `skeleton` instead of this.
+   163	+-/
+   164	+def ThinSkeleton : Type u₁ :=
+   165	+  Quotient (isIsomorphicSetoid C)
+   166	+#align category_theory.thin_skeleton CategoryTheory.ThinSkeleton
+   167	+
+   168	+instance inhabitedThinSkeleton [Inhabited C] : Inhabited (ThinSkeleton C) :=
+   169	+  ⟨@Quotient.mk' C (isIsomorphicSetoid C) default⟩
+   170	+#align category_theory.inhabited_thin_skeleton CategoryTheory.inhabitedThinSkeleton
+   171	+
+   172	+instance ThinSkeleton.preorder : Preorder (ThinSkeleton C)
+   173	+    where
+   174	+  le :=
+   175	+    @Quotient.lift₂ C C _ (isIsomorphicSetoid C) (isIsomorphicSetoid C) 
+   176	+      (fun X Y => Nonempty (X ⟶ Y))
+   177	+        (by
+   178	+          rintro _ _ _ _ ⟨i₁⟩ ⟨i₂⟩
+   179	+          exact
+   180	+            propext
+   181	+              ⟨Nonempty.map fun f => i₁.inv ≫ f ≫ i₂.hom, 
+   182	+                Nonempty.map fun f => i₁.hom ≫ f ≫ i₂.inv⟩)
+   183	+  le_refl := by
+   184	+    refine' Quotient.ind fun a => _
+   185	+    exact ⟨𝟙 _⟩
+   186	+  le_trans a b c := Quotient.inductionOn₃ a b c fun A B C => Nonempty.map2 (· ≫ ·)
+   187	+#align category_theory.thin_skeleton.preorder CategoryTheory.ThinSkeleton.preorder
+   188	+ 
+   189	+/-- The functor from a category to its thin skeleton. -/
+   190	+@[simps]
+   191	+def toThinSkeleton : C ⥤ ThinSkeleton C where
+   192	+  obj := @Quotient.mk' C _
+   193	+  map f := homOfLE (Nonempty.intro f)
+   194	+#align category_theory.to_thin_skeleton CategoryTheory.toThinSkeleton
+   195	+
+   196	+/-!
+   197	+The constructions here are intended to be used when the category `C` is thin, even though
+   198	+some of the statements can be shown without this assumption.
+   199	+-/
+   200	+
+   201	+
+   202	+namespace ThinSkeleton
+   203	+
+   204	+/-- The thin skeleton is thin. -/
+   205	+instance thin : Quiver.IsThin (ThinSkeleton C) := fun _ _ =>
+   206	+  ⟨by
+   207	+    rintro ⟨⟨f₁⟩⟩ ⟨⟨_⟩⟩
+   208	+    rfl⟩
+   209	+#align category_theory.thin_skeleton.thin CategoryTheory.ThinSkeleton.thin
+   210	+
+   211	+variable {C} {D}
+   212	+
+   213	+/-- A functor `C ⥤ D` computably lowers to a functor `ThinSkeleton C ⥤ ThinSkeleton D`. -/
+   214	+@[simps]
+   215	+def map (F : C ⥤ D) : ThinSkeleton C ⥤ ThinSkeleton D where
+   216	+  obj := Quotient.map F.obj fun X₁ X₂ ⟨hX⟩ => ⟨F.mapIso hX⟩
+   217	+  map {X} {Y} := Quotient.recOnSubsingleton₂ X Y fun x y k => homOfLE (k.le.elim fun t => ⟨F.map t⟩)
+   218	+#align category_theory.thin_skeleton.map CategoryTheory.ThinSkeleton.map
+   219	+
+   220	+theorem comp_toThinSkeleton (F : C ⥤ D) : F ⋙ toThinSkeleton D = toThinSkeleton C ⋙ map F :=
+   221	+  rfl
+   222	+#align category_theory.thin_skeleton.comp_to_thin_skeleton CategoryTheory.ThinSkeleton.comp_toThinSkeleton
+   223	+
+   224	+/-- Given a natural transformation `F₁ ⟶ F₂`, induce a natural transformation `map F₁ ⟶ map F₂`.-/
+   225	+def mapNatTrans {F₁ F₂ : C ⥤ D} (k : F₁ ⟶ F₂) : map F₁ ⟶ map F₂
+   226	+    where app X := Quotient.recOnSubsingleton X fun x => ⟨⟨⟨k.app x⟩⟩⟩
+   227	+#align category_theory.thin_skeleton.map_nat_trans CategoryTheory.ThinSkeleton.mapNatTrans
+   228	+
+   229	+/- Porting note: `map₂ObjMap`, `map₂Functor`, and `map₂NatTrans` were all extracted 
+   230	+from the original `map₂` proof. Lean needed an extensive amount explicit type 
+   231	+annotations to figure things out. This also translated into repeated deterministic 
+   232	+timeouts. The extracted defs allow for explicit motives for the multiple 
+   233	+descents to the quotients.
+   234	+
+   235	+It would be better to prove that 
+   236	+`ThinSkeleton (C × D) ≌ ThinSkeleton C × ThinSkeleton D` 
+   237	+which is more immediate from comparing the preorders. Then one could get 
+   238	+`map₂` by currying.
+   239	+-/
+   240	+/-- Given a bifunctor, we descend to a function on objects of `ThinSkeleton` -/
+   241	+def map₂ObjMap (F : C ⥤ D ⥤ E) : ThinSkeleton C → ThinSkeleton D → ThinSkeleton E := 
+   242	+  fun x y =>
+   243	+    @Quotient.map₂ C D (isIsomorphicSetoid C) (isIsomorphicSetoid D) E (isIsomorphicSetoid E) 
+   244	+      (fun X Y => (F.obj X).obj Y)
+   245	+          (fun X₁ _ ⟨hX⟩ _ Y₂ ⟨hY⟩ => ⟨(F.obj X₁).mapIso hY ≪≫ (F.mapIso hX).app Y₂⟩) x y
+   246	+
+   247	+/-- For each `x : ThinSkeleton C`, we promote `map₂ObjMap F x` to a functor -/
+   248	+def map₂Functor (F : C ⥤ D ⥤ E) : ThinSkeleton C → ThinSkeleton D ⥤ ThinSkeleton E := 
+   249	+  fun x => 
+   250	+    { obj := fun y => map₂ObjMap F x y
+   251	+      map := fun {y₁} {y₂} => @Quotient.recOnSubsingleton C (isIsomorphicSetoid C) 
+   252	+        (fun x => (y₁ ⟶  y₂) → (map₂ObjMap F x y₁ ⟶  map₂ObjMap F x y₂)) _ x fun X 
+   253	+          => Quotient.recOnSubsingleton₂ y₁ y₂ fun Y₁ Y₂ hY =>
+   254	+            homOfLE (hY.le.elim fun g => ⟨(F.obj X).map g⟩) }
+   255	+
+   256	+/-- This provides natural transformations `map₂Functor F x₁ ⟶  map₂Functor F x₂` given 
+   257	+`x₁ ⟶  x₂` -/
+   258	+def map₂NatTrans (F : C ⥤ D ⥤ E) : {x₁ x₂ : ThinSkeleton C} → (x₁ ⟶  x₂) →  
+   259	+    (map₂Functor F x₁ ⟶  map₂Functor F x₂) := fun {x₁} {x₂} => 
+   260	+  @Quotient.recOnSubsingleton₂ C C (isIsomorphicSetoid C) (isIsomorphicSetoid C) 
+   261	+    (fun x x' : ThinSkeleton C => (x ⟶  x') → (map₂Functor F x ⟶  map₂Functor F x')) _ x₁ x₂ 
+   262	+    (fun X₁ X₂ f => { app := fun y =>   
+   263	+      Quotient.recOnSubsingleton y fun Y => homOfLE (f.le.elim fun f' => ⟨(F.map f').app Y⟩) }) 
+   264	+
+   265	+-- TODO: state the lemmas about what happens when you compose with `toThinSkeleton`
+   266	+/-- A functor `C ⥤ D ⥤ E` computably lowers to a functor
+   267	+`ThinSkeleton C ⥤ ThinSkeleton D ⥤ ThinSkeleton E` -/
+   268	+@[simps]
+   269	+def map₂ (F : C ⥤ D ⥤ E) : ThinSkeleton C ⥤ ThinSkeleton D ⥤ ThinSkeleton E where 
+   270	+  obj := map₂Functor F
+   271	+  map := map₂NatTrans F 
+   272	+#align category_theory.thin_skeleton.map₂ CategoryTheory.ThinSkeleton.map₂
+   273	+
+   274	+variable (C)
+   275	+
+   276	+section
+   277	+
+   278	+variable [Quiver.IsThin C]
+   279	+
+   280	+instance toThinSkeleton_faithful : Faithful (toThinSkeleton C) where
+   281	+#align category_theory.thin_skeleton.to_thin_skeleton_faithful CategoryTheory.ThinSkeleton.toThinSkeleton_faithful
+   282	+
+   283	+/-- Use `Quotient.out` to create a functor out of the thin skeleton. -/
+   284	+@[simps]
+   285	+noncomputable def fromThinSkeleton : ThinSkeleton C ⥤ C where
+   286	+  obj := Quotient.out
+   287	+  map {x} {y} :=
+   288	+    Quotient.recOnSubsingleton₂ x y fun X Y f =>
+   289	+      (Nonempty.some (Quotient.mk_out X)).hom ≫ f.le.some ≫ (Nonempty.some (Quotient.mk_out Y)).inv
+   290	+#align category_theory.thin_skeleton.from_thin_skeleton CategoryTheory.ThinSkeleton.fromThinSkeleton
+   291	+
+   292	+noncomputable instance fromThinSkeletonEquivalence : IsEquivalence (fromThinSkeleton C) where
+   293	+  inverse := toThinSkeleton C
+   294	+  counitIso := NatIso.ofComponents (fun X => Nonempty.some (Quotient.mk_out X)) (by aesop_cat)
+   295	+  unitIso := NatIso.ofComponents (fun x => Quotient.recOnSubsingleton x fun X =>
+   296	+          eqToIso (Quotient.sound ⟨(Nonempty.some (Quotient.mk_out X)).symm⟩)) (fun _ => rfl)
+   297	+#align category_theory.thin_skeleton.from_thin_skeleton_equivalence CategoryTheory.ThinSkeleton.fromThinSkeletonEquivalence
+   298	+
+   299	+/-- The equivalence between the thin skeleton and the category itself. -/
+   300	+noncomputable def equivalence : ThinSkeleton C ≌ C :=
+   301	+  (fromThinSkeleton C).asEquivalence
+   302	+#align category_theory.thin_skeleton.equivalence CategoryTheory.ThinSkeleton.equivalence
+   303	+
+   304	+variable {C}
+   305	+
+   306	+theorem equiv_of_both_ways {X Y : C} (f : X ⟶ Y) (g : Y ⟶ X) : X ≈ Y :=
+   307	+  ⟨iso_of_both_ways f g⟩
+   308	+#align category_theory.thin_skeleton.equiv_of_both_ways CategoryTheory.ThinSkeleton.equiv_of_both_ways
+   309	+
+   310	+instance thinSkeletonPartialOrder : PartialOrder (ThinSkeleton C) :=
+   311	+  { CategoryTheory.ThinSkeleton.preorder C with
+   312	+    le_antisymm :=
+   313	+      Quotient.ind₂
+   314	+        (by
+   315	+          rintro _ _ ⟨f⟩ ⟨g⟩
+   316	+          apply Quotient.sound (equiv_of_both_ways f g)) }
+   317	+#align category_theory.thin_skeleton.thin_skeleton_partial_order CategoryTheory.ThinSkeleton.thinSkeletonPartialOrder
+   318	+
+   319	+theorem skeletal : Skeletal (ThinSkeleton C) := fun X Y =>
+   320	+  Quotient.inductionOn₂ X Y fun _ _ h => h.elim fun i => i.1.le.antisymm i.2.le
+   321	+#align category_theory.thin_skeleton.skeletal CategoryTheory.ThinSkeleton.skeletal
+   322	+
+   323	+theorem map_comp_eq (F : E ⥤ D) (G : D ⥤ C) : map (F ⋙ G) = map F ⋙ map G :=
+   324	+  Functor.eq_of_iso skeletal <|
+   325	+    NatIso.ofComponents (fun X => Quotient.recOnSubsingleton X fun x => Iso.refl _) (by aesop_cat)
+   326	+#align category_theory.thin_skeleton.map_comp_eq CategoryTheory.ThinSkeleton.map_comp_eq
+   327	+
+   328	+theorem map_id_eq : map (𝟭 C) = 𝟭 (ThinSkeleton C) :=
+   329	+  Functor.eq_of_iso skeletal <|
+   330	+    NatIso.ofComponents (fun X => Quotient.recOnSubsingleton X fun x => Iso.refl _) (by aesop_cat)
+   331	+#align category_theory.thin_skeleton.map_id_eq CategoryTheory.ThinSkeleton.map_id_eq
+   332	+
+   333	+theorem map_iso_eq {F₁ F₂ : D ⥤ C} (h : F₁ ≅ F₂) : map F₁ = map F₂ :=
+   334	+  Functor.eq_of_iso skeletal
+   335	+    { hom := mapNatTrans h.hom
+   336	+      inv := mapNatTrans h.inv }
+   337	+#align category_theory.thin_skeleton.map_iso_eq CategoryTheory.ThinSkeleton.map_iso_eq
+   338	+
+   339	+/-- `fromThinSkeleton C` exhibits the thin skeleton as a skeleton. -/
+   340	+noncomputable def thinSkeletonIsSkeleton : IsSkeletonOf C (ThinSkeleton C) (fromThinSkeleton C)
+   341	+    where
+   342	+  skel := skeletal
+   343	+  eqv := ThinSkeleton.fromThinSkeletonEquivalence C
+   344	+#align category_theory.thin_skeleton.thin_skeleton_is_skeleton CategoryTheory.ThinSkeleton.thinSkeletonIsSkeleton
+   345	+
+   346	+noncomputable instance isSkeletonOfInhabited :
+   347	+    Inhabited (IsSkeletonOf C (ThinSkeleton C) (fromThinSkeleton C)) :=
+   348	+  ⟨thinSkeletonIsSkeleton⟩
+   349	+#align category_theory.thin_skeleton.is_skeleton_of_inhabited CategoryTheory.ThinSkeleton.isSkeletonOfInhabited
+   350	+
+   351	+end
+   352	+
+   353	+variable {C}
+   354	+
+   355	+/-- An adjunction between thin categories gives an adjunction between their thin skeletons. -/
+   356	+def lowerAdjunction (R : D ⥤ C) (L : C ⥤ D) (h : L ⊣ R) : ThinSkeleton.map L ⊣ ThinSkeleton.map R :=
+   357	+  Adjunction.mkOfUnitCounit
+   358	+    { unit :=
+   359	+        {
+   360	+          app := fun X => by
+   361	+            letI := isIsomorphicSetoid C
+   362	+            refine' Quotient.recOnSubsingleton X fun x => homOfLE ⟨h.unit.app x⟩ }
+   363	+      -- TODO: make quotient.rec_on_subsingleton' so the letI isn't needed
+   364	+      counit :=
+   365	+        {
+   366	+          app := fun X => by
+   367	+            letI := isIsomorphicSetoid D
+   368	+            refine' Quotient.recOnSubsingleton X fun x => homOfLE ⟨h.counit.app x⟩ } }
+   369	+#align category_theory.thin_skeleton.lower_adjunction CategoryTheory.ThinSkeleton.lowerAdjunction
+   370	+
+   371	+end ThinSkeleton
+   372	+
+   373	+open ThinSkeleton
+   374	+
+   375	+section
+   376	+
+   377	+variable {C} {α : Type _} [PartialOrder α]
+   378	+
+   379	+/--
+   380	+When `e : C ≌ α` is a categorical equivalence from a thin category `C` to some partial order `α`,
+   381	+the `ThinSkeleton C` is order isomorphic to `α`.
+   382	+-/
+   383	+noncomputable def Equivalence.thinSkeletonOrderIso [Quiver.IsThin C] (e : C ≌ α) :
+   384	+    ThinSkeleton C ≃o α :=
+   385	+  ((ThinSkeleton.equivalence C).trans e).toOrderIso
+   386	+#align category_theory.equivalence.thin_skeleton_order_iso CategoryTheory.Equivalence.thinSkeletonOrderIso
+   387	+
+   388	+end
+   389	+
+   390	+end CategoryTheory
+   391	+
+
+codex
+REVISE: In `Mathlib/CategoryTheory/Skeletal.lean`, the `ThinSkeleton.map₂` development is operating at the `bridge/view` layer, but the diff exposes three public auxiliaries `map₂ObjMap`, `map₂Functor`, and `map₂NatTrans` whose own porting note says they were introduced only to manage explicit motives and deterministic timeouts; that makes implementation scaffolding, not source mathematics or a canonical owner abstraction, part of the public API. Those quotient-recursion helpers should be made private/local (or replaced by a more canonical construction, as the note itself suggests) so that `map₂` remains the public mathematical interface without leaking elaboration bookkeeping.
+tokens used
+44,981

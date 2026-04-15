@@ -1,0 +1,699 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_28953
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9050-1cfb-77f3-a10a-4c85bd5e547a
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #28953.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR #28953 from the two provided artifacts only. I’ll read `pr.json` for title/body/context and `pr.diff` for the actual Lean changes, then decide whether the refinement preserves the intended mathlib abstraction and public API.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_28953
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_28953
+ succeeded in 1649ms:
+{
+  "number": 28953,
+  "title": "[Merged by Bors] - chore: remove last Analysis imports from Data",
+  "state": "CLOSED",
+  "body": "---\r\n\r\n- [x] depends on: #28909\r\n- [x] depends on: #28948\r\n- [x] depends on: #28955\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include at least one commit authored by each\r\nco-author among the commits in the pull request. If necessary, you may \r\ncreate empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nWhen merging, all the commits will be squashed into a single commit listing all co-authors.\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-08-26T10:25:09Z",
+  "updatedAt": "2025-08-27T08:37:55Z",
+  "closedAt": "2025-08-26T22:40:05Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "data-analysis",
+  "author": {
+    "login": "grunweg"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "file-removed",
+        "color": "c2e0c6",
+        "description": "A Lean module was (re)moved without a `deprecated_module` annotation"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3223573738,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [e68729735c](https://github.com/leanprover-community/mathlib4/pull/28953/commits/25756dcca60f295af81d0c063172f297e008c5bd)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Data.Complex.FiniteDimensional`|-1606|\n| `Mathlib.Data.Complex.Cardinality`|-1449|\n| `Mathlib.Data.Complex.Order`|-1277|\n| `Mathlib.Data.Complex.Norm`|-1276|\n| `Mathlib.Analysis.Complex.Norm`|1276|\n| `Mathlib.Analysis.Complex.Order`|1277|\n| `Mathlib.Analysis.Complex.Cardinality`|1449|\n| `Mathlib.LinearAlgebra.Complex.FiniteDimensional`|1606|\n\n</details>\n\n</details>\n\n---\n\n#### Declarations diff\n\nNo declarations were harmed in the making of this PR! 🐙\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n\n\n---\n\n\nnote: file ``Mathlib/Data/Complex/FiniteDimensional.lean` was renamed to `Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n\nnote: file ``Mathlib/Data/Complex/Norm.lean` was renamed to `Mathlib/Analysis/Complex/Norm.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n\nnote: file ``Mathlib/Data/Complex/Order.lean` was renamed to `Mathlib/Analysis/Complex/Order.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n\nnote: file ``Mathlib/Data/Complex/Cardinality.lean` was renamed to `Mathlib/Analysis/Complex/Cardinality.lean`` without a module deprecation\nPlease create a follow-up pull request adding one. Thanks!\n",
+        "createdAt": "2025-08-26T10:26:19Z",
+        "updatedAt": "2025-08-26T20:44:57Z"
+      },
+      {
+        "databaseId": 3223584220,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "Fun times: now, Data/Complex/Order imports only Data/Complex/Norm --- should this also move to analysis?\r\n\r\nAfter moving that, there is `Data/Complex/FiniteDimensional` --- which is *mostly* not analysis (rather linear algebra) data stuff, except that it quotes the cardinality results. We don't have a `LinearAlgebra/Complex` directory, though... should we have one? What is the purpose of `Data`?",
+        "createdAt": "2025-08-26T10:29:51Z",
+        "updatedAt": "2025-08-26T10:33:50Z"
+      },
+      {
+        "databaseId": 3223955975,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "Moved `FiniteDimensional` also",
+        "createdAt": "2025-08-26T12:22:27Z",
+        "updatedAt": "2025-08-26T12:22:27Z"
+      },
+      {
+        "databaseId": 3223966525,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "> Fun times: now, Data/Complex/Order imports only Data/Complex/Norm --- should this also move to analysis?\r\n\r\nI believe so. The order more generally belongs to `RCLike`, which is under `Analysis` already.",
+        "createdAt": "2025-08-26T12:26:00Z",
+        "updatedAt": "2025-08-26T12:26:00Z"
+      },
+      {
+        "databaseId": 3224935098,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by YaelDillies.",
+        "createdAt": "2025-08-26T16:37:58Z",
+        "updatedAt": "2025-08-26T16:37:58Z"
+      },
+      {
+        "databaseId": 3224977494,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#28909~~\n* ~~leanprover-community/mathlib4#28948~~\n* ~~leanprover-community/mathlib4#28955~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2025-08-26T16:49:29Z",
+        "updatedAt": "2025-08-26T16:49:29Z"
+      },
+      {
+        "databaseId": 3225674454,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "Updated and re-ordered.",
+        "createdAt": "2025-08-26T20:44:18Z",
+        "updatedAt": "2025-08-26T20:44:18Z"
+      },
+      {
+        "databaseId": 3225779396,
+        "author": {
+          "login": "riccardobrasca",
+          "isBot": false
+        },
+        "body": "Very nice, thanks!\r\n\r\nbors merge",
+        "createdAt": "2025-08-26T21:23:42Z",
+        "updatedAt": "2025-08-26T21:23:42Z"
+      },
+      {
+        "databaseId": 3225948740,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [CI Success](https://github.com/leanprover-community/mathlib4/actions/runs/17251224649/job/48956734036)",
+        "createdAt": "2025-08-26T22:40:04Z",
+        "updatedAt": "2025-08-26T22:40:04Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "234c126a73256587bfda9b5b65adee88ee44bc3b",
+          "message": "One more",
+          "authoredDate": "2025-08-26T10:24:00Z",
+          "committedDate": "2025-08-26T16:13:45Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "948160c61019485ac962c766cc5255439020d980",
+          "message": "Data.Complex.Norm",
+          "authoredDate": "2025-08-26T10:28:01Z",
+          "committedDate": "2025-08-26T16:13:45Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "428d891791fe649069e14c3e95289afec7be7934",
+          "message": "Data.Complex.Order, is this sensible?",
+          "authoredDate": "2025-08-26T10:30:33Z",
+          "committedDate": "2025-08-26T16:13:45Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "a2c9b52c4bbdac1cbc9e710a95659063513855a0",
+          "message": "fix",
+          "authoredDate": "2025-08-26T14:43:07Z",
+          "committedDate": "2025-08-26T16:14:09Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7d5ecca0f488566b70f50f353f915c9771920f9c",
+          "message": "RFC: Data.Complex.FiniteDimensional",
+          "authoredDate": "2025-08-26T12:19:09Z",
+          "committedDate": "2025-08-26T16:14:09Z",
+          "author": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+          "committer": {
+            "name": "Michael Rothgang",
+            "email": "rothgang@math.uni-bonn.de"
+          },
+
+ succeeded in 1646ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 99efc57fa7507d..d72f8d7124f984 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -1523,6 +1523,7 @@ import Mathlib.Analysis.Complex.Angle
+ import Mathlib.Analysis.Complex.Arg
+ import Mathlib.Analysis.Complex.Asymptotics
+ import Mathlib.Analysis.Complex.Basic
++import Mathlib.Analysis.Complex.Cardinality
+ import Mathlib.Analysis.Complex.CauchyIntegral
+ import Mathlib.Analysis.Complex.Circle
+ import Mathlib.Analysis.Complex.Conformal
+@@ -1537,8 +1538,10 @@ import Mathlib.Analysis.Complex.Isometry
+ import Mathlib.Analysis.Complex.Liouville
+ import Mathlib.Analysis.Complex.LocallyUniformLimit
+ import Mathlib.Analysis.Complex.MeanValue
++import Mathlib.Analysis.Complex.Norm
+ import Mathlib.Analysis.Complex.OpenMapping
+ import Mathlib.Analysis.Complex.OperatorNorm
++import Mathlib.Analysis.Complex.Order
+ import Mathlib.Analysis.Complex.Periodic
+ import Mathlib.Analysis.Complex.PhragmenLindelof
+ import Mathlib.Analysis.Complex.Polynomial.Basic
+@@ -2988,12 +2991,8 @@ import Mathlib.Data.Bundle
+ import Mathlib.Data.Char
+ import Mathlib.Data.Complex.Basic
+ import Mathlib.Data.Complex.BigOperators
+-import Mathlib.Data.Complex.Cardinality
+ import Mathlib.Data.Complex.Determinant
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Data.Complex.Module
+-import Mathlib.Data.Complex.Norm
+-import Mathlib.Data.Complex.Order
+ import Mathlib.Data.Complex.Orientation
+ import Mathlib.Data.Countable.Basic
+ import Mathlib.Data.Countable.Defs
+@@ -4073,6 +4072,7 @@ import Mathlib.LinearAlgebra.CliffordAlgebra.Prod
+ import Mathlib.LinearAlgebra.CliffordAlgebra.SpinGroup
+ import Mathlib.LinearAlgebra.CliffordAlgebra.Star
+ import Mathlib.LinearAlgebra.Coevaluation
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.LinearAlgebra.Contraction
+ import Mathlib.LinearAlgebra.Countable
+ import Mathlib.LinearAlgebra.CrossProduct
+diff --git a/Mathlib/Analysis/Complex/AbsMax.lean b/Mathlib/Analysis/Complex/AbsMax.lean
+index 6512cafc7708ee..86edbfb3141f58 100644
+--- a/Mathlib/Analysis/Complex/AbsMax.lean
++++ b/Mathlib/Analysis/Complex/AbsMax.lean
+@@ -6,7 +6,7 @@ Authors: Yury Kudryashov
+ import Mathlib.Analysis.Complex.CauchyIntegral
+ import Mathlib.Analysis.InnerProductSpace.Convex
+ import Mathlib.Analysis.NormedSpace.Extr
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Topology.Order.ExtrClosure
+ 
+ /-!
+diff --git a/Mathlib/Analysis/Complex/Basic.lean b/Mathlib/Analysis/Complex/Basic.lean
+index 30f40f042d7d9b..79fe4665f09dd5 100644
+--- a/Mathlib/Analysis/Complex/Basic.lean
++++ b/Mathlib/Analysis/Complex/Basic.lean
+@@ -3,10 +3,10 @@ Copyright (c) 2019 Sébastien Gouëzel. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Sébastien Gouëzel
+ -/
++import Mathlib.Analysis.Complex.Order
+ import Mathlib.Analysis.RCLike.Basic
+ import Mathlib.Data.Complex.BigOperators
+ import Mathlib.Data.Complex.Module
+-import Mathlib.Data.Complex.Order
+ import Mathlib.Topology.Algebra.InfiniteSum.Field
+ import Mathlib.Topology.Algebra.InfiniteSum.Module
+ import Mathlib.Topology.Instances.RealVectorSpace
+diff --git a/Mathlib/Data/Complex/Cardinality.lean b/Mathlib/Analysis/Complex/Cardinality.lean
+similarity index 100%
+rename from Mathlib/Data/Complex/Cardinality.lean
+rename to Mathlib/Analysis/Complex/Cardinality.lean
+diff --git a/Mathlib/Analysis/Complex/Conformal.lean b/Mathlib/Analysis/Complex/Conformal.lean
+index d67ed1af11f9e8..d3ffd22bc77c35 100644
+--- a/Mathlib/Analysis/Complex/Conformal.lean
++++ b/Mathlib/Analysis/Complex/Conformal.lean
+@@ -9,8 +9,8 @@ import Mathlib.Analysis.Calculus.FDeriv.Equiv
+ import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+ import Mathlib.Analysis.Complex.Isometry
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Data.Complex.Module
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # Conformal maps between complex vector spaces
+diff --git a/Mathlib/Analysis/Complex/Exponential.lean b/Mathlib/Analysis/Complex/Exponential.lean
+index c3bac0df4f7ca1..24cdb1802c5293 100644
+--- a/Mathlib/Analysis/Complex/Exponential.lean
++++ b/Mathlib/Analysis/Complex/Exponential.lean
+@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Chris Hughes, Abhimanyu Pallavi Sudhir
+ -/
+ import Mathlib.Algebra.CharP.Defs
++import Mathlib.Analysis.Complex.Norm
+ import Mathlib.Algebra.Order.CauSeq.BigOperators
+ import Mathlib.Algebra.Order.Star.Basic
+ import Mathlib.Data.Complex.BigOperators
+-import Mathlib.Data.Complex.Norm
+ import Mathlib.Data.Nat.Choose.Sum
+ 
+ /-!
+diff --git a/Mathlib/Data/Complex/Norm.lean b/Mathlib/Analysis/Complex/Norm.lean
+similarity index 100%
+rename from Mathlib/Data/Complex/Norm.lean
+rename to Mathlib/Analysis/Complex/Norm.lean
+diff --git a/Mathlib/Data/Complex/Order.lean b/Mathlib/Analysis/Complex/Order.lean
+similarity index 99%
+rename from Mathlib/Data/Complex/Order.lean
+rename to Mathlib/Analysis/Complex/Order.lean
+index 6914bab70dc1e0..36b61e5651f339 100644
+--- a/Mathlib/Data/Complex/Order.lean
++++ b/Mathlib/Analysis/Complex/Order.lean
+@@ -3,7 +3,7 @@ Copyright (c) 2021 Kim Morrison. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Kim Morrison
+ -/
+-import Mathlib.Data.Complex.Norm
++import Mathlib.Analysis.Complex.Norm
+ 
+ /-!
+ # The partial order on the complex numbers
+diff --git a/Mathlib/Analysis/Complex/Polynomial/Basic.lean b/Mathlib/Analysis/Complex/Polynomial/Basic.lean
+index ff33651e352e86..00961a05e26a06 100644
+--- a/Mathlib/Analysis/Complex/Polynomial/Basic.lean
++++ b/Mathlib/Analysis/Complex/Polynomial/Basic.lean
+@@ -3,10 +3,10 @@ Copyright (c) 2019 Chris Hughes. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Chris Hughes, Junyan Xu, Yury Kudryashov
+ -/
+-import Mathlib.Analysis.Complex.Liouville
+ import Mathlib.Analysis.Calculus.Deriv.Polynomial
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.Analysis.Complex.Liouville
+ import Mathlib.FieldTheory.PolynomialGaloisGroup
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Topology.Algebra.Polynomial
+ 
+ /-!
+diff --git a/Mathlib/Analysis/InnerProductSpace/TwoDim.lean b/Mathlib/Analysis/InnerProductSpace/TwoDim.lean
+index d0db1b2edf8590..7e7f20d6c1e1e4 100644
+--- a/Mathlib/Analysis/InnerProductSpace/TwoDim.lean
++++ b/Mathlib/Analysis/InnerProductSpace/TwoDim.lean
+@@ -5,9 +5,9 @@ Authors: Heather Macbeth
+ -/
+ import Mathlib.Analysis.InnerProductSpace.Dual
+ import Mathlib.Analysis.InnerProductSpace.Orientation
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Data.Complex.Orientation
+ import Mathlib.LinearAlgebra.Alternating.Curry
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Tactic.LinearCombination
+ 
+ /-!
+diff --git a/Mathlib/Analysis/PSeriesComplex.lean b/Mathlib/Analysis/PSeriesComplex.lean
+index 7806c4f2f426f3..8b17c9f1d83749 100644
+--- a/Mathlib/Analysis/PSeriesComplex.lean
++++ b/Mathlib/Analysis/PSeriesComplex.lean
+@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: David Loeffler
+ -/
+ 
+-import Mathlib.Analysis.PSeries
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.Analysis.PSeries
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # Convergence of `p`-series (complex case)
+diff --git a/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean b/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean
+index b5dc11228aee53..7151b0f00b2026 100644
+--- a/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean
++++ b/Mathlib/Analysis/SpecialFunctions/Integrability/LogMeromorphic.lean
+@@ -7,7 +7,7 @@ import Mathlib.Analysis.Meromorphic.FactorizedRational
+ import Mathlib.Analysis.NormedSpace.Connected
+ import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+ import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.MeasureTheory.Integral.CircleIntegral
+ 
+ /-!
+diff --git a/Mathlib/Geometry/Manifold/Instances/Sphere.lean b/Mathlib/Geometry/Manifold/Instances/Sphere.lean
+index 99c95969916dfb..ba9126a06ba4f2 100644
+--- a/Mathlib/Geometry/Manifold/Instances/Sphere.lean
++++ b/Mathlib/Geometry/Manifold/Instances/Sphere.lean
+@@ -9,10 +9,10 @@ import Mathlib.Analysis.NormedSpace.BallAction
+ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+ import Mathlib.Analysis.InnerProductSpace.Calculus
+ import Mathlib.Analysis.InnerProductSpace.PiL2
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.Geometry.Manifold.Algebra.LieGroup
+ import Mathlib.Geometry.Manifold.Instances.Real
+ import Mathlib.Geometry.Manifold.MFDeriv.Basic
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.Tactic.Module
+ 
+ /-!
+diff --git a/Mathlib/Data/Complex/FiniteDimensional.lean b/Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean
+similarity index 98%
+rename from Mathlib/Data/Complex/FiniteDimensional.lean
+rename to Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean
+index c0d1702e424ac1..d7b5ccc86ccf34 100644
+--- a/Mathlib/Data/Complex/FiniteDimensional.lean
++++ b/Mathlib/LinearAlgebra/Complex/FiniteDimensional.lean
+@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Alexander Bentkamp, Sébastien Gouëzel, Eric Wieser
+ -/
+ import Mathlib.Algebra.Algebra.Rat
+-import Mathlib.Data.Complex.Cardinality
++import Mathlib.Analysis.Complex.Cardinality
+ import Mathlib.Data.Complex.Module
+ import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+ import Mathlib.Order.Interval.Set.Infinite
+diff --git a/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean b/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean
+index e00f454127b31a..2ddcc4daebcccf 100644
+--- a/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean
++++ b/Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean
+@@ -3,11 +3,11 @@ Copyright (c) 2023 Xavier Roblot. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Xavier Roblot
+ -/
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.MeasureTheory.Constructions.HaarToSphere
+ import Mathlib.MeasureTheory.Integral.Gamma
+ import Mathlib.MeasureTheory.Integral.Pi
+-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+ 
+ /-!
+ # Volume of balls
+diff --git a/Mathlib/NumberTheory/EulerProduct/ExpLog.lean b/Mathlib/NumberTheory/EulerProduct/ExpLog.lean
+index b6ac7a27ba3a73..a041a63f518af0 100644
+--- a/Mathlib/NumberTheory/EulerProduct/ExpLog.lean
++++ b/Mathlib/NumberTheory/EulerProduct/ExpLog.lean
+@@ -5,7 +5,7 @@ Authors: Michael Stoll
+ -/
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+ import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.NumberTheory.EulerProduct.Basic
+ 
+ /-!
+diff --git a/Mathlib/NumberTheory/LSeries/Basic.lean b/Mathlib/NumberTheory/LSeries/Basic.lean
+index 636a7b62637a1f..8174f28d44a054 100644
+--- a/Mathlib/NumberTheory/LSeries/Basic.lean
++++ b/Mathlib/NumberTheory/LSeries/Basic.lean
+@@ -5,7 +5,7 @@ Authors: Aaron Anderson, Michael Stoll
+ -/
+ import Mathlib.Analysis.PSeries
+ import Mathlib.Analysis.Normed.Module.FiniteDimension
+-import Mathlib.Data.Complex.FiniteDimensional
+
+codex
+I have both reads in flight. Next I’m extracting the PR narrative from `pr.json` and then checking whether the diff is a pure cleanup or whether it changes the mathematical interface in a way that violates the source/core/bridge rules.
+codex
+The PR narrative says this is a namespace/import relocation with “no declarations harmed”. I’m checking the actual rename hunks for any hidden API drift, especially whether moving `Complex` material out of `Data` into `Analysis` and `LinearAlgebra` matches the owner abstraction cleanly without changing declarations.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_28953
+ succeeded in 400ms:
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # L-series
+diff --git a/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean b/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean
+index fcdcdd8d9f7a61..d514df04ace789 100644
+--- a/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean
++++ b/Mathlib/NumberTheory/ModularForms/JacobiTheta/TwoVariable.lean
+@@ -6,7 +6,7 @@ Authors: David Loeffler
+ import Mathlib.Analysis.Calculus.SmoothSeries
+ import Mathlib.Analysis.NormedSpace.OperatorNorm.Prod
+ import Mathlib.Analysis.SpecialFunctions.Gaussian.PoissonSummation
+-import Mathlib.Data.Complex.FiniteDimensional
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ 
+ /-!
+ # The two-variable Jacobi theta function
+diff --git a/Mathlib/Tactic/Linter/DirectoryDependency.lean b/Mathlib/Tactic/Linter/DirectoryDependency.lean
+index 9abc7725451da1..5e57947961650a 100644
+--- a/Mathlib/Tactic/Linter/DirectoryDependency.lean
++++ b/Mathlib/Tactic/Linter/DirectoryDependency.lean
+@@ -387,6 +387,7 @@ def forbiddenImportDirs : NamePrefixRel := .ofArray #[
+   (`Mathlib.Control, `Mathlib.Topology),
+   (`Mathlib.Data, `Mathlib.AlgebraicGeometry),
+   (`Mathlib.Data, `Mathlib.AlgebraicTopology),
++  (`Mathlib.Data, `Mathlib.Analysis),
+   (`Mathlib.Data, `Mathlib.Computability),
+   (`Mathlib.Data, `Mathlib.Condensed),
+   (`Mathlib.Data, `Mathlib.Geometry.Euclidean),
+diff --git a/Mathlib/Topology/Instances/Complex.lean b/Mathlib/Topology/Instances/Complex.lean
+index f2ed17ed133d4f..97e3cf866627b8 100644
+--- a/Mathlib/Topology/Instances/Complex.lean
++++ b/Mathlib/Topology/Instances/Complex.lean
+@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Xavier Roblot
+ -/
+ import Mathlib.Analysis.Complex.Basic
+-import Mathlib.Data.Complex.FiniteDimensional
+ import Mathlib.FieldTheory.IntermediateField.Basic
++import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+ import Mathlib.Topology.Algebra.Field
+ import Mathlib.Topology.Algebra.UniformRing
+
+codex
+REVISE: At the bridge/public-import layer, the mathematical content appears unchanged and the new homes under `Mathlib.Analysis.Complex` and `Mathlib.LinearAlgebra.Complex` match the owner abstractions, but the diff still removes the public modules `Mathlib.Data.Complex.Cardinality`, `Mathlib.Data.Complex.Norm`, `Mathlib.Data.Complex.Order`, and `Mathlib.Data.Complex.FiniteDimensional` outright instead of leaving `deprecated_module` shims, so it introduces an unnecessary module-level API break for downstream imports despite preserving declarations.
+tokens used
+24,721

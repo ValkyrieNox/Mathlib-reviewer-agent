@@ -1,0 +1,694 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_29824
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9157-b544-70f3-b46f-5b669e635739
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #29824.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll assess the diff against the review policy and only rely on what those artifacts justify.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_29824
+ succeeded in 0ms:
+{
+  "number": 29824,
+  "title": "[Merged by Bors] - feat(Algebra/Order/Star): add `StarOrderedRing (Π i, A i)`",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include at least one commit authored by each\r\nco-author among the commits in the pull request. If necessary, you may \r\ncreate empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nWhen merging, all the commits will be squashed into a single commit listing all co-authors.\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #29823 \r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-09-19T22:19:42Z",
+  "updatedAt": "2025-11-10T15:08:24Z",
+  "closedAt": "2025-11-10T15:07:54Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "pi_starOrderedRing",
+  "author": {
+    "login": "themathqueen"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "ocfnash"
+      },
+      {
+        "login": "joneugster"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "70f5361725f5525b975db8e222573d416172c16d",
+          "message": "generalize and add closure_pi for submonoids",
+          "authoredDate": "2025-09-19T22:02:44Z",
+          "committedDate": "2025-09-19T22:02:44Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 100,
+          "deletions": 45,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "5ec26ea8de077ce0b7afb2447f9493ef42a1f68a",
+          "message": "cleanup",
+          "authoredDate": "2025-09-19T22:08:27Z",
+          "committedDate": "2025-09-19T22:08:27Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "548a8812059dae46ec3b4e8d0c9ddd8e36cab53f",
+          "message": "add pi_starOrderedRing",
+          "authoredDate": "2025-09-19T22:18:25Z",
+          "committedDate": "2025-09-19T22:18:25Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 38,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d4f637d0791cdacebab907e434cca86a9be6ed4c",
+          "message": "more cleanup",
+          "authoredDate": "2025-09-19T22:21:33Z",
+          "committedDate": "2025-09-19T22:21:33Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7a898ff1aa15b7135fc92cd4f38d4141cda282c0",
+          "message": "Merge branch 'submonoid_pi_closure' into pi_starOrderedRing",
+          "authoredDate": "2025-09-19T22:21:51Z",
+          "committedDate": "2025-09-19T22:21:51Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7416126ed6196abeeb9d6a436fc5201a256803b0",
+          "message": "more cleanup",
+          "authoredDate": "2025-09-19T22:44:57Z",
+          "committedDate": "2025-09-19T22:44:57Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 13,
+          "deletions": 26,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ebfa647e1ea7c290a9514d8a5c0cfdaa000d3474",
+          "message": "shake",
+          "authoredDate": "2025-09-19T22:45:37Z",
+          "committedDate": "2025-09-19T22:45:37Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "57b57d8373ae61e3ac359ef4d563d148e6c303ff",
+          "message": "Merge branch 'submonoid_pi_closure' into pi_starOrderedRing",
+          "authoredDate": "2025-09-19T22:45:56Z",
+          "committedDate": "2025-09-19T22:45:56Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 14,
+          "deletions": 27,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "601b40ea7d3f41875792108cd1429e37dcd999e7",
+          "message": "forgot to update this",
+          "authoredDate": "2025-09-19T22:53:44Z",
+          "committedDate": "2025-09-19T22:53:44Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c372000f40b50d2268e760ae3f92c882606c5ecf",
+
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_29824
+ succeeded in 0ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 4331674979e373..188437ece38a65 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -997,6 +997,7 @@ import Mathlib.Algebra.Order.Ring.WithTop
+ import Mathlib.Algebra.Order.Round
+ import Mathlib.Algebra.Order.Star.Basic
+ import Mathlib.Algebra.Order.Star.Conjneg
++import Mathlib.Algebra.Order.Star.Pi
+ import Mathlib.Algebra.Order.Star.Prod
+ import Mathlib.Algebra.Order.Sub.Basic
+ import Mathlib.Algebra.Order.Sub.Defs
+diff --git a/Mathlib/Algebra/Order/Star/Pi.lean b/Mathlib/Algebra/Order/Star/Pi.lean
+new file mode 100644
+index 00000000000000..7c45f94db48012
+--- /dev/null
++++ b/Mathlib/Algebra/Order/Star/Pi.lean
+@@ -0,0 +1,36 @@
++/-
++Copyright (c) 2025 Monica Omar. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Monica Omar
++-/
++import Mathlib.Algebra.Group.Submonoid.Finite
++import Mathlib.Algebra.Order.Star.Basic
++import Mathlib.Algebra.Star.Pi
++
++/-!
++# Pi-types of star-ordered rings
++-/
++
++variable {ι : Type*} [Finite ι]
++  {A : ι → Type*} [Π i, PartialOrder (A i)] [Π i, NonUnitalSemiring (A i)]
++  [Π i, StarRing (A i)] [∀ i, StarOrderedRing (A i)]
++
++open AddSubmonoid in
++instance Pi.instStarOrderedRing : StarOrderedRing (Π i, A i) where
++  le_iff xa xy := by
++    have : closure (Set.range fun s : Π i, A i ↦ star s * s) =
++        pi Set.univ fun i => (closure <| Set.range fun s : A i ↦ star s * s) := by
++      rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]
++      congr
++      ext x
++      simp only [Set.mem_range, funext_iff, mul_apply, star_apply, Set.mem_pi,
++        Set.mem_univ, forall_const]
++      exact ⟨fun ⟨y, hy⟩ i => ⟨y i, hy i⟩, fun h => ⟨fun i => h i |>.choose,
++        fun i => h i |>.choose_spec⟩⟩
++    simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]
++    refine ⟨fun h => ?_, ?_⟩
++    · simp only [funext_iff, add_apply]
++      exact ⟨fun i => h i |>.choose, fun i => h i |>.choose_spec.1, fun i => h i |>.choose_spec.2⟩
++    · simp only [forall_exists_index, and_imp]
++      intro x h rfl i
++      exact ⟨x i, by simp [h]⟩
+
+codex
+I’ve got the actual code change: a new `StarOrderedRing` instance for Pi types plus one import. I’m checking whether the instance proof is semantically faithful and whether the API shape aligns with existing mathlib patterns, not just whether the term looks provable.
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_29824
+ succeeded in 0ms:
+          "oid": "c372000f40b50d2268e760ae3f92c882606c5ecf",
+          "message": "more cleanup",
+          "authoredDate": "2025-09-19T23:00:32Z",
+          "committedDate": "2025-09-19T23:00:32Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "96d0704bdf6e1085e950c28b51aa05c1f373b272",
+          "message": "fix",
+          "authoredDate": "2025-09-19T23:22:09Z",
+          "committedDate": "2025-09-19T23:22:09Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "committer": {
+            "name": "Monica Omar",
+            "email": "2497250a@research.gla.ac.uk"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "fac8ae31263ac1c705fe1e36e59f09d0399ea207",
+          "message": "Merge branch 'master' into pi_starOrderedRing",
+          "authoredDate": "2025-10-09T10:02:36Z",
+          "committedDate": "2025-10-09T10:02:36Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 39370,
+          "deletions": 17444,
+          "changedFilesIfAvailable": 1763
+        }
+      },
+      {
+        "commit": {
+          "oid": "7e3986dafc429acd309bbc03c8e95483d30b2e84",
+          "message": "Update Pi.lean",
+          "authoredDate": "2025-10-09T11:32:43Z",
+          "committedDate": "2025-10-09T11:32:43Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5597340870a8e3328c383a7e132cf260cc56bca3",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean",
+          "authoredDate": "2025-10-17T10:28:08Z",
+          "committedDate": "2025-10-17T10:28:08Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f72c4c9d60635faa5c76165ae56d906cdedeb0de",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean",
+          "authoredDate": "2025-10-17T10:29:15Z",
+          "committedDate": "2025-10-17T10:29:15Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "33c9c94ac942d3211605b8bf4920dfcdc4dff267",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean\n\nCo-authored-by: Oliver Nash <7734364+ocfnash@users.noreply.github.com>",
+          "authoredDate": "2025-11-06T18:17:34Z",
+          "committedDate": "2025-11-06T18:17:34Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4158afd5435fc143fd731bffcffd7307d47fe000",
+          "message": "Update Mathlib/Algebra/Order/Star/Pi.lean\n\nCo-authored-by: Oliver Nash <7734364+ocfnash@users.noreply.github.com>",
+          "authoredDate": "2025-11-06T18:17:45Z",
+          "committedDate": "2025-11-06T18:17:45Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "0a5d94c8c8933f164961dbb9f764eed3c197bf5c",
+          "message": "Merge branch 'master' into pi_starOrderedRing",
+          "authoredDate": "2025-11-06T19:15:49Z",
+          "committedDate": "2025-11-06T19:15:49Z",
+          "author": {
+            "name": "Monica Omar",
+            "email": "23701951+themathqueen@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 62979,
+          "deletions": 28153,
+          "changedFilesIfAvailable": 2725
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": []
+}
+
+exec
+/bin/bash -lc "sed -n '1,220p' pr.diff | nl -ba | sed -n '1,140p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_29824
+ succeeded in 0ms:
+     1	diff --git a/Mathlib.lean b/Mathlib.lean
+     2	index 4331674979e373..188437ece38a65 100644
+     3	--- a/Mathlib.lean
+     4	+++ b/Mathlib.lean
+     5	@@ -997,6 +997,7 @@ import Mathlib.Algebra.Order.Ring.WithTop
+     6	 import Mathlib.Algebra.Order.Round
+     7	 import Mathlib.Algebra.Order.Star.Basic
+     8	 import Mathlib.Algebra.Order.Star.Conjneg
+     9	+import Mathlib.Algebra.Order.Star.Pi
+    10	 import Mathlib.Algebra.Order.Star.Prod
+    11	 import Mathlib.Algebra.Order.Sub.Basic
+    12	 import Mathlib.Algebra.Order.Sub.Defs
+    13	diff --git a/Mathlib/Algebra/Order/Star/Pi.lean b/Mathlib/Algebra/Order/Star/Pi.lean
+    14	new file mode 100644
+    15	index 00000000000000..7c45f94db48012
+    16	--- /dev/null
+    17	+++ b/Mathlib/Algebra/Order/Star/Pi.lean
+    18	@@ -0,0 +1,36 @@
+    19	+/-
+    20	+Copyright (c) 2025 Monica Omar. All rights reserved.
+    21	+Released under Apache 2.0 license as described in the file LICENSE.
+    22	+Authors: Monica Omar
+    23	+-/
+    24	+import Mathlib.Algebra.Group.Submonoid.Finite
+    25	+import Mathlib.Algebra.Order.Star.Basic
+    26	+import Mathlib.Algebra.Star.Pi
+    27	+
+    28	+/-!
+    29	+# Pi-types of star-ordered rings
+    30	+-/
+    31	+
+    32	+variable {ι : Type*} [Finite ι]
+    33	+  {A : ι → Type*} [Π i, PartialOrder (A i)] [Π i, NonUnitalSemiring (A i)]
+    34	+  [Π i, StarRing (A i)] [∀ i, StarOrderedRing (A i)]
+    35	+
+    36	+open AddSubmonoid in
+    37	+instance Pi.instStarOrderedRing : StarOrderedRing (Π i, A i) where
+    38	+  le_iff xa xy := by
+    39	+    have : closure (Set.range fun s : Π i, A i ↦ star s * s) =
+    40	+        pi Set.univ fun i => (closure <| Set.range fun s : A i ↦ star s * s) := by
+    41	+      rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]
+    42	+      congr
+    43	+      ext x
+    44	+      simp only [Set.mem_range, funext_iff, mul_apply, star_apply, Set.mem_pi,
+    45	+        Set.mem_univ, forall_const]
+    46	+      exact ⟨fun ⟨y, hy⟩ i => ⟨y i, hy i⟩, fun h => ⟨fun i => h i |>.choose,
+    47	+        fun i => h i |>.choose_spec⟩⟩
+    48	+    simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]
+    49	+    refine ⟨fun h => ?_, ?_⟩
+    50	+    · simp only [funext_iff, add_apply]
+    51	+      exact ⟨fun i => h i |>.choose, fun i => h i |>.choose_spec.1, fun i => h i |>.choose_spec.2⟩
+    52	+    · simp only [forall_exists_index, and_imp]
+    53	+      intro x h rfl i
+    54	+      exact ⟨x i, by simp [h]⟩
+
+codex
+APPROVED
+tokens used
+46,030

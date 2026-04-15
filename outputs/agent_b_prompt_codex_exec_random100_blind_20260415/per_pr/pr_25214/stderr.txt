@@ -1,0 +1,726 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d911f-6a25-74a0-acb3-c8db1003a21e
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #25214.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll review the Lean changes strictly from those artifacts and decide whether this is `APPROVED` or `REVISE:`.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214
+ succeeded in 4197ms:
+  187 pr.json
+  349 pr.diff
+  536 total
+
+ succeeded in 4201ms:
+diff --git a/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean b/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean
+index 575bc03ec07700..01dd3bf1e77d00 100644
+--- a/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean
++++ b/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean
+@@ -325,6 +325,15 @@ theorem prod_eq_single {s : Finset ι} {f : ι → M} (a : ι) (h₀ : ∀ b ∈
+     (prod_congr rfl fun b hb => h₀ b hb <| by rintro rfl; exact this hb).trans <|
+       prod_const_one.trans (h₁ this).symm
+ 
++@[to_additive]
++lemma prod_eq_ite [DecidableEq ι] {s : Finset ι} {f : ι → M} (a : ι)
++    (h₀ : ∀ b ∈ s, b ≠ a → f b = 1) :
++    ∏ x ∈ s, f x = if a ∈ s then f a else 1 := by
++  by_cases h : a ∈ s
++  · simp [Finset.prod_eq_single_of_mem a h h₀, h]
++  · replace h₀ : ∀ b ∈ s, f b = 1 := by aesop
++    simp +contextual [h₀]
++
+ @[to_additive]
+ lemma prod_union_eq_left [DecidableEq ι] (hs : ∀ a ∈ s₂, a ∉ s₁ → f a = 1) :
+     ∏ a ∈ s₁ ∪ s₂, f a = ∏ a ∈ s₁, f a :=
+diff --git a/Mathlib/Algebra/Lie/Basic.lean b/Mathlib/Algebra/Lie/Basic.lean
+index 6afddffa7bdeef..89224ed981718d 100644
+--- a/Mathlib/Algebra/Lie/Basic.lean
++++ b/Mathlib/Algebra/Lie/Basic.lean
+@@ -554,6 +554,8 @@ theorem coe_toLieHom (e : L₁ ≃ₗ⁅R⁆ L₂) : ⇑(e : L₁ →ₗ⁅R⁆
+ theorem coe_toLinearEquiv (e : L₁ ≃ₗ⁅R⁆ L₂) : ⇑(e : L₁ ≃ₗ[R] L₂) = e :=
+   rfl
+ 
++@[simp] theorem coe_coe (e : L₁ ≃ₗ⁅R⁆ L₂) : ⇑e.toLieHom = e := rfl
++
+ @[deprecated (since := "2024-12-30")] alias coe_to_linearEquiv := coe_toLinearEquiv
+ 
+ @[simp]
+diff --git a/Mathlib/Algebra/Lie/Matrix.lean b/Mathlib/Algebra/Lie/Matrix.lean
+index 49ddbd56c32ffd..863dd819507546 100644
+--- a/Mathlib/Algebra/Lie/Matrix.lean
++++ b/Mathlib/Algebra/Lie/Matrix.lean
+@@ -55,18 +55,20 @@ theorem lieEquivMatrix'_symm_apply (A : Matrix n n R) :
+     (@lieEquivMatrix' R _ n _ _).symm A = Matrix.toLin' A :=
+   rfl
+ 
++namespace Matrix
++
+ /-- An invertible matrix induces a Lie algebra equivalence from the space of matrices to itself. -/
+-def Matrix.lieConj (P : Matrix n n R) (h : Invertible P) : Matrix n n R ≃ₗ⁅R⁆ Matrix n n R :=
++def lieConj (P : Matrix n n R) (h : Invertible P) : Matrix n n R ≃ₗ⁅R⁆ Matrix n n R :=
+   ((@lieEquivMatrix' R _ n _ _).symm.trans (P.toLinearEquiv' h).lieConj).trans lieEquivMatrix'
+ 
+ @[simp]
+-theorem Matrix.lieConj_apply (P A : Matrix n n R) (h : Invertible P) :
++theorem lieConj_apply (P A : Matrix n n R) (h : Invertible P) :
+     P.lieConj h A = P * A * P⁻¹ := by
+   simp [LinearEquiv.conj_apply, Matrix.lieConj, LinearMap.toMatrix'_comp,
+     LinearMap.toMatrix'_toLin']
+ 
+ @[simp]
+-theorem Matrix.lieConj_symm_apply (P A : Matrix n n R) (h : Invertible P) :
++theorem lieConj_symm_apply (P A : Matrix n n R) (h : Invertible P) :
+     (P.lieConj h).symm A = P⁻¹ * A * P := by
+   simp [LinearEquiv.symm_conj_apply, Matrix.lieConj, LinearMap.toMatrix'_comp,
+     LinearMap.toMatrix'_toLin']
+@@ -75,7 +77,7 @@ variable {m : Type w₁} [DecidableEq m] [Fintype m] (e : n ≃ m)
+ 
+ /-- For square matrices, the natural map that reindexes a matrix's rows and columns with equivalent
+ types, `Matrix.reindex`, is an equivalence of Lie algebras. -/
+-def Matrix.reindexLieEquiv : Matrix n n R ≃ₗ⁅R⁆ Matrix m m R :=
++def reindexLieEquiv : Matrix n n R ≃ₗ⁅R⁆ Matrix m m R :=
+   { Matrix.reindexLinearEquiv R R e e with
+     toFun := Matrix.reindex e e
+     map_lie' := fun {_ _} => by
+@@ -83,13 +85,40 @@ def Matrix.reindexLieEquiv : Matrix n n R ≃ₗ⁅R⁆ Matrix m m R :=
+         Matrix.submatrix_mul_equiv, Matrix.submatrix_sub, Pi.sub_apply] }
+ 
+ @[simp]
+-theorem Matrix.reindexLieEquiv_apply (M : Matrix n n R) :
++theorem reindexLieEquiv_apply (M : Matrix n n R) :
+     Matrix.reindexLieEquiv e M = Matrix.reindex e e M :=
+   rfl
+ 
+ @[simp]
+-theorem Matrix.reindexLieEquiv_symm :
++theorem reindexLieEquiv_symm :
+     (Matrix.reindexLieEquiv e : _ ≃ₗ⁅R⁆ _).symm = Matrix.reindexLieEquiv e.symm :=
+   rfl
+ 
++instance : LieRingModule (Matrix n n R) (n → R) where
++  bracket := mulVec
++  add_lie := add_mulVec
++  lie_add := mulVec_add
++  leibniz_lie x y v := by simp only [Ring.lie_def, mulVec_mulVec, sub_mulVec, sub_add_cancel]
++
++instance : LieModule R (Matrix n n R) (n → R) where
++  smul_lie := smul_mulVec_assoc
++  lie_smul t A := mulVec_smul A t
++
++@[simp] lemma lie_apply (A : Matrix n n R) (v : n → R) : ⁅A, v⁆ = A *ᵥ v := rfl
++
++end Matrix
++
++namespace LieModule
++
++@[simp]
++theorem toEnd_matrix :
++    toEnd R (Matrix n n R) (n → R) = (lieEquivMatrix' (R := R) (n := n)).symm := by
++  ext; simp
++
++instance : IsFaithful R (Matrix n n R) (n → R) where
++  injective_toEnd := by
++    simpa using EmbeddingLike.injective _
++
++end LieModule
++
+ end Matrices
+diff --git a/Mathlib/Algebra/Lie/OfAssociative.lean b/Mathlib/Algebra/Lie/OfAssociative.lean
+index 0ca691aa4b7341..9b4f1e4c78f2c9 100644
+--- a/Mathlib/Algebra/Lie/OfAssociative.lean
++++ b/Mathlib/Algebra/Lie/OfAssociative.lean
+@@ -233,6 +233,14 @@ lemma isFaithful_iff' : IsFaithful R L M ↔ ∀ x : L, (∀ m : M, ⁅x, m⁆ =
+     refine h _ fun m ↦ ?_
+     rw [sub_lie, sub_eq_zero, ← toEnd_apply_apply R, ← toEnd_apply_apply R, hxy]
+ 
++instance [IsFaithful R L M] {L' : LieSubalgebra R L} :
++    IsFaithful R L' M := by
++  refine ⟨(?_ : Injective (toEnd R L M ∘ ((↑) : L' → L)))⟩
++  exact IsFaithful.injective_toEnd.comp Subtype.val_injective
++
++instance : IsFaithful R (Module.End R M) M where
++  injective_toEnd := by simpa using injective_id
++
+ end LieModule
+ 
+ end IsFaithful
+diff --git a/Mathlib/Data/Matrix/Diagonal.lean b/Mathlib/Data/Matrix/Diagonal.lean
+index e26519c1f69b51..3ddef4a24dede1 100644
+--- a/Mathlib/Data/Matrix/Diagonal.lean
++++ b/Mathlib/Data/Matrix/Diagonal.lean
+@@ -148,6 +148,15 @@ protected theorem map_ofNat [AddMonoidWithOne α] [Zero β]
+     (ofNat(d) : Matrix n n α).map f = diagonal (fun _ => f (OfNat.ofNat d)) :=
+   diagonal_map h
+ 
++theorem natCast_apply [AddMonoidWithOne α] {i j} {d : ℕ} :
++    (d : Matrix n n α) i j = if i = j then d else 0 := by
++  rw [Nat.cast_ite, Nat.cast_zero]
++  rfl
++
++theorem ofNat_apply [AddMonoidWithOne α] {i j} {d : ℕ} [d.AtLeastTwo] :
++    (ofNat(d) : Matrix n n α) i j = if i = j then d else 0 :=
++  natCast_apply
++
+ protected theorem map_intCast [AddGroupWithOne α] [Zero β]
+     {f : α → β} (h : f 0 = 0) (d : ℤ) :
+     (d : Matrix n n α).map f = diagonal (fun _ => f d) :=
+diff --git a/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean b/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean
+index 04f8474d8c2220..dc99ce5478e1df 100644
+--- a/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean
++++ b/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean
+@@ -351,6 +351,20 @@ alias LinearIndependent.linear_combination_pair_of_det_ne_zero :=
+   nontriviality R
+   simpa using pair_add_smul_add_smul_iff (x := x) (y := y) 1 b 0 1
+ 
++@[simp] lemma LinearIndependent.pair_add_right_iff :
++    LinearIndependent R ![x, x + y] ↔ LinearIndependent R ![x, y] := by
++  suffices ∀ x y : M, LinearIndependent R ![x, x + y] → LinearIndependent R ![x, y] from
++    ⟨this x y, fun h ↦ by simpa using this (-x) (x + y) (by simpa)⟩
++  simp only [LinearIndependent.pair_iff]
++  intro x y h s t h'
++  obtain ⟨h₁, h₂⟩ := h (s - t) t (by rw [sub_smul, smul_add, ← h']; abel)
++  rw [h₂, sub_zero] at h₁
++  tauto
++
++@[simp] lemma LinearIndependent.pair_add_left_iff :
++    LinearIndependent R ![x + y, y] ↔ LinearIndependent R ![x, y] := by
++  rw [← pair_symm_iff, add_comm, pair_add_right_iff, pair_symm_iff]
++
+ end Pair
+ 
+ end Module
+diff --git a/Mathlib/LinearAlgebra/RootSystem/Base.lean b/Mathlib/LinearAlgebra/RootSystem/Base.lean
+index 97912283e44039..db93bbd8ed13e1 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/Base.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/Base.lean
+@@ -240,6 +240,10 @@ def toWeightBasis :
+     b.toWeightBasis i = P.root i := by
+   simp [toWeightBasis]
+ 
++@[simp] lemma toWeightBasis_repr_root (i : b.support) :
++    b.toWeightBasis.repr (P.root i) = Finsupp.single i 1 := by
++  simp [← LinearEquiv.eq_symm_apply]
++
+ /-- A base of a root system yields a basis of the coroot space. -/
+ def toCoweightBasis :
+     Basis b.support R N :=
+@@ -249,6 +253,10 @@ def toCoweightBasis :
+     b.toCoweightBasis i = P.coroot i :=
+   b.flip.toWeightBasis_apply (P := P.flip) i
+ 
++@[simp] lemma toCoweightBasis_repr_coroot (i : b.support) :
++    b.toCoweightBasis.repr (P.coroot i) = Finsupp.single i 1 := by
++  simp [← LinearEquiv.eq_symm_apply]
++
+ include b
+ variable [Fintype ι]
+ 
+diff --git a/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean b/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean
+index 216d23ec407a06..346d730ebbf037 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean
+@@ -114,6 +114,17 @@ lemma cartanMatrix_mem_of_ne [Finite ι] [IsDomain R] {i j : b.support} (hij : i
+   refine ⟨⟨{i, j}, by simpa⟩, Finsupp.single i (1 : R) + Finsupp.single j (2 : R), ?_⟩
+   simp [contra, hij, hij.symm]
+ 
++lemma abs_cartanMatrix_apply [Finite ι] [DecidableEq ι] [IsDomain R] {i j : b.support} :
++    |b.cartanMatrix i j| = (if i = j then 4 else 0) - b.cartanMatrix i j := by
++  rcases eq_or_ne i j with rfl | h
++  · simp
++  · simpa [h] using b.cartanMatrix_le_zero_of_ne i j h
++
++@[simp]
++lemma cartanMatrix_map_abs [DecidableEq ι] [Finite ι] [IsDomain R] :
++    b.cartanMatrix.map abs = 4 • 1 - b.cartanMatrix := by
++  ext; simp [abs_cartanMatrix_apply, Matrix.ofNat_apply]
++
+ lemma cartanMatrix_nondegenerate [Finite ι] [IsDomain R]
+     {P : RootSystem ι R M N} [P.IsCrystallographic] (b : P.Base) :
+     b.cartanMatrix.Nondegenerate :=
+diff --git a/Mathlib/LinearAlgebra/RootSystem/Chain.lean b/Mathlib/LinearAlgebra/RootSystem/Chain.lean
+index afd28b1320c39f..2a4dbf8e7107d1 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/Chain.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/Chain.lean
+@@ -154,6 +154,14 @@ lemma root_sub_nsmul_mem_range_iff_le_chainBotCoeff {n : ℕ} :
+   rw [aux, h₂, mem_Icc]
+   omega
+ 
++lemma Iic_chainTopCoeff_eq :
++    Iic (P.chainTopCoeff i j) = {k | P.root j + k • P.root i ∈ range P.root} := by
++  ext; simp [← P.root_add_nsmul_mem_range_iff_le_chainTopCoeff h]
++
++lemma Iic_chainBotCoeff_eq :
++    Iic (P.chainBotCoeff i j) = {k | P.root j - k • P.root i ∈ range P.root} := by
++  ext; simp [← P.root_sub_nsmul_mem_range_iff_le_chainBotCoeff h]
++
+ omit h in
+ lemma one_le_chainTopCoeff_of_root_add_mem [P.IsReduced] (h : P.root i + P.root j ∈ range P.root) :
+     1 ≤ P.chainTopCoeff i j := by
+@@ -180,6 +188,34 @@ lemma root_sub_zsmul_mem_range_iff {z : ℤ} :
+   rw [sub_eq_add_neg, ← neg_smul, P.root_add_zsmul_mem_range_iff h, mem_Icc, mem_Icc]
+   omega
+ 
++lemma setOf_root_add_zsmul_mem_eq_Icc :
++    {k : ℤ | P.root j + k • P.root i ∈ range P.root} =
++      Icc (-P.chainBotCoeff i j : ℤ) (P.chainTopCoeff i j) := by
++  ext; simp [← P.root_add_zsmul_mem_range_iff h]
++
++lemma setOf_root_sub_zsmul_mem_eq_Icc :
++    {k : ℤ | P.root j - k • P.root i ∈ range P.root} =
++      Icc (-P.chainTopCoeff i j : ℤ) (P.chainBotCoeff i j) := by
++  ext; rw [← root_sub_zsmul_mem_range_iff h, mem_setOf_eq]
++
++lemma chainTopCoeff_eq_sSup :
++    P.chainTopCoeff i j = sSup {k | P.root j + k • P.root i ∈ range P.root} := by
+
+ succeeded in 4899ms:
+{
+  "number": 25214,
+  "title": "[Merged by Bors] - feat: various lemmas to support construction of Lie algebra from root system",
+  "state": "CLOSED",
+  "body": "\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-05-26T16:01:43Z",
+  "updatedAt": "2025-06-02T07:15:31Z",
+  "closedAt": "2025-06-02T07:15:28Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "ocfnash/lemmas_for_geck",
+  "author": {
+    "login": "ocfnash"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "ae1829eea5ae93f2b4532395e459e081c28f2602",
+          "message": "feat: various lemmas to support construction of Lie algebra from root system",
+          "authoredDate": "2025-05-19T18:31:35Z",
+          "committedDate": "2025-05-26T15:58:46Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 173,
+          "deletions": 6,
+          "changedFilesIfAvailable": 9
+        }
+      },
+      {
+        "commit": {
+          "oid": "e77cb39011e0dea1dbaa8c28f1129b52408b0672",
+          "message": "Break down Cartan matrix lemma",
+          "authoredDate": "2025-05-26T17:02:11Z",
+          "committedDate": "2025-05-26T17:02:11Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 13,
+          "deletions": 5,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "6a394b4117cfe3ca1fb667a49b400d490cbfa7e4",
+          "message": "whitespace fix",
+          "authoredDate": "2025-05-26T17:04:36Z",
+          "committedDate": "2025-05-26T17:04:36Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3bed82c2e2cbdd9cc70a87d7c36cf0b8b5b48dd2",
+          "message": "CR suggestions",
+          "authoredDate": "2025-05-26T20:08:18Z",
+          "committedDate": "2025-05-26T20:08:18Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 14,
+          "deletions": 10,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "eb381bd31d8186e00718cccb942f41be9719c445",
+          "message": "merge master",
+          "authoredDate": "2025-05-28T23:09:25Z",
+          "committedDate": "2025-05-28T23:09:25Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 4013,
+          "deletions": 1779,
+          "changedFilesIfAvailable": 228
+        }
+      },
+      {
+        "commit": {
+          "oid": "89603a17658239d3ad359f1c6d24a29fd426f165",
+          "message": "Fix after merging master",
+          "authoredDate": "2025-05-29T08:49:12Z",
+          "committedDate": "2025-05-29T08:49:12Z",
+          "author": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "committer": {
+            "name": "Oliver Nash",
+            "email": "github@olivernash.org"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 25285,
+      "title": "[Merged by Bors] - feat: implement Geck's construction of a Lie algebra associated to a root system with distinguished base",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/25285",
+      "actor": "ocfnash",
+      "createdAt": "2025-05-28T23:06:19Z"
+    },
+    {
+      "type": null,
+      "number": 21964,
+      "title": "Implement Lusztig / Geck's construction of semisimple Lie algebras",
+      "url": "https://github.com/leanprover-community/mathlib4/issues/21964",
+      "actor": "ocfnash",
+      "createdAt": "2025-05-30T15:29:05Z"
+    }
+  ]
+}
+
+codex
+I’m pulling the PR metadata and the diff body now. Next I’ll isolate the actual Lean API changes and check whether the refinement preserved the mathematical/public interface shape required by the policy.
+codex
+The first half of the diff is mostly auxiliary API additions. I’m reading the rest to see whether the touched root-system lemmas or downstream uses introduce any abstraction or semantic regressions.
+exec
+/bin/bash -lc "sed -n '261,420p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214
+exec
+/bin/bash -lc 'rg -n "''^diff --git|''^@@|''^[+-](?![+-])" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214
+ succeeded in 3400ms:
++  rw [← Iic_chainTopCoeff_eq h, csSup_Iic]
++
++lemma chainBotCoeff_eq_sSup :
++    P.chainBotCoeff i j = sSup {k | P.root j - k • P.root i ∈ range P.root} := by
++  rw [← Iic_chainBotCoeff_eq h, csSup_Iic]
++
++lemma coe_chainTopCoeff_eq_sSup :
++    P.chainTopCoeff i j = sSup {k : ℤ | P.root j + k • P.root i ∈ range P.root} := by
++  rw [setOf_root_add_zsmul_mem_eq_Icc h]
++  simp
++
++lemma coe_chainBotCoeff_eq_sSup :
++    P.chainBotCoeff i j = sSup {k : ℤ | P.root j - k • P.root i ∈ range P.root} := by
++  rw [setOf_root_sub_zsmul_mem_eq_Icc h]
++  simp
++
+ omit h
+ 
+ private lemma chainCoeff_reflectionPerm_left_aux :
+@@ -271,6 +307,50 @@ lemma chainBotCoeff_reflectionPerm_right :
+   · simpa using this (-P.chainBotCoeff i (-j))
+   · simpa using this (-P.chainTopCoeff i j)
+ 
++lemma chainBotCoeff_eq_zero_iff :
++    P.chainBotCoeff i j = 0 ↔
++      ¬ LinearIndependent R ![P.root i, P.root j] ∨ P.root j - P.root i ∉ range P.root := by
++  by_cases h : LinearIndependent R ![P.root i, P.root j]
++  swap; · simp [chainBotCoeff_of_not_linearIndependent h, h]
++  have : P.chainBotCoeff i j = 0 ↔ Iic (P.chainBotCoeff i j) = {0} := by
++    simpa [Set.ext_iff, mem_Iic, mem_singleton_iff] using ⟨fun h ↦ by simp [h], fun h ↦ by rw [← h]⟩
++  simp only [h, not_true_eq_false, false_or, this, Iic_chainBotCoeff_eq h, Set.ext_iff,
++    mem_setOf_eq, mem_singleton_iff]
++  refine ⟨fun h' ↦ by simpa using h' 1, fun h' n ↦ ⟨fun h'' ↦ ?_, fun h'' ↦ by simp [h'']⟩⟩
++  replace h' : 1 ∉ {k | P.root j - k • P.root i ∈ range P.root} := by simpa using h'
++  rw [← Iic_chainBotCoeff_eq h, mem_Iic, not_le, Nat.lt_one_iff] at h'
++  rw [root_sub_nsmul_mem_range_iff_le_chainBotCoeff h] at h''
++  omega
++
++lemma chainTopCoeff_eq_zero_iff :
++    P.chainTopCoeff i j = 0 ↔
++      ¬ LinearIndependent R ![P.root i, P.root j] ∨ P.root j + P.root i ∉ range P.root := by
++  rw [← chainBotCoeff_reflectionPerm_left]
++  simp [-chainBotCoeff_reflectionPerm_left, chainBotCoeff_eq_zero_iff]
++
++include h
++
++lemma chainBotCoeff_of_add {k : ι} (hk : P.root k = P.root j + P.root i) :
++    P.chainBotCoeff i k = P.chainBotCoeff i j + 1 := by
++  have h' : LinearIndependent R ![P.root i, P.root k] := by simpa [hk, add_comm]
++  apply Nat.cast_injective (R := ℤ)
++  rw [Nat.cast_add, Nat.cast_one, coe_chainBotCoeff_eq_sSup h', coe_chainBotCoeff_eq_sSup h]
++  have (z : ℤ) : P.root k - z • P.root i = P.root j - (z - 1) • P.root i := by rw [hk]; module
++  replace this : {z : ℤ | P.root k - z • P.root i ∈ range P.root} =
++      OrderIso.addRight 1 '' {n | P.root j - n • P.root i ∈ range P.root} := by
++    simp [this, sub_eq_add_neg]
++  have bdd : BddAbove {z : ℤ | P.root j - z • P.root i ∈ range P.root} := by
++    rw [setOf_root_sub_zsmul_mem_eq_Icc h]
++    exact bddAbove_Icc
++  rw [this, ← OrderIso.map_csSup' _ ⟨0, by simp⟩ bdd, OrderIso.addRight_apply]
++
++lemma chainTopCoeff_of_sub {k : ι} (hk : P.root k = P.root j - P.root i) :
++    P.chainTopCoeff i k = P.chainTopCoeff i j + 1 := by
++  letI := P.indexNeg
++  replace hk : P.root k = P.root j + P.root (-i) := by simpa [sub_eq_add_neg] using hk
++  simpa using chainBotCoeff_of_add (by simpa) hk
++
++omit h
+ @[deprecated (since := "2025-05-28")]
+ alias chainBotCoeff_reflection_perm_right := chainBotCoeff_reflectionPerm_right
+ 
+diff --git a/Mathlib/LinearAlgebra/RootSystem/Defs.lean b/Mathlib/LinearAlgebra/RootSystem/Defs.lean
+index a34175baf35707..c5af391b89bc99 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/Defs.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/Defs.lean
+@@ -443,6 +443,14 @@ of a root / coroot. -/
+       mul_neg, sub_neg_eq_add]
+     module
+ 
++lemma ne_neg [NeZero (2 : R)] [IsDomain R] :
++    letI := P.indexNeg
++    i ≠ -i := by
++  have := P.reflexive_left
++  intro contra
++  replace contra : P.root i = -P.root i := by simpa using congr_arg P.root contra
++  simp [eq_neg_iff_add_eq_zero, ← two_smul R, NeZero.out, P.ne_zero i] at contra
++
+ variable {i j} in
+ @[simp]
+ lemma root_eq_neg_iff :
+
+ exited 127 in 4601ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+REVISE: In `Mathlib/Algebra/Lie/Matrix.lean`, the new public instances `LieRingModule (Matrix n n R) (n → R)` and `LieModule R (Matrix n n R) (n → R)` appear to repackage the canonical associative-action-to-Lie-module construction at the concrete matrix level, so this change is acting at the `bridge/view` layer but introduces a second root owner abstraction around the coordinate model `Matrix`; it would be cleaner and more faithful to mathlib’s owner API to reuse the existing associative/Lie action machinery and keep only bridge lemmas such as `LieModule.toEnd_matrix` and the resulting faithfulness consequence, rather than exposing bespoke matrix-specific instances.
+tokens used
+30,258

@@ -1,0 +1,57 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 12538,
+    "title": "[Merged by Bors] - feat(Data/Matrix): Equalities relating `mulVec` and `smul`"
+  },
+  "generated_review": "REVISE: In the new diagonal lemmas `diagonal_const_mulVec` and `vecMul_diagonal_const`, the public statements still use ASCII lambdas (`fun _ => x`) instead of the required unicode form (`fun _ ↦ x`); from `pr.diff` and the PR discussion in `pr.json` the abstraction choice itself looks appropriate and semantically faithful, but this style violation is in the exported API, so the patch is not yet acceptable as written.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Matrix/Basic.lean",
+      "line": null,
+      "original_line": 1904,
+      "body": "The generality here is a little weird; could you move this to the `NonUnitalNonAssocRing` section below so that you can drop the `IntCast` assumption?\nWhen I tried moving this theorem to the `NonUnitalNonAssocRing` section (lines 1957), lean rejected the statement, it is not able to coerce `x` to a matrix in `x *ᵥ v`, even when I added the instances: `[Fintype m] [DecidableEq α] [Zero α] [IntCast α]`.\nI sorry, I meant the `NonAssocRing` section\nThat's the section where the lemmas originally are.\nNo, they were originally in `NonAssocSemiring` I think?\nAh yes, that's right, sorry!"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Data/Matrix/Basic.lean",
+      "line": null,
+      "original_line": 1893,
+      "body": "I guess maybe this should be `diagonal_const_mulVec` to avoid confusion with `mulVec_diagonal`."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Data/Matrix/Basic.lean",
+      "line": null,
+      "original_line": 1902,
+      "body": "```suggestion\r\ntheorem intCast_mulVec [IntCast α] (x : ℤ) (v : m → α) : x *ᵥ v = (x : α) • v := by\r\n```"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Data/Matrix/Basic.lean",
+      "line": null,
+      "original_line": 1997,
+      "body": "If you write this as\r\n```suggestion\r\ntheorem const_vecMul_diagonal (x : α) (v : m → α) : v ᵥ* (diagonal fun _ => x) = MulOpposite.op x • v := by\r\n  sorry\r\n```\r\nthen you don't need commutativity.\nThanks!"
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/Data/Matrix/Basic.lean",
+      "line": null,
+      "original_line": 1900,
+      "body": "```suggestion\r\n  ext; simp [vecMul_diagonal]\r\n```"
+    }
+  ]
+}

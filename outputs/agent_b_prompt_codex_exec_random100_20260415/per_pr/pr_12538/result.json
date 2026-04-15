@@ -1,0 +1,81 @@
+{
+  "pr_id": 12538,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 70.702,
+  "decision": "REVISE",
+  "decision_reason": "In the new diagonal lemmas `diagonal_const_mulVec` and `vecMul_diagonal_const`, the public statements still use ASCII lambdas (`fun _ => x`) instead of the required unicode form (`fun _ ↦ x`); from `pr.diff` and the PR discussion in `pr.json` the abstraction choice itself looks appropriate and semantically faithful, but this style violation is in the exported API, so the patch is not yet acceptable as written.",
+  "format_ok": true,
+  "historical_thread_count": 5,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "source_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_12000_to_12999/pr_12538.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_12000_to_12999/pr_12538.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/evaluation.json",
+  "last_message": "REVISE: In the new diagonal lemmas `diagonal_const_mulVec` and `vecMul_diagonal_const`, the public statements still use ASCII lambdas (`fun _ => x`) instead of the required unicode form (`fun _ ↦ x`); from `pr.diff` and the PR discussion in `pr.json` the abstraction choice itself looks appropriate and semantically faithful, but this style violation is in the exported API, so the patch is not yet acceptable as written.",
+  "stdout_tail": "REVISE: In the new diagonal lemmas `diagonal_const_mulVec` and `vecMul_diagonal_const`, the public statements still use ASCII lambdas (`fun _ => x`) instead of the required unicode form (`fun _ ↦ x`); from `pr.diff` and the PR discussion in `pr.json` the abstraction choice itself looks appropriate and semantically faithful, but this style violation is in the exported API, so the patch is not yet acceptable as written.\n",
+  "stderr_tail": "         },\n          \"committer\": {\n            \"name\": \"GitHub\",\n            \"email\": \"noreply@github.com\"\n          },\n          \"additions\": 1,\n          \"deletions\": 1,\n          \"changedFilesIfAvailable\": 1\n        }\n      },\n      {\n        \"commit\": {\n          \"oid\": \"a28b728498759c17abcd9250b0bdc44be1b04db6\",\n          \"message\": \"commutativity seems to be required afterall\",\n          \"authoredDate\": \"2024-04-30T09:26:11Z\",\n          \"committedDate\": \"2024-04-30T09:26:11Z\",\n          \"author\": {\n            \"name\": \"Rida Hamadani\",\n            \"email\": \"106540880+Rida-Hamadani@users.noreply.github.com\"\n          },\n          \"committer\": {\n            \"name\": \"GitHub\",\n            \"email\": \"noreply@github.com\"\n          },\n          \"additions\": 26,\n          \"deletions\": 3,\n          \"changedFilesIfAvailable\": 1\n        }\n      },\n      {\n        \"commit\": {\n          \"oid\": \"0688b6620641779abf0c210db338d5ffe369d454\",\n          \"message\": \"create NonAssocRing section and use MulOpposite.op\",\n          \"authoredDate\": \"2024-04-30T14:14:51Z\",\n          \"committedDate\": \"2024-04-30T14:14:51Z\",\n          \"author\": {\n            \"name\": \"Rida Hamadani\",\n            \"email\": \"106540880+Rida-Hamadani@users.noreply.github.com\"\n          },\n          \"committer\": {\n            \"name\": \"GitHub\",\n            \"email\": \"noreply@github.com\"\n          },\n          \"additions\": 28,\n          \"deletions\": 20,\n          \"changedFilesIfAvailable\": 1\n        }\n      },\n      {\n        \"commit\": {\n          \"oid\": \"41659b451ee2954ac19ccca047b32798514afd43\",\n          \"message\": \"consistency\",\n          \"authoredDate\": \"2024-04-30T14:17:46Z\",\n\n succeeded in 150ms:\ndiff --git a/Mathlib/Data/Matrix/Basic.lean b/Mathlib/Data/Matrix/Basic.lean\nindex a9daff9a426d2d..a1c39914f87235 100644\n--- a/Mathlib/Data/Matrix/Basic.lean\n+++ b/Mathlib/Data/Matrix/Basic.lean\n@@ -1889,6 +1889,37 @@ theorem vecMul_one (v : m → α) : v ᵥ* 1 = v := by\n   rw [← diagonal_one, vecMul_diagonal, mul_one]\n #align matrix.vec_mul_one Matrix.vecMul_one\n \n+@[simp]\n+theorem diagonal_const_mulVec (x : α) (v : m → α) :\n+    (diagonal fun _ => x) *ᵥ v = x • v := by\n+  ext; simp [mulVec_diagonal]\n+\n+@[simp]\n+theorem vecMul_diagonal_const (x : α) (v : m → α) :\n+    v ᵥ* (diagonal fun _ => x) = MulOpposite.op x • v := by\n+  ext; simp [vecMul_diagonal]\n+\n+@[simp]\n+theorem natCast_mulVec (x : ℕ) (v : m → α) : x *ᵥ v = (x : α) • v :=\n+  diagonal_const_mulVec _ _\n+\n+@[simp]\n+theorem vecMul_natCast (x : ℕ) (v : m → α) : v ᵥ* x = MulOpposite.op (x : α) • v :=\n+  vecMul_diagonal_const _ _\n+\n+\n+-- See note [no_index around OfNat.ofNat]\n+@[simp]\n+theorem ofNat_mulVec (x : ℕ) [x.AtLeastTwo] (v : m → α) :\n+    OfNat.ofNat (no_index x) *ᵥ v = (OfNat.ofNat x : α) • v :=\n+  natCast_mulVec _ _\n+\n+-- See note [no_index around OfNat.ofNat]\n+@[simp]\n+theorem vecMul_ofNat (x : ℕ) [x.AtLeastTwo] (v : m → α) :\n+    v ᵥ* OfNat.ofNat (no_index x) = MulOpposite.op (OfNat.ofNat x : α) • v :=\n+  vecMul_natCast _ _\n+\n end NonAssocSemiring\n \n section NonUnitalNonAssocRing\n@@ -1971,6 +2002,22 @@ theorem mulVec_smul_assoc [Fintype n] (A : Matrix m n α) (b : n → α) (a : α\n \n end CommSemiring\n \n+section NonAssocRing\n+\n+variable [NonAssocRing α]\n+\n+variable [Fintype m] [DecidableEq m]\n+\n+@[simp]\n+theorem intCast_mulVec (x : ℤ) (v : m → α) : x *ᵥ v = (x : α) • v :=\n+  diagonal_const_mulVec _ _\n+\n+@[simp]\n+theorem vecMul_intCast (x : ℤ) (v : m → α) : v ᵥ* x = MulOpposite.op (x : α) • v :=\n+  vecMul_diagonal_const _ _\n+\n+end NonAssocRing\n+\n section Transpose\n \n open Matrix\n\ncodex\nREVISE: In the new diagonal lemmas `diagonal_const_mulVec` and `vecMul_diagonal_const`, the public statements still use ASCII lambdas (`fun _ => x`) instead of the required unicode form (`fun _ ↦ x`); from `pr.diff` and the PR discussion in `pr.json` the abstraction choice itself looks appropriate and semantically faithful, but this style violation is in the exported API, so the patch is not yet acceptable as written.\ntokens used\n15,465\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 31.804,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 5,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "The generated review focuses narrowly on unicode lambda style in exported diagonal lemmas, while every historical thread concerns different substantive issues: theorem placement and assumptions, naming, statement formulation, or proof simplification. None capture the same underlying concern.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The historical thread is about moving a theorem to a different algebraic section to weaken assumptions, not about lambda notation style in the public statement."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The historical thread is about theorem naming to avoid confusion with an existing lemma, not about ASCII versus unicode lambda syntax."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "The historical thread suggests a different theorem name and statement for the `IntCast` lemma, not a style issue with lambda notation in diagonal lemmas."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "The historical thread is about restating a diagonal lemma to remove an unnecessary commutativity assumption, not about exported API style for lambda syntax."
+      },
+      {
+        "thread_index": 4,
+        "verdict": "no_match",
+        "reason": "The historical thread suggests a shorter proof using `ext; simp`, which is unrelated to the generated review's complaint about ASCII lambdas."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_12538/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about moving a theorem to a different algebraic section to weaken assumptions, not about lambda notation style in the public statement.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about theorem naming to avoid confusion with an existing lemma, not about ASCII versus unicode lambda syntax.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests a different theorem name and statement for the `IntCast` lemma, not a style issue with lambda notation in diagonal lemmas.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about restating a diagonal lemma to remove an unnecessary commutativity assumption, not about exported API style for lambda syntax.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests a shorter proof using `ext; simp`, which is unrelated to the generated review's complaint about ASCII lambdas.\"}],\"judgment_summary\":\"The generated review focuses narrowly on unicode lambda style in exported diagonal lemmas, while every historical thread concerns different substantive issues: theorem placement and assumptions, naming, statement formulation, or proof simplification. None capture the same underlying concern.\"}\n",
+    "judge_stderr_tail": "Merged by Bors] - feat(Data/Matrix): Equalities relating `mulVec` and `smul`\"\n  },\n  \"generated_review\": \"REVISE: In the new diagonal lemmas `diagonal_const_mulVec` and `vecMul_diagonal_const`, the public statements still use ASCII lambdas (`fun _ => x`) instead of the required unicode form (`fun _ ↦ x`); from `pr.diff` and the PR discussion in `pr.json` the abstraction choice itself looks appropriate and semantically faithful, but this style violation is in the exported API, so the patch is not yet acceptable as written.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Data/Matrix/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 1904,\n      \"body\": \"The generality here is a little weird; could you move this to the `NonUnitalNonAssocRing` section below so that you can drop the `IntCast` assumption?\\nWhen I tried moving this theorem to the `NonUnitalNonAssocRing` section (lines 1957), lean rejected the statement, it is not able to coerce `x` to a matrix in `x *ᵥ v`, even when I added the instances: `[Fintype m] [DecidableEq α] [Zero α] [IntCast α]`.\\nI sorry, I meant the `NonAssocRing` section\\nThat's the section where the lemmas originally are.\\nNo, they were originally in `NonAssocSemiring` I think?\\nAh yes, that's right, sorry!\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Data/Matrix/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 1893,\n      \"body\": \"I guess maybe this should be `diagonal_const_mulVec` to avoid confusion with `mulVec_diagonal`.\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/Data/Matrix/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 1902,\n      \"body\": \"```suggestion\\r\\ntheorem intCast_mulVec [IntCast α] (x : ℤ) (v : m → α) : x *ᵥ v = (x : α) • v := by\\r\\n```\"\n    },\n    {\n      \"thread_index\": 3,\n      \"path\": \"Mathlib/Data/Matrix/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 1997,\n      \"body\": \"If you write this as\\r\\n```suggestion\\r\\ntheorem const_vecMul_diagonal (x : α) (v : m → α) : v ᵥ* (diagonal fun _ => x) = MulOpposite.op x • v := by\\r\\n  sorry\\r\\n```\\r\\nthen you don't need commutativity.\\nThanks!\"\n    },\n    {\n      \"thread_index\": 4,\n      \"path\": \"Mathlib/Data/Matrix/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 1900,\n      \"body\": \"```suggestion\\r\\n  ext; simp [vecMul_diagonal]\\r\\n```\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about moving a theorem to a different algebraic section to weaken assumptions, not about lambda notation style in the public statement.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about theorem naming to avoid confusion with an existing lemma, not about ASCII versus unicode lambda syntax.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests a different theorem name and statement for the `IntCast` lemma, not a style issue with lambda notation in diagonal lemmas.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about restating a diagonal lemma to remove an unnecessary commutativity assumption, not about exported API style for lambda syntax.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests a shorter proof using `ext; simp`, which is unrelated to the generated review's complaint about ASCII lambdas.\"}],\"judgment_summary\":\"The generated review focuses narrowly on unicode lambda style in exported diagonal lemmas, while every historical thread concerns different substantive issues: theorem placement and assumptions, naming, statement formulation, or proof simplification. None capture the same underlying concern.\"}\ntokens used\n17,481\n"
+  }
+}

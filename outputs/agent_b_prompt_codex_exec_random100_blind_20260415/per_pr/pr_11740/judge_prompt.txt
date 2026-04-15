@@ -1,0 +1,71 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 11740,
+    "title": "[Merged by Bors] - feat(CategoryTheory): triangulated subcategories"
+  },
+  "generated_review": "REVISE: `Triangulated.Subcategory` is a source-facing notion, but this PR makes the main public owner a weaker predicate package that is not closed under isomorphisms and compensates by returning `isoClosure P` in `ext₂'`; that shifts the textbook/mathlib semantics of a triangulated subcategory away from the standard strict/full notion named by the declaration. The weaker object is reasonable as an auxiliary or bridge/view layer for applications, but it should not be the root `Subcategory`: define the standard isomorphism-closed triangulated subcategory as the main public notion, and keep the current more general predicate-level package under a different auxiliary name with a canonical bridge such as `isoClosure` to the strict notion.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "`RespectsIso` is something I would expect to be defined for a predicate `C → Prop`, not for a `Set C`. I think I would expect this to be called `ClosedUnderIsomorphisms` for something like that.\nThanks for the suggestion. I have changed sets into predicates."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 36,
+      "body": "Conflating a set with its underlying property is considered defeq abuse, it would be better to write this as\r\n```suggestion\r\ndef isoClosure : Set C := { X | ∃ Y ∈ S, Nonempty (X ≅ Y) }\r\n```\r\n\r\nYou could also consider adding basic API lemmas like\r\n```lean\r\n@[simp]\r\nlemma mem_isoClosure_iff {S : Set C} {X : C} : X ∈ isoClosure S ↔ ∃ Y ∈ S, Nonempty (X ≅ Y) :=\r\n  mem_setOf\r\n\r\nlemma mem_isoClosure {S : Set C} {X : C} (h : X ∈ S) {Y : C} (e : X ⟶ Y) [IsIso e] :\r\n    Y ∈ isoClosure S :=\r\n  mem_isoClosure_iff.mpr ⟨X, h, ⟨(asIso e).symm⟩⟩\r\n```\nI have added these (phrased in terms of predicates). I did not make `mem_isoClosure_iff` a `simp` lemma though."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 29,
+      "body": "Since there is no data here, I think it makes sense to phrase `mem_of_iso` and `mem_iff_of_iso` in terms of `IsoIso` rather than `Iso` (or maybe in addition to the existing results).\nI have added the `IsIso` variants. (In the applications, I use more `Iso` than `IsIso`.)"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/CategoryTheory/RespectsIso.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```"
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    isoClosure P X ↔ ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y) := by rfl\n```"
+    },
+    {
+      "thread_index": 5,
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 23,
+      "body": "Should `mem_of_iso` be renamed now that we are talking about predicates rather than sets?\nPerhaps even just `of_iso`?\nI have renamed `subset_isoClosure` as `le_isoClosure`, etc. The `mem_of_iso` field of `ClosedUnderIsomorphisms` is also renamed `of_iso`. But then, for the API lemmas in the `CategoryTheory` namespace, as it is no longer in a namespace `Set`, I do not see significantly better name to for `CategoryTheory.mem_of_iso` and a few others. (Anyway, if better names are found later, it will be easy to make the change.)"
+    },
+    {
+      "thread_index": 6,
+      "path": "Mathlib/CategoryTheory/ClosedUnderIsomorphisms.lean",
+      "line": null,
+      "original_line": 38,
+      "body": "```suggestion\r\ndef isoClosure : C → Prop := fun X => ∃ (Y : C) (_ : P Y), Nonempty (X ≅ Y)\r\n```\r\nThis is obviously the same, but for me much easier to understand. :-)"
+    }
+  ]
+}

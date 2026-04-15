@@ -1,0 +1,1332 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9132-3a26-7da2-866f-efd496aab458
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #14840.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reading `pr.json` and `pr.diff` first and will base the review strictly on those artifacts. After that I’ll assess the Lean changes against the review policy and return only the required verdict.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+ succeeded in 4001ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index bf6f7aaa42b224..5104d2eb987ec7 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -4066,6 +4066,7 @@ import Mathlib.Tactic.Linter
+ import Mathlib.Tactic.Linter.GlobalAttributeIn
+ import Mathlib.Tactic.Linter.HashCommandLinter
+ import Mathlib.Tactic.Linter.Lint
++import Mathlib.Tactic.Linter.MinImports
+ import Mathlib.Tactic.Linter.OldObtain
+ import Mathlib.Tactic.Linter.RefineLinter
+ import Mathlib.Tactic.Linter.Style
+diff --git a/Mathlib/Tactic.lean b/Mathlib/Tactic.lean
+index 88634322a05ae0..f5a60db3990c87 100644
+--- a/Mathlib/Tactic.lean
++++ b/Mathlib/Tactic.lean
+@@ -119,6 +119,7 @@ import Mathlib.Tactic.Linter
+ import Mathlib.Tactic.Linter.GlobalAttributeIn
+ import Mathlib.Tactic.Linter.HashCommandLinter
+ import Mathlib.Tactic.Linter.Lint
++import Mathlib.Tactic.Linter.MinImports
+ import Mathlib.Tactic.Linter.OldObtain
+ import Mathlib.Tactic.Linter.RefineLinter
+ import Mathlib.Tactic.Linter.Style
+diff --git a/Mathlib/Tactic/Linter/MinImports.lean b/Mathlib/Tactic/Linter/MinImports.lean
+new file mode 100644
+index 00000000000000..7b9cd7c823da33
+--- /dev/null
++++ b/Mathlib/Tactic/Linter/MinImports.lean
+@@ -0,0 +1,110 @@
++/-
++Copyright (c) 2024 Damiano Testa. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Damiano Testa
++-/
++import ImportGraph.Imports
++import Mathlib.Tactic.MinImports
++
++/-! # The `minImports` linter
++
++The `minImports` linter incrementally computes the minimal imports needed for each file to build.
++Whenever it detects that a new command requires an increase in the (transitive) imports that it
++computed so far, it emits a warning mentioning the bigger minimal imports.
++
++Unlike the related `#min_imports` command, the linter takes into account notation and tactic
++information.
++It also works incrementally, accumulating increasing import information.
++This is better suited, for instance, to split files.
++-/
++
++open Lean Elab Command
++
++/-!
++#  The "minImports" linter
++
++The "minImports" linter tracks information about minimal imports over several commands.
++-/
++
++namespace Mathlib.Linter
++
++/-- `minImportsRef` keeps track of cumulative imports across multiple commands. -/
++initialize minImportsRef : IO.Ref NameSet ← IO.mkRef {}
++
++/-- `#reset_min_imports` sets to empty the current list of cumulative imports. -/
++elab "#reset_min_imports" : command => minImportsRef.set {}
++
++/--
++The `minImports` linter incrementally computes the minimal imports needed for each file to build.
++Whenever it detects that a new command requires an increase in the (transitive) imports that it
++computed so far, it emits a warning mentioning the bigger minimal imports.
++
++Unlike the related `#min_imports` command, the linter takes into account notation and tactic
++information.
++It also works incrementally, providing information that it better suited, for instance, to split
++files.
++ -/
++register_option linter.minImports : Bool := {
++  defValue := false
++  descr := "enable the minImports linter"
++}
++
++namespace MinImports
++
++open Mathlib.Command.MinImports
++
++/-- Gets the value of the `linter.minImports` option. -/
++def getLinterHash (o : Options) : Bool := Linter.getLinterValue linter.minImports o
++
++@[inherit_doc Mathlib.Linter.linter.minImports]
++def minImportsLinter : Linter where run := withSetOptionIn fun stx => do
++    unless linter.minImports.get (← getOptions) do
++      return
++    if (← MonadState.get).messages.hasErrors then
++      return
++    if stx == (← `(command| set_option $(mkIdent `linter.minImports) true)) then return
++    let importsSoFar ← minImportsRef.get
++    -- when the linter reaches the end of the file or `#exit`, it gives a report
++    if #[``Parser.Command.eoi, ``Lean.Parser.Command.exit].contains stx.getKind  then
++      let explicitImportsInFile : NameSet :=
++        .fromArray (((← getEnv).imports.map (·.module)).erase `Init) Name.quickCmp
++      let newImps := importsSoFar.diff explicitImportsInFile
++      let currentlyUnneededImports := explicitImportsInFile.diff importsSoFar
++      -- we read the current file, to do a custom parsing of the imports:
++      -- this is a hack to obtain some `Syntax` information for the `import X` commands
++      let fil ← IO.FS.readFile (← getFileName)
++      for i in currentlyUnneededImports do
++        -- looking for the position of 'import i', so we split at ' i' and
++        -- compute the length of the string until '...import| i'
++        match fil.splitOn (" " ++ i.toString) with
++          | a::_::_ =>
++            let al := a.length
++            -- create a syntax covering the range that should be occupied by import `i`
++            let impPos : Syntax := .ofRange ⟨⟨al + 1⟩, ⟨al + i.toString.length + 1⟩⟩
++            logWarningAt impPos m!"unneeded import '{i}'"
++          | _ => dbg_trace f!"'{i}' not found"  -- this should be unreachable
++      -- if the linter found new imports that should be added (likely to *reduce* the dependencies)
++      if !newImps.isEmpty then
++        -- format the imports prepending `import ` to each module name
++        let withImport := (newImps.toArray.qsort Name.lt).map (s!"import {·}")
++        -- create a syntax node supported, likely on the first imported module name
++        let firstImport : Syntax := match fil.splitOn "import " with
++          | a::_::_ => .ofRange ⟨⟨a.length⟩, ⟨a.length + "import".length⟩⟩
++          | _ => .ofRange ⟨⟨0⟩, ⟨19⟩⟩
++        logWarningAt firstImport m!"-- missing imports\n{"\n".intercalate withImport.toList}"
++    let id ← getId stx
++    let newImports := getIrredundantImports (← getEnv) (← getAllImports stx id)
++    let tot := (newImports.append importsSoFar)
++    let redundant := (← getEnv).findRedundantImports tot.toArray
++    let currImports := tot.diff redundant
++    let currImpArray := currImports.toArray.qsort Name.lt
++    if currImpArray != #[] &&
++       currImpArray ≠ importsSoFar.toArray.qsort Name.lt then
++      minImportsRef.modify fun _ => currImports
++      Linter.logLint linter.minImports stx m!"Imports increased to\n{currImpArray}"
++
++initialize addLinter minImportsLinter
++
++end MinImports
++
++end Mathlib.Linter
+diff --git a/Mathlib/Tactic/MinImports.lean b/Mathlib/Tactic/MinImports.lean
+index 13b16eddbe4838..5091265b9ec4b4 100644
+--- a/Mathlib/Tactic/MinImports.lean
++++ b/Mathlib/Tactic/MinImports.lean
+@@ -78,6 +78,24 @@ def getAttrs (env : Environment) (stx : Syntax) : NameSet :=
+       | .error .. => pure ()
+   return new
+ 
++/-- `previousInstName nm` takes as input a name `nm`, assuming that it is the name of an
++auto-generated "nameless" `instance`.
++If `nm` ends in `..._n`, where `n` is a number, it returns the same name, but with `_n` replaced
++by `_(n-1)`, unless `n ≤ 1`, in which case it simply removes the `_n` suffix.
++-/
++def previousInstName : Name → Name
++  | nm@(.str init tail) =>
++    let last := tail.takeRightWhile (· != '_')
++    let newTail := match last.toNat? with
++                    | some (n + 2) => s!"_{n + 1}"
++                    | _ => ""
++    let newTailPrefix := tail.dropRightWhile (· != '_')
++    if newTailPrefix.isEmpty then nm else
++    let newTail :=
++      (if newTailPrefix.back == '_' then newTailPrefix.dropRight 1 else newTailPrefix) ++ newTail
++    .str init newTail
++  | nm => nm
++
+ /--`getAllImports cmd id` takes a `Syntax` input `cmd` and returns the `NameSet` of all the
+ module names that are implied by
+ * the `SyntaxNodeKinds`,
+@@ -93,7 +111,14 @@ def getAllImports (cmd id : Syntax) (dbg? : Bool := false) :
+   let env ← getEnv
+   let id1 ← getId cmd
+   let ns ← getCurrNamespace
+-  let nm ← liftCoreM do (realizeGlobalConstNoOverload id1 <|> return ns ++ id1.getId)
++  let id2 := mkIdentFrom id1 (previousInstName id1.getId)
++  let nm ← liftCoreM do (
++    -- try the visible name or the current "nameless" `instance` name
++    realizeGlobalConstNoOverload id1 <|>
++    -- otherwise, guess what the previous "nameless" `instance` name was
++    realizeGlobalConstNoOverload id2 <|>
++    -- failing everything, use the current namespace followed by the visible name
++    return ns ++ id1.getId)
+   -- We collect the implied declaration names, the `SyntaxNodeKinds` and the attributes.
+   let ts := getVisited env nm
+               |>.append (getVisited env id.getId)
+diff --git a/test/MinImports.lean b/test/MinImports.lean
+index 13a3c81322775c..174943a1933b99 100644
+--- a/test/MinImports.lean
++++ b/test/MinImports.lean
+@@ -1,10 +1,11 @@
+-import Mathlib.Tactic.MinImports
+-import Mathlib.Tactic.ExtractGoal
+-import Mathlib.Tactic.Lemma
+-import Mathlib.Data.Nat.Notation
+-import Mathlib.Data.Int.Notation
++import Mathlib.Tactic.Linter.MinImports
+ import Mathlib.Tactic.NormNum.Basic
+-import Mathlib.Tactic.FunProp
++import Mathlib.Tactic.FunProp.Attr
++
++open Lean.Elab.Command Mathlib.Command.MinImports in
++run_cmd liftTermElabM do
++  guard ([`A, `A.B.C_3, `A.B.C_2, `A.B.C_1, `A.B.C_0, `A.B.C].map previousInstName
++      == [`A, `A.B.C_2, `A.B.C_1, `A.B.C,   `A.B.C,   `A.B.C])
+ 
+ /-- info: import Mathlib.Tactic.FunProp.Attr -/
+ #guard_msgs in
+@@ -28,6 +29,11 @@ instance : Semiring Nat := inferInstance
+ #min_imports in
+ instance withName : Semiring Nat := inferInstance
+ 
++/-- info: import Mathlib.Algebra.Ring.Nat -/
++#guard_msgs in
++#min_imports in
++noncomputable instance : Semiring Nat := inferInstance
++
+ /--
+ info: ℤ : Type
+ ---
+@@ -69,3 +75,53 @@ import Mathlib.Data.Nat.Notation
+ #guard_msgs in
+ #min_imports in
+ lemma hi (n : ℕ) : n = n := by extract_goal; rfl
++
++/--
++warning: Imports increased to
++[Init.Guard, Lean.Parser.Term, Mathlib.Data.Int.Notation]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++#guard_msgs in
++-- no new imports needed here, so no message
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++set_option linter.minImports false in
++#reset_min_imports
++
++/--
++warning: Imports increased to
++[Init.Guard, Lean.Parser.Term, Mathlib.Data.Int.Notation]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++-- again, the imports pick-up, after the reset
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++-- finally, we leave the linter "on", to give it a chance to parse `eoi`
++-- and to silence it, we make sure to put in a command for each import
++
++set_option linter.minImports true
++
++/--
++warning: Imports increased to
++[Mathlib.Tactic.Linter.MinImports]
++note: this linter can be disabled with `set_option linter.minImports false`
+
+ succeeded in 4003ms:
+{
+  "number": 14840,
+  "title": "[Merged by Bors] - feat: the `minImports` linter",
+  "state": "CLOSED",
+  "body": "Introducing the \"linter form\" of `#min_imports in`.  The linter is called `linter.minImports` and flags every command that increases the imports-so-far in the file.  When it reaches the end of the file, it also reports which current imports are unneeded and which imports are missing to minimize the current imports.\r\n\r\nHere is an example.\r\n\r\n```lean\r\nimport Mathlib.Tactic.Linter.MinImports\r\n-- `import Mathlib.Data.Int.Notation` flagged as missing\r\nimport Mathlib.Data.Nat.Notation   -- flagged as unneeded\r\nimport Mathlib.Data.Int.Defs       -- flagged as unneeded\r\n\r\n-- Imports increased to [Lean.Parser.Command]\r\nset_option linter.minImports true\r\n\r\n-- Imports increased to [Mathlib.Tactic.Linter.MinImports]\r\n#reset_min_imports\r\n\r\n-- Imports increased to [Mathlib.Data.Int.Notation, Mathlib.Tactic.Linter.MinImports]\r\n#guard (0 : ℤ) = 0\r\n```\r\n\r\nTest PR at #14839.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-07-17T17:06:13Z",
+  "updatedAt": "2024-07-23T04:42:56Z",
+  "closedAt": "2024-07-23T04:42:53Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "adomani/linter_min_imports",
+  "author": {
+    "login": "adomani"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "6c7aefd988c56611cd3d94f1d85e4402fe59659b",
+          "message": "feat: the `minImports` linter",
+          "authoredDate": "2024-07-17T16:58:20Z",
+          "committedDate": "2024-07-17T16:58:20Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 197,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "09efa8af4d798a2eb7dab6b583d4aabed1b7f3ff",
+          "message": "add import",
+          "authoredDate": "2024-07-17T16:59:15Z",
+          "committedDate": "2024-07-17T16:59:15Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "4f06c6e57dcda55fb1986437bcc8e8163f56a2bf",
+          "message": "move to Linter",
+          "authoredDate": "2024-07-17T17:05:03Z",
+          "committedDate": "2024-07-17T17:05:03Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "29230955f722953addffa23f7bf29c2a792d9649",
+          "message": "use `Linter`",
+          "authoredDate": "2024-07-17T17:12:49Z",
+          "committedDate": "2024-07-17T17:12:49Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7ab73bc4fe11f2fa6b037e69e4bba55d2afca4c2",
+          "message": "deal better with nameless instances",
+          "authoredDate": "2024-07-17T20:19:46Z",
+          "committedDate": "2024-07-17T20:19:46Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9c0122525fd26f44f856a311a78daa0bb78eda90",
+          "message": "Merge branch 'master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-18T07:35:25Z",
+          "committedDate": "2024-07-18T07:35:25Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2868,
+          "deletions": 1650,
+          "changedFilesIfAvailable": 157
+        }
+      },
+      {
+        "commit": {
+          "oid": "5e8496283c340a14887a0347fe96ca4b18e2793d",
+          "message": "docs and close namespace",
+          "authoredDate": "2024-07-18T07:53:11Z",
+          "committedDate": "2024-07-18T07:53:11Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e800789c01ecc1668074d908a89bdfa1d3563d79",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-18T12:33:28Z",
+          "committedDate": "2024-07-18T12:33:28Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1915,
+          "deletions": 1119,
+          "changedFilesIfAvailable": 57
+        }
+      },
+      {
+        "commit": {
+          "oid": "2aa0fef52a1e141496c528351002f5aada96f4bc",
+          "message": "merge into command",
+          "authoredDate": "2024-07-18T12:42:19Z",
+          "committedDate": "2024-07-18T12:42:19Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 60,
+          "deletions": 121,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "c5731c3d08518cbf103495ce9eb4cd61ea2f7a01",
+          "message": "support for nameless instances and test",
+          "authoredDate": "2024-07-18T17:03:07Z",
+          "committedDate": "2024-07-18T17:03:07Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 22,
+
+codex
+The two artifacts are large enough that the shell returned them asynchronously. I’m polling both now, then I’ll inspect the changed declarations and the PR context together.
+codex
+I have the core diff. I’m checking whether `pr.json` contains any reviewer context beyond the top-level metadata, then I’ll judge the implementation details in the linter logic itself.
+exec
+/bin/bash -lc 'rg -n "review|comments|labels|title|body|state|mergedBy|reviewDecision" pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+ exited 127 in 4600ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 5099ms:
+          "additions": 22,
+          "deletions": 7,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "e0b3ec0b6d170234a3d78aada45c923c4ea657f8",
+          "message": "deal better with nameless instances",
+          "authoredDate": "2024-07-18T19:07:25Z",
+          "committedDate": "2024-07-18T19:07:25Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 80,
+          "deletions": 30,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "dbec9829027345aadb71fce56e42cfd898334405",
+          "message": "Better docs",
+          "authoredDate": "2024-07-18T19:20:23Z",
+          "committedDate": "2024-07-18T19:20:23Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6399ef5a9c6a11dcb1e15fd1efe65b0e43a3e40d",
+          "message": "indentation",
+          "authoredDate": "2024-07-19T03:04:00Z",
+          "committedDate": "2024-07-19T03:04:00Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 5,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "472814bcc5dbdd4603522bdb775064b7b244dcfb",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: grunweg <rothgami@math.hu-berlin.de>",
+          "authoredDate": "2024-07-19T03:04:06Z",
+          "committedDate": "2024-07-19T03:04:06Z",
+          "author": {
+            "name": "damiano",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 7,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "76c62867ce7a8e6e930729ee5c6fa704aacf140f",
+          "message": "Merge branch 'adomani/min_imports_in_nameless_instances' of github.com:leanprover-community/mathlib4 into adomani/min_imports_in_nameless_instances",
+          "authoredDate": "2024-07-19T03:05:35Z",
+          "committedDate": "2024-07-19T03:05:35Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 5,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "c3597ca3bbeedcab73fc2b4e715c5a03b9bcf3eb",
+          "message": "explain precedence of `getId` and `elabCommand`",
+          "authoredDate": "2024-07-19T03:12:25Z",
+          "committedDate": "2024-07-19T03:12:25Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f4872b3e56ea98abb7799715ab55cf829dc7ed3f",
+          "message": "add attribute test",
+          "authoredDate": "2024-07-19T03:19:43Z",
+          "committedDate": "2024-07-19T03:19:43Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 5,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d9e0541f92c178a0706b76df364ef6dd05d17838",
+          "message": "Merge branch 'adomani/min_imports_in_nameless_instances' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-19T03:22:46Z",
+          "committedDate": "2024-07-19T03:22:46Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 364,
+          "deletions": 117,
+          "changedFilesIfAvailable": 38
+        }
+      },
+      {
+        "commit": {
+          "oid": "fc6440b25ba87b56b2f2347114ddd3c6fc93c90e",
+          "message": "undefault id, return `.missing` otherwise, docs",
+          "authoredDate": "2024-07-19T03:58:16Z",
+          "committedDate": "2024-07-19T03:58:16Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 11,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "da99a34bb7251457ae3b12a0f2ab8d36ecd5742d",
+          "message": "add id",
+          "authoredDate": "2024-07-19T04:15:56Z",
+          "committedDate": "2024-07-19T04:15:56Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "1791823deb676c9f8507e72a42fdbf8c872e5db2",
+          "message": "use realizeConst",
+          "authoredDate": "2024-07-19T04:23:10Z",
+          "committedDate": "2024-07-19T04:23:10Z",
+
+codex
+The PR metadata doesn’t show discussion near the top, so I’m scanning farther down for explicit review threads or decisions. In parallel I’m re-reading the new linter logic for any soundness issues in how it infers import growth and end-of-file diagnostics.
+exec
+/bin/bash -lc "grep -n \"review\\|Review\\|approved\\|APPROVED\\|changes requested\\|requested_changes\\|comment\" pr.json | head -n 80" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+exec
+/bin/bash -lc "sed -n '420,760p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+ succeeded in 2402ms:
+          "committedDate": "2024-07-19T04:23:10Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "86a2b0f4accf88b115685f4c8f2563463c81b40c",
+          "message": "deal with protected and test",
+          "authoredDate": "2024-07-19T12:18:59Z",
+          "committedDate": "2024-07-19T12:18:59Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 1,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "0c10d024ff3e53f2ce9356a1a94f1a074cd6401d",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-19T12:22:49Z",
+          "committedDate": "2024-07-19T12:22:49Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3239,
+          "deletions": 1246,
+          "changedFilesIfAvailable": 145
+        }
+      },
+      {
+        "commit": {
+          "oid": "c72cee224fefe41a1d89be0cbdf93cc3fe8ea148",
+          "message": "space again",
+          "authoredDate": "2024-07-19T16:18:14Z",
+          "committedDate": "2024-07-19T16:18:14Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e808bc765e85cec7685e86fefb71c0abf0ee52b3",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-19T16:30:04Z",
+          "committedDate": "2024-07-19T16:30:04Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 468,
+          "deletions": 143302,
+          "changedFilesIfAvailable": 3544
+        }
+      },
+      {
+        "commit": {
+          "oid": "0bee650b02f4a52ed67d6034a367cab665dbc5ce",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-20T12:08:36Z",
+          "committedDate": "2024-07-20T12:08:36Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2753,
+          "deletions": 2189,
+          "changedFilesIfAvailable": 374
+        }
+      },
+      {
+        "commit": {
+          "oid": "e6c11d4c3f598cb20a6066616a49652f6f18b560",
+          "message": "add previousName, tests",
+          "authoredDate": "2024-07-20T16:17:29Z",
+          "committedDate": "2024-07-20T16:17:29Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 37,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "150c33df94309b2c63534ceada5e41b28debface",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-20T16:20:54Z",
+          "committedDate": "2024-07-20T16:20:54Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 233,
+          "deletions": 29,
+          "changedFilesIfAvailable": 15
+        }
+      },
+      {
+        "commit": {
+          "oid": "44e375d25ab7fb49fd9d28359f30e46f1bd47a87",
+          "message": "remove dbg",
+          "authoredDate": "2024-07-20T16:24:47Z",
+          "committedDate": "2024-07-20T16:24:47Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e99f0bf48e9483e25e2875809d1a541bbcc724f9",
+          "message": "long line",
+          "authoredDate": "2024-07-20T16:32:20Z",
+          "committedDate": "2024-07-20T16:32:20Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "af70377b2dbdd0cdeb25c6ae5a25ecf12ac78b30",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-21T13:51:01Z",
+          "committedDate": "2024-07-21T13:51:01Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2156,
+          "deletions": 455,
+          "changedFilesIfAvailable": 121
+        }
+      },
+      {
+        "commit": {
+          "oid": "55babe9b957379c0fbed503fb6f22660c91a9a99",
+          "message": "report final import summary, test",
+          "authoredDate": "2024-07-21T15:57:50Z",
+          "committedDate": "2024-07-21T15:57:50Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 61,
+          "deletions": 11,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "ded6bf4f7d86529ae99e7a7597f9c5d122ad112c",
+          "message": "clarify docs",
+          "authoredDate": "2024-07-22T07:46:38Z",
+          "committedDate": "2024-07-22T07:46:38Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "48ce0b4e4054c98e3ac73cb77952b50533b403d4",
+          "message": "remove comment and use `'` instead of `` ` ``",
+          "authoredDate": "2024-07-23T04:07:45Z",
+          "committedDate": "2024-07-23T04:07:45Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "18dbedfa2ede87008104194522116461a6d75069",
+          "message": "unlint `set_option linter.minImports true`",
+          "authoredDate": "2024-07-23T04:13:58Z",
+          "committedDate": "2024-07-23T04:13:58Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 14899,
+      "title": "[Merged by Bors] - chore: reduce imports in Mathlib.RingTheory.Polynomial.Basic",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14899",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T09:30:14Z"
+    },
+    {
+      "type": null,
+      "number": 14900,
+      "title": "[Merged by Bors] - chore: reduce imports in Mathlib.Algebra.Group.Int",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14900",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T10:01:29Z"
+    },
+    {
+      "type": null,
+      "number": 14917,
+      "title": "[Merged by Bors] - chore: reduce imports in Mathlib.CategoryTheory.Category.Grpd",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14917",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T15:40:19Z"
+    },
+    {
+      "type": null,
+      "number": 14919,
+      "title": "[Merged by Bors] - chore: reduce imports in several files",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14919",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T16:59:48Z"
+    },
+    {
+      "type": null,
+      "number": 14480,
+      "title": "feat: the minImports linter",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14480",
+      "actor": "adomani",
+      "createdAt": "2024-07-20T16:30:23Z"
+    },
+    {
+      "type": null,
+      "number": 14956,
+      "title": "[Merged by Bors] - chore: remove unnecessary imports",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14956",
+
+ succeeded in 3002ms:
+5:  "body": "Introducing the \"linter form\" of `#min_imports in`.  The linter is called `linter.minImports` and flags every command that increases the imports-so-far in the file.  When it reaches the end of the file, it also reports which current imports are unneeded and which imports are missing to minimize the current imports.\r\n\r\nHere is an example.\r\n\r\n```lean\r\nimport Mathlib.Tactic.Linter.MinImports\r\n-- `import Mathlib.Data.Int.Notation` flagged as missing\r\nimport Mathlib.Data.Nat.Notation   -- flagged as unneeded\r\nimport Mathlib.Data.Int.Defs       -- flagged as unneeded\r\n\r\n-- Imports increased to [Lean.Parser.Command]\r\nset_option linter.minImports true\r\n\r\n-- Imports increased to [Mathlib.Tactic.Linter.MinImports]\r\n#reset_min_imports\r\n\r\n-- Imports increased to [Mathlib.Data.Int.Notation, Mathlib.Tactic.Linter.MinImports]\r\n#guard (0 : ℤ) = 0\r\n```\r\n\r\nTest PR at #14839.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+30:  "comments": {
+285:          "message": "Apply suggestions from code review\n\nCo-authored-by: grunweg <rothgami@math.hu-berlin.de>",
+665:          "message": "remove comment and use `'` instead of `` ` ``",
+702:  "reviews": {
+705:  "reviewThreads": {
+711:  "reviewThreadsEnriched": [],
+712:  "reviewRequestHistory": {
+
+codex
+I want the tail of `test/MinImports.lean` to see the final expected diagnostics around end-of-file handling, since that’s where the new linter does its extra work.
+exec
+/bin/bash -lc "sed -n '240,360p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+ succeeded in 3102ms:
++#reset_min_imports
++
++/--
++warning: Imports increased to
++[Init.Guard, Lean.Parser.Term, Mathlib.Data.Int.Notation]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++-- again, the imports pick-up, after the reset
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++-- finally, we leave the linter "on", to give it a chance to parse `eoi`
++-- and to silence it, we make sure to put in a command for each import
++
++set_option linter.minImports true
++
++/--
++warning: Imports increased to
++[Mathlib.Tactic.Linter.MinImports]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++#reset_min_imports
++
++/--
++warning: Imports increased to
++[Mathlib.Tactic.FunProp.Attr, Mathlib.Tactic.Linter.MinImports, Mathlib.Tactic.NormNum.Basic]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++run_cmd
++  let _ ← `(declModifiers|@[fun_prop])
++  let _ ← `(tactic|apply @Mathlib.Meta.NormNum.evalNatDvd <;> extract_goal)
+
+exec
+/bin/bash -lc 'wc -l pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+exec
+/bin/bash -lc 'tail -n 60 pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_14840
+ succeeded in 2998ms:
+273 pr.diff
+
+ succeeded in 3002ms:
++#min_imports in
++noncomputable instance : Semiring Nat := inferInstance
++
+ /--
+ info: ℤ : Type
+ ---
+@@ -69,3 +75,53 @@ import Mathlib.Data.Nat.Notation
+ #guard_msgs in
+ #min_imports in
+ lemma hi (n : ℕ) : n = n := by extract_goal; rfl
++
++/--
++warning: Imports increased to
++[Init.Guard, Lean.Parser.Term, Mathlib.Data.Int.Notation]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++#guard_msgs in
++-- no new imports needed here, so no message
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++set_option linter.minImports false in
++#reset_min_imports
++
++/--
++warning: Imports increased to
++[Init.Guard, Lean.Parser.Term, Mathlib.Data.Int.Notation]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++-- again, the imports pick-up, after the reset
++set_option linter.minImports true in
++#guard (0 : ℤ) = 0
++
++-- finally, we leave the linter "on", to give it a chance to parse `eoi`
++-- and to silence it, we make sure to put in a command for each import
++
++set_option linter.minImports true
++
++/--
++warning: Imports increased to
++[Mathlib.Tactic.Linter.MinImports]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++#reset_min_imports
++
++/--
++warning: Imports increased to
++[Mathlib.Tactic.FunProp.Attr, Mathlib.Tactic.Linter.MinImports, Mathlib.Tactic.NormNum.Basic]
++note: this linter can be disabled with `set_option linter.minImports false`
++-/
++#guard_msgs in
++run_cmd
++  let _ ← `(declModifiers|@[fun_prop])
++  let _ ← `(tactic|apply @Mathlib.Meta.NormNum.evalNatDvd <;> extract_goal)
+
+codex
+REVISE: `Mathlib.Tactic.Linter.MinImports` keeps its accumulated state in the process-global `minImportsRef`, but that ref is not scoped to the current file or elaboration snapshot and is only cleared by an explicit `#reset_min_imports`, so in normal incremental/LSP re-elaboration it can retain stale imports from an earlier pass or another file and report incorrect growth/unneeded/missing-import diagnostics; the end-of-file reporting path then further relies on `IO.FS.readFile (← getFileName)` and raw string matching, which inspects on-disk text rather than the current elaborated buffer and makes those diagnostics even less reliable.
+tokens used
+68,471

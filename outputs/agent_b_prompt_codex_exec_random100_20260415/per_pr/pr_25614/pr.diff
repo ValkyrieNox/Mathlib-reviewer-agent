@@ -1,0 +1,119 @@
+diff --git a/.github/build.in.yml b/.github/build.in.yml
+index e2686a75018e68..148493ff0556f0 100644
+--- a/.github/build.in.yml
++++ b/.github/build.in.yml
+@@ -510,6 +510,16 @@ jobs:
+           mode: check
+           lint-bib-file: true
+ 
++  build_and_lint:
++    name: CI Success
++    if: FORK_CONDITION
++    needs: [style_lint, build]
++    runs-on: ubuntu-latest
++    steps:
++      - name: succeed
++        run: |
++          echo "Success: Required build and lint checks completed!"
++
+   final:
+     name: Post-CI jobJOB_NAME
+     if: FORK_CONDITION
+diff --git a/.github/workflows/bors.yml b/.github/workflows/bors.yml
+index 5a796c2b6eb137..25c7cafeb741fc 100644
+--- a/.github/workflows/bors.yml
++++ b/.github/workflows/bors.yml
+@@ -520,6 +520,16 @@ jobs:
+           mode: check
+           lint-bib-file: true
+ 
++  build_and_lint:
++    name: CI Success
++    if: true
++    needs: [style_lint, build]
++    runs-on: ubuntu-latest
++    steps:
++      - name: succeed
++        run: |
++          echo "Success: Required build and lint checks completed!"
++
+   final:
+     name: Post-CI job
+     if: true
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index 20c535801b21f5..2c69d45fc27991 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -527,6 +527,16 @@ jobs:
+           mode: check
+           lint-bib-file: true
+ 
++  build_and_lint:
++    name: CI Success
++    if: true
++    needs: [style_lint, build]
++    runs-on: ubuntu-latest
++    steps:
++      - name: succeed
++        run: |
++          echo "Success: Required build and lint checks completed!"
++
+   final:
+     name: Post-CI job
+     if: true
+diff --git a/.github/workflows/build_fork.yml b/.github/workflows/build_fork.yml
+index 43246eef85a453..7a82e9183dc72e 100644
+--- a/.github/workflows/build_fork.yml
++++ b/.github/workflows/build_fork.yml
+@@ -524,6 +524,16 @@ jobs:
+           mode: check
+           lint-bib-file: true
+ 
++  build_and_lint:
++    name: CI Success
++    if: github.event.pull_request.head.repo.fork
++    needs: [style_lint, build]
++    runs-on: ubuntu-latest
++    steps:
++      - name: succeed
++        run: |
++          echo "Success: Required build and lint checks completed!"
++
+   final:
+     name: Post-CI job (fork)
+     if: github.event.pull_request.head.repo.fork
+diff --git a/.github/workflows/build_status.yml b/.github/workflows/build_status.yml
+deleted file mode 100644
+index bb2c17570bc91b..00000000000000
+--- a/.github/workflows/build_status.yml
++++ /dev/null
+@@ -1,19 +0,0 @@
+-name: Build Status Check
+-
+-on:
+-  workflow_run:
+-    workflows: ["continuous integration", "continuous integration (mathlib forks)"]
+-    types:
+-      - completed
+-
+-jobs:
+-  build-status:
+-    name: Build Status
+-    runs-on: ubuntu-latest
+-    if: github.event.workflow_run.conclusion == 'success'
+-    steps:
+-      - name: Mark as successful
+-        run: |
+-          echo "Build workflow completed successfully"
+-          echo "Workflow: ${{ github.event.workflow_run.name }}"
+-          echo "Conclusion: ${{ github.event.workflow_run.conclusion }}"
+diff --git a/bors.toml b/bors.toml
+index e549f7e5ad474c..851729c7d29a63 100644
+--- a/bors.toml
++++ b/bors.toml
+@@ -1,4 +1,4 @@
+-status = ["Build", "Lint style"]
++status = ["CI Success"]
+ use_squash_merge = true
+ timeout_sec = 28800
+ block_labels = ["WIP", "blocked-by-other-PR", "merge-conflict", "awaiting-CI", "bench-after-CI"]

@@ -1,0 +1,42 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 25515,
+    "title": "[Merged by Bors] - chore: remove unneeded [nolint simpNF]s"
+  },
+  "generated_review": "APPROVED",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2151910631,
+      "author": "JovanGerb",
+      "path": "Mathlib/Geometry/RingedSpace/Stalks.lean",
+      "line": 184,
+      "original_line": 184,
+      "body": "This applies the `simp` lemma twice to the theorem. Luckily simp doesn't actually add a duplicate extension entry, but in general some other tags may do that. Is there a different syntax available to fix this?"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 2156531495,
+      "author": "Vierkantor",
+      "path": "Mathlib/Geometry/RingedSpace/Stalks.lean",
+      "line": 184,
+      "original_line": 184,
+      "body": "I think the solution here is for attribute-adding-attributes to skip attributes that already exist. The alternative would be to write an `attribute [simp] stalkSpecializes_stalkMap stalkSpecializes_stalkMap_assoc stalkSpecializes_stalkMap_apply`. That feels quite fragile."
+    }
+  ]
+}

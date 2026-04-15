@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 2466,
+    "title": "[Merged by Bors] - feat: Port CategoryTheory.Monoidal.NaturalTransformation"
+  },
+  "generated_review": "REVISE: At the core/canonical layer this is the right ported abstraction for monoidal natural transformations, but the final public surface still exposes too much porting/elaboration scaffolding: in particular `Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean` leaves the public simp lemmas `comp_toNatTrans_lax` and `comp_toNatTrans` stated using `@CategoryStruct.comp (C ⥤ D) _ _ _ _ ...` instead of the ordinary underlying composition of natural transformations, and the file still contains several non-idiomatic proof terms with explicit `@...`, ASCII `fun ... =>`, and deeply qualified names such as `CategoryTheory.Category.id_comp`/`CategoryTheory.IsEquivalence.inv_fun_map` that should be shortened away once the port typechecks.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+      "line": null,
+      "original_line": 226,
+      "body": "I don't think this is the right thing to do here. `simp` does not do the same thing as `simps`. I think it is the `let` that is stopping `simps` from working here, so either `simps` should be changed to work with `let`s or the definition should be rewritten without `let` and with a porting note explaining the change\nAgreed. @Parcly-Taxel I appreciate the help, but we don't want issues like this to somehow get merged as they will be harder to diagnose later. If you are unsure about how to proceed with a porting PR (especially if you are modifying someone else'a PR), please ask on Zulip. Also, we have the `help-wanted` label for a reason.\nHmmm.... it seems that the `let` was not the issue. Something else is going on. Will investigate soon.\nBoth `[simp]` have been reverted to `simps!` and the errors fixed by specifying the toNatTrans projection."
+    }
+  ]
+}

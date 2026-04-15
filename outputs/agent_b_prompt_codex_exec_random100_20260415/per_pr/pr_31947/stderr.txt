@@ -1,0 +1,502 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31947
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9063-bec8-70d2-ab06-443429695fb7
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #31947.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now. I’ll use the diff as the primary evidence, then cross-check the PR metadata and description for intended scope before deciding.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31947
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31947
+ succeeded in 501ms:
+{
+  "number": 31947,
+  "title": "[Merged by Bors] - feat: make sure that simp computes `{a} ∩ s`",
+  "state": "CLOSED",
+  "body": "These simp lemmas were missing for simp to be able to compute `{a} ∩ s` depending on whether `a` is in `s` or not.\r\n\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-11-22T14:59:49Z",
+  "updatedAt": "2025-11-24T09:02:05Z",
+  "closedAt": "2025-11-24T08:57:13Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "singleton_inter_of_mem",
+  "author": {
+    "login": "YaelDillies"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-data",
+        "color": "33DBEC",
+        "description": "Data (lists, quotients, numbers, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3566780795,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [8a66b01b68](https://github.com/leanprover-community/mathlib4/pull/31947/commits/3309567156532208d4a25dd541751d29dd00bd5b)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ inter_singleton_of_mem`\n`+ inter_singleton_of_notMem`\n`+ singleton_inter_of_mem`\n`+ singleton_inter_of_notMem`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-11-22T15:00:50Z",
+        "updatedAt": "2025-11-23T11:48:34Z"
+      },
+      {
+        "databaseId": 3567868569,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "Why didn't bench do anything?",
+        "createdAt": "2025-11-23T11:50:32Z",
+        "updatedAt": "2025-11-23T11:50:32Z"
+      },
+      {
+        "databaseId": 3567882623,
+        "author": null,
+        "body": "!bench",
+        "createdAt": "2025-11-23T12:07:37Z",
+        "updatedAt": "2025-11-23T12:07:37Z"
+      },
+      {
+        "databaseId": 3567883453,
+        "author": {
+          "login": "leanprover-radar",
+          "isBot": false
+        },
+        "body": "[Benchmark results](https://radar.lean-lang.org/repos/mathlib4/commits/3309567156532208d4a25dd541751d29dd00bd5b?reference=8a66b01b689b011fe12c0c441ccaf1a4ef2180ca) for 3309567156532208d4a25dd541751d29dd00bd5b against 8a66b01b689b011fe12c0c441ccaf1a4ef2180ca are in! @leanprover-community-mathlib4-bot",
+        "createdAt": "2025-11-23T12:08:19Z",
+        "updatedAt": "2025-11-23T12:32:39Z"
+      },
+      {
+        "databaseId": 3567914527,
+        "author": {
+          "login": "leanprover-bot",
+          "isBot": true
+        },
+        "body": "Here are the [benchmark results](https://speed.lean-lang.org/mathlib4/run-detail/26fc15f2-d8c4-4c3d-8cf1-2315834b49d1) for commit 3309567156532208d4a25dd541751d29dd00bd5b.\nThere were [no significant changes](https://speed.lean-lang.org/mathlib4/compare/ae5eb005-d9f1-4d11-b54d-310db87f0f37/to/26fc15f2-d8c4-4c3d-8cf1-2315834b49d1) against commit 8a66b01b689b011fe12c0c441ccaf1a4ef2180ca.",
+        "createdAt": "2025-11-23T12:40:23Z",
+        "updatedAt": "2025-11-23T12:40:23Z"
+      },
+      {
+        "databaseId": 3567914915,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "|File|Instructions|%|\n|-|-:|:-:|\n|`build`|+13.899⬝10⁹|(+0.00%)|\n<details><summary>3 files, Instructions +1.0⬝10⁹</summary>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.Order.Filter.Extr`|+1.181⬝10⁹|(+6.59%)|\n|`Mathlib.Data.Finset.Pi`|+1.117⬝10⁹|(+10.24%)|\n|`Mathlib.Topology.Sheaves.Stalks`|+1.0⬝10⁹|(+1.51%)|\n</details>\n\n[CI run](https://github.com/leanprover-community/mathlib4/actions/runs/19611303416) [Lakeprof report](https://speed.lean-lang.org/mathlib4-out/26fc15f2-d8c4-4c3d-8cf1-2315834b49d1/)",
+        "createdAt": "2025-11-23T12:40:57Z",
+        "updatedAt": "2025-11-23T12:40:57Z"
+      },
+      {
+        "databaseId": 3567915411,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "Thanks!\r\nmaintainer merge",
+        "createdAt": "2025-11-23T12:41:36Z",
+        "updatedAt": "2025-11-23T12:41:36Z"
+      },
+      {
+        "databaseId": 3567915597,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by erdOne.",
+        "createdAt": "2025-11-23T12:41:49Z",
+        "updatedAt": "2025-11-23T12:41:49Z"
+      },
+      {
+        "databaseId": 3569608159,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/19627196400/job/56198302615)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/19627196400/job/56198302630)\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/19627196400/job/56202491263)",
+        "createdAt": "2025-11-24T08:57:12Z",
+        "updatedAt": "2025-11-24T08:57:12Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "bf75359fc819a4ffb20439b1252b7e442a8f2c96",
+          "message": "feat: make sure that simp computes{a} ∩ s\nThese simp lemmas were missing for simp to be able to compute `{a} ∩ s` depending on whether `a` is in `s` or not.",
+          "authoredDate": "2025-11-22T14:59:30Z",
+          "committedDate": "2025-11-22T14:59:30Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "aa5d490e9b7a07c389fedba435152bc252350a21",
+          "message": "fix",
+          "authoredDate": "2025-11-22T16:09:04Z",
+          "committedDate": "2025-11-22T16:09:04Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 8,
+          "deletions": 9,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3309567156532208d4a25dd541751d29dd00bd5b",
+          "message": "lowercase",
+          "authoredDate": "2025-11-23T11:47:26Z",
+          "committedDate": "2025-11-23T11:47:26Z",
+          "author": {
+            "name": "Yaël Yanis Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3496973695,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-22T22:43:54Z"
+      },
+      {
+        "databaseId": 3496973748,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-22T22:44:08Z"
+      },
+      {
+        "databaseId": 3496973787,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "!bench",
+        "submittedAt": "2025-11-22T22:44:17Z"
+      },
+      {
+        "databaseId": 3497679763,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-23T11:47:07Z"
+      },
+      {
+        "databaseId": 3497679838,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-23T11:47:21Z"
+      },
+      {
+        "databaseId": 3497684879,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-23T11:51:02Z"
+      },
+      {
+        "databaseId": 3498759690,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "Thanks :tada:\n\nbors merge",
+        "submittedAt": "2025-11-24T07:56:42Z"
+      }
+    ]
+  },
+
+ succeeded in 899ms:
+diff --git a/Mathlib/Data/Set/Insert.lean b/Mathlib/Data/Set/Insert.lean
+index 453116935f7ee5..e8459530a31052 100644
+--- a/Mathlib/Data/Set/Insert.lean
++++ b/Mathlib/Data/Set/Insert.lean
+@@ -253,6 +253,12 @@ theorem singleton_inter_eq_empty : {a} ∩ s = ∅ ↔ a ∉ s :=
+ theorem inter_singleton_eq_empty : s ∩ {a} = ∅ ↔ a ∉ s := by
+   rw [inter_comm, singleton_inter_eq_empty]
+ 
++@[simp] alias ⟨_, singleton_inter_of_notMem⟩ := singleton_inter_eq_empty
++@[simp] alias ⟨_, inter_singleton_of_notMem⟩ := inter_singleton_eq_empty
++
++@[simp] lemma singleton_inter_of_mem (ha : a ∈ s) : {a} ∩ s = {a} := by simpa
++@[simp] lemma inter_singleton_of_mem (ha : a ∈ s) : s ∩ {a} = {a} := by simpa
++
+ theorem notMem_singleton_empty {s : Set α} : s ∉ ({∅} : Set (Set α)) ↔ s.Nonempty :=
+   nonempty_iff_ne_empty.symm
+ 
+diff --git a/Mathlib/Topology/Compactification/OnePoint/Basic.lean b/Mathlib/Topology/Compactification/OnePoint/Basic.lean
+index b7a4e67699bd52..57f940640f3558 100644
+--- a/Mathlib/Topology/Compactification/OnePoint/Basic.lean
++++ b/Mathlib/Topology/Compactification/OnePoint/Basic.lean
+@@ -10,14 +10,14 @@ public import Mathlib.Topology.Homeomorph.Lemmas
+ public import Mathlib.Topology.Sets.Opens
+ 
+ /-!
+-# The OnePoint Compactification
++# The one-point compactification
+ 
+-We construct the OnePoint compactification (the one-point compactification) of an arbitrary
+-topological space `X` and prove some properties inherited from `X`.
++We construct the one-point compactification of an arbitrary topological space `X` and prove some
++properties inherited from `X`.
+ 
+ ## Main definitions
+ 
+-* `OnePoint`: the OnePoint compactification, we use coercion for the canonical embedding
++* `OnePoint`: the one-point compactification, we use coercion for the canonical embedding
+   `X → OnePoint X`; when `X` is already compact, the compactification adds an isolated point
+   to the space.
+ * `OnePoint.infty`: the extra point
+@@ -32,7 +32,7 @@ topological space `X` and prove some properties inherited from `X`.
+ 
+ ## Tags
+ 
+-one-point compactification, Alexandroff compactification, compactness
++one point compactification, Alexandroff compactification, compactness
+ -/
+ 
+ @[expose] public section
+@@ -50,7 +50,7 @@ In this section we define `OnePoint X` to be the disjoint union of `X` and `∞`
+ 
+ variable {X Y : Type*}
+ 
+-/-- The OnePoint extension of an arbitrary topological space `X` -/
++/-- The one-point extension of an arbitrary topological space `X` -/
+ def OnePoint (X : Type*) :=
+   Option X
+ 
+@@ -134,9 +134,8 @@ theorem range_coe_union_infty : range ((↑) : X → OnePoint X) ∪ {∞} = uni
+ theorem insert_infty_range_coe : insert ∞ (range (@some X)) = univ :=
+   insert_none_range_some _
+ 
+-@[simp]
+-theorem range_coe_inter_infty : range ((↑) : X → OnePoint X) ∩ {∞} = ∅ :=
+-  range_some_inter_none X
++@[deprecated "Use simp" (since := "2025-11-22")]
++theorem range_coe_inter_infty : range ((↑) : X → OnePoint X) ∩ {∞} = ∅ := by simp
+ 
+ @[simp]
+ theorem compl_range_coe : (range ((↑) : X → OnePoint X))ᶜ = {∞} :=
+
+codex
+The diff is small, so I’m checking whether the new `[simp]` lemmas actually form a clean and non-overlapping simplification API, and whether the unrelated second hunk is only a documentation/deprecation cleanup rather than a semantic change.
+codex
+The new Set lemmas look like a targeted simp-surface addition rather than an abstraction change: they specialize an existing iff into directional `[simp]` lemmas for the two membership cases, and the `OnePoint` hunk appears to rely on that by replacing a dedicated simp theorem with deprecation plus `by simp`.
+codex
+APPROVED
+tokens used
+23,380

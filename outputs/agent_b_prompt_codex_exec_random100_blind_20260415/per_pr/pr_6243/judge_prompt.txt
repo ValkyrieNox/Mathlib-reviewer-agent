@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 6243,
+    "title": "[Merged by Bors] - feat: port Init.Data.List.Lemmas"
+  },
+  "generated_review": "REVISE: This PR is operating at the bridge/view layer, moving Lean 3 compatibility names onto the canonical `List`/`Sublist` API, and that reorganization looks broadly right, but the new public-facing code is not yet in acceptable final form under the stated policy: `not_bex_nil` and `bex_cons` still use ASCII lambdas (`fun ... =>`) in proofs, and `bex_cons` also contains an apparently stray `find?` in `simp only [find?, mem_cons]`, which reads like leftover proof scaffolding rather than an intentional, cleaned-up final statement/proof.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Init/Data/List/Lemmas.lean",
+      "line": 175,
+      "original_line": 175,
+      "body": "Out of scope, but: why do we have both `congr_arg` and `congrArg`?\nI believe `congrArg` is in lean core, but mathlib added `congr_arg` as an alias that matches the naming convention."
+    }
+  ]
+}

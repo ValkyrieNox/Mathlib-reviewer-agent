@@ -1,0 +1,585 @@
+{
+  "number": 32210,
+  "title": "feat: iteratedFDeriv as a linear map on test functions",
+  "state": "OPEN",
+  "body": "Add `TestFunction.iteratedFDeriv[WithOrder]LM`, analogous to [ContDiffMapSupportedIn.iteratedFDerivWithOrderLM](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.html#ContDiffMapSupportedIn.iteratedFDerivWithOrderLM) and [ContDiffMapSupportedIn.iteratedFDerivLM](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.html#ContDiffMapSupportedIn.iteratedFDerivLM)\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\nCo-authored-by: @luigi-massacci \r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-11-28T14:11:01Z",
+  "updatedAt": "2026-03-11T00:01:07Z",
+  "closedAt": null,
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "AD_iteratedFDerivLM_testFunctions",
+  "author": {
+    "login": "ADedecker"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "awaiting-author",
+        "color": "f9d0c4",
+        "description": "A reviewer has asked the author a question or requested changes."
+      },
+      {
+        "name": "merge-conflict",
+        "color": "f99094",
+        "description": "The PR has a merge conflict with master, and needs manual merging. (this label is managed by a bot)"
+      },
+      {
+        "name": "t-analysis",
+        "color": "33DBEC",
+        "description": "Analysis (normed *, calculus)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "urkud"
+      },
+      {
+        "login": "j-loreaux"
+      },
+      {
+        "login": "grunweg"
+      },
+      {
+        "login": "sgouezel"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3589487790,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [b187818844](https://github.com/leanprover-community/mathlib4/pull/32210/commits/c0c345276f6ab4d114614b9bec7c417243708a98)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ continuous_iff_comp_order_le`\n`+ iteratedFDerivLM`\n`+ iteratedFDerivLM_apply_of_gt`\n`+ iteratedFDerivLM_apply_of_le`\n`+ iteratedFDerivLM_eq_of_scalars`\n`+ norm_iteratedFDeriv_apply_le_seminorm_top`\n`+ seminorm_top_le_iff`\n`+ structureMapCLM_top_apply`\n`+ structureMapLM_top_apply`\n`++- iteratedFDerivLM_apply`\n`- continuous_iff_comp_withOrder`\n`- norm_iteratedFDeriv_apply_le_seminorm_withOrder`\n`- seminorm_le_iff_withOrder`\n`- structureMapCLM_apply_withOrder`\n`- structureMapLM_apply_withOrder`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/pr_summary/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/pr_summary/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `scripts/pr_summary/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/reporting/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-11-28T14:12:05Z",
+        "updatedAt": "2026-03-06T23:11:36Z"
+      },
+      {
+        "databaseId": 3595862462,
+        "author": {
+          "login": "mathlib4-merge-conflict-bot",
+          "isBot": true
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2025-12-01T10:48:06Z",
+        "updatedAt": "2025-12-01T10:48:06Z"
+      },
+      {
+        "databaseId": 3608870140,
+        "author": {
+          "login": "mathlib4-merge-conflict-bot",
+          "isBot": true
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2025-12-03T21:15:36Z",
+        "updatedAt": "2025-12-03T21:15:36Z"
+      },
+      {
+        "databaseId": 3730823083,
+        "author": {
+          "login": "mathlib4-merge-conflict-bot",
+          "isBot": true
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2026-01-09T22:41:26Z",
+        "updatedAt": "2026-01-09T22:41:26Z"
+      },
+      {
+        "databaseId": 4035252450,
+        "author": {
+          "login": "mathlib-merge-conflicts",
+          "isBot": false
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2026-03-11T00:01:07Z",
+        "updatedAt": "2026-03-11T00:01:07Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "1bc48252f21f61bae11b2d2998b8feb885774e2d",
+          "message": "feat: iteratedFDeriv as a linear map on test functions",
+          "authoredDate": "2025-11-28T14:09:09Z",
+          "committedDate": "2025-11-28T14:09:09Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 106,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "874c6122ada760683eede822ed59c47b211bbe2c",
+          "message": "Merge remote-tracking branch 'upstream/master' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2025-12-01T11:13:23Z",
+          "committedDate": "2025-12-01T11:13:23Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 6809,
+          "deletions": 1674,
+          "changedFilesIfAvailable": 507
+        }
+      },
+      {
+        "commit": {
+          "oid": "89ef0e66ccf2249f13fac195ca7596a2fbb9d7ca",
+          "message": "fix",
+          "authoredDate": "2025-12-01T13:14:27Z",
+          "committedDate": "2025-12-01T13:14:27Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 13,
+          "deletions": 11,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f6b7c9f3a2caf0a5c45309f4303363757287df5a",
+          "message": "Merge remote-tracking branch 'upstream/master' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2025-12-12T13:27:35Z",
+          "committedDate": "2025-12-12T13:27:35Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 39229,
+          "deletions": 21061,
+          "changedFilesIfAvailable": 1889
+        }
+      },
+      {
+        "commit": {
+          "oid": "90916cadc374b87ea00213460d37da83bf4572bf",
+          "message": "Merge remote-tracking branch 'upstream/master' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2025-12-15T18:18:14Z",
+          "committedDate": "2025-12-15T18:18:14Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 10571,
+          "deletions": 3510,
+          "changedFilesIfAvailable": 995
+        }
+      },
+      {
+        "commit": {
+          "oid": "bb0b99b5dfb390b2551e684753e2791455664569",
+          "message": "chore(Distributions): remove \"WithOrder\" duplication",
+          "authoredDate": "2026-03-06T20:58:00Z",
+          "committedDate": "2026-03-06T20:58:00Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 51,
+          "deletions": 86,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c0c345276f6ab4d114614b9bec7c417243708a98",
+          "message": "Merge branch 'AD_remove_withOrder' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2026-03-06T23:10:23Z",
+          "committedDate": "2026-03-06T23:10:23Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 217267,
+          "deletions": 100089,
+          "changedFilesIfAvailable": 6821
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3584852243,
+        "author": {
+          "login": "j-loreaux",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "I have some minor concern here.",
+        "submittedAt": "2025-12-16T20:43:42Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5mUu7W",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+        "line": 466,
+        "originalLine": 462,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2624662330,
+              "author": {
+                "login": "j-loreaux",
+                "isBot": false
+              },
+              "body": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```",
+              "createdAt": "2025-12-16T20:38:16Z",
+              "updatedAt": "2025-12-16T20:43:42Z",
+              "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+              "line": 466,
+              "originalLine": 462,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5mUxKO",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+        "line": 486,
+        "originalLine": 482,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2624674157,
+              "author": {
+                "login": "j-loreaux",
+                "isBot": false
+              },
+              "body": "As I commented on Luigi's PR #30240, I think this (and the other declarations that already exist like this) should be an `abbrev`. I think the fears about the `if` showing up are overblown, and it would be better to have fewer distinct definitions floating around. Currently, we're talking about having *all* of the following:\n\n`{iteratedFDeriv, FDeriv} × {LM, CLM} × {WithOrder, ⊤} × {TestFunctions, Distributions}` which is already 16 (!!) closely related declarations. It would be nice to cut those in half.",
+              "createdAt": "2025-12-16T20:42:59Z",
+              "updatedAt": "2025-12-16T20:43:42Z",
+              "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+              "line": 486,
+              "originalLine": 482,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-11-28T14:11:02Z",
+        "actor": {
+          "login": "ADedecker"
+        },
+        "label": {
+          "name": "t-analysis"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-11-28T14:24:16Z",
+        "actor": {
+          "login": "ADedecker"
+        },
+        "source": {
+          "number": 32211,
+          "title": "feat: inclusion from `ContDiffMapSupportedIn` to `TestFunction` is a topological embedding",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/32211"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-12-01T10:48:06Z",
+        "actor": {
+          "login": "mathlib4-merge-conflict-bot"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-12-01T11:14:12Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-12-03T21:15:35Z",
+        "actor": {
+          "login": "mathlib4-merge-conflict-bot"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-12-12T13:28:30Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-13T01:01:14Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "urkud"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-14T01:01:37Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "j-loreaux"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-15T01:01:24Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "grunweg"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-16T01:01:29Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "sgouezel"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-12-16T20:43:54Z",
+        "actor": {
+          "login": "j-loreaux"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-01-09T22:41:26Z",
+        "actor": {
+          "login": "mathlib4-merge-conflict-bot"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2026-03-06T23:11:14Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-11T00:01:07Z",
+        "actor": {
+          "login": "mathlib-merge-conflicts"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5mUu7W",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+      "line": 466,
+      "originalLine": 462,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2624662330,
+            "author": {
+              "login": "j-loreaux"
+            },
+            "body": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```",
+            "createdAt": "2025-12-16T20:38:16Z",
+            "updatedAt": "2025-12-16T20:43:42Z",
+            "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+            "line": 466,
+            "originalLine": 462,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2624662330,
+        "author": {
+          "login": "j-loreaux"
+        },
+        "body": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```",
+        "createdAt": "2025-12-16T20:38:16Z",
+        "updatedAt": "2025-12-16T20:43:42Z",
+        "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+        "line": 466,
+        "originalLine": 462,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2624662330,
+          "author": {
+            "login": "j-loreaux"
+          },
+          "body": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```",
+          "createdAt": "2025-12-16T20:38:16Z",
+          "updatedAt": "2025-12-16T20:43:42Z",
+          "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+          "line": 466,
+          "originalLine": 462,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5mUxKO",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+      "line": 486,
+      "originalLine": 482,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2624674157,
+            "author": {
+              "login": "j-loreaux"
+            },
+            "body": "As I commented on Luigi's PR #30240, I think this (and the other declarations that already exist like this) should be an `abbrev`. I think the fears about the `if` showing up are overblown, and it would be better to have fewer distinct definitions floating around. Currently, we're talking about having *all* of the following:\n\n`{iteratedFDeriv, FDeriv} × {LM, CLM} × {WithOrder, ⊤} × {TestFunctions, Distributions}` which is already 16 (!!) closely related declarations. It would be nice to cut those in half.",
+            "createdAt": "2025-12-16T20:42:59Z",
+            "updatedAt": "2025-12-16T20:43:42Z",
+            "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+            "line": 486,
+            "originalLine": 482,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2624674157,
+        "author": {
+          "login": "j-loreaux"
+        },
+        "body": "As I commented on Luigi's PR #30240, I think this (and the other declarations that already exist like this) should be an `abbrev`. I think the fears about the `if` showing up are overblown, and it would be better to have fewer distinct definitions floating around. Currently, we're talking about having *all* of the following:\n\n`{iteratedFDeriv, FDeriv} × {LM, CLM} × {WithOrder, ⊤} × {TestFunctions, Distributions}` which is already 16 (!!) closely related declarations. It would be nice to cut those in half.",
+        "createdAt": "2025-12-16T20:42:59Z",
+        "updatedAt": "2025-12-16T20:43:42Z",
+        "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+        "line": 486,
+        "originalLine": 482,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2624674157,
+          "author": {
+            "login": "j-loreaux"
+          },
+          "body": "As I commented on Luigi's PR #30240, I think this (and the other declarations that already exist like this) should be an `abbrev`. I think the fears about the `if` showing up are overblown, and it would be better to have fewer distinct definitions floating around. Currently, we're talking about having *all* of the following:\n\n`{iteratedFDeriv, FDeriv} × {LM, CLM} × {WithOrder, ⊤} × {TestFunctions, Distributions}` which is already 16 (!!) closely related declarations. It would be nice to cut those in half.",
+          "createdAt": "2025-12-16T20:42:59Z",
+          "updatedAt": "2025-12-16T20:43:42Z",
+          "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+          "line": 486,
+          "originalLine": 482,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 32211,
+      "title": "feat: inclusion from `ContDiffMapSupportedIn` to `TestFunction` is a topological embedding",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/32211",
+      "actor": "ADedecker",
+      "createdAt": "2025-11-28T14:24:16Z"
+    }
+  ]
+}

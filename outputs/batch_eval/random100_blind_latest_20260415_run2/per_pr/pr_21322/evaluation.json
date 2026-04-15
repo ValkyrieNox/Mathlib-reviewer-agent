@@ -1,0 +1,210 @@
+{
+  "summary": {
+    "evaluation_mode": "llm",
+    "historical_thread_count": 2,
+    "matched_thread_count": 1,
+    "partial_thread_count": 0,
+    "matched_finding_count": 1,
+    "partially_matched_finding_count": 0,
+    "unmatched_thread_count": 1,
+    "unmatched_finding_count": 3,
+    "line_window": 25,
+    "recall_proxy": 0.5,
+    "precision_proxy": 0.25,
+    "judge_model": "gpt-5.4"
+  },
+  "matched_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Set/Lattice.lean",
+      "line": 1128,
+      "original_line": 1128,
+      "body": "```suggestion\r\ntheorem iUnion_singleton_eq_range (f : ι → β) : ⋃ x : ι, {f x} = range f := by\r\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": "F-033f8392da31",
+        "verdict": "same_issue",
+        "confidence": "medium",
+        "reason": "The threadâs suggestion rewrites the theorem header from explicit `{Î± Î² : Type*}` to `(f : Î¹ â Î²)`, which in effect points out that the index/domain parameter is unnecessarily specialized and should be inferred more generally rather than fixed as `Type*`. That matches the candidateâs concern about generalizing the index binder to `Sort*`.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-57d5088c8ecf",
+          "title": "`iUnion_insert_eq_range_union_iUnion` is a thin wrapper over existing `iUnion`/`range` API",
+          "slot_key": "existing_api_reuse_search",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 0,
+            "token_overlap": [
+              "iunion_singleton_eq_range",
+              "range",
+              "theorem"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-033f8392da31",
+          "title": "Generalize the new index binder from `Type*` to `Sort*`",
+          "slot_key": "public_api_shape",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 0,
+            "token_overlap": [
+              "range",
+              "theorem"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-6d7b19baa0db",
+          "title": "Mark `iUnion_insert_eq_range_union_iUnion` as a simp lemma",
+          "slot_key": "simp_rewrite_normal_form",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 0,
+            "token_overlap": [
+              "iunion_singleton_eq_range",
+              "range",
+              "theorem"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-801ef5d0e08b",
+          "title": "Generalize the index type of `iUnion_insert_eq_range_union_iUnion` from `Type*` to `Sort*`",
+          "slot_key": "generalization_hypothesis_strength",
+          "heuristic_score": 4,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 0,
+            "token_overlap": [
+              "theorem"
+            ]
+          }
+        }
+      ],
+      "selected_finding_title": "Generalize the new index binder from `Type*` to `Sort*`",
+      "selected_slot": "public_api_shape",
+      "matched_finding_id": "F-033f8392da31"
+    }
+  ],
+  "partial_threads": [],
+  "unmatched_threads": [
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Data/Set/Lattice.lean",
+      "line": 1132,
+      "original_line": 1132,
+      "body": "```suggestion\r\ntheorem iUnion_insert_eq_range_union_iUnion (x : ι → β) (t : ι → Set β) :\r\n```",
+      "inferred_slot": null,
+      "llm_judge": {
+        "selected_finding_id": null,
+        "verdict": "no_match",
+        "confidence": "high",
+        "reason": "The historical comment is a code suggestion to remove the explicit `{Î¹ : Type*}` binder from the theorem header, likely because the variable is already in scope. None of the candidates captures that stylistic/scope issue. The `Sort*` findings are related to generality but propose a different API change, not the same review concern.",
+        "model": "gpt-5.4",
+        "reasoning_effort": "high"
+      },
+      "shortlist": [
+        {
+          "finding_id": "F-57d5088c8ecf",
+          "title": "`iUnion_insert_eq_range_union_iUnion` is a thin wrapper over existing `iUnion`/`range` API",
+          "slot_key": "existing_api_reuse_search",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 4,
+            "token_overlap": [
+              "iunion_insert_eq_range_union_iunion",
+              "set",
+              "theorem"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-801ef5d0e08b",
+          "title": "Generalize the index type of `iUnion_insert_eq_range_union_iUnion` from `Type*` to `Sort*`",
+          "slot_key": "generalization_hypothesis_strength",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 4,
+            "token_overlap": [
+              "iunion_insert_eq_range_union_iunion",
+              "set",
+              "theorem"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-033f8392da31",
+          "title": "Generalize the new index binder from `Type*` to `Sort*`",
+          "slot_key": "public_api_shape",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 4,
+            "token_overlap": [
+              "iunion_insert_eq_range_union_iunion",
+              "set",
+              "theorem"
+            ]
+          }
+        },
+        {
+          "finding_id": "F-6d7b19baa0db",
+          "title": "Mark `iUnion_insert_eq_range_union_iUnion` as a simp lemma",
+          "slot_key": "simp_rewrite_normal_form",
+          "heuristic_score": 5,
+          "diagnostics": {
+            "path_match": true,
+            "line_distance": 4,
+            "token_overlap": [
+              "iunion_insert_eq_range_union_iunion",
+              "set",
+              "theorem"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "matched_findings": [
+    {
+      "finding_id": "F-033f8392da31",
+      "slot_key": "public_api_shape",
+      "title": "Generalize the new index binder from `Type*` to `Sort*`",
+      "file": "Mathlib/Data/Set/Lattice.lean",
+      "line_hint": 1128
+    }
+  ],
+  "partially_matched_findings": [],
+  "unmatched_findings": [
+    {
+      "finding_id": "F-801ef5d0e08b",
+      "slot_key": "generalization_hypothesis_strength",
+      "title": "Generalize the index type of `iUnion_insert_eq_range_union_iUnion` from `Type*` to `Sort*`",
+      "file": "Mathlib/Data/Set/Lattice.lean",
+      "line_hint": 1128
+    },
+    {
+      "finding_id": "F-57d5088c8ecf",
+      "slot_key": "existing_api_reuse_search",
+      "title": "`iUnion_insert_eq_range_union_iUnion` is a thin wrapper over existing `iUnion`/`range` API",
+      "file": "Mathlib/Data/Set/Lattice.lean",
+      "line_hint": 1128
+    },
+    {
+      "finding_id": "F-6d7b19baa0db",
+      "slot_key": "simp_rewrite_normal_form",
+      "title": "Mark `iUnion_insert_eq_range_union_iUnion` as a simp lemma",
+      "file": "Mathlib/Data/Set/Lattice.lean",
+      "line_hint": 1128
+    }
+  ]
+}

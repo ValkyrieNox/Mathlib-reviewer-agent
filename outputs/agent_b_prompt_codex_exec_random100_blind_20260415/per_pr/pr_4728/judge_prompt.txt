@@ -1,0 +1,50 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 4728,
+    "title": "[Merged by Bors] - chore: cleanup using lake exe cache clean"
+  },
+  "generated_review": "REVISE: In `.github/workflows/bors.yml`, moving `style_lint` to `runs-on: bors` also changes both dependency-install guards from always true to constant false (`'bors' == 'ubuntu-latest'`), so the job now silently depends on `bibtool` and Python already existing on the self-hosted runner; neither the diff nor the PR text establishes that guarantee, so this looks like a real regression risk for style lint on fresh or reimaged Hoskinson machines.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": ".github/workflows/bors.yml",
+      "line": null,
+      "original_line": 112,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    },
+    {
+      "thread_index": 1,
+      "path": ".github/workflows/build.yml",
+      "line": null,
+      "original_line": 118,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    },
+    {
+      "thread_index": 2,
+      "path": ".github/workflows/build.yml.in",
+      "line": null,
+      "original_line": 98,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    },
+    {
+      "thread_index": 3,
+      "path": ".github/workflows/build_fork.yml",
+      "line": null,
+      "original_line": 116,
+      "body": "```suggestion\r\n          lake exe cache clean\r\n```"
+    }
+  ]
+}

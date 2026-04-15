@@ -1,0 +1,945 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d906a-c40c-7853-b70c-bb99cac4ec7e
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #23797.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#23797` from the provided artifacts only. I’ll read `pr.json` for title/body/review context and `pr.diff` as the primary evidence, then decide whether the Lean changes should be approved or revised.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+ succeeded in 701ms:
+{
+  "number": 23797,
+  "title": "[Merged by Bors] - feat(CategoryTheory/Abelian): Ext when there are enough injectives",
+  "state": "CLOSED",
+  "body": "In this PR, it is shown that `Ext`-groups of positive degree to an injective object vanish. It follows that if `C` is a `w`-small abelian category with enough injectives, then `Ext`-groups are `w`-small (i.e. `HasExt.{w}` holds). This PR dualizes the results in #19591.\r\n\r\n---\r\n\r\n- [x] depends on: #19591\r\n\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-04-07T16:48:23Z",
+  "updatedAt": "2025-04-28T07:11:17Z",
+  "closedAt": "2025-04-28T07:11:12Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "ext-of-has-enough-injectives",
+  "author": {
+    "login": "joelriou"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-category-theory",
+        "color": "33dbec",
+        "description": "Category theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2783988179,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [fc835da9a3](https://github.com/leanprover-community/mathlib4/pull/23797/commits/fc835da9a39a0ee0d51b93b393c73e2a34cd2232)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives` (new file)|1446|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ eq_zero_of_injective`\n`+ from_singleFunctor_obj_eq_zero_of_projective`\n`+ hasExt_of_enoughInjectives`\n`+ isSplitMono_from_singleFunctor_obj_of_injective`\n`+ pOpcycles_singleObjOpcyclesSelfIso_inv`\n`+ to_singleFunctor_obj_eq_zero_of_injective`\n`- from_singleFunctor_obj_projective_eq_zero`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-04-07T16:49:27Z",
+        "updatedAt": "2025-04-27T19:22:43Z"
+      },
+      {
+        "databaseId": 2820590915,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#19591~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2025-04-22T08:38:08Z",
+        "updatedAt": "2025-04-22T08:38:08Z"
+      },
+      {
+        "databaseId": 2833596885,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "body": "Thanks very much @erdOne for the reviews!",
+        "createdAt": "2025-04-27T19:05:16Z",
+        "updatedAt": "2025-04-27T19:05:16Z"
+      },
+      {
+        "databaseId": 2833607188,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by erdOne.",
+        "createdAt": "2025-04-27T19:32:10Z",
+        "updatedAt": "2025-04-27T19:32:10Z"
+      },
+      {
+        "databaseId": 2834193797,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/14702143353/job/41253558138)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/14702143353/job/41253557894)",
+        "createdAt": "2025-04-28T07:11:11Z",
+        "updatedAt": "2025-04-28T07:11:11Z"
+      },
+      {
+        "databaseId": 2783988179,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [fc835da9a3](https://github.com/leanprover-community/mathlib4/pull/23797/commits/fc835da9a39a0ee0d51b93b393c73e2a34cd2232)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives` (new file)|1446|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ eq_zero_of_injective`\n`+ from_singleFunctor_obj_eq_zero_of_projective`\n`+ hasExt_of_enoughInjectives`\n`+ isSplitMono_from_singleFunctor_obj_of_injective`\n`+ pOpcycles_singleObjOpcyclesSelfIso_inv`\n`+ to_singleFunctor_obj_eq_zero_of_injective`\n`- from_singleFunctor_obj_projective_eq_zero`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-04-07T16:49:27Z",
+        "updatedAt": "2025-04-27T19:22:43Z"
+      },
+      {
+        "databaseId": 2820590915,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#19591~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2025-04-22T08:38:08Z",
+        "updatedAt": "2025-04-22T08:38:08Z"
+      },
+      {
+        "databaseId": 2833596885,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "body": "Thanks very much @erdOne for the reviews!",
+        "createdAt": "2025-04-27T19:05:16Z",
+        "updatedAt": "2025-04-27T19:05:16Z"
+      },
+      {
+        "databaseId": 2833607188,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by erdOne.",
+        "createdAt": "2025-04-27T19:32:10Z",
+        "updatedAt": "2025-04-27T19:32:10Z"
+      },
+      {
+        "databaseId": 2834193797,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/14702143353/job/41253558138)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/14702143353/job/41253557894)",
+        "createdAt": "2025-04-28T07:11:11Z",
+        "updatedAt": "2025-04-28T07:11:11Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "35c10d8ce9b7f65930ae7a1aeccce03c23bc9c84",
+          "message": "added extendFunctor",
+          "authoredDate": "2024-10-31T21:47:30Z",
+          "committedDate": "2024-10-31T21:47:30Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 128,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1744ce125f3a09e93ba464f5533f22cd81fd36df",
+          "message": "added the stupid truncation",
+          "authoredDate": "2024-10-31T22:21:33Z",
+          "committedDate": "2024-10-31T22:21:33Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 115,
+          "deletions": 1,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "56cef748304616f003afee2ee75f11abdd0274c3",
+          "message": "the left homology of an extension of complexes",
+          "authoredDate": "2024-10-31T23:07:10Z",
+          "committedDate": "2024-10-31T23:07:10Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 189,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "a9cdccce3f053d8e513afaa98e9788f16776b24c",
+          "message": "Merge remote-tracking branch 'origin' into algebra-homology-embedding-stupid-trunc",
+          "authoredDate": "2024-11-15T11:13:34Z",
+          "committedDate": "2024-11-15T11:13:34Z",
+          "author": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "committer": {
+            "name": "Joël Riou",
+            "email": "joel.riou@universite-paris-saclay.fr"
+          },
+          "additions": 62335,
+          "deletions": 31664,
+          "changedFilesIfAvailable": 2525
+        }
+      },
+      {
+        "commit": {
+          "oid": "35d4534ebd5f4c4050a866c9cdad3ce753091111",
+          "message": "Merge remote-tracking branch 'origin' into algebra-homology-embedding-extend-left-homology",
+
+ succeeded in 848ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 3338182be6c8df..d1eaf1deb7542b 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -486,6 +486,7 @@ import Mathlib.Algebra.Homology.ConcreteCategory
+ import Mathlib.Algebra.Homology.DerivedCategory.Basic
+ import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
++import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExtClass
+diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
+index f93ce2fa014c15..024928b47e9e93 100644
+--- a/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
++++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
+@@ -64,7 +64,7 @@ lemma hasExt_iff [HasDerivedCategory.{w'} C] :
+     exact (small_congr ((shiftFunctorZero _ ℤ).app
+       ((singleFunctor C 0).obj X)).homFromEquiv).1 (h X Y 0 n)
+   · intro h X Y a b
+-    obtain hab | hav := le_or_lt a b
++    obtain hab | hab := le_or_lt a b
+     · refine (small_congr ?_).1 (h X Y (b - a) (by simpa))
+       exact (Functor.FullyFaithful.ofFullyFaithful
+         (shiftFunctor _ a)).homEquiv.trans
+diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean
+new file mode 100644
+index 00000000000000..f17f516054a3c3
+--- /dev/null
++++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean
+@@ -0,0 +1,134 @@
++/-
++Copyright (c) 2025 Joël Riou. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Joël Riou
++-/
++import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
++
++/-!
++# Smallness of Ext-groups from the existence of enough injectives
++
++Let `C : Type u` be an abelian category (`Category.{v} C`) that has enough injectives.
++If `C` is locally `w`-small, i.e. the type of morphisms in `C` are `Small.{w}`,
++then we show that the condition `HasExt.{w}` holds, which means that for `X` and `Y` in `C`,
++and `n : ℕ`, we may define `Ext X Y n : Type w`. In particular, this holds for `w = v`.
++
++However, the main lemma `hasExt_of_enoughInjectives` is not made an instance:
++for a given category `C`, there may be different reasonable choices for the universe `w`,
++and if we have two `HasExt.{w₁}` and `HasExt.{w₂}` instances, we would have
++to specify the universe explicitly almost everywhere, which would be an inconvenience.
++Then, we must be very selective regarding `HasExt` instances.
++
++Note: this file dualizes the results in `HasEnoughProjectives.lean`.
++
++-/
++
++universe w v u
++
++open CategoryTheory Category
++
++variable {C : Type u} [Category.{v} C] [Abelian C]
++
++namespace CochainComplex
++
++open HomologicalComplex
++
++lemma isSplitMono_from_singleFunctor_obj_of_injective
++    {I : C} [Injective I] {L : CochainComplex C ℤ} {i : ℤ}
++    (ι : (CochainComplex.singleFunctor C i).obj I ⟶ L) [L.IsStrictlyGE i] [QuasiIsoAt ι i] :
++    IsSplitMono ι := by
++  let e := L.pOpcyclesIso (i - 1) i (by simp)
++    ((L.isZero_of_isStrictlyGE i (i - 1) (by simp)).eq_of_src _ _)
++  let α := (singleObjHomologySelfIso _ _ _).inv ≫ homologyMap ι i ≫ L.homologyι i ≫ e.inv
++  have : ι.f i = (singleObjXSelf (ComplexShape.up ℤ) i I).hom ≫ α := by
++    rw [← cancel_mono e.hom]
++    dsimp [α, e]
++    rw [assoc, assoc, assoc, assoc, pOpcyclesIso_inv_hom_id, comp_id, homologyι_naturality]
++    dsimp [singleFunctor, singleFunctors]
++    rw [singleObjHomologySelfIso_inv_homologyι_assoc,
++      ← pOpcycles_singleObjOpcyclesSelfIso_inv_assoc, Iso.inv_hom_id_assoc, p_opcyclesMap]
++  exact ⟨⟨{
++    retraction := mkHomToSingle (Injective.factorThru (𝟙 I) α) (by
++      rintro j rfl
++      apply (L.isZero_of_isStrictlyGE (j + 1) j (by simp)).eq_of_src)
++    id := by
++      apply HomologicalComplex.to_single_hom_ext
++      rw [comp_f, mkHomToSingle_f, id_f, this, assoc, Injective.comp_factorThru_assoc,
++        id_comp, Iso.hom_inv_id] }⟩⟩
++
++end CochainComplex
++
++namespace DerivedCategory
++
++variable [HasDerivedCategory.{w} C]
++
++lemma to_singleFunctor_obj_eq_zero_of_injective {I : C} [Injective I]
++    {K : CochainComplex C ℤ} {i : ℤ}
++    (φ : Q.obj K ⟶ Q.obj ((CochainComplex.singleFunctor C i).obj I))
++    (n : ℤ) (hn : i < n) [K.IsStrictlyGE n] :
++    φ = 0 := by
++  obtain ⟨L, _, g, ι, h, rfl⟩ := left_fac_of_isStrictlyGE φ i
++  have hπ : IsSplitMono ι := by
++    rw [isIso_Q_map_iff_quasiIso] at h
++    exact CochainComplex.isSplitMono_from_singleFunctor_obj_of_injective ι
++  have h₁ : inv (Q.map ι) = Q.map (retraction ι) := by
++    rw [← cancel_epi (Q.map ι), IsIso.hom_inv_id, ← Q.map_comp, IsSplitMono.id, Q.map_id]
++  have h₂ : g ≫ retraction ι = 0 := by
++    apply HomologicalComplex.to_single_hom_ext
++    apply (K.isZero_of_isStrictlyGE n i hn).eq_of_src
++  rw [h₁, ← Q.map_comp, h₂, Q.map_zero]
++
++end DerivedCategory
++
++namespace CategoryTheory
++
++open Limits
++
++variable {C : Type u} [Category.{v} C] [Abelian C]
++
++namespace Abelian.Ext
++
++open DerivedCategory
++
++lemma eq_zero_of_injective [HasExt.{w} C] {X I : C} {n : ℕ} [Injective I]
++    (e : Ext X I (n + 1)) : e = 0 := by
++  let K := (CochainComplex.singleFunctor C 0).obj X
++  have := K.isStrictlyGE_of_ge (-n) 0 (by omega)
++  letI := HasDerivedCategory.standard C
++  apply homEquiv.injective
++  simp only [← cancel_mono (((singleFunctors C).shiftIso (n + 1) (-(n + 1)) 0
++    (by omega)).hom.app _), zero_hom, Limits.zero_comp]
++  exact to_singleFunctor_obj_eq_zero_of_injective (K := K) (n := -n) _ (by omega)
++
++end Abelian.Ext
++
++variable (C)
++
++open Abelian
++
++/-- If `C` is a locally `w`-small abelian category with enough injectives,
++then `HasExt.{w} C` holds. We do not make this an instance though:
++for a given category `C`, there may be different reasonable choices for
++the universe `w`, and if we have two `HasExt.{w₁} C` and `HasExt.{w₂} C`
++instances, we would have to specify the universe explicitly almost
++everywhere, which would be an inconvenience. Then, we must be
++very selective regarding `HasExt` instances. -/
++lemma hasExt_of_enoughInjectives [LocallySmall.{w} C] [EnoughInjectives C] :
++  HasExt.{w} C := by
++    letI := HasDerivedCategory.standard C
++    have := hasExt_of_hasDerivedCategory C
++    rw [hasExt_iff_small_ext.{w}]
++    intro X Y n
++    induction n generalizing X Y with
++    | zero =>
++      rw [small_congr Ext.homEquiv₀]
++      infer_instance
++    | succ n hn =>
++      let S := ShortComplex.mk _ _ (cokernel.condition (Injective.ι Y))
++      have hS : S.ShortExact :=
++        { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel S.f) }
++      have : Function.Surjective (Ext.postcomp hS.extClass X (rfl : n + 1 = _)) :=
++        fun y₁ ↦ Ext.covariant_sequence_exact₁ X hS y₁ (Ext.eq_zero_of_injective _) rfl
++      exact small_of_surjective.{w} this
++
++end CategoryTheory
+diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
+index 83a5f39bff51d7..d0323645c30f5b 100644
+--- a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
++++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
+@@ -62,7 +62,7 @@ namespace DerivedCategory
+ 
+ variable [HasDerivedCategory.{w} C]
+ 
+-lemma from_singleFunctor_obj_projective_eq_zero {P : C} [Projective P]
++lemma from_singleFunctor_obj_eq_zero_of_projective {P : C} [Projective P]
+     {L : CochainComplex C ℤ} {i : ℤ}
+     (φ : Q.obj ((CochainComplex.singleFunctor C i).obj P) ⟶ Q.obj L)
+     (n : ℤ) (hn : n < i) [L.IsStrictlyLE n] :
+@@ -96,7 +96,7 @@ lemma eq_zero_of_projective [HasExt.{w} C] {P Y : C} {n : ℕ} [Projective P]
+   apply homEquiv.injective
+   simp only [← cancel_mono (((singleFunctors C).shiftIso (n + 1) (- (n + 1)) 0
+     (by omega)).hom.app _), zero_hom, Limits.zero_comp]
+-  apply from_singleFunctor_obj_projective_eq_zero
++  apply from_singleFunctor_obj_eq_zero_of_projective
+     (L := (CochainComplex.singleFunctor C (-(n + 1))).obj Y) (n := - (n + 1)) _ (by omega)
+ 
+ end Abelian.Ext
+@@ -105,6 +105,13 @@ variable (C)
+ 
+ open Abelian
+ 
++/-- If `C` is a locally `w`-small abelian category with enough projectives,
++then `HasExt.{w} C` holds. We do not make this an instance though:
++for a given category `C`, there may be different reasonable choices for
++the universe `w`, and if we have two `HasExt.{w₁} C` and `HasExt.{w₂} C`
++instances, we would have to specify the universe explicitly almost
++everywhere, which would be an inconvenience. Then, we must be
++very selective regarding `HasExt` instances. -/
+ lemma hasExt_of_enoughProjectives [LocallySmall.{w} C] [EnoughProjectives C] :
+   HasExt.{w} C := by
+     letI := HasDerivedCategory.standard C
+diff --git a/Mathlib/Algebra/Homology/SingleHomology.lean b/Mathlib/Algebra/Homology/SingleHomology.lean
+index a2b79c89a3d9ea..00034d7b101f29 100644
+--- a/Mathlib/Algebra/Homology/SingleHomology.lean
++++ b/Mathlib/Algebra/Homology/SingleHomology.lean
+@@ -114,6 +114,15 @@ lemma singleObjHomologySelfIso_hom_singleObjOpcyclesSelfIso_hom :
+   rw [← cancel_epi (singleObjHomologySelfIso _ _ _).inv,
+     Iso.inv_hom_id_assoc, singleObjHomologySelfIso_inv_homologyι]
+ 
++@[reassoc (attr := simp)]
++lemma pOpcycles_singleObjOpcyclesSelfIso_inv :
++    ((single C c j).obj A).pOpcycles j ≫ (singleObjOpcyclesSelfIso _ _ _).inv =
++      (singleObjXSelf c j A).hom := by
++  have := ((single C c j).obj A).isIso_iCycles j _ rfl (by simp)
++  rw [← cancel_epi (((single C c j).obj A).iCycles j),
++    ← HomologicalComplex.homology_π_ι_assoc, homologyι_singleObjOpcyclesSelfIso_inv,
++    homologyπ_singleObjHomologySelfIso_hom, singleObjCyclesSelfIso_hom]
++
+ variable {A}
+ variable {B : C} (f : A ⟶ B)
+ 
+diff --git a/Mathlib/CategoryTheory/Abelian/Projective/Dimension.lean b/Mathlib/CategoryTheory/Abelian/Projective/Dimension.lean
+index dd172db5ef4ef1..cdf05cf4ee9caf 100644
+--- a/Mathlib/CategoryTheory/Abelian/Projective/Dimension.lean
++++ b/Mathlib/CategoryTheory/Abelian/Projective/Dimension.lean
+@@ -3,7 +3,6 @@ Copyright (c) 2024 Joël Riou. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Joël Riou
+ -/
+-
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+ 
+ /-!
+diff --git a/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean b/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean
+index 85fd29f5346169..311bb22e1447da 100644
+--- a/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean
++++ b/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean
+@@ -68,7 +68,7 @@ Let `J` be injective and `g` a morphism into `J`, then `g` can be factored throu
+ def factorThru {J X Y : C} [Injective J] (g : X ⟶ J) (f : X ⟶ Y) [Mono f] : Y ⟶ J :=
+   (Injective.factors g f).choose
+ 
+-@[simp]
++@[reassoc (attr := simp)]
+ theorem comp_factorThru {J X Y : C} [Injective J] (g : X ⟶ J) (f : X ⟶ Y) [Mono f] :
+     f ≫ factorThru g f = g :=
+   (Injective.factors g f).choose_spec
+
+codex
+I’ve loaded the main patch. Next I’m checking whether the diff is complete and reviewing the new `EnoughInjectives` file against the surrounding API changes in the same patch, since the decision has to rest on the artifact alone.
+exec
+/bin/bash -lc 'wc -l pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+exec
+/bin/bash -lc 'rg -n "from_singleFunctor_obj_eq_zero_of_projective|from_singleFunctor_obj_projective_eq_zero|eq_zero_of_projective|hasExt_of_enoughProjectives|pOpcycles_singleObjOpcyclesSelfIso_inv|comp_factorThru|hasExt_iff" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+ succeeded in 603ms:
+246 pr.diff
+
+ exited 127 in 453ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+I’m comparing the new injective-side API to the projective-side pattern visible in the patch. That’s the best way to check whether this is a faithful dualization rather than a bespoke wrapper.
+exec
+/bin/bash -lc "grep -n \"EnoughInjectives\\.lean\\|EnoughProjectives\\.lean\\|SingleHomology\\.lean\\|Injective/Basic\\.lean\\|Ext/Basic\\.lean\" -n pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+ succeeded in 0ms:
+13:diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
+15:--- a/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
+16:+++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
+26:diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean
+30:+++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean
+53:+Note: this file dualizes the results in `HasEnoughProjectives.lean`.
+166:diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
+168:--- a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
+169:+++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
+202:diff --git a/Mathlib/Algebra/Homology/SingleHomology.lean b/Mathlib/Algebra/Homology/SingleHomology.lean
+204:--- a/Mathlib/Algebra/Homology/SingleHomology.lean
+205:+++ b/Mathlib/Algebra/Homology/SingleHomology.lean
+234:diff --git a/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean b/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean
+236:--- a/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean
+237:+++ b/Mathlib/CategoryTheory/Preadditive/Injective/Basic.lean
+
+exec
+/bin/bash -lc "sed -n '80,220p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+ succeeded in 0ms:
++      ← pOpcycles_singleObjOpcyclesSelfIso_inv_assoc, Iso.inv_hom_id_assoc, p_opcyclesMap]
++  exact ⟨⟨{
++    retraction := mkHomToSingle (Injective.factorThru (𝟙 I) α) (by
++      rintro j rfl
++      apply (L.isZero_of_isStrictlyGE (j + 1) j (by simp)).eq_of_src)
++    id := by
++      apply HomologicalComplex.to_single_hom_ext
++      rw [comp_f, mkHomToSingle_f, id_f, this, assoc, Injective.comp_factorThru_assoc,
++        id_comp, Iso.hom_inv_id] }⟩⟩
++
++end CochainComplex
++
++namespace DerivedCategory
++
++variable [HasDerivedCategory.{w} C]
++
++lemma to_singleFunctor_obj_eq_zero_of_injective {I : C} [Injective I]
++    {K : CochainComplex C ℤ} {i : ℤ}
++    (φ : Q.obj K ⟶ Q.obj ((CochainComplex.singleFunctor C i).obj I))
++    (n : ℤ) (hn : i < n) [K.IsStrictlyGE n] :
++    φ = 0 := by
++  obtain ⟨L, _, g, ι, h, rfl⟩ := left_fac_of_isStrictlyGE φ i
++  have hπ : IsSplitMono ι := by
++    rw [isIso_Q_map_iff_quasiIso] at h
++    exact CochainComplex.isSplitMono_from_singleFunctor_obj_of_injective ι
++  have h₁ : inv (Q.map ι) = Q.map (retraction ι) := by
++    rw [← cancel_epi (Q.map ι), IsIso.hom_inv_id, ← Q.map_comp, IsSplitMono.id, Q.map_id]
++  have h₂ : g ≫ retraction ι = 0 := by
++    apply HomologicalComplex.to_single_hom_ext
++    apply (K.isZero_of_isStrictlyGE n i hn).eq_of_src
++  rw [h₁, ← Q.map_comp, h₂, Q.map_zero]
++
++end DerivedCategory
++
++namespace CategoryTheory
++
++open Limits
++
++variable {C : Type u} [Category.{v} C] [Abelian C]
++
++namespace Abelian.Ext
++
++open DerivedCategory
++
++lemma eq_zero_of_injective [HasExt.{w} C] {X I : C} {n : ℕ} [Injective I]
++    (e : Ext X I (n + 1)) : e = 0 := by
++  let K := (CochainComplex.singleFunctor C 0).obj X
++  have := K.isStrictlyGE_of_ge (-n) 0 (by omega)
++  letI := HasDerivedCategory.standard C
++  apply homEquiv.injective
++  simp only [← cancel_mono (((singleFunctors C).shiftIso (n + 1) (-(n + 1)) 0
++    (by omega)).hom.app _), zero_hom, Limits.zero_comp]
++  exact to_singleFunctor_obj_eq_zero_of_injective (K := K) (n := -n) _ (by omega)
++
++end Abelian.Ext
++
++variable (C)
++
++open Abelian
++
++/-- If `C` is a locally `w`-small abelian category with enough injectives,
++then `HasExt.{w} C` holds. We do not make this an instance though:
++for a given category `C`, there may be different reasonable choices for
++the universe `w`, and if we have two `HasExt.{w₁} C` and `HasExt.{w₂} C`
++instances, we would have to specify the universe explicitly almost
++everywhere, which would be an inconvenience. Then, we must be
++very selective regarding `HasExt` instances. -/
++lemma hasExt_of_enoughInjectives [LocallySmall.{w} C] [EnoughInjectives C] :
++  HasExt.{w} C := by
++    letI := HasDerivedCategory.standard C
++    have := hasExt_of_hasDerivedCategory C
++    rw [hasExt_iff_small_ext.{w}]
++    intro X Y n
++    induction n generalizing X Y with
++    | zero =>
++      rw [small_congr Ext.homEquiv₀]
++      infer_instance
++    | succ n hn =>
++      let S := ShortComplex.mk _ _ (cokernel.condition (Injective.ι Y))
++      have hS : S.ShortExact :=
++        { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel S.f) }
++      have : Function.Surjective (Ext.postcomp hS.extClass X (rfl : n + 1 = _)) :=
++        fun y₁ ↦ Ext.covariant_sequence_exact₁ X hS y₁ (Ext.eq_zero_of_injective _) rfl
++      exact small_of_surjective.{w} this
++
++end CategoryTheory
+diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
+index 83a5f39bff51d7..d0323645c30f5b 100644
+--- a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
++++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean
+@@ -62,7 +62,7 @@ namespace DerivedCategory
+ 
+ variable [HasDerivedCategory.{w} C]
+ 
+-lemma from_singleFunctor_obj_projective_eq_zero {P : C} [Projective P]
++lemma from_singleFunctor_obj_eq_zero_of_projective {P : C} [Projective P]
+     {L : CochainComplex C ℤ} {i : ℤ}
+     (φ : Q.obj ((CochainComplex.singleFunctor C i).obj P) ⟶ Q.obj L)
+     (n : ℤ) (hn : n < i) [L.IsStrictlyLE n] :
+@@ -96,7 +96,7 @@ lemma eq_zero_of_projective [HasExt.{w} C] {P Y : C} {n : ℕ} [Projective P]
+   apply homEquiv.injective
+   simp only [← cancel_mono (((singleFunctors C).shiftIso (n + 1) (- (n + 1)) 0
+     (by omega)).hom.app _), zero_hom, Limits.zero_comp]
+-  apply from_singleFunctor_obj_projective_eq_zero
++  apply from_singleFunctor_obj_eq_zero_of_projective
+     (L := (CochainComplex.singleFunctor C (-(n + 1))).obj Y) (n := - (n + 1)) _ (by omega)
+ 
+ end Abelian.Ext
+@@ -105,6 +105,13 @@ variable (C)
+ 
+ open Abelian
+ 
++/-- If `C` is a locally `w`-small abelian category with enough projectives,
++then `HasExt.{w} C` holds. We do not make this an instance though:
++for a given category `C`, there may be different reasonable choices for
++the universe `w`, and if we have two `HasExt.{w₁} C` and `HasExt.{w₂} C`
++instances, we would have to specify the universe explicitly almost
++everywhere, which would be an inconvenience. Then, we must be
++very selective regarding `HasExt` instances. -/
+ lemma hasExt_of_enoughProjectives [LocallySmall.{w} C] [EnoughProjectives C] :
+   HasExt.{w} C := by
+     letI := HasDerivedCategory.standard C
+diff --git a/Mathlib/Algebra/Homology/SingleHomology.lean b/Mathlib/Algebra/Homology/SingleHomology.lean
+index a2b79c89a3d9ea..00034d7b101f29 100644
+--- a/Mathlib/Algebra/Homology/SingleHomology.lean
++++ b/Mathlib/Algebra/Homology/SingleHomology.lean
+@@ -114,6 +114,15 @@ lemma singleObjHomologySelfIso_hom_singleObjOpcyclesSelfIso_hom :
+   rw [← cancel_epi (singleObjHomologySelfIso _ _ _).inv,
+     Iso.inv_hom_id_assoc, singleObjHomologySelfIso_inv_homologyι]
+ 
++@[reassoc (attr := simp)]
++lemma pOpcycles_singleObjOpcyclesSelfIso_inv :
++    ((single C c j).obj A).pOpcycles j ≫ (singleObjOpcyclesSelfIso _ _ _).inv =
++      (singleObjXSelf c j A).hom := by
++  have := ((single C c j).obj A).isIso_iCycles j _ rfl (by simp)
++  rw [← cancel_epi (((single C c j).obj A).iCycles j),
++    ← HomologicalComplex.homology_π_ι_assoc, homologyι_singleObjOpcyclesSelfIso_inv,
++    homologyπ_singleObjHomologySelfIso_hom, singleObjCyclesSelfIso_hom]
++
+ variable {A}
+ variable {B : C} (f : A ⟶ B)
+
+codex
+I’ve narrowed the remaining decision to whether the patch leaves avoidable public proof scaffolding. I’m doing one last pass over the diff for concrete style-policy violations that are visible directly in the artifact, without assuming anything about the rest of the file tree.
+exec
+/bin/bash -lc "sed -n '1,120p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+exec
+/bin/bash -lc "grep -n \"(:=.*)\\|(K :=\\|L :=\\|n :=\\|X :=\" pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_23797
+ succeeded in 196ms:
+82:+    retraction := mkHomToSingle (Injective.factorThru (𝟙 I) α) (by
+132:+  exact to_singleFunctor_obj_eq_zero_of_injective (K := K) (n := -n) _ (by omega)
+185:     (L := (CochainComplex.singleFunctor C (-(n + 1))).obj Y) (n := - (n + 1)) _ (by omega)
+
+ succeeded in 305ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 3338182be6c8df..d1eaf1deb7542b 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -486,6 +486,7 @@ import Mathlib.Algebra.Homology.ConcreteCategory
+ import Mathlib.Algebra.Homology.DerivedCategory.Basic
+ import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.Basic
++import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
+ import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExtClass
+diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
+index f93ce2fa014c15..024928b47e9e93 100644
+--- a/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
++++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/Basic.lean
+@@ -64,7 +64,7 @@ lemma hasExt_iff [HasDerivedCategory.{w'} C] :
+     exact (small_congr ((shiftFunctorZero _ ℤ).app
+       ((singleFunctor C 0).obj X)).homFromEquiv).1 (h X Y 0 n)
+   · intro h X Y a b
+-    obtain hab | hav := le_or_lt a b
++    obtain hab | hab := le_or_lt a b
+     · refine (small_congr ?_).1 (h X Y (b - a) (by simpa))
+       exact (Functor.FullyFaithful.ofFullyFaithful
+         (shiftFunctor _ a)).homEquiv.trans
+diff --git a/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean
+new file mode 100644
+index 00000000000000..f17f516054a3c3
+--- /dev/null
++++ b/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean
+@@ -0,0 +1,134 @@
++/-
++Copyright (c) 2025 Joël Riou. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Joël Riou
++-/
++import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
++
++/-!
++# Smallness of Ext-groups from the existence of enough injectives
++
++Let `C : Type u` be an abelian category (`Category.{v} C`) that has enough injectives.
++If `C` is locally `w`-small, i.e. the type of morphisms in `C` are `Small.{w}`,
++then we show that the condition `HasExt.{w}` holds, which means that for `X` and `Y` in `C`,
++and `n : ℕ`, we may define `Ext X Y n : Type w`. In particular, this holds for `w = v`.
++
++However, the main lemma `hasExt_of_enoughInjectives` is not made an instance:
++for a given category `C`, there may be different reasonable choices for the universe `w`,
++and if we have two `HasExt.{w₁}` and `HasExt.{w₂}` instances, we would have
++to specify the universe explicitly almost everywhere, which would be an inconvenience.
++Then, we must be very selective regarding `HasExt` instances.
++
++Note: this file dualizes the results in `HasEnoughProjectives.lean`.
++
++-/
++
++universe w v u
++
++open CategoryTheory Category
++
++variable {C : Type u} [Category.{v} C] [Abelian C]
++
++namespace CochainComplex
++
++open HomologicalComplex
++
++lemma isSplitMono_from_singleFunctor_obj_of_injective
++    {I : C} [Injective I] {L : CochainComplex C ℤ} {i : ℤ}
++    (ι : (CochainComplex.singleFunctor C i).obj I ⟶ L) [L.IsStrictlyGE i] [QuasiIsoAt ι i] :
++    IsSplitMono ι := by
++  let e := L.pOpcyclesIso (i - 1) i (by simp)
++    ((L.isZero_of_isStrictlyGE i (i - 1) (by simp)).eq_of_src _ _)
++  let α := (singleObjHomologySelfIso _ _ _).inv ≫ homologyMap ι i ≫ L.homologyι i ≫ e.inv
++  have : ι.f i = (singleObjXSelf (ComplexShape.up ℤ) i I).hom ≫ α := by
++    rw [← cancel_mono e.hom]
++    dsimp [α, e]
++    rw [assoc, assoc, assoc, assoc, pOpcyclesIso_inv_hom_id, comp_id, homologyι_naturality]
++    dsimp [singleFunctor, singleFunctors]
++    rw [singleObjHomologySelfIso_inv_homologyι_assoc,
++      ← pOpcycles_singleObjOpcyclesSelfIso_inv_assoc, Iso.inv_hom_id_assoc, p_opcyclesMap]
++  exact ⟨⟨{
++    retraction := mkHomToSingle (Injective.factorThru (𝟙 I) α) (by
++      rintro j rfl
++      apply (L.isZero_of_isStrictlyGE (j + 1) j (by simp)).eq_of_src)
++    id := by
++      apply HomologicalComplex.to_single_hom_ext
++      rw [comp_f, mkHomToSingle_f, id_f, this, assoc, Injective.comp_factorThru_assoc,
++        id_comp, Iso.hom_inv_id] }⟩⟩
++
++end CochainComplex
++
++namespace DerivedCategory
++
++variable [HasDerivedCategory.{w} C]
++
++lemma to_singleFunctor_obj_eq_zero_of_injective {I : C} [Injective I]
++    {K : CochainComplex C ℤ} {i : ℤ}
++    (φ : Q.obj K ⟶ Q.obj ((CochainComplex.singleFunctor C i).obj I))
++    (n : ℤ) (hn : i < n) [K.IsStrictlyGE n] :
++    φ = 0 := by
++  obtain ⟨L, _, g, ι, h, rfl⟩ := left_fac_of_isStrictlyGE φ i
++  have hπ : IsSplitMono ι := by
++    rw [isIso_Q_map_iff_quasiIso] at h
++    exact CochainComplex.isSplitMono_from_singleFunctor_obj_of_injective ι
++  have h₁ : inv (Q.map ι) = Q.map (retraction ι) := by
++    rw [← cancel_epi (Q.map ι), IsIso.hom_inv_id, ← Q.map_comp, IsSplitMono.id, Q.map_id]
++  have h₂ : g ≫ retraction ι = 0 := by
++    apply HomologicalComplex.to_single_hom_ext
++    apply (K.isZero_of_isStrictlyGE n i hn).eq_of_src
++  rw [h₁, ← Q.map_comp, h₂, Q.map_zero]
++
++end DerivedCategory
++
++namespace CategoryTheory
++
++open Limits
++
++variable {C : Type u} [Category.{v} C] [Abelian C]
++
++namespace Abelian.Ext
+
+codex
+REVISE: The core mathematics and API layering look like a faithful enough-injectives dualization of the existing enough-projectives story, but the diff still leaves avoidable named-argument forwarding in proof terms, notably `to_singleFunctor_obj_eq_zero_of_injective (K := K) (n := -n)` inside `eq_zero_of_injective` and the analogous `(L := ...) (n := ...)` call kept in `EnoughProjectives`; under the stated review policy these should be rewritten into the final ordinary short form without `(X := Y)` scaffolding before approval.
+tokens used
+43,351

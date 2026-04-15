@@ -1,0 +1,1556 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9068-f332-7dd0-8805-676898065e14
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #14997.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, with `pr.diff` as the primary evidence and `pr.json` only for PR context. I’ll read both artifacts first, then decide whether the Lean changes preserve the intended mathematical API and abstraction layer.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+ succeeded in 0ms:
+diff --git a/Mathlib/Algebra/Algebra/Basic.lean b/Mathlib/Algebra/Algebra/Basic.lean
+index 2413c2f74019c3..7cba7ba8d66c34 100644
+--- a/Mathlib/Algebra/Algebra/Basic.lean
++++ b/Mathlib/Algebra/Algebra/Basic.lean
+@@ -330,10 +330,6 @@ theorem algebra_compatible_smul (r : R) (m : M) : r • m = (algebraMap R A) r 
+ theorem algebraMap_smul (r : R) (m : M) : (algebraMap R A) r • m = r • m :=
+   (algebra_compatible_smul A r m).symm
+ 
+-theorem intCast_smul {k V : Type*} [CommRing k] [AddCommGroup V] [Module k V] (r : ℤ) (x : V) :
+-    (r : k) • x = r • x :=
+-  algebraMap_smul k r x
+-
+ theorem NoZeroSMulDivisors.trans (R A M : Type*) [CommRing R] [Ring A] [IsDomain A] [Algebra R A]
+     [AddCommGroup M] [Module R M] [Module A M] [IsScalarTower R A M] [NoZeroSMulDivisors R A]
+     [NoZeroSMulDivisors A M] : NoZeroSMulDivisors R M := by
+diff --git a/Mathlib/Algebra/Lie/Sl2.lean b/Mathlib/Algebra/Lie/Sl2.lean
+index f6d7bf223160c8..799f311607911b 100644
+--- a/Mathlib/Algebra/Lie/Sl2.lean
++++ b/Mathlib/Algebra/Lie/Sl2.lean
+@@ -154,8 +154,8 @@ lemma pow_toEnd_f_ne_zero_of_eq_nat
+   · next i IH =>
+     have : ((i + 1) * (n - i) : ℤ) • (toEnd R L M f ^ i) m = 0 := by
+       have := congr_arg (⁅e, ·⁆) H
+-      simpa [zsmul_eq_smul_cast R, P.lie_e_pow_succ_toEnd_f, hn] using this
+-    rw [zsmul_eq_smul_cast R, smul_eq_zero, Int.cast_eq_zero, mul_eq_zero, sub_eq_zero,
++      simpa [← Int.cast_smul_eq_nsmul R, P.lie_e_pow_succ_toEnd_f, hn] using this
++    rw [← Int.cast_smul_eq_nsmul R, smul_eq_zero, Int.cast_eq_zero, mul_eq_zero, sub_eq_zero,
+       Nat.cast_inj, ← @Nat.cast_one ℤ, ← Nat.cast_add, Nat.cast_eq_zero] at this
+     simp only [add_eq_zero, one_ne_zero, and_false, false_or] at this
+     exact (hi.trans_eq (this.resolve_right (IH (i.le_succ.trans hi)))).not_lt i.lt_succ_self
+diff --git a/Mathlib/Algebra/Lie/TraceForm.lean b/Mathlib/Algebra/Lie/TraceForm.lean
+index b99b673c5b65fd..63928511894787 100644
+--- a/Mathlib/Algebra/Lie/TraceForm.lean
++++ b/Mathlib/Algebra/Lie/TraceForm.lean
+@@ -418,7 +418,7 @@ lemma range_traceForm_le_span_weight :
+   rw [LieModule.traceForm_eq_sum_finrank_nsmul, LinearMap.coeFn_sum, Finset.sum_apply]
+   refine Submodule.sum_mem _ fun χ _ ↦ ?_
+   simp_rw [LinearMap.smul_apply, LinearMap.coe_smulRight, Weight.toLinear_apply,
+-    nsmul_eq_smul_cast (R := K)]
++    ← Nat.cast_smul_eq_nsmul K]
+   exact Submodule.smul_mem _ _ <| Submodule.smul_mem _ _ <| subset_span <| mem_range_self χ
+ 
+ end LieModule
+diff --git a/Mathlib/Algebra/Lie/Weights/Chain.lean b/Mathlib/Algebra/Lie/Weights/Chain.lean
+index 85bba329103f46..e17fe80cd32a6b 100644
+--- a/Mathlib/Algebra/Lie/Weights/Chain.lean
++++ b/Mathlib/Algebra/Lie/Weights/Chain.lean
+@@ -265,7 +265,7 @@ lemma weightSpace_chainTopCoeff_add_one_nsmul_add :
+ 
+ lemma weightSpace_chainTopCoeff_add_one_zsmul_add :
+     weightSpace M ((chainTopCoeff α β + 1 : ℤ) • α + β : L → R) = ⊥ := by
+-  rw [← weightSpace_chainTopCoeff_add_one_nsmul_add α β hα, nsmul_eq_smul_cast ℤ,
++  rw [← weightSpace_chainTopCoeff_add_one_nsmul_add α β hα, ← Nat.cast_smul_eq_nsmul ℤ,
+     Nat.cast_add, Nat.cast_one]
+ 
+ lemma weightSpace_nsmul_add_ne_bot_of_le {n} (hn : n ≤ chainTopCoeff α β) :
+@@ -285,10 +285,10 @@ lemma weightSpace_zsmul_add_ne_bot {n : ℤ}
+     (hn : -chainBotCoeff α β ≤ n) (hn' : n ≤ chainTopCoeff α β) :
+       weightSpace M (n • α + β : L → R) ≠ ⊥ := by
+   rcases n with (n | n)
+-  · simp only [Int.ofNat_eq_coe, Nat.cast_le, ← nsmul_eq_smul_cast] at hn' ⊢
++  · simp only [Int.ofNat_eq_coe, Nat.cast_le, Nat.cast_smul_eq_nsmul] at hn' ⊢
+     exact weightSpace_nsmul_add_ne_bot_of_le α β hn'
+   · simp only [Int.negSucc_eq, ← Nat.cast_succ, neg_le_neg_iff, Nat.cast_le] at hn ⊢
+-    rw [neg_smul, ← smul_neg, ← nsmul_eq_smul_cast]
++    rw [neg_smul, ← smul_neg, Nat.cast_smul_eq_nsmul]
+     exact weightSpace_nsmul_add_ne_bot_of_le (-α) β hn
+ 
+ lemma weightSpace_neg_zsmul_add_ne_bot {n : ℕ} (hn : n ≤ chainBotCoeff α β) :
+@@ -308,7 +308,7 @@ def chainBot (α : L → R) (β : Weight R L M) : Weight R L M :=
+ lemma coe_chainTop' : (chainTop α β : L → R) = chainTopCoeff α β • α + β := rfl
+ 
+ @[simp] lemma coe_chainTop : (chainTop α β : L → R) = (chainTopCoeff α β : ℤ) • α + β := by
+-  rw [← nsmul_eq_smul_cast ℤ]; rfl
++  rw [Nat.cast_smul_eq_nsmul ℤ]; rfl
+ @[simp] lemma coe_chainBot : (chainBot α β : L → R) = (-chainBotCoeff α β : ℤ) • α + β := rfl
+ 
+ @[simp] lemma chainTop_neg : chainTop (-α) β = chainBot α β := by ext; simp
+diff --git a/Mathlib/Algebra/Lie/Weights/Killing.lean b/Mathlib/Algebra/Lie/Weights/Killing.lean
+index 190ec7f235eb03..f9fb2a4d49c1ed 100644
+--- a/Mathlib/Algebra/Lie/Weights/Killing.lean
++++ b/Mathlib/Algebra/Lie/Weights/Killing.lean
+@@ -397,7 +397,7 @@ lemma coe_corootSpace_eq_span_singleton (α : Weight K H L) :
+     suffices (K ∙ coroot α) = K ∙ α' by rw [coe_corootSpace_eq_span_singleton']; exact this.symm
+     have : IsUnit (2 * (α α')⁻¹) := by simpa using root_apply_cartanEquivDual_symm_ne_zero hα
+     change (K ∙ (2 • (α α')⁻¹ • α')) = _
+-    simpa [nsmul_eq_smul_cast (R := K), smul_smul] using Submodule.span_singleton_smul_eq this _
++    simpa [← Nat.cast_smul_eq_nsmul K, smul_smul] using Submodule.span_singleton_smul_eq this _
+ 
+ @[simp]
+ lemma corootSpace_eq_bot_iff {α : Weight K H L} :
+diff --git a/Mathlib/Algebra/Lie/Weights/RootSystem.lean b/Mathlib/Algebra/Lie/Weights/RootSystem.lean
+index 0e2306a73fb762..184ab5adcd0f08 100644
+--- a/Mathlib/Algebra/Lie/Weights/RootSystem.lean
++++ b/Mathlib/Algebra/Lie/Weights/RootSystem.lean
+@@ -54,7 +54,7 @@ private lemma chainLength_aux {x} (hx : x ∈ rootSpace H (chainTop α β)) :
+     ⟨hx', by rw [← lie_eq_smul_of_mem_rootSpace hx]; rfl,
+       by rwa [weightSpace_add_chainTop α β hα] at this⟩
+   obtain ⟨μ, hμ⟩ := this.exists_nat
+-  exact ⟨μ, by rw [nsmul_eq_smul_cast K, ← hμ, lie_eq_smul_of_mem_rootSpace hx]⟩
++  exact ⟨μ, by rw [← Nat.cast_smul_eq_nsmul K, ← hμ, lie_eq_smul_of_mem_rootSpace hx]⟩
+ 
+ /-- The length of the `α`-chain through `β`. See `chainBotCoeff_add_chainTopCoeff`. -/
+ def chainLength (α β : Weight K H L) : ℕ :=
+@@ -78,7 +78,7 @@ lemma chainLength_nsmul {x} (hx : x ∈ rootSpace H (chainTop α β)) :
+ 
+ lemma chainLength_smul {x} (hx : x ∈ rootSpace H (chainTop α β)) :
+     (chainLength α β : K) • x = ⁅coroot α, x⁆ := by
+-  rw [← nsmul_eq_smul_cast, chainLength_nsmul _ _ hx]
++  rw [Nat.cast_smul_eq_nsmul, chainLength_nsmul _ _ hx]
+ 
+ lemma apply_coroot_eq_cast' :
+     β (coroot α) = ↑(chainLength α β - 2 * chainTopCoeff α β : ℤ) := by
+@@ -121,7 +121,7 @@ lemma rootSpace_neg_nsmul_add_chainTop_of_lt {n : ℕ} (hn : chainLength α β <
+     linarith [this, hn]
+   have H₂ : ((1 + n + chainTopCoeff (-α) W) • α + chainTop (-α) W : H → K) =
+       (chainTopCoeff α β + 1) • α + β := by
+-    simp only [Weight.coe_neg, nsmul_eq_smul_cast ℤ, Nat.cast_add, Nat.cast_one, coe_chainTop,
++    simp only [Weight.coe_neg, ← Nat.cast_smul_eq_nsmul ℤ, Nat.cast_add, Nat.cast_one, coe_chainTop,
+       smul_neg, ← neg_smul, hW, ← add_assoc, ← add_smul, ← sub_eq_add_neg]
+     congr 2
+     ring
+@@ -136,8 +136,8 @@ lemma chainTopCoeff_le_chainLength : chainTopCoeff α β ≤ chainLength α β :
+   intro e
+   apply weightSpace_nsmul_add_ne_bot_of_le α β
+     (Nat.sub_le (chainTopCoeff α β) (chainLength α β).succ)
+-  rw [nsmul_eq_smul_cast ℤ, Nat.cast_sub e, sub_smul, sub_eq_neg_add,
+-    add_assoc, ← coe_chainTop, ← nsmul_eq_smul_cast]
++  rw [← Nat.cast_smul_eq_nsmul ℤ, Nat.cast_sub e, sub_smul, sub_eq_neg_add,
++    add_assoc, ← coe_chainTop, Nat.cast_smul_eq_nsmul]
+   exact rootSpace_neg_nsmul_add_chainTop_of_lt α β hα (Nat.lt_succ_self _)
+ 
+ lemma chainBotCoeff_add_chainTopCoeff :
+@@ -149,17 +149,17 @@ lemma chainBotCoeff_add_chainTopCoeff :
+       ← not_lt, ← Nat.succ_le, chainBotCoeff, ← Weight.coe_neg]
+     intro e
+     apply weightSpace_nsmul_add_ne_bot_of_le _ _ e
+-    rw [nsmul_eq_smul_cast ℤ, Nat.cast_succ, Nat.cast_sub (chainTopCoeff_le_chainLength α β),
++    rw [← Nat.cast_smul_eq_nsmul ℤ, Nat.cast_succ, Nat.cast_sub (chainTopCoeff_le_chainLength α β),
+       LieModule.Weight.coe_neg, smul_neg, ← neg_smul, neg_add_rev, neg_sub, sub_eq_neg_add,
+       ← add_assoc, ← neg_add_rev, add_smul, add_assoc, ← coe_chainTop, neg_smul,
+-      ← @Nat.cast_one ℤ, ← Nat.cast_add, ← nsmul_eq_smul_cast]
++      ← @Nat.cast_one ℤ, ← Nat.cast_add, Nat.cast_smul_eq_nsmul]
+     exact rootSpace_neg_nsmul_add_chainTop_of_lt α β hα (Nat.lt_succ_self _)
+   · rw [← not_lt]
+     intro e
+     apply rootSpace_neg_nsmul_add_chainTop_of_le α β e
+-    rw [← Nat.succ_add, nsmul_eq_smul_cast ℤ, ← neg_smul, coe_chainTop, ← add_assoc, ← add_smul,
+-      Nat.cast_add, neg_add, add_assoc, neg_add_self, add_zero, neg_smul, ← smul_neg,
+-      ← nsmul_eq_smul_cast]
++    rw [← Nat.succ_add, ← Nat.cast_smul_eq_nsmul ℤ, ← neg_smul, coe_chainTop, ← add_assoc,
++      ← add_smul, Nat.cast_add, neg_add, add_assoc, neg_add_self, add_zero, neg_smul, ← smul_neg,
++      Nat.cast_smul_eq_nsmul]
+     exact weightSpace_chainTopCoeff_add_one_nsmul_add (-α) β (Weight.IsNonZero.neg hα)
+ 
+ lemma chainTopCoeff_add_chainBotCoeff :
+@@ -192,7 +192,7 @@ lemma le_chainBotCoeff_of_rootSpace_ne_top (n : ℤ) (hn : rootSpace H (-n • 
+   rw [Nat.cast_lt, ← @Nat.add_lt_add_iff_right (chainTopCoeff α β),
+     chainBotCoeff_add_chainTopCoeff] at hn
+   have := rootSpace_neg_nsmul_add_chainTop_of_lt α β hα hn
+-  rwa [nsmul_eq_smul_cast ℤ, ← neg_smul, coe_chainTop, ← add_assoc,
++  rwa [← Nat.cast_smul_eq_nsmul ℤ, ← neg_smul, coe_chainTop, ← add_assoc,
+     ← add_smul, Nat.cast_add, neg_add, add_assoc, neg_add_self, add_zero] at this
+ 
+ /-- Members of the `α`-chain through `β` are the only roots of the form `β - kα`. -/
+@@ -211,7 +211,7 @@ lemma rootSpace_zsmul_add_ne_bot_iff (n : ℤ) :
+     simp only [neg_sub, tsub_le_iff_right, ← Nat.cast_add, Nat.cast_le,
+       chainBotCoeff_add_chainTopCoeff] at h₂
+     have := rootSpace_neg_nsmul_add_chainTop_of_le α β h₂
+-    rwa [coe_chainTop, nsmul_eq_smul_cast ℤ, ← neg_smul,
++    rwa [coe_chainTop, ← Nat.cast_smul_eq_nsmul ℤ, ← neg_smul,
+       ← add_assoc, ← add_smul, ← sub_eq_neg_add] at this
+ 
+ lemma rootSpace_zsmul_add_ne_bot_iff_mem (n : ℤ) :
+@@ -293,7 +293,7 @@ lemma rootSpace_one_div_two_smul : rootSpace H ((2⁻¹ : K) • α) = ⊥ := by
+   let W : Weight K H L := ⟨_, h⟩
+   have hW : 2 • (W : H → K) = α := by
+     show 2 • (2⁻¹ : K) • (α : H → K) = α
+-    rw [nsmul_eq_smul_cast K, smul_smul]; simp
++    rw [← Nat.cast_smul_eq_nsmul K, smul_smul]; simp
+   apply α.weightSpace_ne_bot
+   have := rootSpace_two_smul W (fun (e : (W : H → K) = 0) ↦ hα <| by
+     apply_fun (2 • ·) at e; simpa [hW] using e)
+@@ -313,7 +313,7 @@ lemma eq_neg_one_or_eq_zero_or_eq_one_of_eq_smul (k : K) (h : (β : H → K) = k
+       mul_eq_mul_left_iff, OfNat.ofNat_ne_zero, or_false] at H
+     rw [← Int.cast_natCast, ← Int.cast_natCast (chainTopCoeff α β), ← Int.cast_sub] at H
+     have := (rootSpace_zsmul_add_ne_bot_iff_mem α 0 hα (n - chainTopCoeff α β)).mp
+-      (by rw [zsmul_eq_smul_cast K, ← H, ← h, Weight.coe_zero, add_zero]; exact β.2)
++      (by rw [← Int.cast_smul_eq_nsmul K, ← H, ← h, Weight.coe_zero, add_zero]; exact β.2)
+     rw [chainTopCoeff_zero_right α hα, chainBotCoeff_zero_right α hα, Nat.cast_one] at this
+     set k' : ℤ := n - chainTopCoeff α β
+     subst H
+@@ -330,7 +330,7 @@ lemma eq_neg_one_or_eq_zero_or_eq_one_of_eq_smul (k : K) (h : (β : H → K) = k
+     · simp only [tsub_le_iff_right, le_add_iff_nonneg_right, Nat.cast_nonneg, neg_sub, true_and]
+       rw [← Nat.cast_add, chainBotCoeff_add_chainTopCoeff, hn]
+       omega
+-    rw [h, hk, zsmul_eq_smul_cast K, ← add_smul] at this
++    rw [h, hk, ← Int.cast_smul_eq_nsmul K, ← add_smul] at this
+     simp only [Int.cast_sub, Int.cast_natCast,
+       sub_add_sub_cancel', add_sub_cancel_left, ne_eq] at this
+     cases this (rootSpace_one_div_two_smul α hα)
+@@ -351,8 +351,8 @@ def reflectRoot (α β : Weight K H L) : Weight K H L where
+   weightSpace_ne_bot' := by
+     by_cases hα : α.IsZero
+     · simpa [hα.eq] using β.weightSpace_ne_bot
+-    rw [sub_eq_neg_add, apply_coroot_eq_cast α β, ← neg_smul, ← Int.cast_neg, ← zsmul_eq_smul_cast,
+-      rootSpace_zsmul_add_ne_bot_iff α β hα]
++    rw [sub_eq_neg_add, apply_coroot_eq_cast α β, ← neg_smul, ← Int.cast_neg,
++      Int.cast_smul_eq_nsmul, rootSpace_zsmul_add_ne_bot_iff α β hα]
+     omega
+ 
+ lemma reflectRoot_isNonZero (α β : Weight K H L) (hβ : β.IsNonZero) :
+diff --git a/Mathlib/Algebra/Module/Basic.lean b/Mathlib/Algebra/Module/Basic.lean
+index 23e8a7b1b35c42..1edc9c1b8fdf9f 100644
+--- a/Mathlib/Algebra/Module/Basic.lean
++++ b/Mathlib/Algebra/Module/Basic.lean
+@@ -104,7 +104,7 @@ section Module
+ variable [Ring R] [AddCommGroup M] [Module R M] [NoZeroSMulDivisors R M]
+ 
+ instance [NoZeroSMulDivisors ℤ M] : NoZeroSMulDivisors ℕ M :=
+-  ⟨fun {c x} hcx ↦ by rwa [nsmul_eq_smul_cast ℤ c x, smul_eq_zero, Nat.cast_eq_zero] at hcx⟩
++  ⟨fun {c x} hcx ↦ by rwa [← Nat.cast_smul_eq_nsmul ℤ c x, smul_eq_zero, Nat.cast_eq_zero] at hcx⟩
+ 
+ end Module
+ 
+diff --git a/Mathlib/Algebra/Module/Defs.lean b/Mathlib/Algebra/Module/Defs.lean
+index 49710aa05318ad..8249053d36aa8e 100644
+--- a/Mathlib/Algebra/Module/Defs.lean
++++ b/Mathlib/Algebra/Module/Defs.lean
+@@ -326,18 +326,27 @@ section
+ variable (R)
+ 
+ /-- `nsmul` is equal to any other module structure via a cast. -/
+-theorem nsmul_eq_smul_cast (n : ℕ) (b : M) : n • b = (n : R) • b := by
++lemma Nat.cast_smul_eq_nsmul (n : ℕ) (b : M) : (n : R) • b = n • b := by
+   induction' n with n ih
+   · rw [Nat.cast_zero, zero_smul, zero_smul]
+   · rw [Nat.cast_succ, add_smul, add_smul, one_smul, ih, one_smul]
+ 
++/-- `nsmul` is equal to any other module structure via a cast. -/
++-- See note [no_index around OfNat.ofNat]
++lemma ofNat_smul_eq_nsmul (n : ℕ) [n.AtLeastTwo] (b : M) :
++    (no_index OfNat.ofNat n : R) • b = OfNat.ofNat n • b := Nat.cast_smul_eq_nsmul ..
++
++/-- `nsmul` is equal to any other module structure via a cast. -/
++@[deprecated Nat.cast_smul_eq_nsmul (since := "2024-07-23")]
++lemma nsmul_eq_smul_cast (n : ℕ) (b : M) : n • b = (n : R) • b := (Nat.cast_smul_eq_nsmul ..).symm
++
+ end
+ 
+ /-- Convert back any exotic `ℕ`-smul to the canonical instance. This should not be needed since in
+ mathlib all `AddCommMonoid`s should normally have exactly one `ℕ`-module structure by design.
+ -/
+-theorem nat_smul_eq_nsmul (h : Module ℕ M) (n : ℕ) (x : M) :
+-    @SMul.smul ℕ M h.toSMul n x = n • x := by rw [nsmul_eq_smul_cast ℕ n x, Nat.cast_id]; rfl
++theorem nat_smul_eq_nsmul (h : Module ℕ M) (n : ℕ) (x : M) : @SMul.smul ℕ M h.toSMul n x = n • x :=
++  Nat.cast_smul_eq_nsmul ..
+ 
+ /-- All `ℕ`-module structures are equal. Not an instance since in mathlib all `AddCommMonoid`
+ should normally have exactly one `ℕ`-module structure by design. -/
+
+ succeeded in 145ms:
+  855 pr.json
+  855 pr.diff
+ 1710 total
+
+ succeeded in 145ms:
+{
+  "number": 14997,
+  "title": "[Merged by Bors] - feat: `OfNat.ofNat n • x = n • x` and `Nat.cast n • x = n • x`",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-07-22T04:42:24Z",
+  "updatedAt": "2024-07-27T20:26:19Z",
+  "closedAt": "2024-07-27T20:26:17Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "nat_cast_smul",
+  "author": {
+    "login": "YaelDillies"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2242076309,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [c77d48ccd6](https://github.com/leanprover-community/mathlib4/pull/14997/commits/c77d48ccd63e293a5b415f649cf7376d20db71a8)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ Int.cast_smul_eq_nsmul`\n`+ Nat.cast_smul_eq_nsmul`\n`+ ofNat_smul_eq_nsmul`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>",
+        "createdAt": "2024-07-22T04:43:03Z",
+        "updatedAt": "2024-07-27T19:34:45Z"
+      },
+      {
+        "databaseId": 2242892727,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "body": "`algebraNat` and `algebraInt` should really be scoped. But as the library is, this is good. \n\nbors merge",
+        "createdAt": "2024-07-22T12:55:52Z",
+        "updatedAt": "2024-07-22T12:55:52Z"
+      },
+      {
+        "databaseId": 2242930190,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Canceled.",
+        "createdAt": "2024-07-22T13:13:07Z",
+        "updatedAt": "2024-07-22T13:13:07Z"
+      },
+      {
+        "databaseId": 2253513125,
+        "author": {
+          "login": "j-loreaux",
+          "isBot": false
+        },
+        "body": "Thanks!\r\n\r\nbors d+",
+        "createdAt": "2024-07-26T21:13:00Z",
+        "updatedAt": "2024-07-26T21:13:00Z"
+      },
+      {
+        "databaseId": 2253513160,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: YaelDillies can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-07-26T21:13:02Z",
+        "updatedAt": "2024-07-26T21:13:02Z"
+      },
+      {
+        "databaseId": 2253766039,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "[Zulip](https://leanprover.zulipchat.com/#narrow/stream/287929-mathlib4/topic/New.20name.20for.20Nat.2Ecast.20n.20.E2.80.A2.20x.20.3D.20n.20.E2.80.A2.20x)",
+        "createdAt": "2024-07-27T04:58:24Z",
+        "updatedAt": "2024-07-27T04:58:24Z"
+      },
+      {
+        "databaseId": 2254235838,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2024-07-27T19:35:56Z",
+        "updatedAt": "2024-07-27T19:35:56Z"
+      },
+      {
+        "databaseId": 2254246148,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/10125945018/job/28002009193)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/10125945018/job/28002009374)",
+        "createdAt": "2024-07-27T20:26:16Z",
+        "updatedAt": "2024-07-27T20:26:16Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "b0793d82aa81f754adecef50b65987a0c3229387",
+          "message": "feat: `Nat.cast n • x = n • x`",
+          "authoredDate": "2024-07-22T04:24:45Z",
+          "committedDate": "2024-07-26T20:26:08Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 106,
+          "deletions": 104,
+          "changedFilesIfAvailable": 34
+        }
+      },
+      {
+        "commit": {
+          "oid": "f45078aff838257d03ef988c306f64bece971d60",
+          "message": "deprecate",
+          "authoredDate": "2024-07-26T12:37:46Z",
+          "committedDate": "2024-07-26T20:26:08Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 7,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "b95ebdfcbf5e097a6c2e2b6aaa6e001bec857a86",
+          "message": "fix",
+          "authoredDate": "2024-07-26T12:51:06Z",
+          "committedDate": "2024-07-26T20:26:08Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "dd1c2c3f6500d07e2c2f1a131dc127e7acb0767c",
+          "message": "Use `ofNat` on the RHS",
+          "authoredDate": "2024-07-27T04:57:23Z",
+          "committedDate": "2024-07-27T04:57:23Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c77d48ccd63e293a5b415f649cf7376d20db71a8",
+          "message": "Rename to `Nat.cast_smul_eq_nsmul`/`Int.cast_smul_eq_zsmul`",
+          "authoredDate": "2024-07-27T19:34:04Z",
+          "committedDate": "2024-07-27T19:34:04Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 89,
+          "deletions": 89,
+          "changedFilesIfAvailable": 34
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+
+codex
+The diff is broader than the first chunk; I’m reading the remaining hunks to see whether this is just a systematic API rename plus downstream migration, or whether any semantic shape changed in a risky way. I’ll also skim the review metadata in `pr.json` for context on intended naming and deprecation.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+ succeeded in 110ms:
+@@ -361,18 +370,24 @@ section
+ variable (R)
+ 
+ /-- `zsmul` is equal to any other module structure via a cast. -/
+-theorem zsmul_eq_smul_cast (n : ℤ) (b : M) : n • b = (n : R) • b :=
+-  have : (smulAddHom ℤ M).flip b = ((smulAddHom R M).flip b).comp (Int.castAddHom R) := by
++lemma Int.cast_smul_eq_nsmul (n : ℤ) (b : M) : (n : R) • b = n • b :=
++  have : ((smulAddHom R M).flip b).comp (Int.castAddHom R) = (smulAddHom ℤ M).flip b := by
+     apply AddMonoidHom.ext_int
+     simp
+   DFunLike.congr_fun this n
+ 
++@[deprecated (since := "2024-07-23")] alias intCast_smul := Int.cast_smul_eq_nsmul
++
++/-- `zsmul` is equal to any other module structure via a cast. -/
++@[deprecated Int.cast_smul_eq_nsmul (since := "2024-07-23")]
++theorem zsmul_eq_smul_cast (n : ℤ) (b : M) : n • b = (n : R) • b := (Int.cast_smul_eq_nsmul ..).symm
++
+ end
+ 
+ /-- Convert back any exotic `ℤ`-smul to the canonical instance. This should not be needed since in
+ mathlib all `AddCommGroup`s should normally have exactly one `ℤ`-module structure by design. -/
+-theorem int_smul_eq_zsmul (h : Module ℤ M) (n : ℤ) (x : M) :
+-    @SMul.smul ℤ M h.toSMul n x = n • x := by rw [zsmul_eq_smul_cast ℤ n x, Int.cast_id]; rfl
++theorem int_smul_eq_zsmul (h : Module ℤ M) (n : ℤ) (x : M) : @SMul.smul ℤ M h.toSMul n x = n • x :=
++  Int.cast_smul_eq_nsmul ..
+ 
+ /-- All `ℤ`-module structures are equal. Not an instance since in mathlib all `AddCommGroup`
+ should normally have exactly one `ℤ`-module structure by design. -/
+@@ -385,12 +400,12 @@ end AddCommGroup
+ theorem map_intCast_smul [AddCommGroup M] [AddCommGroup M₂] {F : Type*} [FunLike F M M₂]
+     [AddMonoidHomClass F M M₂] (f : F) (R S : Type*) [Ring R] [Ring S] [Module R M] [Module S M₂]
+     (x : ℤ) (a : M) :
+-    f ((x : R) • a) = (x : S) • f a := by simp only [← zsmul_eq_smul_cast, map_zsmul]
++    f ((x : R) • a) = (x : S) • f a := by simp only [Int.cast_smul_eq_nsmul, map_zsmul]
+ 
+ theorem map_natCast_smul [AddCommMonoid M] [AddCommMonoid M₂] {F : Type*} [FunLike F M M₂]
+     [AddMonoidHomClass F M M₂] (f : F) (R S : Type*) [Semiring R] [Semiring S] [Module R M]
+     [Module S M₂] (x : ℕ) (a : M) : f ((x : R) • a) = (x : S) • f a := by
+-  simp only [← nsmul_eq_smul_cast, AddMonoidHom.map_nsmul, map_nsmul]
++  simp only [Nat.cast_smul_eq_nsmul, AddMonoidHom.map_nsmul, map_nsmul]
+ 
+ instance AddCommGroup.intIsScalarTower {R : Type u} {M : Type v} [Ring R] [AddCommGroup M]
+     [Module R M] : IsScalarTower ℤ R M where
+@@ -463,11 +478,8 @@ section Nat
+ variable [NoZeroSMulDivisors R M] [CharZero R]
+ variable (R) (M)
+ 
+-theorem Nat.noZeroSMulDivisors : NoZeroSMulDivisors ℕ M :=
+-  ⟨by
+-    intro c x
+-    rw [nsmul_eq_smul_cast R, smul_eq_zero]
+-    simp⟩
++theorem Nat.noZeroSMulDivisors : NoZeroSMulDivisors ℕ M where
++  eq_zero_or_eq_zero_of_smul_eq_zero {c x} := by rw [← Nat.cast_smul_eq_nsmul R, smul_eq_zero]; simp
+ 
+ -- Porting note: left-hand side never simplifies when using simp on itself
+ --@[simp]
+@@ -483,7 +495,7 @@ variable (R M)
+ zero as well. Usually `M` is an `R`-algebra. -/
+ theorem CharZero.of_module (M) [AddCommMonoidWithOne M] [CharZero M] [Module R M] : CharZero R := by
+   refine ⟨fun m n h => @Nat.cast_injective M _ _ _ _ ?_⟩
+-  rw [← nsmul_one, ← nsmul_one, nsmul_eq_smul_cast R m (1 : M), nsmul_eq_smul_cast R n (1 : M), h]
++  rw [← nsmul_one, ← nsmul_one, ← Nat.cast_smul_eq_nsmul R, ← Nat.cast_smul_eq_nsmul R, h]
+ 
+ end Module
+ 
+@@ -549,7 +561,7 @@ theorem smul_left_injective {x : M} (hx : x ≠ 0) : Function.Injective fun c :
+ end SMulInjective
+ 
+ instance [NoZeroSMulDivisors ℤ M] : NoZeroSMulDivisors ℕ M :=
+-  ⟨fun {c x} hcx ↦ by rwa [nsmul_eq_smul_cast ℤ c x, smul_eq_zero, Nat.cast_eq_zero] at hcx⟩
++  ⟨fun {c x} hcx ↦ by rwa [← Nat.cast_smul_eq_nsmul ℤ, smul_eq_zero, Nat.cast_eq_zero] at hcx⟩
+ 
+ variable (R M)
+ 
+@@ -561,7 +573,7 @@ scalar torsion. -/
+ theorem CharZero.of_noZeroSMulDivisors [Nontrivial M] [NoZeroSMulDivisors ℤ M] : CharZero R := by
+   refine ⟨fun {n m h} ↦ ?_⟩
+   obtain ⟨x, hx⟩ := exists_ne (0 : M)
+-  replace h : (n : ℤ) • x = (m : ℤ) • x := by simp [zsmul_eq_smul_cast R, h]
++  replace h : (n : ℤ) • x = (m : ℤ) • x := by simp [← Nat.cast_smul_eq_nsmul R, h]
+   simpa using smul_left_injective ℤ hx h
+ 
+ end Module
+diff --git a/Mathlib/Algebra/Module/Rat.lean b/Mathlib/Algebra/Module/Rat.lean
+index 4babcfa3b11cc7..8c134bd1eb1a9b 100644
+--- a/Mathlib/Algebra/Module/Rat.lean
++++ b/Mathlib/Algebra/Module/Rat.lean
+@@ -60,6 +60,6 @@ instance SMulCommClass.rat' {R : Type u} {M : Type v} [Semiring R] [AddCommGroup
+ instance (priority := 100) RatModule.noZeroSMulDivisors [AddCommGroup M] [Module ℚ M] :
+     NoZeroSMulDivisors ℤ M :=
+   ⟨fun {k} {x : M} h => by
+-    simpa only [zsmul_eq_smul_cast ℚ k x, smul_eq_zero, Rat.zero_iff_num_zero] using h⟩
++    simpa only [← Int.cast_smul_eq_nsmul ℚ k x, smul_eq_zero, Rat.zero_iff_num_zero] using h⟩
+   -- Porting note: old proof was:
+   --⟨fun {k x} h => by simpa [zsmul_eq_smul_cast ℚ k x] using h⟩
+diff --git a/Mathlib/Algebra/Module/Zlattice/Basic.lean b/Mathlib/Algebra/Module/Zlattice/Basic.lean
+index 59d356c57d1e0e..4025c1293c57a3 100644
+--- a/Mathlib/Algebra/Module/Zlattice/Basic.lean
++++ b/Mathlib/Algebra/Module/Zlattice/Basic.lean
+@@ -94,13 +94,13 @@ def ceil (m : E) : span ℤ (Set.range b) := ∑ i, ⌈b.repr m i⌉ • b.restr
+ 
+ @[simp]
+ theorem repr_floor_apply (m : E) (i : ι) : b.repr (floor b m) i = ⌊b.repr m i⌋ := by
+-  classical simp only [floor, zsmul_eq_smul_cast K, b.repr.map_smul, Finsupp.single_apply,
++  classical simp only [floor, ← Int.cast_smul_eq_nsmul K, b.repr.map_smul, Finsupp.single_apply,
+     Finset.sum_apply', Basis.repr_self, Finsupp.smul_single', mul_one, Finset.sum_ite_eq', coe_sum,
+     Finset.mem_univ, if_true, coe_smul_of_tower, Basis.restrictScalars_apply, map_sum]
+ 
+ @[simp]
+ theorem repr_ceil_apply (m : E) (i : ι) : b.repr (ceil b m) i = ⌈b.repr m i⌉ := by
+-  classical simp only [ceil, zsmul_eq_smul_cast K, b.repr.map_smul, Finsupp.single_apply,
++  classical simp only [ceil, ← Int.cast_smul_eq_nsmul K, b.repr.map_smul, Finsupp.single_apply,
+     Finset.sum_apply', Basis.repr_self, Finsupp.smul_single', mul_one, Finset.sum_ite_eq', coe_sum,
+     Finset.mem_univ, if_true, coe_smul_of_tower, Basis.restrictScalars_apply, map_sum]
+ 
+@@ -542,8 +542,8 @@ theorem Zlattice.rank [hs : IsZlattice K L] : finrank ℤ L = finrank K E := by
+       rwa [Ne, add_eq_zero_iff_eq_neg.not, neg_inj, Rat.coe_int_inj, ← Ne]
+     apply (smul_mem_iff _ h_nz).mp
+     refine span_subset_span ℤ ℚ _ ?_
+-    rwa [add_smul, neg_smul, SetLike.mem_coe, ← Zspan.fract_eq_fract, ← zsmul_eq_smul_cast ℚ,
+-      ← zsmul_eq_smul_cast ℚ]
++    rwa [add_smul, neg_smul, SetLike.mem_coe, ← Zspan.fract_eq_fract, Int.cast_smul_eq_nsmul ℚ,
++      Int.cast_smul_eq_nsmul ℚ]
+   · -- To prove that `finrank K E ≤ finrank ℤ L`, we use the fact `b` generates `E` over `K`
+     -- and thus `finrank K E ≤ card b = finrank ℤ L`
+     rw [← topEquiv.finrank_eq, ← h_spanE]
+diff --git a/Mathlib/Algebra/Star/CHSH.lean b/Mathlib/Algebra/Star/CHSH.lean
+index f29d176ce3e656..6adb8f4bf21a88 100644
+--- a/Mathlib/Algebra/Star/CHSH.lean
++++ b/Mathlib/Algebra/Star/CHSH.lean
+@@ -176,7 +176,7 @@ theorem tsirelson_inequality [OrderedRing R] [StarRing R] [StarOrderedRing R] [A
+     A₀ * B₀ + A₀ * B₁ + A₁ * B₀ - A₁ * B₁ ≤ √2 ^ 3 • (1 : R) := by
+   -- abel will create `ℤ` multiplication. We will `simp` them away to `ℝ` multiplication.
+   have M : ∀ (m : ℤ) (a : ℝ) (x : R), m • a • x = ((m : ℝ) * a) • x := fun m a x => by
+-    rw [zsmul_eq_smul_cast ℝ, ← mul_smul]
++    rw [← Int.cast_smul_eq_nsmul ℝ, ← mul_smul]
+   let P := (√2)⁻¹ • (A₁ + A₀) - B₀
+   let Q := (√2)⁻¹ • (A₁ - A₀) + B₁
+   have w : √2 ^ 3 • (1 : R) - A₀ * B₀ - A₀ * B₁ - A₁ * B₀ + A₁ * B₁ = (√2)⁻¹ • (P ^ 2 + Q ^ 2) := by
+diff --git a/Mathlib/Analysis/Asymptotics/SpecificAsymptotics.lean b/Mathlib/Analysis/Asymptotics/SpecificAsymptotics.lean
+index 4432211cb0d39a..df01eb5840da8d 100644
+--- a/Mathlib/Analysis/Asymptotics/SpecificAsymptotics.lean
++++ b/Mathlib/Analysis/Asymptotics/SpecificAsymptotics.lean
+@@ -134,7 +134,7 @@ theorem Filter.Tendsto.cesaro_smul {E : Type*} [NormedAddCommGroup E] [NormedSpa
+   · filter_upwards [Ici_mem_atTop 1] with n npos
+     have nposℝ : (0 : ℝ) < n := Nat.cast_pos.2 npos
+     simp only [smul_sub, sum_sub_distrib, sum_const, card_range, sub_right_inj]
+-    rw [nsmul_eq_smul_cast ℝ, smul_smul, inv_mul_cancel nposℝ.ne', one_smul]
++    rw [← Nat.cast_smul_eq_nsmul ℝ, smul_smul, inv_mul_cancel nposℝ.ne', one_smul]
+   · filter_upwards [Ici_mem_atTop 1] with n npos
+     have nposℝ : (0 : ℝ) < n := Nat.cast_pos.2 npos
+     rw [Algebra.id.smul_eq_mul, inv_mul_cancel nposℝ.ne']
+diff --git a/Mathlib/Analysis/CstarAlgebra/ContinuousFunctionalCalculus/Instances.lean b/Mathlib/Analysis/CstarAlgebra/ContinuousFunctionalCalculus/Instances.lean
+index 79496e18ddcf65..eeed22259eeb00 100644
+--- a/Mathlib/Analysis/CstarAlgebra/ContinuousFunctionalCalculus/Instances.lean
++++ b/Mathlib/Analysis/CstarAlgebra/ContinuousFunctionalCalculus/Instances.lean
+@@ -467,7 +467,7 @@ lemma spectrum_star_mul_self_nonneg {b : A} : ∀ x ∈ spectrum ℝ (star b * b
+     refine SpectrumRestricts.nnreal_add ?_ ?_ ?_ h_c_spec₀
+     · exact IsSelfAdjoint.smul (by rfl) <| ((ℜ c).prop.pow 2).add ((ℑ c).prop.pow 2)
+     · exact (IsSelfAdjoint.star_mul_self c).neg
+-    · rw [nsmul_eq_smul_cast ℝ]
++    · rw [← Nat.cast_smul_eq_nsmul ℝ]
+       refine (ℜ c).2.sq_spectrumRestricts.nnreal_add ((ℜ c).2.pow 2) ((ℑ c).2.pow 2)
+         (ℑ c).2.sq_spectrumRestricts |>.smul_of_nonneg <| by norm_num
+   have h_c_spec₂ : SpectrumRestricts (star c * c) ContinuousMap.realToNNReal := by
+diff --git a/Mathlib/Analysis/Distribution/SchwartzSpace.lean b/Mathlib/Analysis/Distribution/SchwartzSpace.lean
+index 3ed97d8abe4e01..85133c9920df75 100644
+--- a/Mathlib/Analysis/Distribution/SchwartzSpace.lean
++++ b/Mathlib/Analysis/Distribution/SchwartzSpace.lean
+@@ -257,25 +257,13 @@ instance instNSMul : SMul ℕ 𝓢(E, F) :=
+   ⟨fun c f =>
+     { toFun := c • (f : E → F)
+       smooth' := (f.smooth _).const_smul c
+-      decay' := by
+-        have : c • (f : E → F) = (c : ℝ) • f := by
+-          ext x
+-          simp only [Pi.smul_apply, smul_apply]
+-          exact nsmul_eq_smul_cast _ _ _
+-        simp only [this]
+-        exact ((c : ℝ) • f).decay' }⟩
++      decay' := by simpa [← Nat.cast_smul_eq_nsmul ℝ] using ((c : ℝ) • f).decay' }⟩
+ 
+ instance instZSMul : SMul ℤ 𝓢(E, F) :=
+   ⟨fun c f =>
+     { toFun := c • (f : E → F)
+       smooth' := (f.smooth _).const_smul c
+-      decay' := by
+-        have : c • (f : E → F) = (c : ℝ) • f := by
+-          ext x
+-          simp only [Pi.smul_apply, smul_apply]
+-          exact zsmul_eq_smul_cast _ _ _
+-        simp only [this]
+-        exact ((c : ℝ) • f).decay' }⟩
++      decay' := by simpa [← Int.cast_smul_eq_nsmul ℝ] using ((c : ℝ) • f).decay' }⟩
+ 
+ end SMul
+ 
+diff --git a/Mathlib/Analysis/InnerProductSpace/NormPow.lean b/Mathlib/Analysis/InnerProductSpace/NormPow.lean
+index c66d2caeef7bc3..ca4afb62a49dd0 100644
+--- a/Mathlib/Analysis/InnerProductSpace/NormPow.lean
++++ b/Mathlib/Analysis/InnerProductSpace/NormPow.lean
+@@ -46,7 +46,7 @@ theorem hasFDerivAt_norm_rpow (x : E) {p : ℝ} (hp : 1 < p) :
+         simp_rw [mul_one, isBigO_norm_left (f' := fun x ↦ x), sub_zero, isBigO_refl]
+   · apply HasStrictFDerivAt.hasFDerivAt
+     convert (hasStrictFDerivAt_norm_sq x).rpow_const (p := p / 2) (by simp [hx]) using 0
+-    simp_rw [← Real.rpow_natCast_mul (norm_nonneg _), nsmul_eq_smul_cast ℝ, smul_smul]
++    simp_rw [← Real.rpow_natCast_mul (norm_nonneg _), ← Nat.cast_smul_eq_nsmul ℝ, smul_smul]
+     ring_nf -- doesn't close the goal?
+     congr! 2
+     ring
+diff --git a/Mathlib/Analysis/Normed/Algebra/TrivSqZeroExt.lean b/Mathlib/Analysis/Normed/Algebra/TrivSqZeroExt.lean
+index 54389b424b9d1f..eaa57d0c341754 100644
+--- a/Mathlib/Analysis/Normed/Algebra/TrivSqZeroExt.lean
++++ b/Mathlib/Analysis/Normed/Algebra/TrivSqZeroExt.lean
+@@ -81,8 +81,9 @@ variable [Field 𝕜] [CharZero 𝕜] [Ring R] [AddCommGroup M]
+ theorem snd_expSeries_of_smul_comm
+     (x : tsze R M) (hx : MulOpposite.op x.fst • x.snd = x.fst • x.snd) (n : ℕ) :
+     snd (expSeries 𝕜 (tsze R M) (n + 1) fun _ => x) = (expSeries 𝕜 R n fun _ => x.fst) • x.snd := by
+-  simp_rw [expSeries_apply_eq, snd_smul, snd_pow_of_smul_comm _ _ hx, nsmul_eq_smul_cast 𝕜 (n + 1),
+-    smul_smul, smul_assoc, Nat.factorial_succ, Nat.pred_succ, Nat.cast_mul, mul_inv_rev,
++  simp_rw [expSeries_apply_eq, snd_smul, snd_pow_of_smul_comm _ _ hx,
++    ← Nat.cast_smul_eq_nsmul 𝕜 (n + 1), smul_smul, smul_assoc, Nat.factorial_succ, Nat.pred_succ,
++    Nat.cast_mul, mul_inv_rev,
+     inv_mul_cancel_right₀ ((Nat.cast_ne_zero (R := 𝕜)).mpr <| Nat.succ_ne_zero n)]
+ 
+ /-- If `exp R x.fst` converges to `e` then `(exp R x).snd` converges to `e • x.snd`. -/
+diff --git a/Mathlib/Analysis/NormedSpace/AddTorsor.lean b/Mathlib/Analysis/NormedSpace/AddTorsor.lean
+index 81f14c9cd40d26..29cdfbe97a4c8b 100644
+--- a/Mathlib/Analysis/NormedSpace/AddTorsor.lean
++++ b/Mathlib/Analysis/NormedSpace/AddTorsor.lean
+@@ -194,8 +194,8 @@ end invertibleTwo
+ variable (𝕜) in
+ theorem dist_pointReflection_right (p q : P) :
+     dist (Equiv.pointReflection p q) q = ‖(2 : 𝕜)‖ * dist p q := by
+-  simp [dist_eq_norm_vsub V, Equiv.pointReflection_vsub_right (G := V),
+-    nsmul_eq_smul_cast 𝕜, norm_smul]
++  simp [dist_eq_norm_vsub V, Equiv.pointReflection_vsub_right (G := V), ← Nat.cast_smul_eq_nsmul 𝕜,
++    norm_smul]
+ 
+ variable (𝕜) in
+ theorem dist_right_pointReflection (p q : P) :
+diff --git a/Mathlib/Analysis/NormedSpace/Connected.lean b/Mathlib/Analysis/NormedSpace/Connected.lean
+index 5fd608bfa75d64..4137feae466c06 100644
+--- a/Mathlib/Analysis/NormedSpace/Connected.lean
++++ b/Mathlib/Analysis/NormedSpace/Connected.lean
+@@ -54,11 +54,11 @@ theorem Set.Countable.isPathConnected_compl_of_one_lt_rank
+   have Ia : c - x = a := by
+     simp only [c, x, smul_add, smul_sub]
+     abel_nf
+-    simp [zsmul_eq_smul_cast ℝ 2]
++    simp [← Int.cast_smul_eq_nsmul ℝ 2]
+   have Ib : c + x = b := by
+     simp only [c, x, smul_add, smul_sub]
+     abel_nf
+-    simp [zsmul_eq_smul_cast ℝ 2]
++    simp [← Int.cast_smul_eq_nsmul ℝ 2]
+   have x_ne_zero : x ≠ 0 := by simpa [x] using sub_ne_zero.2 hab.symm
+   obtain ⟨y, hy⟩ : ∃ y, LinearIndependent ℝ ![x, y] :=
+
+exec
+/bin/bash -lc "sed -n '521,855p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+ succeeded in 0ms:
+     exists_linearIndependent_pair_of_one_lt_rank h x_ne_zero
+diff --git a/Mathlib/Analysis/NormedSpace/Exponential.lean b/Mathlib/Analysis/NormedSpace/Exponential.lean
+index 2c6be89ca452f3..afb211322d7cf4 100644
+--- a/Mathlib/Analysis/NormedSpace/Exponential.lean
++++ b/Mathlib/Analysis/NormedSpace/Exponential.lean
+@@ -265,7 +265,7 @@ theorem exp_add_of_commute_of_mem_ball [CharZero 𝕂] {x y : 𝔸} (hxy : Commu
+     ext
+     rw [hxy.add_pow' _, Finset.smul_sum]
+   refine tsum_congr fun n => Finset.sum_congr rfl fun kl hkl => ?_
+-  rw [nsmul_eq_smul_cast 𝕂, smul_smul, smul_mul_smul, ← Finset.mem_antidiagonal.mp hkl,
++  rw [← Nat.cast_smul_eq_nsmul 𝕂, smul_smul, smul_mul_smul, ← Finset.mem_antidiagonal.mp hkl,
+     Nat.cast_add_choose, Finset.mem_antidiagonal.mp hkl]
+   congr 1
+   have : (n ! : 𝕂) ≠ 0 := Nat.cast_ne_zero.mpr n.factorial_ne_zero
+diff --git a/Mathlib/Analysis/RCLike/Basic.lean b/Mathlib/Analysis/RCLike/Basic.lean
+index 0a4bae0ff02fbc..871125cee07a81 100644
+--- a/Mathlib/Analysis/RCLike/Basic.lean
++++ b/Mathlib/Analysis/RCLike/Basic.lean
+@@ -581,7 +581,7 @@ theorem norm_ofNat (n : ℕ) [n.AtLeastTwo] : ‖(no_index (OfNat.ofNat n) : K)
+ 
+ variable (K) in
+ lemma norm_nsmul [NormedAddCommGroup E] [NormedSpace K E] (n : ℕ) (x : E) : ‖n • x‖ = n • ‖x‖ := by
+-  rw [nsmul_eq_smul_cast K, norm_smul, RCLike.norm_natCast, nsmul_eq_mul]
++  rw [← Nat.cast_smul_eq_nsmul K, norm_smul, RCLike.norm_natCast, nsmul_eq_mul]
+ 
+ theorem mul_self_norm (z : K) : ‖z‖ * ‖z‖ = normSq z := by rw [normSq_eq_def', sq]
+ 
+diff --git a/Mathlib/Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean b/Mathlib/Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean
+index b9c1136a57f427..46d637bae1dbd2 100644
+--- a/Mathlib/Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean
++++ b/Mathlib/Analysis/SpecialFunctions/ContinuousFunctionalCalculus/ExpLog.lean
+@@ -157,7 +157,7 @@ lemma log_pow (n : ℕ) (a : A) (ha₂ : ∀ x ∈ spectrum ℝ a, 0 < x)
+   have ha₂' : ContinuousOn Real.log (spectrum ℝ a) := by fun_prop (disch := assumption)
+   have ha₂'' : ContinuousOn Real.log ((· ^ n) '' spectrum ℝ a)  := by fun_prop (disch := aesop)
+   rw [log, ← cfc_pow_id (R := ℝ) a n ha₁, ← cfc_comp' Real.log (· ^ n) a ha₂'', log]
+-  simp_rw [Real.log_pow, nsmul_eq_smul_cast ℝ n, cfc_const_mul (n : ℝ) Real.log a ha₂']
++  simp_rw [Real.log_pow, ← Nat.cast_smul_eq_nsmul ℝ n, cfc_const_mul (n : ℝ) Real.log a ha₂']
+ 
+ end real_log
+ end CFC
+diff --git a/Mathlib/CategoryTheory/Preadditive/EilenbergMoore.lean b/Mathlib/CategoryTheory/Preadditive/EilenbergMoore.lean
+index df95bec3470bc4..61a44cda69610c 100644
+--- a/Mathlib/CategoryTheory/Preadditive/EilenbergMoore.lean
++++ b/Mathlib/CategoryTheory/Preadditive/EilenbergMoore.lean
+@@ -84,7 +84,7 @@ instance Monad.algebraPreadditive : Preadditive (Monad.Algebra T) where
+       zsmul_neg' := by
+         intros
+         ext
+-        simp only [negSucc_zsmul, neg_inj, nsmul_eq_smul_cast ℤ]
++        simp only [negSucc_zsmul, neg_inj, ← Nat.cast_smul_eq_nsmul ℤ]
+       add_left_neg := by
+         intros
+         ext
+@@ -165,7 +165,7 @@ instance Comonad.coalgebraPreadditive : Preadditive (Comonad.Coalgebra U) where
+       zsmul_neg' := by
+         intros
+         ext
+-        simp only [negSucc_zsmul, neg_inj, nsmul_eq_smul_cast ℤ]
++        simp only [negSucc_zsmul, neg_inj, ← Nat.cast_smul_eq_nsmul ℤ]
+       add_left_neg := by
+         intros
+         ext
+diff --git a/Mathlib/CategoryTheory/Preadditive/EndoFunctor.lean b/Mathlib/CategoryTheory/Preadditive/EndoFunctor.lean
+index f86c3b692d9bf8..c9856b25bf3232 100644
+--- a/Mathlib/CategoryTheory/Preadditive/EndoFunctor.lean
++++ b/Mathlib/CategoryTheory/Preadditive/EndoFunctor.lean
+@@ -84,7 +84,7 @@ instance Endofunctor.algebraPreadditive : Preadditive (Endofunctor.Algebra F) wh
+       zsmul_neg' := by
+         intros
+         apply Algebra.Hom.ext
+-        simp only [negSucc_zsmul, neg_inj, nsmul_eq_smul_cast ℤ]
++        simp only [negSucc_zsmul, neg_inj, ← Nat.cast_smul_eq_nsmul ℤ]
+       add_left_neg := by
+         intros
+         apply Algebra.Hom.ext
+@@ -162,7 +162,7 @@ instance Endofunctor.coalgebraPreadditive : Preadditive (Endofunctor.Coalgebra F
+       zsmul_neg' := by
+         intros
+         apply Coalgebra.Hom.ext
+-        simp only [negSucc_zsmul, neg_inj, nsmul_eq_smul_cast ℤ]
++        simp only [negSucc_zsmul, neg_inj, ← Nat.cast_smul_eq_nsmul ℤ]
+       add_left_neg := by
+         intros
+         apply Coalgebra.Hom.ext
+diff --git a/Mathlib/Data/ZMod/IntUnitsPower.lean b/Mathlib/Data/ZMod/IntUnitsPower.lean
+index 4b6d242970a0b7..a3e51f8b1b1449 100644
+--- a/Mathlib/Data/ZMod/IntUnitsPower.lean
++++ b/Mathlib/Data/ZMod/IntUnitsPower.lean
+@@ -69,7 +69,7 @@ example : Int.instUnitsPow = DivInvMonoid.Pow := rfl
+ 
+ @[norm_cast] lemma uzpow_natCast (u : ℤˣ) (n : ℕ) : u ^ (n : R) = u ^ n := by
+   change Additive.toMul ((n : R) • Additive.ofMul u) = _
+-  rw [← nsmul_eq_smul_cast, toMul_nsmul, toMul_ofMul]
++  rw [Nat.cast_smul_eq_nsmul, toMul_nsmul, toMul_ofMul]
+ 
+ -- See note [no_index around OfNat.ofNat]
+ lemma uzpow_coe_nat (s : ℤˣ) (n : ℕ) [n.AtLeastTwo] :
+@@ -107,6 +107,6 @@ lemma uzpow_neg (s : ℤˣ) (x : R) : s ^ (-x) = (s ^ x)⁻¹ :=
+ 
+ @[norm_cast] lemma uzpow_intCast (u : ℤˣ) (z : ℤ) : u ^ (z : R) = u ^ z := by
+   change Additive.toMul ((z : R) • Additive.ofMul u) = _
+-  rw [← zsmul_eq_smul_cast, toMul_zsmul, toMul_ofMul]
++  rw [Int.cast_smul_eq_nsmul, toMul_zsmul, toMul_ofMul]
+ 
+ end CommRing
+diff --git a/Mathlib/Data/ZMod/Module.lean b/Mathlib/Data/ZMod/Module.lean
+index 29d4e97bb91e69..1697e15c69a129 100644
+--- a/Mathlib/Data/ZMod/Module.lean
++++ b/Mathlib/Data/ZMod/Module.lean
+@@ -52,7 +52,7 @@ theorem map_smul (f : F) (c : ZMod n) (x : M) : f (c • x) = c • f x := by
+   exact map_intCast_smul f _ _ (cast c) x
+ 
+ theorem smul_mem (hx : x ∈ K) (c : ZMod n) : c • x ∈ K := by
+-  rw [← ZMod.intCast_zmod_cast c, ← zsmul_eq_smul_cast]
++  rw [← ZMod.intCast_zmod_cast c, Int.cast_smul_eq_nsmul]
+   exact zsmul_mem hx (cast c)
+ 
+ end ZMod
+diff --git a/Mathlib/Dynamics/BirkhoffSum/Average.lean b/Mathlib/Dynamics/BirkhoffSum/Average.lean
+index c6b44a2f75d11a..5696fdcfd31aca 100644
+--- a/Mathlib/Dynamics/BirkhoffSum/Average.lean
++++ b/Mathlib/Dynamics/BirkhoffSum/Average.lean
+@@ -71,7 +71,7 @@ theorem birkhoffAverage_congr_ring' (S : Type*) [DivisionSemiring S] [Module S M
+ 
+ theorem Function.IsFixedPt.birkhoffAverage_eq [CharZero R] {f : α → α} {x : α} (h : IsFixedPt f x)
+     (g : α → M) {n : ℕ} (hn : n ≠ 0) : birkhoffAverage R f g n x = g x := by
+-  rw [birkhoffAverage, h.birkhoffSum_eq, nsmul_eq_smul_cast R, inv_smul_smul₀]
++  rw [birkhoffAverage, h.birkhoffSum_eq, ← Nat.cast_smul_eq_nsmul R, inv_smul_smul₀]
+   rwa [Nat.cast_ne_zero]
+ 
+ end birkhoffAverage
+diff --git a/Mathlib/GroupTheory/Torsion.lean b/Mathlib/GroupTheory/Torsion.lean
+index eaa5bbba30f3b5..6eca87ed01fd95 100644
+--- a/Mathlib/GroupTheory/Torsion.lean
++++ b/Mathlib/GroupTheory/Torsion.lean
+@@ -138,7 +138,7 @@ theorem IsTorsion.module_of_torsion [Semiring R] [Module R M] (tR : IsTorsion R)
+   fun f =>
+   isOfFinAddOrder_iff_nsmul_eq_zero.mpr <| by
+     obtain ⟨n, npos, hn⟩ := (tR 1).exists_nsmul_eq_zero
+-    exact ⟨n, npos, by simp only [nsmul_eq_smul_cast R _ f, ← nsmul_one, hn, zero_smul]⟩
++    exact ⟨n, npos, by simp only [← Nat.cast_smul_eq_nsmul R _ f, ← nsmul_one, hn, zero_smul]⟩
+ 
+ /-- A module with a finite ring of scalars is additively torsion. -/
+ theorem IsTorsion.module_of_finite [Ring R] [Finite R] [Module R M] : IsTorsion M :=
+diff --git a/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean b/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean
+index 7881341dc92165..1d88c795368766 100644
+--- a/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean
++++ b/Mathlib/LinearAlgebra/QuadraticForm/Basic.lean
+@@ -226,7 +226,7 @@ theorem map_add_add_add_map (x y z : M) :
+   abel
+ 
+ theorem map_add_self (x : M) : Q (x + x) = 4 • Q x := by
+-  rw [← two_smul R x, map_smul, nsmul_eq_smul_cast R]
++  rw [← two_smul R x, map_smul, ← Nat.cast_smul_eq_nsmul R]
+   norm_num
+ 
+ -- not @[simp] because it is superseded by `ZeroHomClass.map_zero`
+@@ -769,7 +769,7 @@ theorem _root_.QuadraticMap.polarBilin_injective (h : IsUnit (2 : R)) :
+   intro Q₁ Q₂ h₁₂
+   apply h.smul_left_cancel.mp
+   rw [show (2 : R) = (2 : ℕ) by rfl]
+-  simp_rw [← nsmul_eq_smul_cast R, ← QuadraticMap.toQuadraticMap_polarBilin]
++  simp_rw [Nat.cast_smul_eq_nsmul R, ← QuadraticMap.toQuadraticMap_polarBilin]
+   exact congrArg toQuadraticMap h₁₂
+ 
+ section
+diff --git a/Mathlib/LinearAlgebra/TensorProduct/Graded/External.lean b/Mathlib/LinearAlgebra/TensorProduct/Graded/External.lean
+index d7cca8c0361775..8bb7be468d23be 100644
+--- a/Mathlib/LinearAlgebra/TensorProduct/Graded/External.lean
++++ b/Mathlib/LinearAlgebra/TensorProduct/Graded/External.lean
+@@ -120,8 +120,8 @@ theorem gradedComm_of_tmul_of (i j : ι) (a : 𝒜 i) (b : ℬ j) :
+   dsimp only [LinearEquiv.trans_apply, LinearEquiv.ofLinear_apply]
+   rw [TensorProduct.directSum_lof_tmul_lof, gradedCommAux_lof_tmul, Units.smul_def,
+     -- Note: #8386 specialized `map_smul` to `LinearEquiv.map_smul` to avoid timeouts.
+-    zsmul_eq_smul_cast R, LinearEquiv.map_smul, TensorProduct.directSum_symm_lof_tmul,
+-    ← zsmul_eq_smul_cast, ← Units.smul_def]
++    ← Int.cast_smul_eq_nsmul R, LinearEquiv.map_smul, TensorProduct.directSum_symm_lof_tmul,
++    Int.cast_smul_eq_nsmul, ← Units.smul_def]
+ 
+ theorem gradedComm_tmul_of_zero (a : ⨁ i, 𝒜 i) (b : ℬ 0) :
+     gradedComm R 𝒜 ℬ (a ⊗ₜ lof R _ ℬ 0 b) = lof R _ ℬ _ b ⊗ₜ a := by
+@@ -190,7 +190,7 @@ theorem tmul_of_gradedMul_of_tmul (j₁ i₂ : ι)
+     LinearMap.lTensor_tmul]
+   rw [mul_comm j₁ i₂, gradedComm_of_tmul_of]
+   -- the tower smul lemmas elaborate too slowly
+-  rw [Units.smul_def, Units.smul_def, zsmul_eq_smul_cast R, zsmul_eq_smul_cast R]
++  rw [Units.smul_def, Units.smul_def, ← Int.cast_smul_eq_nsmul R, ← Int.cast_smul_eq_nsmul R]
+   -- Note: #8386 had to specialize `map_smul` to avoid timeouts.
+   rw [← smul_tmul', LinearEquiv.map_smul, tmul_smul, LinearEquiv.map_smul, LinearMap.map_smul]
+   dsimp
+@@ -237,11 +237,11 @@ theorem gradedMul_assoc (x y z : DirectSum _ 𝒜 ⊗[R] DirectSum _ ℬ) :
+     exact DFunLike.congr_fun (DFunLike.congr_fun (DFunLike.congr_fun this x) y) z
+   ext ixa xa ixb xb iya ya iyb yb iza za izb zb
+   dsimp [mA]
+-  simp_rw [tmul_of_gradedMul_of_tmul, Units.smul_def, zsmul_eq_smul_cast R,
++  simp_rw [tmul_of_gradedMul_of_tmul, Units.smul_def, ← Int.cast_smul_eq_nsmul R,
+     LinearMap.map_smul₂, LinearMap.map_smul, DirectSum.lof_eq_of, DirectSum.of_mul_of,
+     ← DirectSum.lof_eq_of R, tmul_of_gradedMul_of_tmul, DirectSum.lof_eq_of, ← DirectSum.of_mul_of,
+     ← DirectSum.lof_eq_of R, mul_assoc]
+-  simp_rw [← zsmul_eq_smul_cast R, ← Units.smul_def, smul_smul, ← uzpow_add, add_mul, mul_add]
++  simp_rw [Int.cast_smul_eq_nsmul R, ← Units.smul_def, smul_smul, ← uzpow_add, add_mul, mul_add]
+   congr 2
+   abel
+ 
+@@ -256,9 +256,9 @@ theorem gradedComm_gradedMul (x y : DirectSum _ 𝒜 ⊗[R] DirectSum _ ℬ) :
+   dsimp
+   rw [gradedComm_of_tmul_of, gradedComm_of_tmul_of, tmul_of_gradedMul_of_tmul]
+   -- Note: #8386 had to specialize `map_smul` to avoid timeouts.
+-  simp_rw [Units.smul_def, zsmul_eq_smul_cast R, LinearEquiv.map_smul, LinearMap.map_smul,
++  simp_rw [Units.smul_def, ← Int.cast_smul_eq_nsmul R, LinearEquiv.map_smul, LinearMap.map_smul,
+     LinearMap.smul_apply]
+-  simp_rw [← zsmul_eq_smul_cast R, ← Units.smul_def, DirectSum.lof_eq_of, DirectSum.of_mul_of,
++  simp_rw [Int.cast_smul_eq_nsmul R, ← Units.smul_def, DirectSum.lof_eq_of, DirectSum.of_mul_of,
+     ← DirectSum.lof_eq_of R, gradedComm_of_tmul_of, tmul_of_gradedMul_of_tmul, smul_smul,
+     DirectSum.lof_eq_of, ← DirectSum.of_mul_of, ← DirectSum.lof_eq_of R]
+   simp_rw [← uzpow_add, mul_add, add_mul, mul_comm i₁ j₂]
+diff --git a/Mathlib/LinearAlgebra/TensorProduct/Graded/Internal.lean b/Mathlib/LinearAlgebra/TensorProduct/Graded/Internal.lean
+index c58248b158b1b3..0f33c9bae0d79f 100644
+--- a/Mathlib/LinearAlgebra/TensorProduct/Graded/Internal.lean
++++ b/Mathlib/LinearAlgebra/TensorProduct/Graded/Internal.lean
+@@ -189,8 +189,8 @@ theorem tmul_coe_mul_coe_tmul {j₁ i₂ : ι} (a₁ : A) (b₁ : ℬ j₁) (a
+   simp_rw [lof_eq_of R]
+   rw [LinearEquiv.symm_symm]
+   -- Note: #8386 had to specialize `map_smul` to `LinearEquiv.map_smul`
+-  rw [@Units.smul_def _ _ (_) (_), zsmul_eq_smul_cast R, LinearEquiv.map_smul, map_smul,
+-    ← zsmul_eq_smul_cast R, ← @Units.smul_def _ _ (_) (_)]
++  rw [@Units.smul_def _ _ (_) (_), ← Int.cast_smul_eq_nsmul R, LinearEquiv.map_smul, map_smul,
++    Int.cast_smul_eq_nsmul R, ← @Units.smul_def _ _ (_) (_)]
+   rw [congr_symm_tmul]
+   dsimp
+   simp_rw [decompose_symm_mul, decompose_symm_of, Equiv.symm_apply_apply]
+@@ -315,8 +315,8 @@ def lift (f : A →ₐ[R] C) (g : B →ₐ[R] C)
+       ext a₂ b₂ : 2
+       dsimp
+       rw [tmul_coe_mul_coe_tmul]
+-      rw [@Units.smul_def _ _ (_) (_), zsmul_eq_smul_cast R, map_smul, map_smul, map_smul]
+-      rw [← zsmul_eq_smul_cast R, ← @Units.smul_def _ _ (_) (_)]
++      rw [@Units.smul_def _ _ (_) (_), ← Int.cast_smul_eq_nsmul R, map_smul, map_smul, map_smul]
++      rw [Int.cast_smul_eq_nsmul R, ← @Units.smul_def _ _ (_) (_)]
+       rw [of_symm_of, map_tmul, LinearMap.mul'_apply]
+       simp_rw [AlgHom.toLinearMap_apply, _root_.map_mul]
+       simp_rw [mul_assoc (f a₁), ← mul_assoc _ _ (g b₂), h_anti_commutes, mul_smul_comm,
+@@ -376,7 +376,7 @@ lemma auxEquiv_comm (x : 𝒜 ᵍ⊗[R] ℬ) :
+     comm 𝒜 ℬ (a ᵍ⊗ₜ b) = (-1 : ℤˣ)^(j * i) • (b ᵍ⊗ₜ a : ℬ ᵍ⊗[R] 𝒜) :=
+   (auxEquiv R ℬ 𝒜).injective <| by
+     simp_rw [auxEquiv_comm, auxEquiv_tmul, decompose_coe, ← lof_eq_of R, gradedComm_of_tmul_of,
+-      @Units.smul_def _ _ (_) (_), zsmul_eq_smul_cast R]
++      @Units.smul_def _ _ (_) (_), ← Int.cast_smul_eq_nsmul R]
+     -- Qualified `map_smul` to avoid a TC timeout #8386
+     erw [LinearMap.map_smul, auxEquiv_tmul]
+     simp_rw [decompose_coe, lof_eq_of]
+diff --git a/Mathlib/RepresentationTheory/GroupCohomology/Resolution.lean b/Mathlib/RepresentationTheory/GroupCohomology/Resolution.lean
+index 474e4258f7a4a3..808459c99ce3a1 100644
+--- a/Mathlib/RepresentationTheory/GroupCohomology/Resolution.lean
++++ b/Mathlib/RepresentationTheory/GroupCohomology/Resolution.lean
+@@ -520,7 +520,7 @@ theorem d_eq (n : ℕ) : ((groupCohomology.resolution k G).d (n + 1) n).hom = d
+ /- Porting note (#11039): broken proof was
+   simpa [← @intCast_smul k, simplicial_object.δ] -/
+   simp_rw [alternatingFaceMapComplex_obj_d, AlternatingFaceMapComplex.objD, SimplicialObject.δ,
+-    Functor.comp_map, ← intCast_smul (k := k) ((-1) ^ _ : ℤ), Int.cast_pow, Int.cast_neg,
++    Functor.comp_map, ← Int.cast_smul_eq_nsmul k ((-1) ^ _ : ℤ), Int.cast_pow, Int.cast_neg,
+     Int.cast_one, Action.sum_hom, Action.smul_hom, Rep.linearization_map_hom]
+   rw [LinearMap.coeFn_sum, Fintype.sum_apply]
+   erw [d_of (k := k) x]
+diff --git a/Mathlib/RepresentationTheory/Invariants.lean b/Mathlib/RepresentationTheory/Invariants.lean
+index e07011cf6be726..fa62df0a439487 100644
+--- a/Mathlib/RepresentationTheory/Invariants.lean
++++ b/Mathlib/RepresentationTheory/Invariants.lean
+@@ -101,7 +101,7 @@ theorem averageMap_invariant (v : V) : averageMap ρ v ∈ invariants ρ := fun
+ -/
+ theorem averageMap_id (v : V) (hv : v ∈ invariants ρ) : averageMap ρ v = v := by
+   rw [mem_invariants] at hv
+-  simp [average, map_sum, hv, Finset.card_univ, nsmul_eq_smul_cast k _ v, smul_smul]
++  simp [average, map_sum, hv, Finset.card_univ, ← Nat.cast_smul_eq_nsmul k _ v, smul_smul]
+ 
+ theorem isProj_averageMap : LinearMap.IsProj ρ.invariants ρ.averageMap :=
+   ⟨ρ.averageMap_invariant, ρ.averageMap_id⟩
+diff --git a/Mathlib/RepresentationTheory/Maschke.lean b/Mathlib/RepresentationTheory/Maschke.lean
+index 9944c416493ba4..caeae09e6064a5 100644
+--- a/Mathlib/RepresentationTheory/Maschke.lean
++++ b/Mathlib/RepresentationTheory/Maschke.lean
+@@ -122,7 +122,7 @@ theorem equivariantProjection_apply (v : W) :
+ theorem equivariantProjection_condition (v : V) : (π.equivariantProjection G) (i v) = v := by
+   rw [equivariantProjection_apply]
+   simp only [conjugate_i π i h]
+-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_smul_cast k, smul_smul,
++  rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul k, smul_smul,
+     Invertible.invOf_mul_self, one_smul]
+ 
+ end
+diff --git a/Mathlib/RingTheory/Binomial.lean b/Mathlib/RingTheory/Binomial.lean
+index e15a34f946e5ba..db3f789449c62e 100644
+--- a/Mathlib/RingTheory/Binomial.lean
++++ b/Mathlib/RingTheory/Binomial.lean
+@@ -169,7 +169,7 @@ theorem ascPochhammer_smeval_cast (R : Type*) [Semiring R] {S : Type*} [NonAssoc
+   induction' n with n hn
+   · simp only [Nat.zero_eq, ascPochhammer_zero, smeval_one, one_smul]
+   · simp only [ascPochhammer_succ_right, mul_add, smeval_add, smeval_mul_X, ← Nat.cast_comm]
+-    simp only [← C_eq_natCast, smeval_C_mul, hn, ← nsmul_eq_smul_cast R n]
++    simp only [← C_eq_natCast, smeval_C_mul, hn, Nat.cast_smul_eq_nsmul R n]
+     simp only [nsmul_eq_mul, Nat.cast_id]
+ 
+ variable {R S : Type*}
+@@ -253,7 +253,7 @@ instance Int.instBinomialRing : BinomialRing ℤ where
+ noncomputable instance {R : Type*} [AddCommMonoid R] [Module ℚ≥0 R] [Pow R ℕ] : BinomialRing R where
+   nsmul_right_injective n hn r s hrs := by
+     rw [← one_smul ℚ≥0 r, ← one_smul ℚ≥0 s, show 1 = (n : ℚ≥0)⁻¹ • (n : ℚ≥0) by simp_all]
+-    simp_all only [smul_assoc, ← nsmul_eq_smul_cast]
++    simp_all only [smul_assoc, Nat.cast_smul_eq_nsmul]
+   multichoose r n := (n.factorial : ℚ≥0)⁻¹ • Polynomial.smeval (ascPochhammer ℕ n) r
+   factorial_nsmul_multichoose r n := by
+     simp only [← smul_assoc]
+diff --git a/Mathlib/RingTheory/Derivation/Basic.lean b/Mathlib/RingTheory/Derivation/Basic.lean
+index 9c3f026f9aadcc..59fa5928122fdf 100644
+--- a/Mathlib/RingTheory/Derivation/Basic.lean
++++ b/Mathlib/RingTheory/Derivation/Basic.lean
+@@ -149,7 +149,7 @@ theorem map_aeval (P : R[X]) (x : A) :
+   induction P using Polynomial.induction_on
+   · simp
+   · simp [add_smul, *]
+-  · simp [mul_smul, nsmul_eq_smul_cast A]
++  · simp [mul_smul, ← Nat.cast_smul_eq_nsmul A]
+ 
+ theorem eqOn_adjoin {s : Set A} (h : Set.EqOn D1 D2 s) : Set.EqOn D1 D2 (adjoin R s) := fun x hx =>
+   Algebra.adjoin_induction hx h (fun r => (D1.map_algebraMap r).trans (D2.map_algebraMap r).symm)
+@@ -423,7 +423,8 @@ lemma leibniz_zpow (a : K) (n : ℤ) : D (a ^ n) = n • a ^ (n - 1) • D a :=
+     congr
+     omega
+   · rw [h, zpow_neg, zpow_natCast, leibniz_inv, leibniz_pow, inv_pow, ← pow_mul, ← zpow_natCast,
+-      ← zpow_natCast, nsmul_eq_smul_cast K, zsmul_eq_smul_cast K, smul_smul, smul_smul, smul_smul]
++      ← zpow_natCast, ← Nat.cast_smul_eq_nsmul K, ← Int.cast_smul_eq_nsmul K, smul_smul, smul_smul,
++      smul_smul]
+     trans (-n.natAbs * (a ^ ((n.natAbs - 1 : ℕ) : ℤ) / (a ^ ((n.natAbs * 2 : ℕ) : ℤ)))) • D a
+     · ring_nf
+     rw [← zpow_sub₀ ha]
+
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+ succeeded in 0ms:
+      {
+        "databaseId": 2191474666,
+        "author": {
+          "login": "Command-Master",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "",
+        "submittedAt": "2024-07-22T12:45:49Z"
+      },
+      {
+        "databaseId": 2191543776,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T13:13:06Z"
+      },
+      {
+        "databaseId": 2201693053,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-26T12:15:39Z"
+      },
+      {
+        "databaseId": 2201726119,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-26T12:33:31Z"
+      },
+      {
+        "databaseId": 2202761863,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-26T21:16:43Z"
+      },
+      {
+        "databaseId": 2202763400,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Can you make a Zulip post about the new name? I think it's probably fine, but if we're going to create churn by changing it we may as well allow a day or two of bikeshedding.",
+        "submittedAt": "2024-07-26T21:18:22Z"
+      },
+      {
+        "databaseId": 2202766491,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-26T21:21:57Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5APzx8",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Algebra/Algebra/Basic.lean",
+        "line": null,
+        "originalLine": 334,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1686532517,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "bors r-\r\n\r\nWe already have this lemma, its `nsmul_eq_smul_cast`. Can you deprecate the other one before creating this new one?",
+              "createdAt": "2024-07-22T13:13:06Z",
+              "updatedAt": "2024-07-22T13:13:06Z",
+              "path": "Mathlib/Algebra/Algebra/Basic.lean",
+              "line": null,
+              "originalLine": 334,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5Afkrf",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Algebra/Algebra/Basic.lean",
+        "line": null,
+        "originalLine": 333,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1692979164,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "How is this different to `natCast_smul_eq_nsmul`?",
+              "createdAt": "2024-07-26T12:15:39Z",
+              "updatedAt": "2024-07-26T12:15:40Z",
+              "path": "Mathlib/Algebra/Algebra/Basic.lean",
+              "line": null,
+              "originalLine": 333,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1692997908,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Sorry, I meant to delete these",
+              "createdAt": "2024-07-26T12:33:31Z",
+              "updatedAt": "2024-07-26T12:33:32Z",
+              "path": "Mathlib/Algebra/Algebra/Basic.lean",
+              "line": null,
+              "originalLine": 333,
+              "replyTo": {
+                "databaseId": 1692979164
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5AhHZ2",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Algebra/Module/Defs.lean",
+        "line": null,
+        "originalLine": 335,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1693613165,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "This should:\r\n* Have `no_index` around the `ofNat`, and the usual library note\r\n* Have `ofNat` on the RHS as well.",
+              "createdAt": "2024-07-26T21:16:43Z",
+              "updatedAt": "2024-07-26T21:16:43Z",
+              "path": "Mathlib/Algebra/Module/Defs.lean",
+              "line": null,
+              "originalLine": 335,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1693616794,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Yep, of course",
+              "createdAt": "2024-07-26T21:21:57Z",
+              "updatedAt": "2024-07-26T21:21:57Z",
+              "path": "Mathlib/Algebra/Module/Defs.lean",
+              "line": null,
+              "originalLine": 335,
+              "replyTo": {
+                "databaseId": 1693613165
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-07-22T04:42:25Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "label": {
+          "name": "easy"
+        }
+      },
+
+codex
+I have the main shape now: new canonical cast-smul lemmas in `Module/Defs`, deprecations for the old symmetric names, removal of an older duplicate theorem, and many callsite rewrites. I’m checking the file list and tail of the diff once more to make sure there isn’t a late hunk that changes more than naming orientation and downstream usage.
+exec
+/bin/bash -lc "rg '"'^diff --git'"' -n pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+exec
+/bin/bash -lc 'tail -n 80 pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_14997
+ exited 127 in 450ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 545ms:
+@@ -520,7 +520,7 @@ theorem d_eq (n : ℕ) : ((groupCohomology.resolution k G).d (n + 1) n).hom = d
+ /- Porting note (#11039): broken proof was
+   simpa [← @intCast_smul k, simplicial_object.δ] -/
+   simp_rw [alternatingFaceMapComplex_obj_d, AlternatingFaceMapComplex.objD, SimplicialObject.δ,
+-    Functor.comp_map, ← intCast_smul (k := k) ((-1) ^ _ : ℤ), Int.cast_pow, Int.cast_neg,
++    Functor.comp_map, ← Int.cast_smul_eq_nsmul k ((-1) ^ _ : ℤ), Int.cast_pow, Int.cast_neg,
+     Int.cast_one, Action.sum_hom, Action.smul_hom, Rep.linearization_map_hom]
+   rw [LinearMap.coeFn_sum, Fintype.sum_apply]
+   erw [d_of (k := k) x]
+diff --git a/Mathlib/RepresentationTheory/Invariants.lean b/Mathlib/RepresentationTheory/Invariants.lean
+index e07011cf6be726..fa62df0a439487 100644
+--- a/Mathlib/RepresentationTheory/Invariants.lean
++++ b/Mathlib/RepresentationTheory/Invariants.lean
+@@ -101,7 +101,7 @@ theorem averageMap_invariant (v : V) : averageMap ρ v ∈ invariants ρ := fun
+ -/
+ theorem averageMap_id (v : V) (hv : v ∈ invariants ρ) : averageMap ρ v = v := by
+   rw [mem_invariants] at hv
+-  simp [average, map_sum, hv, Finset.card_univ, nsmul_eq_smul_cast k _ v, smul_smul]
++  simp [average, map_sum, hv, Finset.card_univ, ← Nat.cast_smul_eq_nsmul k _ v, smul_smul]
+ 
+ theorem isProj_averageMap : LinearMap.IsProj ρ.invariants ρ.averageMap :=
+   ⟨ρ.averageMap_invariant, ρ.averageMap_id⟩
+diff --git a/Mathlib/RepresentationTheory/Maschke.lean b/Mathlib/RepresentationTheory/Maschke.lean
+index 9944c416493ba4..caeae09e6064a5 100644
+--- a/Mathlib/RepresentationTheory/Maschke.lean
++++ b/Mathlib/RepresentationTheory/Maschke.lean
+@@ -122,7 +122,7 @@ theorem equivariantProjection_apply (v : W) :
+ theorem equivariantProjection_condition (v : V) : (π.equivariantProjection G) (i v) = v := by
+   rw [equivariantProjection_apply]
+   simp only [conjugate_i π i h]
+-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_smul_cast k, smul_smul,
++  rw [Finset.sum_const, Finset.card_univ, ← Nat.cast_smul_eq_nsmul k, smul_smul,
+     Invertible.invOf_mul_self, one_smul]
+ 
+ end
+diff --git a/Mathlib/RingTheory/Binomial.lean b/Mathlib/RingTheory/Binomial.lean
+index e15a34f946e5ba..db3f789449c62e 100644
+--- a/Mathlib/RingTheory/Binomial.lean
++++ b/Mathlib/RingTheory/Binomial.lean
+@@ -169,7 +169,7 @@ theorem ascPochhammer_smeval_cast (R : Type*) [Semiring R] {S : Type*} [NonAssoc
+   induction' n with n hn
+   · simp only [Nat.zero_eq, ascPochhammer_zero, smeval_one, one_smul]
+   · simp only [ascPochhammer_succ_right, mul_add, smeval_add, smeval_mul_X, ← Nat.cast_comm]
+-    simp only [← C_eq_natCast, smeval_C_mul, hn, ← nsmul_eq_smul_cast R n]
++    simp only [← C_eq_natCast, smeval_C_mul, hn, Nat.cast_smul_eq_nsmul R n]
+     simp only [nsmul_eq_mul, Nat.cast_id]
+ 
+ variable {R S : Type*}
+@@ -253,7 +253,7 @@ instance Int.instBinomialRing : BinomialRing ℤ where
+ noncomputable instance {R : Type*} [AddCommMonoid R] [Module ℚ≥0 R] [Pow R ℕ] : BinomialRing R where
+   nsmul_right_injective n hn r s hrs := by
+     rw [← one_smul ℚ≥0 r, ← one_smul ℚ≥0 s, show 1 = (n : ℚ≥0)⁻¹ • (n : ℚ≥0) by simp_all]
+-    simp_all only [smul_assoc, ← nsmul_eq_smul_cast]
++    simp_all only [smul_assoc, Nat.cast_smul_eq_nsmul]
+   multichoose r n := (n.factorial : ℚ≥0)⁻¹ • Polynomial.smeval (ascPochhammer ℕ n) r
+   factorial_nsmul_multichoose r n := by
+     simp only [← smul_assoc]
+diff --git a/Mathlib/RingTheory/Derivation/Basic.lean b/Mathlib/RingTheory/Derivation/Basic.lean
+index 9c3f026f9aadcc..59fa5928122fdf 100644
+--- a/Mathlib/RingTheory/Derivation/Basic.lean
++++ b/Mathlib/RingTheory/Derivation/Basic.lean
+@@ -149,7 +149,7 @@ theorem map_aeval (P : R[X]) (x : A) :
+   induction P using Polynomial.induction_on
+   · simp
+   · simp [add_smul, *]
+-  · simp [mul_smul, nsmul_eq_smul_cast A]
++  · simp [mul_smul, ← Nat.cast_smul_eq_nsmul A]
+ 
+ theorem eqOn_adjoin {s : Set A} (h : Set.EqOn D1 D2 s) : Set.EqOn D1 D2 (adjoin R s) := fun x hx =>
+   Algebra.adjoin_induction hx h (fun r => (D1.map_algebraMap r).trans (D2.map_algebraMap r).symm)
+@@ -423,7 +423,8 @@ lemma leibniz_zpow (a : K) (n : ℤ) : D (a ^ n) = n • a ^ (n - 1) • D a :=
+     congr
+     omega
+   · rw [h, zpow_neg, zpow_natCast, leibniz_inv, leibniz_pow, inv_pow, ← pow_mul, ← zpow_natCast,
+-      ← zpow_natCast, nsmul_eq_smul_cast K, zsmul_eq_smul_cast K, smul_smul, smul_smul, smul_smul]
++      ← zpow_natCast, ← Nat.cast_smul_eq_nsmul K, ← Int.cast_smul_eq_nsmul K, smul_smul, smul_smul,
++      smul_smul]
+     trans (-n.natAbs * (a ^ ((n.natAbs - 1 : ℕ) : ℤ) / (a ^ ((n.natAbs * 2 : ℕ) : ℤ)))) • D a
+     · ring_nf
+     rw [← zpow_sub₀ ha]
+
+codex
+REVISE: In the core/canonical API introduced in `Mathlib/Algebra/Module/Defs.lean`, the new integer lemma is misnamed: `Int.cast_smul_eq_nsmul` proves `((n : R) • b = n • b)` for `n : ℤ`, but the right-hand action is `zsmul`, not `nsmul`, so the public owner declaration conflates the nat and int cases and leaves a semantically misleading theorem name at the abstraction boundary; the rest of the diff looks like a faithful downstream migration/deprecation cleanup, but this theorem and its migrated uses should be renamed to `Int.cast_smul_eq_zsmul` before approval.
+tokens used
+31,464

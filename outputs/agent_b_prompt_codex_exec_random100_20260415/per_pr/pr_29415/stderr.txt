@@ -1,0 +1,449 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_29415
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9049-b524-73f1-86d1-2ac446a65fac
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #29415.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR #29415 from the provided artifacts only. I’m reading `pr.json` for context and `pr.diff` for the Lean changes, then I’ll decide whether the refined API preserves the mathematical structure and matches the review policy.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_29415
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_29415
+ succeeded in 1204ms:
+diff --git a/Mathlib/Data/Finset/Max.lean b/Mathlib/Data/Finset/Max.lean
+index 54a3bc7f97b80b..5d3dc6315e3298 100644
+--- a/Mathlib/Data/Finset/Max.lean
++++ b/Mathlib/Data/Finset/Max.lean
+@@ -49,6 +49,10 @@ theorem max_singleton {a : α} : Finset.max {a} = (a : WithBot α) := by
+   rw [← insert_empty_eq]
+   exact max_insert
+ 
++lemma max_pair (a b : α) :
++    Finset.max {a, b} = max (↑a) (↑b) := by
++  simp
++
+ theorem max_of_mem {s : Finset α} {a : α} (h : a ∈ s) : ∃ b : α, s.max = b := by
+   obtain ⟨b, h, _⟩ := le_sup (α := WithBot α) h _ rfl
+   exact ⟨b, h⟩
+@@ -132,6 +136,10 @@ theorem min_singleton {a : α} : Finset.min {a} = (a : WithTop α) := by
+   rw [← insert_empty_eq]
+   exact min_insert
+ 
++lemma min_pair (a b : α) :
++    Finset.min {a, b} = min (↑a) (↑b) := by
++  simp
++
+ theorem min_of_mem {s : Finset α} {a : α} (h : a ∈ s) : ∃ b : α, s.min = b := by
+   obtain ⟨b, h, _⟩ := inf_le (α := WithTop α) h _ rfl
+   exact ⟨b, h⟩
+@@ -312,18 +320,26 @@ theorem min'_subset {s t : Finset α} (H : s.Nonempty) (hst : s ⊆ t) :
+     t.min' (H.mono hst) ≤ s.min' H :=
+   min'_le _ _ (hst (s.min'_mem H))
+ 
+-theorem max'_insert (a : α) (s : Finset α) (H : s.Nonempty) :
+-    (insert a s).max' (s.insert_nonempty a) = max (s.max' H) a :=
++@[simp] theorem max'_insert (a : α) (s : Finset α) (H : s.Nonempty) :
++    (insert a s).max' (s.insert_nonempty a) = max a (s.max' H) :=
+   (isGreatest_max' _ _).unique <| by
+-    rw [coe_insert, max_comm]
++    rw [coe_insert]
+     exact (isGreatest_max' _ _).insert _
+ 
+-theorem min'_insert (a : α) (s : Finset α) (H : s.Nonempty) :
+-    (insert a s).min' (s.insert_nonempty a) = min (s.min' H) a :=
++@[simp] theorem min'_insert (a : α) (s : Finset α) (H : s.Nonempty) :
++    (insert a s).min' (s.insert_nonempty a) = min a (s.min' H) :=
+   (isLeast_min' _ _).unique <| by
+-    rw [coe_insert, min_comm]
++    rw [coe_insert]
+     exact (isLeast_min' _ _).insert _
+ 
++lemma min'_pair (a b : α) :
++    min' {a, b} (insert_nonempty _ _) = min a b := by
++  simp
++
++lemma max'_pair (a b : α) :
++    max' {a, b} (insert_nonempty _ _) = max a b := by
++  simp
++
+ theorem lt_max'_of_mem_erase_max' [DecidableEq α] {a : α} (ha : a ∈ s.erase (s.max' H)) :
+     a < s.max' H :=
+   lt_of_le_of_ne (le_max' _ _ (mem_of_mem_erase ha)) <| ne_of_mem_of_not_mem ha <| notMem_erase _ _
+
+ succeeded in 1301ms:
+{
+  "number": 29415,
+  "title": "[Merged by Bors] - feat(Data/Finset/Max): `min'_pair`, `max'_pair`",
+  "state": "CLOSED",
+  "body": "Add the lemmas:\r\n\r\n```lean\r\nlemma min'_pair (a b : α) : min' {a, b} (insert_nonempty _ _) = min a b := by\r\n```\r\n\r\n```lean\r\nlemma max'_pair (a b : α) : max' {a, b} (insert_nonempty _ _) = max a b := by\r\n```\r\n\r\nand corresponding `min_pair` and `max_pair`. So that the primed lemmas can be proved by `simp`, like the unprimed ones, make `min'_insert` and `max'_insert` into `simp` lemmas, and swap the arguments to `min` and `max` on their RHS, also corresponding more closely to the unprimed lemmas `min_insert` and `max_insert`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include at least one commit authored by each\r\nco-author among the commits in the pull request. If necessary, you may \r\ncreate empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nWhen merging, all the commits will be squashed into a single commit listing all co-authors.\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-09-07T23:32:26Z",
+  "updatedAt": "2025-09-15T16:56:31Z",
+  "closedAt": "2025-09-15T16:49:50Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "finset_minmax_pair",
+  "author": {
+    "login": "jsm28"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-data",
+        "color": "33DBEC",
+        "description": "Data (lists, quotients, numbers, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3264150477,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [a45fa64c57](https://github.com/leanprover-community/mathlib4/pull/29415/commits/1230fd98def5f158169402a425c0a79bd47ee7df)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ max'_pair`\n`+ max_pair`\n`+ min'_pair`\n`+ min_pair`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-09-07T23:33:35Z",
+        "updatedAt": "2025-09-15T12:50:15Z"
+      },
+      {
+        "databaseId": 3264247556,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "Perhaps the right thing to do here is tag `min'_insert` `@[simp]` and add no new lemmas?",
+        "createdAt": "2025-09-08T01:03:32Z",
+        "updatedAt": "2025-09-08T01:03:32Z"
+      },
+      {
+        "databaseId": 3264258143,
+        "author": {
+          "login": "jsm28",
+          "isBot": false
+        },
+        "body": "In the particular case where I'm using these lemmas (#29418) I want a concrete statement to use with `convert`; `simp` or `rw` don't work. (`convert` is needed to deal with different decidability instances; at least some of the lemma statements in this file are using decidable equality deduced from a linear order whereas in my case I have the decidable equality instance for `Fin`.)",
+        "createdAt": "2025-09-08T01:11:14Z",
+        "updatedAt": "2025-09-08T01:11:14Z"
+      },
+      {
+        "databaseId": 3264279514,
+        "author": {
+          "login": "jsm28",
+          "isBot": false
+        },
+        "body": "Note that since `min'_insert` requires the hypothesis `H`, its use as a `simp` lemma will be more limited, to when `simp` can prove `H` or a suitable hypothesis is passed to `simp`.",
+        "createdAt": "2025-09-08T01:26:24Z",
+        "updatedAt": "2025-09-08T01:26:24Z"
+      },
+      {
+        "databaseId": 3264286752,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "In this case `simp` can prove the hypothesis, so I think it is fine to mark it `simp`\r\n\r\n> In the particular case where I'm using these lemmas (https://github.com/leanprover-community/mathlib4/pull/29418) I want a concrete statement to use with convert;\r\n\r\nIf that's the case I guess we can keep the lemma, but a proof of `by simp` should work. Could you add the unprimed one too for consistency?\r\n\r\n> at least some of the lemma statements in this file are using decidable equality deduced from a linear order whereas in my case I have the decidable equality instance for `Fin`\r\n\r\nThis diamond sounds like a bug elsewhere to me...",
+        "createdAt": "2025-09-08T01:31:14Z",
+        "updatedAt": "2025-09-08T01:31:14Z"
+      },
+      {
+        "databaseId": 3264295940,
+        "author": {
+          "login": "jsm28",
+          "isBot": false
+        },
+        "body": "I've opened #29422 to make the `insert` lemmas syntactically more general in the `DecidableEq` instances they use. (Not sure if there's a separate bug somewhere the the different instances on `Fin` not being defeq.)",
+        "createdAt": "2025-09-08T01:37:10Z",
+        "updatedAt": "2025-09-08T09:08:42Z"
+      },
+      {
+        "databaseId": 3264313724,
+        "author": {
+          "login": "jsm28",
+          "isBot": false
+        },
+        "body": "It seems less clear what the unprimed lemmas should state (where do the coercions to `WithTop` / `WithBot` go on the RHS?).",
+        "createdAt": "2025-09-08T01:51:56Z",
+        "updatedAt": "2025-09-08T01:51:56Z"
+      },
+      {
+        "databaseId": 3265592702,
+        "author": {
+          "login": "jsm28",
+          "isBot": false
+        },
+        "body": "I've added the unprimed lemmas with the RHS in what I think is the `simp`-normal form.",
+        "createdAt": "2025-09-08T10:14:18Z",
+        "updatedAt": "2025-09-08T10:14:18Z"
+      },
+      {
+        "databaseId": 3291819028,
+        "author": {
+          "login": "jsm28",
+          "isBot": false
+        },
+        "body": "I've removed the dependency on #29422 now the defeq issue for `DecidableEq` for `Fin` is hopefully otherwise resolved, which should make this PR less controversial.",
+        "createdAt": "2025-09-15T12:03:36Z",
+        "updatedAt": "2025-09-15T12:03:36Z"
+      },
+      {
+        "databaseId": 3292842313,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "bors d+\r\n\r\nPlease explain the reason for the swap and the addition of the simp attribute in the PR description before merging.",
+        "createdAt": "2025-09-15T15:46:04Z",
+        "updatedAt": "2025-09-15T15:46:04Z"
+      },
+      {
+        "databaseId": 3292842460,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: jsm28 can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2025-09-15T15:46:06Z",
+        "updatedAt": "2025-09-15T15:46:06Z"
+      },
+      {
+        "databaseId": 3292867173,
+        "author": {
+          "login": "jsm28",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2025-09-15T15:52:52Z",
+        "updatedAt": "2025-09-15T15:52:52Z"
+      },
+      {
+        "databaseId": 3293075913,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [CI Success](https://github.com/leanprover-community/mathlib4/actions/runs/17739009224/job/50412932694)",
+        "createdAt": "2025-09-15T16:49:50Z",
+        "updatedAt": "2025-09-15T16:49:50Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "497c657f92f91880a8f082bbf30231b666148b16",
+          "message": "feat(Data/Finset/Max): `min'_pair`, `max'_pair`\n\nAdd the lemmas:\n\n```lean\n@[simp] lemma min'_pair (a b : α) : min' {a, b} (insert_nonempty _ _) = min a b := by\n```\n\n```lean\n@[simp] lemma max'_pair (a b : α) : max' {a, b} (insert_nonempty _ _) = max a b := by\n```",
+          "authoredDate": "2025-09-07T23:30:23Z",
+          "committedDate": "2025-09-07T23:30:23Z",
+          "author": {
+            "name": "Joseph Myers",
+            "email": "jsm@polyomino.org.uk"
+          },
+          "committer": {
+            "name": "Joseph Myers",
+            "email": "jsm@polyomino.org.uk"
+          },
+          "additions": 14,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "465bcc01959139b1bee9f7967ffdded370150a1f",
+          "message": "Update Mathlib/Data/Finset/Max.lean\n\nCo-authored-by: Eric Wieser <wieser.eric@gmail.com>",
+          "authoredDate": "2025-09-08T01:01:49Z",
+          "committedDate": "2025-09-08T01:01:49Z",
+          "author": {
+            "name": "Joseph Myers",
+            "email": "jsm@polyomino.org.uk"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b4c1834e77a9972135eb766a665d23946e833876",
+          "message": "Move down and shorten `max'_pair` likewise",
+          "authoredDate": "2025-09-08T01:03:32Z",
+          "committedDate": "2025-09-08T01:03:32Z",
+          "author": {
+            "name": "Joseph Myers",
+            "email": "jsm@polyomino.org.uk"
+          },
+          "committer": {
+            "name": "Joseph Myers",
+
+codex
+I have both file reads running. Next I’m extracting the PR metadata and the actual Lean diff hunks, since the decision has to rest on the changed declarations rather than repository-wide assumptions.
+codex
+APPROVED
+tokens used
+26,155

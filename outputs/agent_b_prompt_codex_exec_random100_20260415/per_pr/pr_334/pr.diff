@@ -1,0 +1,69 @@
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 479fba0e330d7f..5819d9e31f9415 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -65,6 +65,7 @@ import Mathlib.Tactic.Coe
+ import Mathlib.Tactic.CommandQuote
+ import Mathlib.Tactic.Conv
+ import Mathlib.Tactic.Core
++import Mathlib.Tactic.Expect
+ import Mathlib.Tactic.Ext
+ import Mathlib.Tactic.Find
+ import Mathlib.Tactic.GuardGoalNums
+diff --git a/Mathlib/Tactic/Expect.lean b/Mathlib/Tactic/Expect.lean
+new file mode 100644
+index 00000000000000..860456ac94bf68
+--- /dev/null
++++ b/Mathlib/Tactic/Expect.lean
+@@ -0,0 +1,32 @@
++/-
++Copyright (c) 2022 Arthur Paulino. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Arthur Paulino
++-/
++
++import Lean
++
++namespace Mathlib.Tactic
++
++open Lean Meta Elab Tactic
++
++/--
++`expect_failure tacs` succeeds iff `tacs` fails.
++
++`expect_failure` is similar to `success_if_failure` from core, except that `success_if_failure`
++omits `withoutRecover`. When this is fixed, `expect_failure` can be deprecated or turned into a
++macro.
++-/
++elab "expect_failure " tacs:tacticSeq : tactic => do
++  if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then
++    throwErrorAt tacs "tactic sequence succeeded"
++
++/-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/
++elab "expect_failure_msg " msg:str tacs:tacticSeq : tactic => do
++  match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with
++  | none => throwErrorAt tacs "tactic sequence succeeded"
++  | some e =>
++    let expectedMsg := msg.getString
++    let eMsg ← e.toMessageData.toString
++    if eMsg != expectedMsg then
++      throwErrorAt msg "expected failure message \"{expectedMsg}\" but got \"{eMsg}\""
+diff --git a/test/Expect.lean b/test/Expect.lean
+new file mode 100644
+index 00000000000000..892a9c77d8f9dc
+--- /dev/null
++++ b/test/Expect.lean
+@@ -0,0 +1,13 @@
++/-
++Copyright (c) 2022 Arthur Paulino. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Arthur Paulino
++-/
++
++import Mathlib.Tactic.Expect
++
++example (p : P) : P := by
++  expect_failure_msg "unknown identifier 'x'" have h := x
++  expect_failure expect_failure_msg "unknown identifier 'y'" have h := x
++  exact p
++  expect_failure_msg "no goals to be solved" simp

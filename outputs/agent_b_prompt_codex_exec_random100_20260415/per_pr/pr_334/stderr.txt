@@ -1,0 +1,741 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_334
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9050-a6e2-7271-9c16-8b6b745cd29b
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #334.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll assess the Lean changes strictly from those artifacts and decide whether the diff is acceptable under the review policy.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_334
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_334
+ succeeded in 1200ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 479fba0e330d7f..5819d9e31f9415 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -65,6 +65,7 @@ import Mathlib.Tactic.Coe
+ import Mathlib.Tactic.CommandQuote
+ import Mathlib.Tactic.Conv
+ import Mathlib.Tactic.Core
++import Mathlib.Tactic.Expect
+ import Mathlib.Tactic.Ext
+ import Mathlib.Tactic.Find
+ import Mathlib.Tactic.GuardGoalNums
+diff --git a/Mathlib/Tactic/Expect.lean b/Mathlib/Tactic/Expect.lean
+new file mode 100644
+index 00000000000000..860456ac94bf68
+--- /dev/null
++++ b/Mathlib/Tactic/Expect.lean
+@@ -0,0 +1,32 @@
++/-
++Copyright (c) 2022 Arthur Paulino. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Arthur Paulino
++-/
++
++import Lean
++
++namespace Mathlib.Tactic
++
++open Lean Meta Elab Tactic
++
++/--
++`expect_failure tacs` succeeds iff `tacs` fails.
++
++`expect_failure` is similar to `success_if_failure` from core, except that `success_if_failure`
++omits `withoutRecover`. When this is fixed, `expect_failure` can be deprecated or turned into a
++macro.
++-/
++elab "expect_failure " tacs:tacticSeq : tactic => do
++  if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then
++    throwErrorAt tacs "tactic sequence succeeded"
++
++/-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/
++elab "expect_failure_msg " msg:str tacs:tacticSeq : tactic => do
++  match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with
++  | none => throwErrorAt tacs "tactic sequence succeeded"
++  | some e =>
++    let expectedMsg := msg.getString
++    let eMsg ← e.toMessageData.toString
++    if eMsg != expectedMsg then
++      throwErrorAt msg "expected failure message \"{expectedMsg}\" but got \"{eMsg}\""
+diff --git a/test/Expect.lean b/test/Expect.lean
+new file mode 100644
+index 00000000000000..892a9c77d8f9dc
+--- /dev/null
++++ b/test/Expect.lean
+@@ -0,0 +1,13 @@
++/-
++Copyright (c) 2022 Arthur Paulino. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Arthur Paulino
++-/
++
++import Mathlib.Tactic.Expect
++
++example (p : P) : P := by
++  expect_failure_msg "unknown identifier 'x'" have h := x
++  expect_failure expect_failure_msg "unknown identifier 'y'" have h := x
++  exact p
++  expect_failure_msg "no goals to be solved" simp
+
+ succeeded in 1347ms:
+{
+  "number": 334,
+  "title": "[Merged by Bors] - feat: `expect_...` tactics for testing",
+  "state": "CLOSED",
+  "body": "feat: `expect_failure`, `expect_failure_message`, `expect_goal` and `expect_hyp`",
+  "createdAt": "2022-07-19T23:47:44Z",
+  "updatedAt": "2022-07-25T03:47:50Z",
+  "closedAt": "2022-07-25T03:47:48Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "expect-tactics",
+  "author": {
+    "login": "arthurpaulino"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": []
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1189696024,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "What is your plan for how these overlap with `guard_target` and `guard_hyp`?\r\n\r\n(I don't particularly mind if there is duplication for now, but at very least some comments indicating the post-port plan for deprecation would be appropriate.)",
+        "createdAt": "2022-07-20T01:08:41Z",
+        "updatedAt": "2022-07-20T01:09:53Z"
+      },
+      {
+        "databaseId": 1189707123,
+        "author": {
+          "login": "arthurpaulino",
+          "isBot": false
+        },
+        "body": "@semorrison To be honest, I wasn't aware of `guard_hyp` and `guard_target`.\r\n\r\nBut since you've asked me, I'd be in favor of keeping the `expect_hyp` and `expect_goal` tactics and dropping the others for the sake of naming standardization (along with the other `expect_...` tactics).\r\n\r\nPlease let me know how you think I should proceed:\r\n* remove `expect_hyp` and `expect_goal`\r\n* remove `guard_hyp` and `guard_target`\r\n* leave things as they are",
+        "createdAt": "2022-07-20T01:32:48Z",
+        "updatedAt": "2022-07-20T01:38:15Z"
+      },
+      {
+        "databaseId": 1189954924,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Can you check if `guard_hyp` and `guard_target` are used in mathlib outside the tests? I think we should ask @digama0 what he prefers here. Probably the right answer is to keep the existing ones, with the existing names, but possibly add a TODO in a comment suggesting we regularize all the names once the port is done.",
+        "createdAt": "2022-07-20T08:00:01Z",
+        "updatedAt": "2022-07-20T08:00:01Z"
+      },
+      {
+        "databaseId": 1189966074,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Actually, @arthurpaulino, how about just remove `expect_hyp` and `expect_goal` for now. It would be good to get this merged sooner rather than later, as PRs like #318 need `expect_failure` as an alternative to `fail_if_success`. ",
+        "createdAt": "2022-07-20T08:11:54Z",
+        "updatedAt": "2022-07-20T08:11:54Z"
+      },
+      {
+        "databaseId": 1193529079,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2022-07-25T03:45:30Z",
+        "updatedAt": "2022-07-25T03:45:30Z"
+      },
+      {
+        "databaseId": 1193533473,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/runs/7493068751?check_suite_focus=true)",
+        "createdAt": "2022-07-25T03:47:47Z",
+        "updatedAt": "2022-07-25T03:47:47Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "0439f53d4c8f08e1886a4db7cdf524e239d9d6f2",
+          "message": "feat: `expect_failure`, `expect_failure_message`, `expect_goal` and `expect_hyp`",
+          "authoredDate": "2022-07-19T23:45:39Z",
+          "committedDate": "2022-07-19T23:45:39Z",
+          "author": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "additions": 78,
+          "deletions": 0,
+          "changedFilesIfAvailable": 3
+        },
+        "files": [
+          {
+            "path": "Mathlib.lean",
+            "status": "modified",
+            "additions": 1,
+            "deletions": 0,
+            "changes": 1,
+            "patch": "@@ -65,6 +65,7 @@ import Mathlib.Tactic.Coe\n import Mathlib.Tactic.CommandQuote\n import Mathlib.Tactic.Conv\n import Mathlib.Tactic.Core\n+import Mathlib.Tactic.Expect\n import Mathlib.Tactic.Ext\n import Mathlib.Tactic.Find\n import Mathlib.Tactic.GuardGoalNums",
+            "sha": "5819d9e31f94157aad7ff2630dcfb00440385391",
+            "parent_sha": "d82ec3a1c2c5826cd5475692fde15eeac3e8cf21"
+          },
+          {
+            "path": "Mathlib/Tactic/Expect.lean",
+            "status": "added",
+            "additions": 43,
+            "deletions": 0,
+            "changes": 43,
+            "patch": "@@ -0,0 +1,43 @@\n+/-\n+Copyright (c) 2022 Arthur Paulino. All rights reserved.\n+Released under Apache 2.0 license as described in the file LICENSE.\n+Authors: Arthur Paulino\n+-/\n+\n+import Lean\n+\n+namespace Mathlib.Tactic\n+\n+open Lean Meta Elab Tactic\n+\n+/-- `expect_failure tacs` succeeds iff `tacs` fails. -/\n+elab \"expect_failure \" tacs:tacticSeq : tactic => withMainContext do\n+  if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then\n+    throwErrorAt tacs \"tactic succeeded\"\n+\n+/-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/\n+elab \"expect_failure_msg \" msg:str tacs:tacticSeq : tactic => withMainContext do\n+  match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with\n+  | none => throwErrorAt tacs \"tactic succeeded\"\n+  | some e =>\n+    let expectedMsg := msg.getString\n+    let eMsg ← e.toMessageData.toString\n+    if eMsg != expectedMsg then\n+      throwErrorAt msg \"expected failure message \\\"{expectedMsg}\\\" but got \\\"{eMsg}\\\"\"\n+\n+/-- `expect_goal t` succeeds iff the main goal is the type `t`. -/\n+elab \"expect_goal \" type:term : tactic => withMainContext do\n+  let expectedType ← elabTerm type none\n+  let goalType ← getMainTarget\n+  if goalType != expectedType then\n+    throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n+\n+/-- `expect_hyp h : t` succeeds iff there exists a `h` in the context whose type is `t`. -/\n+elab \"expect_hyp \" hyp:ident \":\" type:term : tactic => withMainContext do\n+  match (← getLCtx).findFromUserName? hyp.getId with\n+    | some decl => do\n+      let goalType ← instantiateMVars decl.type\n+      let expectedType ← elabTerm type none\n+      if goalType != expectedType then\n+      throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n+    | none => throwErrorAt hyp \"unknown identifier '{hyp}'\"",
+            "sha": "d9c1091c01d4e0e1125bb993414e4b0ede8f66a2",
+            "parent_sha": "d82ec3a1c2c5826cd5475692fde15eeac3e8cf21"
+          },
+          {
+            "path": "test/Expect.lean",
+            "status": "added",
+            "additions": 34,
+            "deletions": 0,
+            "changes": 34,
+            "patch": "@@ -0,0 +1,34 @@\n+/-\n+Copyright (c) 2022 Arthur Paulino. All rights reserved.\n+Released under Apache 2.0 license as described in the file LICENSE.\n+Authors: Arthur Paulino\n+-/\n+\n+import Mathlib.Tactic.Expect\n+\n+example : True ∧ True := by\n+  expect_goal True ∧ True\n+  constructor\n+  expect_failure expect_goal True ∧ True\n+  expect_goal True\n+  repeat simp\n+\n+example (p : P) : P := by\n+  expect_failure_msg \"unknown identifier 'x'\" have h := x\n+  expect_failure expect_failure_msg \"unknown identifier 'y'\" have h := x\n+  exact p\n+\n+example (h : a = b) : a = b ∧ b = a := by\n+  constructor\n+  expect_goal a = b\n+  have _five := 5\n+  expect_hyp _five : Nat\n+  expect_failure_msg \"expected 'String' but got 'Nat'\" expect_hyp _five : String\n+  expect_failure_msg \"unknown identifier 'six'\" expect_hyp six : Nat\n+  expect_hyp h : a = b\n+  exact h\n+  expect_goal b = a\n+  have _six := 6\n+  expect_hyp _six : Nat\n+  expect_failure_msg \"unknown identifier 'five'\" expect_hyp five : Nat\n+  simp [h]",
+            "sha": "6762fa2e78edefdb1e2cdc9851fc4957375a9f7b",
+            "parent_sha": "d82ec3a1c2c5826cd5475692fde15eeac3e8cf21"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "oid": "341cc428187eaaa55f305ce6b769d8ef5594c750",
+          "message": "remove useless 'withMainContext' occurrences",
+          "authoredDate": "2022-07-20T01:28:20Z",
+          "committedDate": "2022-07-20T01:28:20Z",
+          "author": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        },
+        "files": [
+          {
+            "path": "Mathlib/Tactic/Expect.lean",
+            "status": "modified",
+            "additions": 3,
+            "deletions": 3,
+            "changes": 6,
+            "patch": "@@ -11,12 +11,12 @@ namespace Mathlib.Tactic\n open Lean Meta Elab Tactic\n \n /-- `expect_failure tacs` succeeds iff `tacs` fails. -/\n-elab \"expect_failure \" tacs:tacticSeq : tactic => withMainContext do\n+elab \"expect_failure \" tacs:tacticSeq : tactic => do\n   if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then\n     throwErrorAt tacs \"tactic succeeded\"\n \n /-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/\n-elab \"expect_failure_msg \" msg:str tacs:tacticSeq : tactic => withMainContext do\n+elab \"expect_failure_msg \" msg:str tacs:tacticSeq : tactic => do\n   match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with\n   | none => throwErrorAt tacs \"tactic succeeded\"\n   | some e =>\n@@ -26,7 +26,7 @@ elab \"expect_failure_msg \" msg:str tacs:tacticSeq : tactic => withMainContext do\n       throwErrorAt msg \"expected failure message \\\"{expectedMsg}\\\" but got \\\"{eMsg}\\\"\"\n \n /-- `expect_goal t` succeeds iff the main goal is the type `t`. -/\n-elab \"expect_goal \" type:term : tactic => withMainContext do\n+elab \"expect_goal \" type:term : tactic => do\n   let expectedType ← elabTerm type none\n   let goalType ← getMainTarget\n   if goalType != expectedType then",
+            "sha": "ce60bb13877f5705c433a76ffbd7e4ef74be7c8f",
+            "parent_sha": "0439f53d4c8f08e1886a4db7cdf524e239d9d6f2"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "oid": "56d0fcddfaedaabeada30d5b5e0b1de68c7da5d4",
+          "message": "upgraded 'expect_hyp' and 'expect_goal' to 'expect_hyps' and 'expect_goals' respectively",
+          "authoredDate": "2022-07-20T10:59:32Z",
+          "committedDate": "2022-07-20T10:59:32Z",
+          "author": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "additions": 37,
+          "deletions": 26,
+          "changedFilesIfAvailable": 2
+        },
+        "files": [
+          {
+            "path": "Mathlib/Tactic/Expect.lean",
+            "status": "modified",
+            "additions": 24,
+            "deletions": 15,
+            "changes": 39,
+            "patch": "@@ -25,19 +25,28 @@ elab \"expect_failure_msg \" msg:str tacs:tacticSeq : tactic => do\n     if eMsg != expectedMsg then\n       throwErrorAt msg \"expected failure message \\\"{expectedMsg}\\\" but got \\\"{eMsg}\\\"\"\n \n-/-- `expect_goal t` succeeds iff the main goal is the type `t`. -/\n-elab \"expect_goal \" type:term : tactic => do\n-  let expectedType ← elabTerm type none\n-  let goalType ← getMainTarget\n-  if goalType != expectedType then\n-    throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n-\n-/-- `expect_hyp h : t` succeeds iff there exists a `h` in the context whose type is `t`. -/\n-elab \"expect_hyp \" hyp:ident \":\" type:term : tactic => withMainContext do\n-  match (← getLCtx).findFromUserName? hyp.getId with\n-    | some decl => do\n-      let goalType ← instantiateMVars decl.type\n-      let expectedType ← elabTerm type none\n-      if goalType != expectedType then\n+/-- `expect_goals t₁, t₂, ⋯` succeeds iff the list of goals start with types `t₁`, `t₂` ... -/\n+elab \"expect_goals \" types:(colGt term),+ : tactic => do\n+  let typesList := types.getElems.data\n+  let goalsList ← getUnsolvedGoals\n+  if typesList.length > goalsList.length then\n+    throwError \"too many expected goals\"\n+  typesList.zip goalsList |>.forM fun (type, mvarId) => do\n+    let goalType ← instantiateMVars (← getMVarDecl mvarId).type\n+    let expectedType ← elabTerm type none\n+    if goalType != expectedType then\n       throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n-    | none => throwErrorAt hyp \"unknown identifier '{hyp}'\"\n+\n+syntax hypRule := ident \" : \" term\n+\n+/-- `expect_hyps h₁ : t₁, h₂ : t₂, ⋯` succeeds iff every `hᵢ` in the context has type `tᵢ`. -/\n+elab \"expect_hyps \" rules:(hypRule),+ : tactic => withMainContext do\n+  rules.getElems.forM fun rule => do\n+    let `(hypRule| $hyp:ident : $type:term) := rule | unreachable!\n+    match (← getLCtx).findFromUserName? hyp.getId with\n+      | some decl => do\n+        let goalType ← instantiateMVars decl.type\n+        let expectedType ← elabTerm type none\n+        if goalType != expectedType then\n+        throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n+      | none => throwErrorAt hyp \"unknown identifier '{hyp}'\"",
+            "sha": "f8a46a51a7e51735047658c589740525fbc1a5d5",
+            "parent_sha": "341cc428187eaaa55f305ce6b769d8ef5594c750"
+          },
+          {
+            "path": "test/Expect.lean",
+            "status": "modified",
+            "additions": 13,
+            "deletions": 11,
+            "changes": 24,
+            "patch": "@@ -7,10 +7,12 @@ Authors: Arthur Paulino\n import Mathlib.Tactic.Expect\n \n example : True ∧ True := by\n-  expect_goal True ∧ True\n+  expect_goals True ∧ True\n   constructor\n-  expect_failure expect_goal True ∧ True\n-  expect_goal True\n+  expect_goals True, True\n+  expect_failure_msg \"too many expected goals\" expect_goals True, True, Foo\n+  expect_failure expect_goals True ∧ True\n+  expect_goals True\n   repeat simp\n \n example (p : P) : P := by\n@@ -20,15 +22,15 @@ example (p : P) : P := by\n \n example (h : a = b) : a = b ∧ b = a := by\n   constructor\n-  expect_goal a = b\n+  expect_goals a = b\n   have _five := 5\n-  expect_hyp _five : Nat\n-  expect_failure_msg \"expected 'String' but got 'Nat'\" expect_hyp _five : String\n-  expect_failure_msg \"unknown identifier 'six'\" expect_hyp six : Nat\n-  expect_hyp h : a = b\n+  expect_hyps _five : Nat, h : a = b\n+  expect_failure_msg \"expected 'String' but got 'Nat'\" expect_hyps _five : String\n+  expect_failure_msg \"unknown identifier 'six'\" expect_hyps six : Nat\n+  expect_hyps h : a = b\n   exact h\n-  expect_goal b = a\n+  expect_goals b = a\n   have _six := 6\n-  expect_hyp _six : Nat\n-  expect_failure_msg \"unknown identifier 'five'\" expect_hyp five : Nat\n+  expect_hyps _six : Nat, h : a = b\n+  expect_failure_msg \"unknown identifier 'five'\" expect_hyps five : Nat\n   simp [h]",
+            "sha": "9f9c2163d3d19057e83df6c65470d995cada97c8",
+            "parent_sha": "341cc428187eaaa55f305ce6b769d8ef5594c750"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "oid": "d451312a0c3cc3ddcdc82ec59593240f67cf8d7a",
+          "message": "adding docstring to 'hypRule'",
+          "authoredDate": "2022-07-20T11:03:49Z",
+          "committedDate": "2022-07-20T11:03:49Z",
+          "author": {
+            "name": "Arthur Paulino",
+
+codex
+I have both reads in flight. Next step is to inspect the PR metadata for scope and then walk the diff itself for semantic and abstraction-level issues.
+codex
+`pr.diff` is small enough to review directly. I’m checking the rest of `pr.json` now to confirm the review context and whether the final diff already reflects the discussion about overlap with existing guard tactics.
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_334
+ succeeded in 900ms:
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        },
+        "files": [
+          {
+            "path": "Mathlib/Tactic/Expect.lean",
+            "status": "modified",
+            "additions": 1,
+            "deletions": 0,
+            "changes": 1,
+            "patch": "@@ -37,6 +37,7 @@ elab \"expect_goals \" types:(colGt term),+ : tactic => do\n     if goalType != expectedType then\n       throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n \n+/-- The parsing rule for defining hypotheses expectations. -/\n syntax hypRule := ident \" : \" term\n \n /-- `expect_hyps h₁ : t₁, h₂ : t₂, ⋯` succeeds iff every `hᵢ` in the context has type `tᵢ`. -/",
+            "sha": "86e189efa78d48305c091f205bbe695b9c3ff19d",
+            "parent_sha": "56d0fcddfaedaabeada30d5b5e0b1de68c7da5d4"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "oid": "27cf96e7dfd1fbb279ee8b1a341ff2045a91615e",
+          "message": "Update Mathlib/Tactic/Expect.lean\n\nCo-authored-by: Scott Morrison <scott@tqft.net>",
+          "authoredDate": "2022-07-20T11:07:20Z",
+          "committedDate": "2022-07-20T11:07:20Z",
+          "author": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        },
+        "files": [
+          {
+            "path": "Mathlib/Tactic/Expect.lean",
+            "status": "modified",
+            "additions": 1,
+            "deletions": 1,
+            "changes": 2,
+            "patch": "@@ -40,7 +40,7 @@ elab \"expect_goals \" types:(colGt term),+ : tactic => do\n /-- The parsing rule for defining hypotheses expectations. -/\n syntax hypRule := ident \" : \" term\n \n-/-- `expect_hyps h₁ : t₁, h₂ : t₂, ⋯` succeeds iff every `hᵢ` in the context has type `tᵢ`. -/\n+/-- `expect_hyps h₁ : t₁, h₂ : t₂, ⋯` succeeds iff each `hᵢ` appears in the context with type `tᵢ`. -/\n elab \"expect_hyps \" rules:(hypRule),+ : tactic => withMainContext do\n   rules.getElems.forM fun rule => do\n     let `(hypRule| $hyp:ident : $type:term) := rule | unreachable!",
+            "sha": "bb6cb24a870ce1dd4abf8a25db423e65352aa5bc",
+            "parent_sha": "d451312a0c3cc3ddcdc82ec59593240f67cf8d7a"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "oid": "47932632483b8ad2a56293dcf25232417b3b77b3",
+          "message": "dropping 'expect_hyps' and 'expect_goals' because their 'guard_' sibilings are already at least as powerful in terms of flexibility",
+          "authoredDate": "2022-07-20T11:18:28Z",
+          "committedDate": "2022-07-20T11:18:28Z",
+          "author": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 53,
+          "changedFilesIfAvailable": 2
+        },
+        "files": [
+          {
+            "path": "Mathlib/Tactic/Expect.lean",
+            "status": "modified",
+            "additions": 2,
+            "deletions": 29,
+            "changes": 31,
+            "patch": "@@ -13,41 +13,14 @@ open Lean Meta Elab Tactic\n /-- `expect_failure tacs` succeeds iff `tacs` fails. -/\n elab \"expect_failure \" tacs:tacticSeq : tactic => do\n   if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then\n-    throwErrorAt tacs \"tactic succeeded\"\n+    throwErrorAt tacs \"tactic sequence succeeded\"\n \n /-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/\n elab \"expect_failure_msg \" msg:str tacs:tacticSeq : tactic => do\n   match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with\n-  | none => throwErrorAt tacs \"tactic succeeded\"\n+  | none => throwErrorAt tacs \"tactic sequence succeeded\"\n   | some e =>\n     let expectedMsg := msg.getString\n     let eMsg ← e.toMessageData.toString\n     if eMsg != expectedMsg then\n       throwErrorAt msg \"expected failure message \\\"{expectedMsg}\\\" but got \\\"{eMsg}\\\"\"\n-\n-/-- `expect_goals t₁, t₂, ⋯` succeeds iff the list of goals start with types `t₁`, `t₂` ... -/\n-elab \"expect_goals \" types:(colGt term),+ : tactic => do\n-  let typesList := types.getElems.data\n-  let goalsList ← getUnsolvedGoals\n-  if typesList.length > goalsList.length then\n-    throwError \"too many expected goals\"\n-  typesList.zip goalsList |>.forM fun (type, mvarId) => do\n-    let goalType ← instantiateMVars (← getMVarDecl mvarId).type\n-    let expectedType ← elabTerm type none\n-    if goalType != expectedType then\n-      throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n-\n-/-- The parsing rule for defining hypotheses expectations. -/\n-syntax hypRule := ident \" : \" term\n-\n-/-- `expect_hyps h₁ : t₁, h₂ : t₂, ⋯` succeeds iff every `hᵢ` in the context has type `tᵢ`. -/\n-elab \"expect_hyps \" rules:(hypRule),+ : tactic => withMainContext do\n-  rules.getElems.forM fun rule => do\n-    let `(hypRule| $hyp:ident : $type:term) := rule | unreachable!\n-    match (← getLCtx).findFromUserName? hyp.getId with\n-      | some decl => do\n-        let goalType ← instantiateMVars decl.type\n-        let expectedType ← elabTerm type none\n-        if goalType != expectedType then\n-        throwErrorAt type s!\"expected '{expectedType}' but got '{goalType}'\"\n-      | none => throwErrorAt hyp \"unknown identifier '{hyp}'\"",
+            "sha": "501078e882c54b45f6ec744b2aefad39311206f5",
+            "parent_sha": "d451312a0c3cc3ddcdc82ec59593240f67cf8d7a"
+          },
+          {
+            "path": "test/Expect.lean",
+            "status": "modified",
+            "additions": 1,
+            "deletions": 24,
+            "changes": 25,
+            "patch": "@@ -6,31 +6,8 @@ Authors: Arthur Paulino\n \n import Mathlib.Tactic.Expect\n \n-example : True ∧ True := by\n-  expect_goals True ∧ True\n-  constructor\n-  expect_goals True, True\n-  expect_failure_msg \"too many expected goals\" expect_goals True, True, Foo\n-  expect_failure expect_goals True ∧ True\n-  expect_goals True\n-  repeat simp\n-\n example (p : P) : P := by\n   expect_failure_msg \"unknown identifier 'x'\" have h := x\n   expect_failure expect_failure_msg \"unknown identifier 'y'\" have h := x\n   exact p\n-\n-example (h : a = b) : a = b ∧ b = a := by\n-  constructor\n-  expect_goals a = b\n-  have _five := 5\n-  expect_hyps _five : Nat, h : a = b\n-  expect_failure_msg \"expected 'String' but got 'Nat'\" expect_hyps _five : String\n-  expect_failure_msg \"unknown identifier 'six'\" expect_hyps six : Nat\n-  expect_hyps h : a = b\n-  exact h\n-  expect_goals b = a\n-  have _six := 6\n-  expect_hyps _six : Nat, h : a = b\n-  expect_failure_msg \"unknown identifier 'five'\" expect_hyps five : Nat\n-  simp [h]\n+  expect_failure_msg \"no goals to be solved\" simp",
+            "sha": "892a9c77d8f9dc47d13516956924970d6e4f6874",
+            "parent_sha": "d451312a0c3cc3ddcdc82ec59593240f67cf8d7a"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "oid": "b1241f92a896241b6f812917704a3b8e2fd42873",
+          "message": "solve conflicts",
+          "authoredDate": "2022-07-20T11:19:12Z",
+          "committedDate": "2022-07-20T11:19:12Z",
+          "author": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 0
+        },
+        "files": []
+      },
+      {
+        "commit": {
+          "oid": "b10ea9eee7744df404a3efc21fb26a056bf699d6",
+          "message": "improve docstring for 'expect_failure'",
+          "authoredDate": "2022-07-20T11:30:56Z",
+          "committedDate": "2022-07-20T11:30:56Z",
+          "author": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "committer": {
+            "name": "Arthur Paulino",
+            "email": "arthurleonardo.ap@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        },
+        "files": [
+          {
+            "path": "Mathlib/Tactic/Expect.lean",
+            "status": "modified",
+            "additions": 7,
+            "deletions": 1,
+            "changes": 8,
+            "patch": "@@ -10,7 +10,13 @@ namespace Mathlib.Tactic\n \n open Lean Meta Elab Tactic\n \n-/-- `expect_failure tacs` succeeds iff `tacs` fails. -/\n+/--\n+`expect_failure tacs` succeeds iff `tacs` fails.\n+\n+`expect_failure` is similar to `success_if_failure` from core, except that `success_if_failure`\n+omits `withoutRecover`. When this is fixed, `expect_failure` can be deprecated or turned into a\n+macro.\n+-/\n elab \"expect_failure \" tacs:tacticSeq : tactic => do\n   if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then\n     throwErrorAt tacs \"tactic sequence succeeded\"",
+            "sha": "860456ac94bf68193d6b701638095fa4f90c7115",
+            "parent_sha": "b1241f92a896241b6f812917704a3b8e2fd42873"
+          }
+        ]
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1044253932,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2022-07-20T00:51:59Z"
+      },
+      {
+        "databaseId": 1044270820,
+        "author": {
+          "login": "arthurpaulino",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2022-07-20T01:29:10Z"
+      },
+      {
+        "databaseId": 1044832727,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2022-07-20T11:03:01Z"
+      },
+      {
+        "databaseId": 1044833752,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2022-07-20T11:03:55Z"
+      },
+      {
+        "databaseId": 1044833947,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2022-07-20T11:04:07Z"
+      },
+
+codex
+The final diff narrowed scope to two testing tactics, which addresses the overlap comments in `pr.json`. I’m checking one remaining semantic point in the implementation itself: whether wrapping a tactic failure here also preserves the surrounding tactic state, since the diff does not show any save/restore around `evalTactic`.
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '1,120p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_334
+ succeeded in 649ms:
+     1	diff --git a/Mathlib.lean b/Mathlib.lean
+     2	index 479fba0e330d7f..5819d9e31f9415 100644
+     3	--- a/Mathlib.lean
+     4	+++ b/Mathlib.lean
+     5	@@ -65,6 +65,7 @@ import Mathlib.Tactic.Coe
+     6	 import Mathlib.Tactic.CommandQuote
+     7	 import Mathlib.Tactic.Conv
+     8	 import Mathlib.Tactic.Core
+     9	+import Mathlib.Tactic.Expect
+    10	 import Mathlib.Tactic.Ext
+    11	 import Mathlib.Tactic.Find
+    12	 import Mathlib.Tactic.GuardGoalNums
+    13	diff --git a/Mathlib/Tactic/Expect.lean b/Mathlib/Tactic/Expect.lean
+    14	new file mode 100644
+    15	index 00000000000000..860456ac94bf68
+    16	--- /dev/null
+    17	+++ b/Mathlib/Tactic/Expect.lean
+    18	@@ -0,0 +1,32 @@
+    19	+/-
+    20	+Copyright (c) 2022 Arthur Paulino. All rights reserved.
+    21	+Released under Apache 2.0 license as described in the file LICENSE.
+    22	+Authors: Arthur Paulino
+    23	+-/
+    24	+
+    25	+import Lean
+    26	+
+    27	+namespace Mathlib.Tactic
+    28	+
+    29	+open Lean Meta Elab Tactic
+    30	+
+    31	+/--
+    32	+`expect_failure tacs` succeeds iff `tacs` fails.
+    33	+
+    34	+`expect_failure` is similar to `success_if_failure` from core, except that `success_if_failure`
+    35	+omits `withoutRecover`. When this is fixed, `expect_failure` can be deprecated or turned into a
+    36	+macro.
+    37	+-/
+    38	+elab "expect_failure " tacs:tacticSeq : tactic => do
+    39	+  if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then
+    40	+    throwErrorAt tacs "tactic sequence succeeded"
+    41	+
+    42	+/-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/
+    43	+elab "expect_failure_msg " msg:str tacs:tacticSeq : tactic => do
+    44	+  match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with
+    45	+  | none => throwErrorAt tacs "tactic sequence succeeded"
+    46	+  | some e =>
+    47	+    let expectedMsg := msg.getString
+    48	+    let eMsg ← e.toMessageData.toString
+    49	+    if eMsg != expectedMsg then
+    50	+      throwErrorAt msg "expected failure message \"{expectedMsg}\" but got \"{eMsg}\""
+    51	diff --git a/test/Expect.lean b/test/Expect.lean
+    52	new file mode 100644
+    53	index 00000000000000..892a9c77d8f9dc
+    54	--- /dev/null
+    55	+++ b/test/Expect.lean
+    56	@@ -0,0 +1,13 @@
+    57	+/-
+    58	+Copyright (c) 2022 Arthur Paulino. All rights reserved.
+    59	+Released under Apache 2.0 license as described in the file LICENSE.
+    60	+Authors: Arthur Paulino
+    61	+-/
+    62	+
+    63	+import Mathlib.Tactic.Expect
+    64	+
+    65	+example (p : P) : P := by
+    66	+  expect_failure_msg "unknown identifier 'x'" have h := x
+    67	+  expect_failure expect_failure_msg "unknown identifier 'y'" have h := x
+    68	+  exact p
+    69	+  expect_failure_msg "no goals to be solved" simp
+
+codex
+REVISE: In [Mathlib/Tactic/Expect.lean](Mathlib/Tactic/Expect.lean), `expect_failure` and `expect_failure_msg` run `evalTactic tacs` under `try/catch` but do not save and restore the tactic state, so a tactic sequence that makes progress and only then fails can still leave changed goals/local context behind while the wrapper reports success; that is a semantic bug for a testing tactic, because “expect failure” should observe the failure without committing partial effects, so these elaborators should snapshot and restore the state around the attempted tactic execution.
+tokens used
+32,231

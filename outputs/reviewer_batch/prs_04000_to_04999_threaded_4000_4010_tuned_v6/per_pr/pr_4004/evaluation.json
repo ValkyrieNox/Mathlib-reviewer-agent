@@ -1,0 +1,128 @@
+{
+  "summary": {
+    "evaluation_mode": "heuristic",
+    "historical_thread_count": 3,
+    "matched_thread_count": 3,
+    "partial_thread_count": 0,
+    "matched_finding_count": 1,
+    "partially_matched_finding_count": 0,
+    "unmatched_thread_count": 0,
+    "unmatched_finding_count": 5,
+    "line_window": 25,
+    "recall_proxy": 1.0,
+    "precision_proxy": 0.167
+  },
+  "matched_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/RingTheory/TensorProduct.lean",
+      "line": 716,
+      "original_line": 716,
+      "body": "why is this not defined in terms of `algEquivOfLinearEquivTensorProduct`\nSomething like this does not time out\r\n```lean\r\nexample (f : (A ⊗[R] B) ⊗[R] C ≃ₗ[R] D)\r\n    (w₁ :\r\n      ∀ (a₁ a₂ : A) (b₁ b₂ : B) (c₁ c₂ : C),\r\n        f ((a₁ * a₂) ⊗ₜ (b₁ * b₂) ⊗ₜ (c₁ * c₂)) = f (a₁ ⊗ₜ b₁ ⊗ₜ c₁) * f (a₂ ⊗ₜ b₂ ⊗ₜ c₂))\r\n    (w₂ : ∀ r, f (((algebraMap R A) r ⊗ₜ[R] (1 : B)) ⊗ₜ[R] (1 : C)) = (algebraMap R D) r) :\r\n    (A ⊗[R] B) ⊗[R] C ≃ₐ[R] D :=\r\nalgEquivOfLinearEquivTensorProduct f (fun x₁ x₂ c₁ c₂ => by\r\n  refine TensorProduct.induction_on x₁ ?_ ?_ ?_ <;>\r\n  refine TensorProduct.induction_on x₂ ?_ ?_ ?_ <;>\r\n  simp only [zero_tmul, tmul_zero, tmul_mul_tmul, map_zero, zero_mul, mul_zero, mul_add, add_mul,\r\n    map_add, add_tmul, tmul_add, w₁] <;>\r\n  try\r\n    intros\r\n    trivial\r\n  . intros ab₁ ab₂ h₁ h₂ a b\r\n    rw [mul_add, add_tmul, map_add, h₁, h₂, map_add, mul_add]\r\n  . intros a b ab₁ ab₂ h₁ h₂\r\n    rw [add_mul, add_tmul, map_add, h₁, h₂, map_add, add_mul]\r\n  . intros ab₁ ab₂ _ _ x y hx hy\r\n    rw [add_mul, add_tmul, map_add, hx, hy, map_add, map_add, mul_add, mul_add, add_mul, mul_add]) <|\r\n  fun r => by\r\n    rw [←w₂]\r\n    congr\r\n```\r\n\r\nAnd in fact, the whole file will compile without timeout with this definition",
+      "matched_finding_id": "F-5da8402831a4",
+      "matched_finding_title": "modified hunk still carries porting-note comments that may now be stale",
+      "matched_slot": "compat_meta",
+      "score": 5,
+      "diagnostics": {
+        "path_match": true,
+        "line_distance": 6,
+        "inferred_slot": "simp_rewrite_normal_form",
+        "token_overlap": [
+          "lean",
+          "like",
+          "only",
+          "simp",
+          "tensorproduct"
+        ]
+      }
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/RingTheory/TensorProduct.lean",
+      "line": null,
+      "original_line": 1070,
+      "body": "We don't have a linter for this, but the RHS of this lemma can be simplified. Maybe it should be changed to `r ⊗ₜ b i` on the RHS.",
+      "matched_finding_id": "F-5da8402831a4",
+      "matched_finding_title": "modified hunk still carries porting-note comments that may now be stale",
+      "matched_slot": "compat_meta",
+      "score": 4,
+      "diagnostics": {
+        "path_match": true,
+        "line_distance": 3,
+        "inferred_slot": "simp_rewrite_normal_form",
+        "token_overlap": [
+          "lemma"
+        ]
+      }
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/RingTheory/TensorProduct.lean",
+      "line": null,
+      "original_line": 588,
+      "body": "These lines introduced a diamond in `zsmul` that was fixed in #6141",
+      "matched_finding_id": "F-5da8402831a4",
+      "matched_finding_title": "modified hunk still carries porting-note comments that may now be stale",
+      "matched_slot": "compat_meta",
+      "score": 5,
+      "diagnostics": {
+        "path_match": true,
+        "line_distance": 23,
+        "token_overlap": [
+          "lines",
+          "these",
+          "was"
+        ]
+      }
+    }
+  ],
+  "partial_threads": [],
+  "unmatched_threads": [],
+  "matched_findings": [
+    {
+      "finding_id": "F-5da8402831a4",
+      "slot_key": "compat_meta",
+      "title": "modified hunk still carries porting-note comments that may now be stale",
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 147
+    }
+  ],
+  "partially_matched_findings": [],
+  "unmatched_findings": [
+    {
+      "finding_id": "F-048550abfa72",
+      "slot_key": "surface_style",
+      "title": "added line exceeds the Mathlib line-width budget",
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 83
+    },
+    {
+      "finding_id": "F-e87f63b50e4a",
+      "slot_key": "typeclass_instance_design",
+      "title": "multiple new instance declarations in one file need joint design scrutiny",
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 432
+    },
+    {
+      "finding_id": "F-8f6bce57bcd6",
+      "slot_key": "simp_rewrite_normal_form",
+      "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 475
+    },
+    {
+      "finding_id": "F-30259d8691c6",
+      "slot_key": "performance_transparency",
+      "title": "new reducibility marker changes transparency behavior",
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 621
+    },
+    {
+      "finding_id": "F-83f504699b24",
+      "slot_key": "file_import_namespace_home",
+      "title": "new use of `_root_` needs canonical-home justification",
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 499
+    }
+  ]
+}

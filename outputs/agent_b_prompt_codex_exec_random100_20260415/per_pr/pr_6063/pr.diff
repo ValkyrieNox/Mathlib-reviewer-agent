@@ -1,0 +1,116 @@
+diff --git a/Mathlib/Algebra/Lie/Weights.lean b/Mathlib/Algebra/Lie/Weights.lean
+index 57af4730ccc319..0736a41ebabfd4 100644
+--- a/Mathlib/Algebra/Lie/Weights.lean
++++ b/Mathlib/Algebra/Lie/Weights.lean
+@@ -81,7 +81,7 @@ def preWeightSpace (χ : L → R) : Submodule R M :=
+ theorem mem_preWeightSpace (χ : L → R) (m : M) :
+     m ∈ preWeightSpace M χ ↔
+     ∀ x, ∃ k : ℕ, ((toEndomorphism R L M x - χ x • ↑1) ^ k) m = 0 := by
+-  simp [preWeightSpace, -LinearMap.pow_apply]
++  simp [preWeightSpace]
+ #align lie_module.mem_pre_weight_space LieModule.mem_preWeightSpace
+ 
+ variable (R)
+diff --git a/Mathlib/Algebra/Module/LinearMap.lean b/Mathlib/Algebra/Module/LinearMap.lean
+index d24e3265ea7f5e..ccc918e9083804 100644
+--- a/Mathlib/Algebra/Module/LinearMap.lean
++++ b/Mathlib/Algebra/Module/LinearMap.lean
+@@ -1040,8 +1040,7 @@ theorem coe_mul (f g : Module.End R M) : ⇑(f * g) = f ∘ g :=
+   rfl
+ #align linear_map.coe_mul LinearMap.coe_mul
+ 
+-instance _root_.Module.End.monoid : Monoid (Module.End R M)
+-    where
++instance _root_.Module.End.monoid : Monoid (Module.End R M) where
+   mul := (· * ·)
+   one := (1 : M →ₗ[R] M)
+   mul_assoc f g h := LinearMap.ext fun x ↦ rfl
+diff --git a/Mathlib/Analysis/NormedSpace/LinearIsometry.lean b/Mathlib/Analysis/NormedSpace/LinearIsometry.lean
+index 46bcd815783a85..04bd49c6c06b9c 100644
+--- a/Mathlib/Analysis/NormedSpace/LinearIsometry.lean
++++ b/Mathlib/Analysis/NormedSpace/LinearIsometry.lean
+@@ -439,6 +439,9 @@ theorem mul_def (f g : E →ₗᵢ[R] E) : (f * g : E →ₗᵢ[R] E) = f.comp g
+   rfl
+ #align linear_isometry.mul_def LinearIsometry.mul_def
+ 
++theorem coe_pow (f : E →ₗᵢ[R] E) (n : ℕ) : ⇑(f ^ n) = f^[n] :=
++  hom_coe_pow _ rfl (fun _ _ ↦ rfl) _ _
++
+ end LinearIsometry
+ 
+ /-- Construct a `LinearIsometry` from a `LinearMap` satisfying `Isometry`. -/
+diff --git a/Mathlib/LinearAlgebra/Basic.lean b/Mathlib/LinearAlgebra/Basic.lean
+index ec4e01365e08c4..92113594506aa3 100644
+--- a/Mathlib/LinearAlgebra/Basic.lean
++++ b/Mathlib/LinearAlgebra/Basic.lean
+@@ -320,12 +320,10 @@ theorem coeFn_sum {ι : Type _} (t : Finset ι) (f : ι → M →ₛₗ[σ₁₂
+              map_add' := fun _ _ => rfl }) _ _
+ #align linear_map.coe_fn_sum LinearMap.coeFn_sum
+ 
+-@[simp]
+-theorem pow_apply (f : M →ₗ[R] M) (n : ℕ) (m : M) : (f ^ n) m = f^[n] m := by
+-  induction' n with n ih
+-  · rfl
+-  · simp only [Function.comp_apply, Function.iterate_succ, LinearMap.mul_apply, pow_succ, ih]
+-    exact (Function.Commute.iterate_self _ _ m).symm
++theorem coe_pow (f : M →ₗ[R] M) (n : ℕ) : ⇑(f ^ n) = f^[n] := hom_coe_pow _ rfl (fun _ _ ↦ rfl) _ _
++#align linear_map.coe_pow LinearMap.coe_pow
++
++theorem pow_apply (f : M →ₗ[R] M) (n : ℕ) (m : M) : (f ^ n) m = f^[n] m := congr_fun (coe_pow f n) m
+ #align linear_map.pow_apply LinearMap.pow_apply
+ 
+ theorem pow_map_zero_of_le {f : Module.End R M} {m : M} {k l : ℕ} (hk : k ≤ l)
+@@ -351,11 +349,6 @@ theorem submodule_pow_eq_zero_of_pow_eq_zero {N : Submodule R M} {g : Module.End
+   simpa using hg
+ #align linear_map.submodule_pow_eq_zero_of_pow_eq_zero LinearMap.submodule_pow_eq_zero_of_pow_eq_zero
+ 
+-theorem coe_pow (f : M →ₗ[R] M) (n : ℕ) : ⇑(f ^ n) = f^[n] := by
+-  ext m
+-  apply pow_apply
+-#align linear_map.coe_pow LinearMap.coe_pow
+-
+ @[simp]
+ theorem id_pow (n : ℕ) : (id : M →ₗ[R] M) ^ n = id :=
+   one_pow n
+@@ -412,11 +405,9 @@ theorem pow_restrict {p : Submodule R M} (n : ℕ) (h : ∀ x ∈ p, f' x ∈ p)
+     (h' := pow_apply_mem_of_forall_mem n h) :
+     --Porting note: ugly `HPow.hPow` instead of `^` notation
+     HPow.hPow (f'.restrict h) n = (HPow.hPow f' n).restrict h' := by
+-  dsimp [optParam] at h'
+-  induction' n with n ih <;> ext
+-  · simp [restrict_apply]
+-  · rw [restrict_apply, LinearMap.iterate_succ, ih (pow_apply_mem_of_forall_mem n h)]
+-    simp
++  ext x
++  have : Semiconj (↑) (f'.restrict h) f' := fun _ ↦ rfl
++  simp [coe_pow, this.iterate_right _ _]
+ #align linear_map.pow_restrict LinearMap.pow_restrict
+ 
+ end
+diff --git a/Mathlib/RingTheory/Artinian.lean b/Mathlib/RingTheory/Artinian.lean
+index 41285c6972cbc1..a8591d82ac2bc8 100644
+--- a/Mathlib/RingTheory/Artinian.lean
++++ b/Mathlib/RingTheory/Artinian.lean
+@@ -231,7 +231,7 @@ theorem exists_endomorphism_iterate_ker_sup_range_eq_top (f : M →ₗ[R] M) :
+   use x - (f ^ (n + 1)) y
+   constructor
+   · rw [LinearMap.mem_ker, LinearMap.map_sub, ← hy, sub_eq_zero, pow_add]
+-    simp [iterate_add_apply]
++    simp [pow_add]
+   · use (f ^ (n + 1)) y
+     simp
+ #align is_artinian.exists_endomorphism_iterate_ker_sup_range_eq_top IsArtinian.exists_endomorphism_iterate_ker_sup_range_eq_top
+diff --git a/Mathlib/Topology/Algebra/Module/Basic.lean b/Mathlib/Topology/Algebra/Module/Basic.lean
+index 542fde35ef62d5..200ba3a41da8a0 100644
+--- a/Mathlib/Topology/Algebra/Module/Basic.lean
++++ b/Mathlib/Topology/Algebra/Module/Basic.lean
+@@ -860,6 +860,9 @@ instance monoidWithZero : MonoidWithZero (M₁ →L[R₁] M₁) where
+   mul_assoc _ _ _ := ext fun _ => rfl
+ #align continuous_linear_map.monoid_with_zero ContinuousLinearMap.monoidWithZero
+ 
++theorem coe_pow (f : M₁ →L[R₁] M₁) (n : ℕ) : ⇑(f ^ n) = f^[n] :=
++  hom_coe_pow _ rfl (fun _ _ ↦ rfl) _ _
++
+ instance semiring [ContinuousAdd M₁] : Semiring (M₁ →L[R₁] M₁) :=
+   { ContinuousLinearMap.monoidWithZero,
+     ContinuousLinearMap.addCommMonoid with

@@ -1,0 +1,43 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 10882,
+    "title": "[Merged by Bors] - feat(FieldTheory/PurelyInseparable): some more results for purely inseparable extension"
+  },
+  "generated_review": "REVISE: In `Mathlib/FieldTheory/SeparableDegree.lean`, `alias _root_.IsSeparable.finSepDegree_eq := finSepDegree_eq_finrank_of_isSeparable` is an exact-interface wrapper around an existing canonical theorem rather than new mathematics, which conflicts with the direct-reuse rule, and in `Mathlib/FieldTheory/PurelyInseparable.lean` the proof of `IntermediateField.sepDegree_adjoin_eq_of_isAlgebraic_of_isPurelyInseparable` still contains named-argument forwarding `(E := K)` in rewrite terms, which this review policy explicitly forbids; please remove the alias and rewrite those proof steps in shorter canonical form.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/FieldTheory/PurelyInseparable.lean",
+      "line": 382,
+      "original_line": 365,
+      "body": "Do you assume somewhere that `p` is prime, right? This should be mentioned in the docstring (where you say \"characteristic\", but in the theorem you use exponential characteristic).\nI think I should say \"of exponential characteristic\" for accuracy. The `ExpChar` predicate implies that either `p` is one or is a prime. Also, since `E` is a field, its characteristics automatically is a prime (or zero)."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/FieldTheory/PurelyInseparable.lean",
+      "line": null,
+      "original_line": 964,
+      "body": "Maybe also `F` can be implicit."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/FieldTheory/PurelyInseparable.lean",
+      "line": null,
+      "original_line": 1011,
+      "body": "Same, `F` could be implicit."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 29415,
+    "title": "[Merged by Bors] - feat(Data/Finset/Max): `min'_pair`, `max'_pair`"
+  },
+  "generated_review": "APPROVED",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2328934258,
+      "author": "eric-wieser",
+      "path": "Mathlib/Data/Finset/Max.lean",
+      "line": null,
+      "original_line": 259,
+      "body": "If you move this down the file the proof is just\r\n```suggestion\r\n  rw [min'_insert, min'_singleton, min_comm]\r\n```"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 2328935157,
+      "author": "eric-wieser",
+      "path": "Mathlib/Data/Finset/Max.lean",
+      "line": null,
+      "original_line": 259,
+      "body": "The `min_comm` suggests to me that `min'_insert` might be stated backwards, though I haven't thought much about it."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 1,
+      "database_id": 2348877540,
+      "author": "eric-wieser",
+      "path": "Mathlib/Data/Finset/Max.lean",
+      "line": null,
+      "original_line": 330,
+      "body": "Probably we should fix this to\r\n```suggestion\r\n    (insert a s).min' (s.insert_nonempty a) = min a (s.min' H) :=\r\n```\r\nto match `min_insert` above"
+    }
+  ]
+}

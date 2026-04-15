@@ -1,0 +1,82 @@
+{
+  "pr_id": 25214,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 143.694,
+  "decision": "REVISE",
+  "decision_reason": "In `Mathlib/Algebra/Lie/Matrix.lean`, the new public instances `LieRingModule (Matrix n n R) (n → R)` and `LieModule R (Matrix n n R) (n → R)` appear to repackage the canonical associative-action-to-Lie-module construction at the concrete matrix level, so this change is acting at the `bridge/view` layer but introduces a second root owner abstraction around the coordinate model `Matrix`; it would be cleaner and more faithful to mathlib’s owner API to reuse the existing associative/Lie action machinery and keep only bridge lemmas such as `LieModule.toEnd_matrix` and the resulting faithfulness consequence, rather than exposing bespoke matrix-specific instances.",
+  "format_ok": true,
+  "historical_thread_count": 2,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_25000_to_25999/pr_25214.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_25000_to_25999/pr_25214.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_25000_to_25999/pr_25214.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/evaluation.json",
+  "last_message": "REVISE: In `Mathlib/Algebra/Lie/Matrix.lean`, the new public instances `LieRingModule (Matrix n n R) (n → R)` and `LieModule R (Matrix n n R) (n → R)` appear to repackage the canonical associative-action-to-Lie-module construction at the concrete matrix level, so this change is acting at the `bridge/view` layer but introduces a second root owner abstraction around the coordinate model `Matrix`; it would be cleaner and more faithful to mathlib’s owner API to reuse the existing associative/Lie action machinery and keep only bridge lemmas such as `LieModule.toEnd_matrix` and the resulting faithfulness consequence, rather than exposing bespoke matrix-specific instances.",
+  "stdout_tail": "REVISE: In `Mathlib/Algebra/Lie/Matrix.lean`, the new public instances `LieRingModule (Matrix n n R) (n → R)` and `LieModule R (Matrix n n R) (n → R)` appear to repackage the canonical associative-action-to-Lie-module construction at the concrete matrix level, so this change is acting at the `bridge/view` layer but introduces a second root owner abstraction around the coordinate model `Matrix`; it would be cleaner and more faithful to mathlib’s owner API to reuse the existing associative/Lie action machinery and keep only bridge lemmas such as `LieModule.toEnd_matrix` and the resulting faithfulness consequence, rather than exposing bespoke matrix-specific instances.\n",
+  "stderr_tail": "-P.chainBotCoeff i (-j))\n   · simpa using this (-P.chainTopCoeff i j)\n \n+lemma chainBotCoeff_eq_zero_iff :\n+    P.chainBotCoeff i j = 0 ↔\n+      ¬ LinearIndependent R ![P.root i, P.root j] ∨ P.root j - P.root i ∉ range P.root := by\n+  by_cases h : LinearIndependent R ![P.root i, P.root j]\n+  swap; · simp [chainBotCoeff_of_not_linearIndependent h, h]\n+  have : P.chainBotCoeff i j = 0 ↔ Iic (P.chainBotCoeff i j) = {0} := by\n+    simpa [Set.ext_iff, mem_Iic, mem_singleton_iff] using ⟨fun h ↦ by simp [h], fun h ↦ by rw [← h]⟩\n+  simp only [h, not_true_eq_false, false_or, this, Iic_chainBotCoeff_eq h, Set.ext_iff,\n+    mem_setOf_eq, mem_singleton_iff]\n+  refine ⟨fun h' ↦ by simpa using h' 1, fun h' n ↦ ⟨fun h'' ↦ ?_, fun h'' ↦ by simp [h'']⟩⟩\n+  replace h' : 1 ∉ {k | P.root j - k • P.root i ∈ range P.root} := by simpa using h'\n+  rw [← Iic_chainBotCoeff_eq h, mem_Iic, not_le, Nat.lt_one_iff] at h'\n+  rw [root_sub_nsmul_mem_range_iff_le_chainBotCoeff h] at h''\n+  omega\n+\n+lemma chainTopCoeff_eq_zero_iff :\n+    P.chainTopCoeff i j = 0 ↔\n+      ¬ LinearIndependent R ![P.root i, P.root j] ∨ P.root j + P.root i ∉ range P.root := by\n+  rw [← chainBotCoeff_reflectionPerm_left]\n+  simp [-chainBotCoeff_reflectionPerm_left, chainBotCoeff_eq_zero_iff]\n+\n+include h\n+\n+lemma chainBotCoeff_of_add {k : ι} (hk : P.root k = P.root j + P.root i) :\n+    P.chainBotCoeff i k = P.chainBotCoeff i j + 1 := by\n+  have h' : LinearIndependent R ![P.root i, P.root k] := by simpa [hk, add_comm]\n+  apply Nat.cast_injective (R := ℤ)\n+  rw [Nat.cast_add, Nat.cast_one, coe_chainBotCoeff_eq_sSup h', coe_chainBotCoeff_eq_sSup h]\n+  have (z : ℤ) : P.root k - z • P.root i = P.root j - (z - 1) • P.root i := by rw [hk]; module\n+  replace this : {z : ℤ | P.root k - z • P.root i ∈ range P.root} =\n+      OrderIso.addRight 1 '' {n | P.root j - n • P.root i ∈ range P.root} := by\n+    simp [this, sub_eq_add_neg]\n+  have bdd : BddAbove {z : ℤ | P.root j - z • P.root i ∈ range P.root} := by\n+    rw [setOf_root_sub_zsmul_mem_eq_Icc h]\n+    exact bddAbove_Icc\n+  rw [this, ← OrderIso.map_csSup' _ ⟨0, by simp⟩ bdd, OrderIso.addRight_apply]\n+\n+lemma chainTopCoeff_of_sub {k : ι} (hk : P.root k = P.root j - P.root i) :\n+    P.chainTopCoeff i k = P.chainTopCoeff i j + 1 := by\n+  letI := P.indexNeg\n+  replace hk : P.root k = P.root j + P.root (-i) := by simpa [sub_eq_add_neg] using hk\n+  simpa using chainBotCoeff_of_add (by simpa) hk\n+\n+omit h\n @[deprecated (since := \"2025-05-28\")]\n alias chainBotCoeff_reflection_perm_right := chainBotCoeff_reflectionPerm_right\n \ndiff --git a/Mathlib/LinearAlgebra/RootSystem/Defs.lean b/Mathlib/LinearAlgebra/RootSystem/Defs.lean\nindex a34175baf35707..c5af391b89bc99 100644\n--- a/Mathlib/LinearAlgebra/RootSystem/Defs.lean\n+++ b/Mathlib/LinearAlgebra/RootSystem/Defs.lean\n@@ -443,6 +443,14 @@ of a root / coroot. -/\n       mul_neg, sub_neg_eq_add]\n     module\n \n+lemma ne_neg [NeZero (2 : R)] [IsDomain R] :\n+    letI := P.indexNeg\n+    i ≠ -i := by\n+  have := P.reflexive_left\n+  intro contra\n+  replace contra : P.root i = -P.root i := by simpa using congr_arg P.root contra\n+  simp [eq_neg_iff_add_eq_zero, ← two_smul R, NeZero.out, P.ne_zero i] at contra\n+\n variable {i j} in\n @[simp]\n lemma root_eq_neg_iff :\n\n exited 127 in 4601ms:\n/bin/bash: line 1: rg: command not found\n\ncodex\nREVISE: In `Mathlib/Algebra/Lie/Matrix.lean`, the new public instances `LieRingModule (Matrix n n R) (n → R)` and `LieModule R (Matrix n n R) (n → R)` appear to repackage the canonical associative-action-to-Lie-module construction at the concrete matrix level, so this change is acting at the `bridge/view` layer but introduces a second root owner abstraction around the coordinate model `Matrix`; it would be cleaner and more faithful to mathlib’s owner API to reuse the existing associative/Lie action machinery and keep only bridge lemmas such as `LieModule.toEnd_matrix` and the resulting faithfulness consequence, rather than exposing bespoke matrix-specific instances.\ntokens used\n30,258\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 57.295,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 2,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "The generated review does not capture either historical thread's underlying issue.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The historical thread is about lemma ordering within a file so related results stay grouped. The generated review is about avoiding bespoke matrix-specific public instances in favor of existing Lie/associative-action machinery. These are unrelated concerns."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The historical thread requests adding a missing `natCast_apply` lemma to match an established natCast/ofNat pattern in the file. The generated review discusses API design for matrix Lie-module instances, not missing cast lemmas or consistency of theorem families."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about lemma ordering within a file so related results stay grouped. The generated review is about avoiding bespoke matrix-specific public instances in favor of existing Lie/associative-action machinery. These are unrelated concerns.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread requests adding a missing `natCast_apply` lemma to match an established natCast/ofNat pattern in the file. The generated review discusses API design for matrix Lie-module instances, not missing cast lemmas or consistency of theorem families.\"}],\"judgment_summary\":\"The generated review does not capture either historical thread's underlying issue.\"}\n",
+    "judge_stderr_tail": "OpenAI Codex v0.120.0 (research preview)\n--------\nworkdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_25214\nmodel: gpt-5.4\nprovider: openai\napproval: never\nsandbox: read-only\nreasoning effort: medium\nreasoning summaries: none\nsession id: 019d9121-a472-7720-a947-5a6a2fd917d7\n--------\nuser\n{\n  \"task\": \"Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 25214,\n    \"title\": \"[Merged by Bors] - feat: various lemmas to support construction of Lie algebra from root system\"\n  },\n  \"generated_review\": \"REVISE: In `Mathlib/Algebra/Lie/Matrix.lean`, the new public instances `LieRingModule (Matrix n n R) (n → R)` and `LieModule R (Matrix n n R) (n → R)` appear to repackage the canonical associative-action-to-Lie-module construction at the concrete matrix level, so this change is acting at the `bridge/view` layer but introduces a second root owner abstraction around the coordinate model `Matrix`; it would be cleaner and more faithful to mathlib’s owner API to reuse the existing associative/Lie action machinery and keep only bridge lemmas such as `LieModule.toEnd_matrix` and the resulting faithfulness consequence, rather than exposing bespoke matrix-specific instances.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean\",\n      \"line\": 329,\n      \"original_line\": 321,\n      \"body\": \"I suggest putting this lemma before `prod_eq_single_of_mem` or after `prod_eq_single`, so those two can stay together\\nDone!\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Data/Matrix/Diagonal.lean\",\n      \"line\": null,\n      \"original_line\": 152,\n      \"body\": \"The earlier examples in this file come in natCast/ofNat pairs, can we add `natCast_apply` for this one too (unless it already exists)\\nGood idea; done.\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about lemma ordering within a file so related results stay grouped. The generated review is about avoiding bespoke matrix-specific public instances in favor of existing Lie/associative-action machinery. These are unrelated concerns.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread requests adding a missing `natCast_apply` lemma to match an established natCast/ofNat pattern in the file. The generated review discusses API design for matrix Lie-module instances, not missing cast lemmas or consistency of theorem families.\"}],\"judgment_summary\":\"The generated review does not capture either historical thread's underlying issue.\"}\ntokens used\n16,985\n"
+  },
+  "source_record": {
+    "index": 10,
+    "pr_id": 25214,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_25000_to_25999/pr_25214.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_25000_to_25999/pr_25214.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_25000_to_25999/pr_25214.diff",
+    "removed_field_counts": {
+      "comments": 4,
+      "reviews": 3,
+      "reviewThreads": 2,
+      "reviewThreadsEnriched": 2,
+      "timelineItems": 11,
+      "reviewRequestHistory": 1
+    }
+  }
+}

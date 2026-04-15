@@ -1,0 +1,577 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d9057-9711-7a83-82ed-19acf98ac706
+--------
+user
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 1583,
+    "title": "[Merged by Bors] - Feat: add lemmas about `Sum`"
+  },
+  "generated_review": "REVISE: In `Mathlib/Data/Sum/Basic.lean`, the rewritten proof of `elim_comp_map` introduces `fun _ => elim_map`, which violates the stated hard style rule forbidding ASCII lambda arrows in declaration/proof terms; rewrite it as `fun _ ↦ elim_map` (or equivalent), and I do not see a separate semantic issue in the diff beyond that.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 114,
+      "body": "```suggestion\r\n```"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "original_line": 119,
+      "body": "```suggestion\r\n```"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+exec
+/bin/bash -lc "sed -n '100,130p' Mathlib/Data/Sum/Basic.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+ exited 2 in 945ms:
+sed: can't read Mathlib/Data/Sum/Basic.lean: No such file or directory
+
+exec
+/bin/bash -lc pwd in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+exec
+/bin/bash -lc "rg --files | rg 'Sum/Basic\\.lean"'$'"'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+ succeeded in 1608ms:
+/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+
+ exited 127 in 1552ms:
+/bin/bash: line 1: rg: command not found
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "find . -path '*Sum/Basic.lean' | head" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+ succeeded in 1603ms:
+exec
+/bin/bash -lc "find . -maxdepth 2 -type f | sed -n '1,80p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+exec
+/bin/bash -lc "find . -maxdepth 2 -type d | sed -n '1,80p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+ succeeded in 1048ms:
+./prompt_used.txt
+./pr.json
+./pr.diff
+./judge_prompt.txt
+./judge_output_schema.json
+./stdout.txt
+./last_message.txt
+./stderr.txt
+
+ succeeded in 1001ms:
+.
+
+exec
+/bin/bash -lc "sed -n '1,220p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+exec
+/bin/bash -lc 'cat pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_1583
+ succeeded in 798ms:
+diff --git a/Mathlib/Data/Sum/Basic.lean b/Mathlib/Data/Sum/Basic.lean
+index d1a0e69107f345..acee652d990940 100644
+--- a/Mathlib/Data/Sum/Basic.lean
++++ b/Mathlib/Data/Sum/Basic.lean
+@@ -99,16 +99,24 @@ variable {x y : Sum α β}
+ @[simp] theorem isRight_inl (x : α) : (inl x : α ⊕ β).isRight = false := rfl
+ @[simp] theorem isRight_inr (x : β) : (inr x : α ⊕ β).isRight = true := rfl
+ 
+-theorem getLeft_eq_none_iff : x.getLeft = none ↔ x.isRight := by
++@[simp] theorem getLeft_eq_none_iff : x.getLeft = none ↔ x.isRight := by
+   cases x <;> simp only [getLeft, isRight, eq_self_iff_true]
+ 
+ #align sum.get_left_eq_none_iff Sum.getLeft_eq_none_iff
+ 
+-theorem getRight_eq_none_iff : x.getRight = none ↔ x.isLeft := by
++@[simp] theorem getRight_eq_none_iff : x.getRight = none ↔ x.isLeft := by
+   cases x <;> simp only [getRight, isLeft, eq_self_iff_true]
+ 
+ #align sum.get_right_eq_none_iff Sum.getRight_eq_none_iff
+ 
++@[simp] lemma getLeft_eq_some_iff {a : α} : x.getLeft = a ↔ x = inl a := by
++  cases x <;> simp only [getLeft, Option.some.injEq, inl.injEq]
++#align sum.get_left_eq_some_iff Sum.getLeft_eq_some_iff
++
++@[simp] lemma getRight_eq_some_iff {b : β} : x.getRight = b ↔ x = inr b := by
++  cases x <;> simp only [getRight, Option.some.injEq, inr.injEq]
++#align sum.get_right_eq_some_iff Sum.getRight_eq_some_iff
++
+ @[simp]
+ theorem not_isLeft (x : Sum α β) : not x.isLeft = x.isRight := by cases x <;> rfl
+ #align sum.bnot_is_left Sum.not_isLeft
+@@ -212,8 +220,14 @@ theorem map_comp_map {α'' β''} (f' : α' → α'') (g' : β' → β'') (f : α
+ theorem map_id_id (α β) : Sum.map (@id α) (@id β) = id :=
+   funext fun x ↦ Sum.recOn x (fun _ ↦ rfl) fun _ ↦ rfl
+ 
++theorem elim_map {α β γ δ ε : Sort _} {f₁ : α → β} {f₂ : β → ε} {g₁ : γ → δ} {g₂ : δ → ε} {x} :
++    Sum.elim f₂ g₂ (Sum.map f₁ g₁ x) = Sum.elim (f₂ ∘ f₁) (g₂ ∘ g₁) x := by
++  cases x <;> rfl
++#align sum.elim_map Sum.elim_map
++
+ theorem elim_comp_map {α β γ δ ε : Sort _} {f₁ : α → β} {f₂ : β → ε} {g₁ : γ → δ} {g₂ : δ → ε} :
+-    Sum.elim f₂ g₂ ∘ Sum.map f₁ g₁ = Sum.elim (f₂ ∘ f₁) (g₂ ∘ g₁) := by ext (_ | _) <;> rfl
++    Sum.elim f₂ g₂ ∘ Sum.map f₁ g₁ = Sum.elim (f₂ ∘ f₁) (g₂ ∘ g₁) :=
++  funext $ fun _ => elim_map
+ 
+ @[simp]
+ theorem isLeft_map (f : α → β) (g : γ → δ) (x : Sum α γ) : isLeft (x.map f g) = isLeft x :=
+
+ succeeded in 898ms:
+{
+  "number": 1583,
+  "title": "[Merged by Bors] - Feat: add lemmas about `Sum`",
+  "state": "CLOSED",
+  "body": "This is the Lean 4 version of leanprover-community/mathlib#18184\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-01-16T06:39:08Z",
+  "updatedAt": "2023-01-25T13:20:03Z",
+  "closedAt": "2023-01-25T13:19:57Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "YK-sum-lemmas",
+  "author": {
+    "login": "urkud"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "mathlib3-pair",
+        "color": "D4C5F9",
+        "description": "This PR is a forward-port of a mathlib3 PR or part of one, either under review or recently merged"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1403368295,
+        "author": {
+          "login": "fpvandoorn",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2023-01-25T10:07:00Z",
+        "updatedAt": "2023-01-25T10:07:00Z"
+      },
+      {
+        "databaseId": 1403418207,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Build failed (retrying...):\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/4004883303/jobs/6874577571)",
+        "createdAt": "2023-01-25T10:47:34Z",
+        "updatedAt": "2023-01-25T10:47:34Z"
+      },
+      {
+        "databaseId": 1403494307,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Build failed (retrying...):\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/4005443302/jobs/6875803245)",
+        "createdAt": "2023-01-25T11:54:43Z",
+        "updatedAt": "2023-01-25T11:54:43Z"
+      },
+      {
+        "databaseId": 1403596755,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/4005974497/jobs/6876966884)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/4005974497/jobs/6876967449)",
+        "createdAt": "2023-01-25T13:19:56Z",
+        "updatedAt": "2023-01-25T13:19:56Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "082496e1dcec51939e286a2c7512c59d9caf52d3",
+          "message": "Feat: add lemmas about `Sum`",
+          "authoredDate": "2023-01-16T06:37:11Z",
+          "committedDate": "2023-01-16T06:37:11Z",
+          "author": {
+            "name": "Yury G. Kudryashov",
+            "email": "urkud@urkud.name"
+          },
+          "committer": {
+            "name": "Yury G. Kudryashov",
+            "email": "urkud@urkud.name"
+          },
+          "additions": 18,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f6a17360d3b06c06784adfed3c622a393ee5d107",
+          "message": "Align",
+          "authoredDate": "2023-01-16T06:40:03Z",
+          "committedDate": "2023-01-16T06:40:03Z",
+          "author": {
+            "name": "Yury G. Kudryashov",
+            "email": "urkud@urkud.name"
+          },
+          "committer": {
+            "name": "Yury G. Kudryashov",
+            "email": "urkud@urkud.name"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d3dfeb5029bf9774f25fdba786a73e37861f7952",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: Kevin Buzzard <k.buzzard@imperial.ac.uk>",
+          "authoredDate": "2023-01-18T05:00:56Z",
+          "committedDate": "2023-01-18T05:00:56Z",
+          "author": {
+            "name": "Yury G. Kudryashov",
+            "email": "urkud@urkud.name"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 0,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1252640668,
+        "author": {
+          "login": "kbuzzard",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "LGTM! I think the convention with #align nowadays is no blank line beforehand.",
+        "submittedAt": "2023-01-18T00:05:45Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4o7jml",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Sum/Basic.lean",
+        "line": null,
+        "originalLine": 114,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1072957706,
+              "author": {
+                "login": "kbuzzard",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n```",
+              "createdAt": "2023-01-18T00:04:45Z",
+              "updatedAt": "2023-01-18T00:05:45Z",
+              "path": "Mathlib/Data/Sum/Basic.lean",
+              "line": null,
+              "originalLine": 114,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4o7jnM",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Sum/Basic.lean",
+        "line": null,
+        "originalLine": 119,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1072957766,
+              "author": {
+                "login": "kbuzzard",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n```",
+              "createdAt": "2023-01-18T00:04:53Z",
+              "updatedAt": "2023-01-18T00:05:45Z",
+              "path": "Mathlib/Data/Sum/Basic.lean",
+              "line": null,
+              "originalLine": 119,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-16T06:39:08Z",
+        "actor": {
+          "login": "urkud"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-16T06:39:08Z",
+        "actor": {
+          "login": "urkud"
+        },
+        "label": {
+          "name": "mathlib3-pair"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2023-01-16T06:40:55Z",
+        "actor": {
+          "login": "urkud"
+        },
+        "source": {
+          "number": 18184,
+          "title": "[Merged by Bors] - feat(data/sum/basic): add some missing lemmas",
+          "url": "https://github.com/leanprover-community/mathlib3/pull/18184"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-01-25T10:07:13Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-01-25T10:07:14Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-01-25T13:19:57Z",
+        "actor": {
+          "login": "bors"
+        },
+        "currentTitle": "[Merged by Bors] - Feat: add lemmas about `Sum`",
+        "previousTitle": "Feat: add lemmas about `Sum`"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2023-01-25T13:19:58Z",
+        "actor": {
+          "login": "bors"
+        },
+        "stateReason": "COMPLETED"
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2023-02-13T12:23:58Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "source": {
+          "number": 2181,
+          "title": "[Merged by Bors] - chore: update SHA of already forward-ported files",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/2181"
+        }
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c4o7jml",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "originalLine": 114,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1072957706,
+            "author": {
+              "login": "kbuzzard",
+              "isBot": false
+            },
+            "body": "```suggestion\r\n```",
+            "createdAt": "2023-01-18T00:04:45Z",
+            "updatedAt": "2023-01-18T00:05:45Z",
+            "path": "Mathlib/Data/Sum/Basic.lean",
+            "line": null,
+            "originalLine": 114,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1072957706,
+        "author": {
+          "login": "kbuzzard",
+          "isBot": false
+        },
+        "body": "```suggestion\r\n```",
+        "createdAt": "2023-01-18T00:04:45Z",
+        "updatedAt": "2023-01-18T00:05:45Z",
+        "path": "Mathlib/Data/Sum/Basic.lean",
+        "line": null,
+        "originalLine": 114,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1072957706,
+          "author": {
+            "login": "kbuzzard",
+            "isBot": false
+          },
+          "body": "```suggestion\r\n```",
+          "createdAt": "2023-01-18T00:04:45Z",
+          "updatedAt": "2023-01-18T00:05:45Z",
+          "path": "Mathlib/Data/Sum/Basic.lean",
+          "line": null,
+          "originalLine": 114,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4o7jnM",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Sum/Basic.lean",
+      "line": null,
+      "originalLine": 119,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1072957766,
+            "author": {
+              "login": "kbuzzard",
+              "isBot": false
+            },
+            "body": "```suggestion\r\n```",
+            "createdAt": "2023-01-18T00:04:53Z",
+            "updatedAt": "2023-01-18T00:05:45Z",
+            "path": "Mathlib/Data/Sum/Basic.lean",
+            "line": null,
+            "originalLine": 119,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1072957766,
+        "author": {
+          "login": "kbuzzard",
+          "isBot": false
+        },
+        "body": "```suggestion\r\n```",
+        "createdAt": "2023-01-18T00:04:53Z",
+        "updatedAt": "2023-01-18T00:05:45Z",
+        "path": "Mathlib/Data/Sum/Basic.lean",
+        "line": null,
+        "originalLine": 119,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1072957766,
+          "author": {
+            "login": "kbuzzard",
+            "isBot": false
+          },
+          "body": "```suggestion\r\n```",
+          "createdAt": "2023-01-18T00:04:53Z",
+          "updatedAt": "2023-01-18T00:05:45Z",
+          "path": "Mathlib/Data/Sum/Basic.lean",
+          "line": null,
+          "originalLine": 119,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 18184,
+      "title": "[Merged by Bors] - feat(data/sum/basic): add some missing lemmas",
+      "url": "https://github.com/leanprover-community/mathlib3/pull/18184",
+      "actor": "urkud",
+      "createdAt": "2023-01-16T06:40:55Z"
+    },
+    {
+      "type": null,
+      "number": 2181,
+      "title": "[Merged by Bors] - chore: update SHA of already forward-ported files",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/2181",
+      "actor": "eric-wieser",
+      "createdAt": "2023-02-13T12:23:58Z"
+    }
+  ]
+}
+codex
+{"thread_results":[{"thread_index":0,"verdict":"no_match","reason":"The historical thread was an empty suggestion on line 114, and the PR review notes indicate these suggestions removed unnecessary blank lines before `#align`. The generated review instead raises an ASCII lambda style issue in `elim_comp_map`, which is a different concern."},{"thread_index":1,"verdict":"no_match","reason":"This thread likewise appears to be an empty deletion suggestion near line 119, matching the review note about removing blank lines before `#align`. The generated review discusses a lambda-arrow style problem in a different proof, so it does not capture the same issue."}],"judgment_summary":"Neither historical thread matches the generated review. The real threads were about deleting blank lines before `#align`, while the generated review focuses on an unrelated lambda-arrow style complaint in `elim_comp_map`."}
+tokens used
+56,872

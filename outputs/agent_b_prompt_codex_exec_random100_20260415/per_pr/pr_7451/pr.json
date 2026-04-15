@@ -1,0 +1,3840 @@
+{
+  "number": 7451,
+  "title": "[Merged by Bors] - chore: remove `Nat.bitwise'`",
+  "state": "CLOSED",
+  "body": "Building upon the proof that `Nat.bitwise` and `Nat.bitwise'` are equal (from #7410), this PR completely removes `bitwise'` and changes all uses to `bitwise` instead.\r\n\r\nIn particular, `land'/lor'/lxor'` are replaced with the `bitwise`-based equivalent operations in core, which have overriden optimized implementations in the compiler.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [x] depends on: #7410\r\n-->\r\n\r\n- [x] depends on: #7410\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-10-01T15:08:16Z",
+  "updatedAt": "2023-10-18T18:00:22Z",
+  "closedAt": "2023-10-18T18:00:19Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "remove-bitwise-prime",
+  "author": {
+    "login": "alexkeizer"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1753362974,
+        "author": null,
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#7410~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2023-10-09T17:02:32Z",
+        "updatedAt": "2023-10-09T17:02:32Z"
+      },
+      {
+        "databaseId": 1757339505,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "Checking for removed `align`s:\r\n```bash\r\ngit diff $(git merge-base origin/master HEAD) | grep -e '[+-]#align' | sort -k1 | sort -s -k2,2\r\n```\r\n<details>\r\n<summary>gives</summary>\r\n\r\n```diff\r\n+#align int.ldiff Int.ldiff\r\n-#align int.ldiff Int.ldiff'\r\n+#align int.lxor Int.xor\r\n-#align int.lxor Int.lxor'\r\n+#align nat.bitwise Nat.bitwise\r\n-#align nat.bitwise Nat.bitwise'\r\n+#align nat.bitwise_bit Nat.bitwise_bit\r\n-#align nat.bitwise_bit Nat.bitwise'_bit\r\n-#align nat.bitwise_bit_aux Nat.bitwise'_bit_aux\r\n+#align nat.bitwise_comm Nat.bitwise_comm\r\n-#align nat.bitwise_comm Nat.bitwise'_comm\r\n+#align nat.bitwise_swap Nat.bitwise_swap\r\n-#align nat.bitwise_swap Nat.bitwise'_swap\r\n+#align nat.bitwise_zero Nat.bitwise_zero\r\n-#align nat.bitwise_zero Nat.bitwise'_zero\r\n+#align nat.bitwise_zero_left Nat.bitwise_zero_left\r\n-#align nat.bitwise_zero_left Nat.bitwise'_zero_left\r\n+#align nat.bitwise_zero_right Nat.bitwise_zero_right\r\n+#align nat.land Nat.land\r\n-#align nat.land Nat.land'\r\n+#align nat.land_assoc Nat.land_assoc\r\n-#align nat.land_assoc Nat.land'_assoc\r\n+#align nat.land_bit Nat.land_bit\r\n-#align nat.land_bit Nat.land'_bit\r\n+#align nat.land_comm Nat.land_comm\r\n-#align nat.land_comm Nat.land'_comm\r\n+#align nat.land_zero Nat.land_zero\r\n-#align nat.land_zero Nat.land'_zero\r\n+#align nat.ldiff Nat.ldiff\r\n-#align nat.ldiff Nat.ldiff'\r\n+#align nat.ldiff_bit Nat.ldiff_bit\r\n-#align nat.ldiff_bit Nat.ldiff'_bit\r\n+#align nat.lor Nat.lor\r\n-#align nat.lor Nat.lor'\r\n+#align nat.lor_assoc Nat.lor_assoc\r\n-#align nat.lor_assoc Nat.lor'_assoc\r\n+#align nat.lor_bit Nat.lor_bit\r\n-#align nat.lor_bit Nat.lor'_bit\r\n+#align nat.lor_comm Nat.lor_comm\r\n-#align nat.lor_comm Nat.lor'_comm\r\n+#align nat.lor_zero Nat.lor_zero\r\n-#align nat.lor_zero Nat.lor'_zero\r\n+#align nat.lt_lxor_cases Nat.lt_xor_cases\r\n-#align nat.lt_lxor_cases Nat.lt_lxor'_cases\r\n+#align nat.lxor Nat.xor\r\n-#align nat.lxor Nat.lxor'\r\n+#align nat.lxor_assoc Nat.xor_assoc\r\n-#align nat.lxor_assoc Nat.lxor'_assoc\r\n-#align nat.lxor_bit Nat.lxor'_bit\r\n+#align nat.lxor_cancel_left Nat.xor_cancel_left\r\n-#align nat.lxor_cancel_left Nat.lxor'_cancel_left\r\n+#align nat.lxor_comm Nat.xor_comm\r\n-#align nat.lxor_comm Nat.lxor'_comm\r\n+#align nat.lxor_eq_zero Nat.xor_eq_zero\r\n-#align nat.lxor_eq_zero Nat.lxor'_eq_zero\r\n+#align nat.lxor_left_inj Nat.xor_left_inj\r\n-#align nat.lxor_left_inj Nat.lxor'_left_inj\r\n+#align nat.lxor_left_injective Nat.xor_left_injective\r\n-#align nat.lxor_left_injective Nat.lxor'_left_injective\r\n+#align nat.lxor_ne_zero Nat.xor_ne_zero\r\n-#align nat.lxor_ne_zero Nat.lxor'_ne_zero\r\n+#align nat.lxor_right_inj Nat.xor_right_inj\r\n-#align nat.lxor_right_inj Nat.lxor'_right_inj\r\n+#align nat.lxor_right_injective Nat.xor_right_injective\r\n-#align nat.lxor_right_injective Nat.lxor'_right_injective\r\n+#align nat.lxor_self Nat.xor_self\r\n-#align nat.lxor_self Nat.lxor'_self\r\n+#align nat.lxor_trichotomy Nat.xor_trichotomy\r\n-#align nat.lxor_trichotomy Nat.lxor'_trichotomy\r\n+#align nat.lxor_zero Nat.xor_zero\r\n-#align nat.lxor_zero Nat.lxor'_zero\r\n-#align nat.test_bit_bitwise Nat.testBit_bitwise'\r\n+#align nat.test_bit_land Nat.testBit_land\r\n-#align nat.test_bit_land Nat.testBit_land'\r\n+#align nat.test_bit_ldiff Nat.testBit_ldiff\r\n-#align nat.test_bit_ldiff Nat.testBit_ldiff'\r\n+#align nat.test_bit_lor Nat.testBit_lor\r\n-#align nat.test_bit_lor Nat.testBit_lor'\r\n+#align nat.test_bit_lxor Nat.testBit_xor\r\n-#align nat.test_bit_lxor Nat.testBit_lxor'\r\n+#align nat.xor_bit Nat.xor_bit\r\n+#align nat.zero_land Nat.zero_land\r\n-#align nat.zero_land Nat.zero_land'\r\n+#align nat.zero_lor Nat.zero_lor\r\n-#align nat.zero_lor Nat.zero_lor'\r\n+#align nat.zero_lxor Nat.zero_xor\r\n-#align nat.zero_lxor Nat.zero_lxor'\r\n+#align num.bitwise_to_nat Num.bitwise_to_nat\r\n-#align num.bitwise_to_nat Num.bitwise'_to_nat\r\n+#align num.land_to_nat Num.land_to_nat\r\n-#align num.land_to_nat Num.land'_to_nat\r\n+#align num.ldiff_to_nat Num.ldiff_to_nat\r\n-#align num.ldiff_to_nat Num.ldiff'_to_nat\r\n+#align num.lor_to_nat Num.lor_to_nat\r\n-#align num.lor_to_nat Num.lor'_to_nat\r\n+#align num.lxor_to_nat Num.xor_to_nat\r\n-#align num.lxor_to_nat Num.lxor'_to_nat\r\n```\r\n</details>\r\n\r\nThere seems to be a few mistakes here, as they should be paired.",
+        "createdAt": "2023-10-11T10:20:25Z",
+        "updatedAt": "2023-10-11T10:20:25Z"
+      },
+      {
+        "databaseId": 1762023776,
+        "author": {
+          "login": "tobiasgrosser",
+          "isBot": false
+        },
+        "body": "This PR is green again. AFAIU all review comments have been addressed and there is one open question for @eric-wieser or @ChrisHughes24 about the proof of bitwise_eq_binaryRec. Thank you all for pushing this forward so nicely.",
+        "createdAt": "2023-10-13T18:40:22Z",
+        "updatedAt": "2023-10-13T18:41:32Z"
+      },
+      {
+        "databaseId": 1768584335,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "@ChrisHughes24, do you want one final look?",
+        "createdAt": "2023-10-18T14:26:40Z",
+        "updatedAt": "2023-10-18T14:26:40Z"
+      },
+      {
+        "databaseId": 1768919809,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2023-10-18T16:31:28Z",
+        "updatedAt": "2023-10-18T16:31:28Z"
+      },
+      {
+        "databaseId": 1769062639,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\n  Build succeeded!\n\n  The publicly hosted instance of bors-ng is deprecated and will go away soon.\n\n  If you want to self-host your own instance, [instructions are here][instructions].\n  For more help, visit [the forum].\n\n  If you want to switch to GitHub's built-in merge queue, visit [their help page][gh].\n\n  [instructions]: https://github.com/bors-ng/bors-ng#how-to-set-up-your-own-real-instance\n  [the forum]: https://forum.bors.tech\n  [gh]: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue\n\n\n\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/6563839004/job/17828978350)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/6563839004/job/17828978024)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/6563839004/job/17828979259)",
+        "createdAt": "2023-10-18T18:00:17Z",
+        "updatedAt": "2023-10-18T18:00:17Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "839ecd56c6823b3daf8890a5cf7fa610ad8c05a8",
+          "message": "Rephrase bitwise theorems about lxor'/land'/lor'\nin terms of xor/land/lor from core",
+          "authoredDate": "2023-09-30T20:56:44Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 111,
+          "deletions": 86,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "49a0e9f9a0834cb3af50c2634bd3a4337a6234e0",
+          "message": "Direct proofs of bitwise_swap and bitwise_bit",
+          "authoredDate": "2023-09-30T22:08:10Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 22,
+          "deletions": 15,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "227263c7cfb21362e18553933ffa3e2b51816e02",
+          "message": "Proof of testBit_bitwise",
+          "authoredDate": "2023-09-30T22:24:12Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 6,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "60eb8fd4e539926298c27b457a9d42a28c5f0732",
+          "message": "Remove Nat.lor'/land'/lxor'\nin favor of Nat.lor/land/xor from core",
+          "authoredDate": "2023-09-30T22:45:06Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 70,
+          "deletions": 134,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "bc5c743a8910528dabd217df3e83fa0d9ca3c937",
+          "message": "Fix doc-string of ldiff",
+          "authoredDate": "2023-09-30T22:48:02Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ba5775e697938cbebf51a768d5c316d558d66aa8",
+          "message": "Remove bitwise', and all theorems referencing it",
+          "authoredDate": "2023-09-30T22:51:31Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 5,
+          "deletions": 81,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "2b54bebb0033b2ab6464715332cc456ba160aa03",
+          "message": "Fix Data.Num.Lemmas",
+          "authoredDate": "2023-09-30T22:58:45Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 23,
+          "deletions": 32,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "664705ab4c47a50e914471c93cb6f79da0ae95b5",
+          "message": "Fix SetTheory.Game.Nim",
+          "authoredDate": "2023-09-30T23:02:07Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 15,
+          "deletions": 15,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4018f3f7895d2f11bfcbf8f6c72ced0aa7a5878f",
+          "message": "Remove unnecessary theorem",
+          "authoredDate": "2023-09-30T23:28:38Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 0,
+          "deletions": 20,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "249ac978b2d68013269290f543da0b77e5259038",
+          "message": "Drop empty line to trigger a rebuild",
+          "authoredDate": "2023-10-10T08:03:28Z",
+          "committedDate": "2023-10-10T08:03:28Z",
+          "author": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "committer": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "a97f2eaab99c65fc6477736a27c46c6e97e40c5a",
+          "message": "Fix bitwise_succ -> bitwise_of_ne_zero",
+          "authoredDate": "2023-10-10T13:10:18Z",
+          "committedDate": "2023-10-10T13:10:18Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d156f40cd3bc78fdd6d306370241f951b7038109",
+          "message": "Merge remote-tracking branch 'origin/master' into remove-bitwise-prime",
+          "authoredDate": "2023-10-10T14:35:51Z",
+          "committedDate": "2023-10-10T14:35:51Z",
+          "author": {
+            "name": "Chris Hughes",
+            "email": "chrishughes24@gmail.com"
+          },
+          "committer": {
+            "name": "Chris Hughes",
+            "email": "chrishughes24@gmail.com"
+          },
+          "additions": 345,
+          "deletions": 282,
+          "changedFilesIfAvailable": 18
+        }
+      },
+      {
+        "commit": {
+          "oid": "c95b2b51c06ecd8782df6d38f22ee0c5ac64b99e",
+          "message": "Add doc-string for bxor notation",
+          "authoredDate": "2023-10-10T14:46:25Z",
+          "committedDate": "2023-10-10T14:46:25Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d5bbe2582dc057ac36113ba1703cdc333eb4e20b",
+          "message": "Merge branch 'remove-bitwise-prime' of github.com:leanprover-community/mathlib4 into remove-bitwise-prime",
+          "authoredDate": "2023-10-10T14:46:28Z",
+          "committedDate": "2023-10-10T14:46:28Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 345,
+          "deletions": 282,
+          "changedFilesIfAvailable": 18
+        }
+      },
+      {
+        "commit": {
+          "oid": "00d7da42d2d2777fa37a8939994aba230da1986e",
+          "message": "Update Mathlib/Data/Nat/Bitwise.lean\n\nCo-authored-by: Eric Wieser <wieser.eric@gmail.com>",
+          "authoredDate": "2023-10-11T10:49:09Z",
+          "committedDate": "2023-10-11T10:49:09Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6ac1a20d03a7cfb89d0e218eb1cedcb3e9f66a63",
+          "message": "Fix #align's",
+          "authoredDate": "2023-10-11T11:17:59Z",
+          "committedDate": "2023-10-11T11:17:59Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d018a721ca99378c1a83f76cfedab2e73d6a9815",
+          "message": "Reinstate align for `bitwise_zero_right`",
+          "authoredDate": "2023-10-11T11:27:43Z",
+          "committedDate": "2023-10-11T11:27:43Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3d80c2cd7fe5aa10e7c8261ed2de4b0f7ba37c10",
+          "message": "Prove `bitwise_eq_binaryRec`",
+          "authoredDate": "2023-10-12T12:57:04Z",
+          "committedDate": "2023-10-12T12:57:04Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 36,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9815aa4d80222a7762c682bb5d66a40fd705001f",
+          "message": "noalign nat.bitwise_bit_aux",
+          "authoredDate": "2023-10-12T13:05:17Z",
+          "committedDate": "2023-10-12T13:05:17Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7eb61c462893e759c2423a8afca23b4aa51438a4",
+          "message": "fix indent",
+          "authoredDate": "2023-10-12T13:07:18Z",
+          "committedDate": "2023-10-12T13:07:18Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "200a572055d6bdb3a42c89a607c1137b75cca6c0",
+          "message": "WIP",
+          "authoredDate": "2023-10-12T13:30:22Z",
+          "committedDate": "2023-10-12T13:30:22Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 21,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "24f608fb47473b2fb93b72ccc35213b93582764e",
+          "message": "Prove bitwise'_bit'",
+          "authoredDate": "2023-10-12T15:20:12Z",
+          "committedDate": "2023-10-12T15:35:55Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 19,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "89cc756e971e2736b0ce804958ef50ad67a45cdf",
+          "message": "Merge branch 'master' into remove-bitwise-prime",
+          "authoredDate": "2023-10-12T16:15:15Z",
+          "committedDate": "2023-10-12T16:15:15Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 3616,
+          "deletions": 2051,
+          "changedFilesIfAvailable": 159
+        }
+      },
+      {
+        "commit": {
+          "oid": "6a9b3663615f82111f17e80c2cb83e1068faf989",
+          "message": "bitwise'_bit' -> bitwise-bit'\n\nCo-authored-by: Eric Wieser <wieser.eric@gmail.com>",
+          "authoredDate": "2023-10-12T19:49:45Z",
+          "committedDate": "2023-10-12T19:49:45Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ef410b7d6391603a1479fa09956f6644c9818833",
+          "message": "Add to docstring",
+          "authoredDate": "2023-10-12T19:50:43Z",
+          "committedDate": "2023-10-12T19:50:43Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 3617,
+          "deletions": 2052,
+          "changedFilesIfAvailable": 159
+        }
+      },
+      {
+        "commit": {
+          "oid": "6256e149e46f8559235f39bd82e6bb5260d36c87",
+          "message": "Remove prime from docs\n\nCo-authored-by: Eric Wieser <wieser.eric@gmail.com>",
+          "authoredDate": "2023-10-13T13:17:30Z",
+          "committedDate": "2023-10-13T13:17:30Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "0690fe32d87f18102ae910c098760cb0ba56a66a",
+          "message": "Fix too long line",
+          "authoredDate": "2023-10-13T15:02:47Z",
+          "committedDate": "2023-10-13T15:02:47Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "becfa13a633fb6167bf301157f43e04822905154",
+          "message": "Prove bit_mod_two",
+          "authoredDate": "2023-10-13T15:05:01Z",
+          "committedDate": "2023-10-13T15:05:01Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 2,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7c3b8a282daa7b812fd17c141d75ffec2ae6193c",
+          "message": "Fix my bad merge",
+          "authoredDate": "2023-10-13T15:57:59Z",
+          "committedDate": "2023-10-13T15:57:59Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 7,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "404f6450b33bbf960b3de11e09945984334c19dc",
+          "message": "Fix typos in proofs of Data.Num.Lemmas",
+          "authoredDate": "2023-10-13T17:57:58Z",
+          "committedDate": "2023-10-13T17:57:58Z",
+          "author": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "committer": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "additions": 4,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "81eff9c58e6a9f26ded8b20aab286f62b567b595",
+          "message": "Drop unneeded simp lemma",
+          "authoredDate": "2023-10-18T08:26:59Z",
+          "committedDate": "2023-10-18T08:26:59Z",
+          "author": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "committer": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ac824048f568b4105bdcba713380af1ce94cfe6b",
+          "message": "Merge remote-tracking branch 'origin/master' into remove-bitwise-prime",
+          "authoredDate": "2023-10-18T10:18:36Z",
+          "committedDate": "2023-10-18T10:18:36Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 5006,
+          "deletions": 1763,
+          "changedFilesIfAvailable": 485
+        }
+      },
+      {
+        "commit": {
+          "oid": "f38a542bd2dae455cbf358d84c10c0ebcb703590",
+          "message": "revert simp removal",
+          "authoredDate": "2023-10-18T10:29:11Z",
+          "committedDate": "2023-10-18T10:29:11Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ce183f3a14d3b6f22f847f96afb8e2560da4a6d3",
+          "message": "style fixes",
+          "authoredDate": "2023-10-18T10:45:41Z",
+          "committedDate": "2023-10-18T10:45:41Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 16,
+          "deletions": 17,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "23462431249a5a34594b8b08208bcc0c9ef4abc7",
+          "message": "squeeze simps",
+          "authoredDate": "2023-10-18T11:16:59Z",
+          "committedDate": "2023-10-18T11:16:59Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "2b1d1a42cc14d1639b32f8fd1f22ae2871bfd988",
+          "message": "golf a proof",
+          "authoredDate": "2023-10-18T11:22:56Z",
+          "committedDate": "2023-10-18T11:23:02Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "caa5bd1495d78e08d402509e69184199a6f6d80d",
+          "message": "add a helper lemma to golf",
+          "authoredDate": "2023-10-18T13:57:01Z",
+          "committedDate": "2023-10-18T13:57:01Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 62,
+          "deletions": 58,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3ca7d3076bbaa6e149be65861ca3583497f31f49",
+          "message": "substantial golf",
+          "authoredDate": "2023-10-18T14:17:45Z",
+          "committedDate": "2023-10-18T14:17:45Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 21,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3ce4e400bb5462193d5eb7eea4e8e9330a7c6312",
+          "message": "cleanup some stray lemmas",
+          "authoredDate": "2023-10-18T14:26:05Z",
+          "committedDate": "2023-10-18T14:26:05Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 12,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "baef59bd7901b0da6a421612a29bcc33c9c9a43e",
+          "message": "oops",
+          "authoredDate": "2023-10-18T14:29:37Z",
+          "committedDate": "2023-10-18T14:29:37Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 8,
+          "deletions": 8,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "fbf12450ce6849d7c045c6de0a94e419c969db47",
+          "message": "underscores",
+          "authoredDate": "2023-10-18T14:33:10Z",
+          "committedDate": "2023-10-18T14:33:10Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "fbc184e743c8a2c9b92e3ddab7c32358b483e26a",
+          "message": "fix docstrnig accident",
+          "authoredDate": "2023-10-18T14:35:12Z",
+          "committedDate": "2023-10-18T14:35:12Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "50d6d81863c8004dca0c16407605e804c14b1fcc",
+          "message": "long line",
+          "authoredDate": "2023-10-18T15:04:35Z",
+          "committedDate": "2023-10-18T15:04:35Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1670656444,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T09:58:34Z"
+      },
+      {
+        "databaseId": 1670666349,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T10:03:53Z"
+      },
+      {
+        "databaseId": 1670673565,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T10:07:53Z"
+      },
+      {
+        "databaseId": 1670674215,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T10:08:15Z"
+      },
+      {
+        "databaseId": 1670697228,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T10:21:40Z"
+      },
+      {
+        "databaseId": 1670703145,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T10:25:19Z"
+      },
+      {
+        "databaseId": 1670708528,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T10:28:16Z"
+      },
+      {
+        "databaseId": 1670912484,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T11:21:28Z"
+      },
+      {
+        "databaseId": 1670921975,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T11:23:27Z"
+      },
+      {
+        "databaseId": 1670934003,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T11:29:34Z"
+      },
+      {
+        "databaseId": 1670934336,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T11:29:46Z"
+      },
+      {
+        "databaseId": 1671099111,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-11T12:49:31Z"
+      },
+      {
+        "databaseId": 1674102000,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-12T12:58:07Z"
+      },
+      {
+        "databaseId": 1674108524,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-12T13:00:54Z"
+      },
+      {
+        "databaseId": 1674125006,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-12T13:06:37Z"
+      },
+      {
+        "databaseId": 1674756318,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-12T17:26:44Z"
+      },
+      {
+        "databaseId": 1675156933,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-12T20:41:41Z"
+      },
+      {
+        "databaseId": 1676486702,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-13T13:17:18Z"
+      },
+      {
+        "databaseId": 1676724084,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-13T15:16:51Z"
+      },
+      {
+        "databaseId": 1684696923,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T10:28:59Z"
+      },
+      {
+        "databaseId": 1684733264,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T10:46:40Z"
+      },
+      {
+        "databaseId": 1684773154,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T11:07:33Z"
+      },
+      {
+        "databaseId": 1684789943,
+        "author": {
+          "login": "alexkeizer",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T11:17:28Z"
+      },
+      {
+        "databaseId": 1684800402,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T11:23:40Z"
+      },
+      {
+        "databaseId": 1684874020,
+        "author": {
+          "login": "tobiasgrosser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T12:03:27Z"
+      },
+      {
+        "databaseId": 1685227925,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T14:19:10Z"
+      },
+      {
+        "databaseId": 1685232117,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T14:21:01Z"
+      },
+      {
+        "databaseId": 1685266050,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "",
+        "submittedAt": "2023-10-18T14:33:58Z"
+      },
+      {
+        "databaseId": 1685342514,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T15:05:24Z"
+      },
+      {
+        "databaseId": 1685443358,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T15:44:01Z"
+      },
+      {
+        "databaseId": 1685475481,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T15:53:59Z"
+      },
+      {
+        "databaseId": 1685484026,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-10-18T15:58:05Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4zlFMm",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": 53,
+        "originalLine": 53,
+        "diffSide": "LEFT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1354603320,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "Is there a version of this theorem for `bitwise`?",
+              "createdAt": "2023-10-11T09:58:33Z",
+              "updatedAt": "2023-10-11T09:58:34Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 53,
+              "originalLine": 53,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1354609801,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "There is `bitwise_bit`, which is a similar theorem, but with `f false false` as the hypothesis. This theorem was only added to support the now-removed proof of equality between the `bitwise`s, so I figured it didn't have to be ported.\n\nI could bring it back with the alternate hypotheses, if you think that's usefull?",
+              "createdAt": "2023-10-11T10:03:53Z",
+              "updatedAt": "2023-10-11T10:04:42Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 53,
+              "originalLine": 53,
+              "replyTo": {
+                "databaseId": 1354603320
+              }
+            },
+            {
+              "databaseId": 1354614137,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "I think it is useful, and we tend to have a rule that mathlib shouldn't lose theorems.",
+              "createdAt": "2023-10-11T10:07:53Z",
+              "updatedAt": "2023-10-11T10:07:53Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 53,
+              "originalLine": 53,
+              "replyTo": {
+                "databaseId": 1354603320
+              }
+            },
+            {
+              "databaseId": 1354614535,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "I was hoping it wouldn't be too difficult to prove.",
+              "createdAt": "2023-10-11T10:08:15Z",
+              "updatedAt": "2023-10-11T10:08:15Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 53,
+              "originalLine": 53,
+              "replyTo": {
+                "databaseId": 1354603320
+              }
+            },
+            {
+              "databaseId": 1358402477,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "It was not too bad, we now have a proof of `bitwise_bit'` as well",
+              "createdAt": "2023-10-13T15:16:51Z",
+              "updatedAt": "2023-10-13T15:16:51Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 53,
+              "originalLine": 53,
+              "replyTo": {
+                "databaseId": 1354603320
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4zlJLA",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 107,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1354629201,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n#align nat.lxor_bit Nat.xor_bit\r\n```\r\n`nat.xor_bit` doesn't exist.",
+              "createdAt": "2023-10-11T10:21:40Z",
+              "updatedAt": "2023-10-11T10:21:40Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 107,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4zlJ0S",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": 104,
+        "originalLine": 104,
+        "diffSide": "LEFT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1354633276,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I think perhaps we should keep this as\r\n```lean\r\nlemma bitwise_eq_binaryRec :\r\n  bitwise f =\r\n    binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>\r\n      binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n)\r\n```\r\nwhat do you think @ChrisHughes24?",
+              "createdAt": "2023-10-11T10:25:19Z",
+              "updatedAt": "2023-10-11T10:25:19Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 104,
+              "originalLine": 104,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1354637054,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "I agree",
+              "createdAt": "2023-10-11T10:28:16Z",
+              "updatedAt": "2023-10-11T10:28:16Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 104,
+              "originalLine": 104,
+              "replyTo": {
+                "databaseId": 1354633276
+              }
+            },
+            {
+              "databaseId": 1356779219,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "I've brought back `bitwise_eq_binaryRec`. The proof is a bit messier than before, since I tried avoiding bringing back `bitwise'_of_ne` as an intermediary result, and instead used the lower level `binaryRec_of_ne_zero`.\r\n```lean\r\nlemma binaryRec_of_ne_zero {C : ℕ → Sort*} {z : C 0} {f n} (h : n ≠ 0) :\r\n    binaryRec z f n = bit_decomp n ▸ f (bodd n) (div2 n) (binaryRec z f (div2 n))\r\n```\r\n\r\nI'd be curious to hear your thought about this proof. Is it OK, or should we bring back `bitwise'_of_ne_zero` (with the former definition of `bitwise'` inlined)?",
+              "createdAt": "2023-10-12T13:00:54Z",
+              "updatedAt": "2023-10-12T13:00:55Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 104,
+              "originalLine": 104,
+              "replyTo": {
+                "databaseId": 1354633276
+              }
+            },
+            {
+              "databaseId": 1363700910,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I think this is fine",
+              "createdAt": "2023-10-18T11:23:40Z",
+              "updatedAt": "2023-10-18T11:23:40Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 104,
+              "originalLine": 104,
+              "replyTo": {
+                "databaseId": 1354633276
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4zlfGU",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 62,
+        "diffSide": "LEFT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1354788555,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "This lemma actually exists in mathlib3, so we should keep the align.",
+              "createdAt": "2023-10-11T11:21:28Z",
+              "updatedAt": "2023-10-11T11:21:29Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 62,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1354797413,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "Ah, I went by the mismatched diff you posted before. I guess the lemma got removed in the port, but it did exist before?",
+              "createdAt": "2023-10-11T11:23:27Z",
+              "updatedAt": "2023-10-11T11:23:27Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 62,
+              "replyTo": {
+                "databaseId": 1354788555
+              }
+            },
+            {
+              "databaseId": 1354806411,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "The only mismatch is now `nat.bitwise_bit_aux`. This is an auxiliary theorem which the new `Nat.bitwise_bit` no longer needs, so I removed it. Does the \"mathlib should not lose theorems\" rule also apply to such purely auxiliary results?",
+              "createdAt": "2023-10-11T11:29:33Z",
+              "updatedAt": "2023-10-11T11:29:34Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 62,
+              "replyTo": {
+                "databaseId": 1354788555
+              }
+            },
+            {
+              "databaseId": 1354806638,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I have no idea what happened!",
+              "createdAt": "2023-10-11T11:29:46Z",
+              "updatedAt": "2023-10-11T11:29:46Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 62,
+              "replyTo": {
+                "databaseId": 1354788555
+              }
+            },
+            {
+              "databaseId": 1354913475,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Removing auxiliary theorems is ok, but you should use `#noalign`",
+              "createdAt": "2023-10-11T12:49:31Z",
+              "updatedAt": "2023-10-11T12:49:31Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 62,
+              "replyTo": {
+                "databaseId": 1354788555
+              }
+            },
+            {
+              "databaseId": 1356788184,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "Allright, I've added the noalign, it should match up now.",
+              "createdAt": "2023-10-12T13:06:37Z",
+              "updatedAt": "2023-10-12T13:06:38Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 62,
+              "replyTo": {
+                "databaseId": 1354788555
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4zqH-5",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 103,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1356775962,
+              "author": {
+                "login": "github-actions",
+                "isBot": false
+              },
+              "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    bitwise f =\n```\n",
+              "createdAt": "2023-10-12T12:58:07Z",
+              "updatedAt": "2023-10-12T12:58:07Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 103,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4zrCTb",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 91,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1357158684,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "```suggestion\r\nlemma bitwise_bit' {f : Bool → Bool → Bool} (a : Bool) (m : Nat) (b : Bool) (n : Nat)\r\n```",
+              "createdAt": "2023-10-12T17:26:43Z",
+              "updatedAt": "2023-10-12T17:26:44Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 91,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4zrmW6",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 21,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1357395676,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I assume you meant to drop the prime too:\r\n```suggestion\r\n`lor`, `land` and `xor`, which are defined in core.\r\n```",
+              "createdAt": "2023-10-12T20:41:41Z",
+              "updatedAt": "2023-10-12T20:41:41Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 21,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1358254824,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "Yes I did. These primes are easy to overlook, thanks for double-checking",
+              "createdAt": "2023-10-13T13:17:18Z",
+              "updatedAt": "2023-10-13T13:17:18Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 21,
+              "replyTo": {
+                "databaseId": 1357395676
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4z6g4I",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Logic/Basic.lean",
+        "line": null,
+        "originalLine": 700,
+        "diffSide": "LEFT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1363636540,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I don't think this change belongs in this PR; I'm going to revert it and see what breaks.",
+              "createdAt": "2023-10-18T10:28:58Z",
+              "updatedAt": "2023-10-18T10:28:59Z",
+              "path": "Mathlib/Logic/Basic.lean",
+              "line": null,
+              "originalLine": 700,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1363683727,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "I don't remember changing this file, it might be part of a merge gone wrong?",
+              "createdAt": "2023-10-18T11:07:32Z",
+              "updatedAt": "2023-10-18T11:07:33Z",
+              "path": "Mathlib/Logic/Basic.lean",
+              "line": null,
+              "originalLine": 700,
+              "replyTo": {
+                "databaseId": 1363636540
+              }
+            },
+            {
+              "databaseId": 1363745617,
+              "author": {
+                "login": "tobiasgrosser",
+                "isBot": false
+              },
+              "body": "Indeed. That was a mistake on my side.",
+              "createdAt": "2023-10-18T12:03:27Z",
+              "updatedAt": "2023-10-18T12:03:27Z",
+              "path": "Mathlib/Logic/Basic.lean",
+              "line": null,
+              "originalLine": 700,
+              "replyTo": {
+                "databaseId": 1363636540
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4z6kTE",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 123,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1363658704,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "These are both non-terminal `simp`s; can you squeeze them?",
+              "createdAt": "2023-10-18T10:46:40Z",
+              "updatedAt": "2023-10-18T10:46:41Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 123,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1363694247,
+              "author": {
+                "login": "alexkeizer",
+                "isBot": false
+              },
+              "body": "Done",
+              "createdAt": "2023-10-18T11:17:28Z",
+              "updatedAt": "2023-10-18T11:17:28Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 123,
+              "replyTo": {
+                "databaseId": 1363658704
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4z7Uc-",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 221,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1363976411,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I ended up making a pretty major refactor here; I'll split it to a standalone PR to make it easier to review.",
+              "createdAt": "2023-10-18T14:19:10Z",
+              "updatedAt": "2023-10-18T14:19:11Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 221,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1363979060,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "On second thoughts, nevermind",
+              "createdAt": "2023-10-18T14:21:01Z",
+              "updatedAt": "2023-10-18T14:21:01Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": null,
+              "originalLine": 221,
+              "replyTo": {
+                "databaseId": 1363976411
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4z7fCw",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": 211,
+        "originalLine": 211,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1364045785,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I replaced this proof with one using `binaryRec'`, now that we have `bitwise_bit` proven first.",
+              "createdAt": "2023-10-18T15:05:24Z",
+              "updatedAt": "2023-10-18T15:05:24Z",
+              "path": "Mathlib/Data/Nat/Bitwise.lean",
+              "line": 211,
+              "originalLine": 211,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4z7oV7",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Num/Lemmas.lean",
+        "line": 886,
+        "originalLine": 886,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1364105695,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "```suggestion\r\ntheorem bitwise_toNat {f : Num → Num → Num} {g : Bool → Bool → Bool} (p : PosNum → PosNum → Num)\r\n```\r\nI think this is the correct name if it's about `Num.toNat` or something. And the name usually describes the LHS, so maybe swap the direction of the equality.",
+              "createdAt": "2023-10-18T15:42:09Z",
+              "updatedAt": "2023-10-18T15:44:01Z",
+              "path": "Mathlib/Data/Num/Lemmas.lean",
+              "line": 886,
+              "originalLine": 886,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4z7odx",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Num/Lemmas.lean",
+        "line": 924,
+        "originalLine": 924,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1364106469,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = Nat.lor m n := by\r\n```\r\nThis is just correcting other people's mistakes I know, but we might as well tidy it up, here and everywhere else.",
+              "createdAt": "2023-10-18T15:42:41Z",
+              "updatedAt": "2023-10-18T15:44:01Z",
+              "path": "Mathlib/Data/Num/Lemmas.lean",
+              "line": 924,
+              "originalLine": 924,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1364123647,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "I think we should do this in a follow-up PR, where we also fix this to\r\n```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = m ||| n := by\r\n```",
+              "createdAt": "2023-10-18T15:53:58Z",
+              "updatedAt": "2023-10-18T15:53:59Z",
+              "path": "Mathlib/Data/Num/Lemmas.lean",
+              "line": 924,
+              "originalLine": 924,
+              "replyTo": {
+                "databaseId": 1364106469
+              }
+            },
+            {
+              "databaseId": 1364130105,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "okay. I'll let you do the merging, but I approve.",
+              "createdAt": "2023-10-18T15:58:05Z",
+              "updatedAt": "2023-10-18T15:58:05Z",
+              "path": "Mathlib/Data/Num/Lemmas.lean",
+              "line": 924,
+              "originalLine": 924,
+              "replyTo": {
+                "databaseId": 1364106469
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-10-01T15:11:09Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "currentTitle": "feat: remove `Nat.bitwise'`",
+        "previousTitle": "feat: remove bitwise'"
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-10-01T15:11:25Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "currentTitle": "chore: remove `Nat.bitwise'`",
+        "previousTitle": "feat: remove `Nat.bitwise'`"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-10-01T15:18:27Z",
+        "actor": null,
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2023-10-01T16:42:28Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "source": {
+          "number": 7410,
+          "title": "[Merged by Bors] - feat: prove equality of `Nat.bitwise` and `Nat.bitwise'`",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/7410"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-10-09T17:02:30Z",
+        "actor": null,
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2023-10-09T17:10:54Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "beforeCommit": {
+          "oid": "6ead306008069557220c55412b17bc1f23dcdcf3"
+        },
+        "afterCommit": {
+          "oid": "4018f3f7895d2f11bfcbf8f6c72ced0aa7a5878f"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2023-10-09T19:38:20Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "source": {
+          "number": 5920,
+          "title": "[Merged by Bors] - refactor: replace Bitvec with Std.BitVec",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/5920"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-10-10T14:07:12Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2023-10-10T14:07:24Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "requestedReviewer": {
+          "login": "eric-wieser"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2023-10-10T14:07:24Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "requestedReviewer": {
+          "login": "Vierkantor"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-10-12T10:16:11Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-10-12T10:16:11Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2023-10-12T12:05:04Z",
+        "actor": {
+          "login": "eric-wieser"
+        },
+        "source": {
+          "number": 7593,
+          "title": "[Merged by Bors] - feat(Data/Num): use bitwise notation",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/7593"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-10-12T13:50:57Z",
+        "actor": null,
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-10-12T16:24:21Z",
+        "actor": null,
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-10-13T19:11:13Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-10-13T19:11:13Z",
+        "actor": {
+          "login": "alexkeizer"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-10-18T16:31:41Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2023-10-18T16:31:42Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2023-10-18T18:00:19Z",
+        "actor": {
+          "login": "bors"
+        },
+        "currentTitle": "[Merged by Bors] - chore: remove `Nat.bitwise'`",
+        "previousTitle": "chore: remove `Nat.bitwise'`"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2023-10-18T18:00:19Z",
+        "actor": {
+          "login": "bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c4zlFMm",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": 53,
+      "originalLine": 53,
+      "diffSide": "LEFT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1354603320,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "Is there a version of this theorem for `bitwise`?",
+            "createdAt": "2023-10-11T09:58:33Z",
+            "updatedAt": "2023-10-11T09:58:34Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1354609801,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "There is `bitwise_bit`, which is a similar theorem, but with `f false false` as the hypothesis. This theorem was only added to support the now-removed proof of equality between the `bitwise`s, so I figured it didn't have to be ported.\n\nI could bring it back with the alternate hypotheses, if you think that's usefull?",
+            "createdAt": "2023-10-11T10:03:53Z",
+            "updatedAt": "2023-10-11T10:04:42Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            }
+          },
+          {
+            "databaseId": 1354614137,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "I think it is useful, and we tend to have a rule that mathlib shouldn't lose theorems.",
+            "createdAt": "2023-10-11T10:07:53Z",
+            "updatedAt": "2023-10-11T10:07:53Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            }
+          },
+          {
+            "databaseId": 1354614535,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "I was hoping it wouldn't be too difficult to prove.",
+            "createdAt": "2023-10-11T10:08:15Z",
+            "updatedAt": "2023-10-11T10:08:15Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            }
+          },
+          {
+            "databaseId": 1358402477,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "It was not too bad, we now have a proof of `bitwise_bit'` as well",
+            "createdAt": "2023-10-13T15:16:51Z",
+            "updatedAt": "2023-10-13T15:16:51Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1354603320,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "Is there a version of this theorem for `bitwise`?",
+        "createdAt": "2023-10-11T09:58:33Z",
+        "updatedAt": "2023-10-11T09:58:34Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": 53,
+        "originalLine": 53,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1354609801,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "There is `bitwise_bit`, which is a similar theorem, but with `f false false` as the hypothesis. This theorem was only added to support the now-removed proof of equality between the `bitwise`s, so I figured it didn't have to be ported.\n\nI could bring it back with the alternate hypotheses, if you think that's usefull?",
+            "createdAt": "2023-10-11T10:03:53Z",
+            "updatedAt": "2023-10-11T10:04:42Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1354614137,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "I think it is useful, and we tend to have a rule that mathlib shouldn't lose theorems.",
+            "createdAt": "2023-10-11T10:07:53Z",
+            "updatedAt": "2023-10-11T10:07:53Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1354614535,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "I was hoping it wouldn't be too difficult to prove.",
+            "createdAt": "2023-10-11T10:08:15Z",
+            "updatedAt": "2023-10-11T10:08:15Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1358402477,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "It was not too bad, we now have a proof of `bitwise_bit'` as well",
+            "createdAt": "2023-10-13T15:16:51Z",
+            "updatedAt": "2023-10-13T15:16:51Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 53,
+            "originalLine": 53,
+            "replyTo": {
+              "databaseId": 1354603320
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1354603320,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "Is there a version of this theorem for `bitwise`?",
+          "createdAt": "2023-10-11T09:58:33Z",
+          "updatedAt": "2023-10-11T09:58:34Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 53,
+          "originalLine": 53,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1354609801,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "There is `bitwise_bit`, which is a similar theorem, but with `f false false` as the hypothesis. This theorem was only added to support the now-removed proof of equality between the `bitwise`s, so I figured it didn't have to be ported.\n\nI could bring it back with the alternate hypotheses, if you think that's usefull?",
+          "createdAt": "2023-10-11T10:03:53Z",
+          "updatedAt": "2023-10-11T10:04:42Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 53,
+          "originalLine": 53,
+          "replyTo": {
+            "databaseId": 1354603320
+          }
+        },
+        {
+          "databaseId": 1354614137,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "I think it is useful, and we tend to have a rule that mathlib shouldn't lose theorems.",
+          "createdAt": "2023-10-11T10:07:53Z",
+          "updatedAt": "2023-10-11T10:07:53Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 53,
+          "originalLine": 53,
+          "replyTo": {
+            "databaseId": 1354603320
+          }
+        },
+        {
+          "databaseId": 1354614535,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "I was hoping it wouldn't be too difficult to prove.",
+          "createdAt": "2023-10-11T10:08:15Z",
+          "updatedAt": "2023-10-11T10:08:15Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 53,
+          "originalLine": 53,
+          "replyTo": {
+            "databaseId": 1354603320
+          }
+        },
+        {
+          "databaseId": 1358402477,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "It was not too bad, we now have a proof of `bitwise_bit'` as well",
+          "createdAt": "2023-10-13T15:16:51Z",
+          "updatedAt": "2023-10-13T15:16:51Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 53,
+          "originalLine": 53,
+          "replyTo": {
+            "databaseId": 1354603320
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4zlJLA",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "originalLine": 107,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1354629201,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "```suggestion\r\n#align nat.lxor_bit Nat.xor_bit\r\n```\r\n`nat.xor_bit` doesn't exist.",
+            "createdAt": "2023-10-11T10:21:40Z",
+            "updatedAt": "2023-10-11T10:21:40Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 107,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1354629201,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "```suggestion\r\n#align nat.lxor_bit Nat.xor_bit\r\n```\r\n`nat.xor_bit` doesn't exist.",
+        "createdAt": "2023-10-11T10:21:40Z",
+        "updatedAt": "2023-10-11T10:21:40Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 107,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1354629201,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "```suggestion\r\n#align nat.lxor_bit Nat.xor_bit\r\n```\r\n`nat.xor_bit` doesn't exist.",
+          "createdAt": "2023-10-11T10:21:40Z",
+          "updatedAt": "2023-10-11T10:21:40Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 107,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4zlJ0S",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": 104,
+      "originalLine": 104,
+      "diffSide": "LEFT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1354633276,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I think perhaps we should keep this as\r\n```lean\r\nlemma bitwise_eq_binaryRec :\r\n  bitwise f =\r\n    binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>\r\n      binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n)\r\n```\r\nwhat do you think @ChrisHughes24?",
+            "createdAt": "2023-10-11T10:25:19Z",
+            "updatedAt": "2023-10-11T10:25:19Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 104,
+            "originalLine": 104,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1354637054,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "I agree",
+            "createdAt": "2023-10-11T10:28:16Z",
+            "updatedAt": "2023-10-11T10:28:16Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 104,
+            "originalLine": 104,
+            "replyTo": {
+              "databaseId": 1354633276
+            }
+          },
+          {
+            "databaseId": 1356779219,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "I've brought back `bitwise_eq_binaryRec`. The proof is a bit messier than before, since I tried avoiding bringing back `bitwise'_of_ne` as an intermediary result, and instead used the lower level `binaryRec_of_ne_zero`.\r\n```lean\r\nlemma binaryRec_of_ne_zero {C : ℕ → Sort*} {z : C 0} {f n} (h : n ≠ 0) :\r\n    binaryRec z f n = bit_decomp n ▸ f (bodd n) (div2 n) (binaryRec z f (div2 n))\r\n```\r\n\r\nI'd be curious to hear your thought about this proof. Is it OK, or should we bring back `bitwise'_of_ne_zero` (with the former definition of `bitwise'` inlined)?",
+            "createdAt": "2023-10-12T13:00:54Z",
+            "updatedAt": "2023-10-12T13:00:55Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 104,
+            "originalLine": 104,
+            "replyTo": {
+              "databaseId": 1354633276
+            }
+          },
+          {
+            "databaseId": 1363700910,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I think this is fine",
+            "createdAt": "2023-10-18T11:23:40Z",
+            "updatedAt": "2023-10-18T11:23:40Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 104,
+            "originalLine": 104,
+            "replyTo": {
+              "databaseId": 1354633276
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1354633276,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "I think perhaps we should keep this as\r\n```lean\r\nlemma bitwise_eq_binaryRec :\r\n  bitwise f =\r\n    binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>\r\n      binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n)\r\n```\r\nwhat do you think @ChrisHughes24?",
+        "createdAt": "2023-10-11T10:25:19Z",
+        "updatedAt": "2023-10-11T10:25:19Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": 104,
+        "originalLine": 104,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1354637054,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "I agree",
+            "createdAt": "2023-10-11T10:28:16Z",
+            "updatedAt": "2023-10-11T10:28:16Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 104,
+            "originalLine": 104,
+            "replyTo": {
+              "databaseId": 1354633276
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1356779219,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "I've brought back `bitwise_eq_binaryRec`. The proof is a bit messier than before, since I tried avoiding bringing back `bitwise'_of_ne` as an intermediary result, and instead used the lower level `binaryRec_of_ne_zero`.\r\n```lean\r\nlemma binaryRec_of_ne_zero {C : ℕ → Sort*} {z : C 0} {f n} (h : n ≠ 0) :\r\n    binaryRec z f n = bit_decomp n ▸ f (bodd n) (div2 n) (binaryRec z f (div2 n))\r\n```\r\n\r\nI'd be curious to hear your thought about this proof. Is it OK, or should we bring back `bitwise'_of_ne_zero` (with the former definition of `bitwise'` inlined)?",
+            "createdAt": "2023-10-12T13:00:54Z",
+            "updatedAt": "2023-10-12T13:00:55Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 104,
+            "originalLine": 104,
+            "replyTo": {
+              "databaseId": 1354633276
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1363700910,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I think this is fine",
+            "createdAt": "2023-10-18T11:23:40Z",
+            "updatedAt": "2023-10-18T11:23:40Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 104,
+            "originalLine": 104,
+            "replyTo": {
+              "databaseId": 1354633276
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1354633276,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I think perhaps we should keep this as\r\n```lean\r\nlemma bitwise_eq_binaryRec :\r\n  bitwise f =\r\n    binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>\r\n      binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n)\r\n```\r\nwhat do you think @ChrisHughes24?",
+          "createdAt": "2023-10-11T10:25:19Z",
+          "updatedAt": "2023-10-11T10:25:19Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 104,
+          "originalLine": 104,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1354637054,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "I agree",
+          "createdAt": "2023-10-11T10:28:16Z",
+          "updatedAt": "2023-10-11T10:28:16Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 104,
+          "originalLine": 104,
+          "replyTo": {
+            "databaseId": 1354633276
+          }
+        },
+        {
+          "databaseId": 1356779219,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "I've brought back `bitwise_eq_binaryRec`. The proof is a bit messier than before, since I tried avoiding bringing back `bitwise'_of_ne` as an intermediary result, and instead used the lower level `binaryRec_of_ne_zero`.\r\n```lean\r\nlemma binaryRec_of_ne_zero {C : ℕ → Sort*} {z : C 0} {f n} (h : n ≠ 0) :\r\n    binaryRec z f n = bit_decomp n ▸ f (bodd n) (div2 n) (binaryRec z f (div2 n))\r\n```\r\n\r\nI'd be curious to hear your thought about this proof. Is it OK, or should we bring back `bitwise'_of_ne_zero` (with the former definition of `bitwise'` inlined)?",
+          "createdAt": "2023-10-12T13:00:54Z",
+          "updatedAt": "2023-10-12T13:00:55Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 104,
+          "originalLine": 104,
+          "replyTo": {
+            "databaseId": 1354633276
+          }
+        },
+        {
+          "databaseId": 1363700910,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I think this is fine",
+          "createdAt": "2023-10-18T11:23:40Z",
+          "updatedAt": "2023-10-18T11:23:40Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 104,
+          "originalLine": 104,
+          "replyTo": {
+            "databaseId": 1354633276
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4zlfGU",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "originalLine": 62,
+      "diffSide": "LEFT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1354788555,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "This lemma actually exists in mathlib3, so we should keep the align.",
+            "createdAt": "2023-10-11T11:21:28Z",
+            "updatedAt": "2023-10-11T11:21:29Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1354797413,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Ah, I went by the mismatched diff you posted before. I guess the lemma got removed in the port, but it did exist before?",
+            "createdAt": "2023-10-11T11:23:27Z",
+            "updatedAt": "2023-10-11T11:23:27Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            }
+          },
+          {
+            "databaseId": 1354806411,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "The only mismatch is now `nat.bitwise_bit_aux`. This is an auxiliary theorem which the new `Nat.bitwise_bit` no longer needs, so I removed it. Does the \"mathlib should not lose theorems\" rule also apply to such purely auxiliary results?",
+            "createdAt": "2023-10-11T11:29:33Z",
+            "updatedAt": "2023-10-11T11:29:34Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            }
+          },
+          {
+            "databaseId": 1354806638,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I have no idea what happened!",
+            "createdAt": "2023-10-11T11:29:46Z",
+            "updatedAt": "2023-10-11T11:29:46Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            }
+          },
+          {
+            "databaseId": 1354913475,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "Removing auxiliary theorems is ok, but you should use `#noalign`",
+            "createdAt": "2023-10-11T12:49:31Z",
+            "updatedAt": "2023-10-11T12:49:31Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            }
+          },
+          {
+            "databaseId": 1356788184,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Allright, I've added the noalign, it should match up now.",
+            "createdAt": "2023-10-12T13:06:37Z",
+            "updatedAt": "2023-10-12T13:06:38Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1354788555,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "This lemma actually exists in mathlib3, so we should keep the align.",
+        "createdAt": "2023-10-11T11:21:28Z",
+        "updatedAt": "2023-10-11T11:21:29Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 62,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1354797413,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Ah, I went by the mismatched diff you posted before. I guess the lemma got removed in the port, but it did exist before?",
+            "createdAt": "2023-10-11T11:23:27Z",
+            "updatedAt": "2023-10-11T11:23:27Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1354806411,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "The only mismatch is now `nat.bitwise_bit_aux`. This is an auxiliary theorem which the new `Nat.bitwise_bit` no longer needs, so I removed it. Does the \"mathlib should not lose theorems\" rule also apply to such purely auxiliary results?",
+            "createdAt": "2023-10-11T11:29:33Z",
+            "updatedAt": "2023-10-11T11:29:34Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1354806638,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I have no idea what happened!",
+            "createdAt": "2023-10-11T11:29:46Z",
+            "updatedAt": "2023-10-11T11:29:46Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1354913475,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "Removing auxiliary theorems is ok, but you should use `#noalign`",
+            "createdAt": "2023-10-11T12:49:31Z",
+            "updatedAt": "2023-10-11T12:49:31Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1356788184,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Allright, I've added the noalign, it should match up now.",
+            "createdAt": "2023-10-12T13:06:37Z",
+            "updatedAt": "2023-10-12T13:06:38Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 62,
+            "replyTo": {
+              "databaseId": 1354788555
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1354788555,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "This lemma actually exists in mathlib3, so we should keep the align.",
+          "createdAt": "2023-10-11T11:21:28Z",
+          "updatedAt": "2023-10-11T11:21:29Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 62,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1354797413,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "Ah, I went by the mismatched diff you posted before. I guess the lemma got removed in the port, but it did exist before?",
+          "createdAt": "2023-10-11T11:23:27Z",
+          "updatedAt": "2023-10-11T11:23:27Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 62,
+          "replyTo": {
+            "databaseId": 1354788555
+          }
+        },
+        {
+          "databaseId": 1354806411,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "The only mismatch is now `nat.bitwise_bit_aux`. This is an auxiliary theorem which the new `Nat.bitwise_bit` no longer needs, so I removed it. Does the \"mathlib should not lose theorems\" rule also apply to such purely auxiliary results?",
+          "createdAt": "2023-10-11T11:29:33Z",
+          "updatedAt": "2023-10-11T11:29:34Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 62,
+          "replyTo": {
+            "databaseId": 1354788555
+          }
+        },
+        {
+          "databaseId": 1354806638,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I have no idea what happened!",
+          "createdAt": "2023-10-11T11:29:46Z",
+          "updatedAt": "2023-10-11T11:29:46Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 62,
+          "replyTo": {
+            "databaseId": 1354788555
+          }
+        },
+        {
+          "databaseId": 1354913475,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "Removing auxiliary theorems is ok, but you should use `#noalign`",
+          "createdAt": "2023-10-11T12:49:31Z",
+          "updatedAt": "2023-10-11T12:49:31Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 62,
+          "replyTo": {
+            "databaseId": 1354788555
+          }
+        },
+        {
+          "databaseId": 1356788184,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "Allright, I've added the noalign, it should match up now.",
+          "createdAt": "2023-10-12T13:06:37Z",
+          "updatedAt": "2023-10-12T13:06:38Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 62,
+          "replyTo": {
+            "databaseId": 1354788555
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4zqH-5",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "originalLine": 103,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1356775962,
+            "author": {
+              "login": "github-actions",
+              "isBot": false
+            },
+            "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    bitwise f =\n```\n",
+            "createdAt": "2023-10-12T12:58:07Z",
+            "updatedAt": "2023-10-12T12:58:07Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 103,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1356775962,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    bitwise f =\n```\n",
+        "createdAt": "2023-10-12T12:58:07Z",
+        "updatedAt": "2023-10-12T12:58:07Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 103,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1356775962,
+          "author": {
+            "login": "github-actions",
+            "isBot": false
+          },
+          "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    bitwise f =\n```\n",
+          "createdAt": "2023-10-12T12:58:07Z",
+          "updatedAt": "2023-10-12T12:58:07Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 103,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4zrCTb",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "originalLine": 91,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1357158684,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "```suggestion\r\nlemma bitwise_bit' {f : Bool → Bool → Bool} (a : Bool) (m : Nat) (b : Bool) (n : Nat)\r\n```",
+            "createdAt": "2023-10-12T17:26:43Z",
+            "updatedAt": "2023-10-12T17:26:44Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 91,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1357158684,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "```suggestion\r\nlemma bitwise_bit' {f : Bool → Bool → Bool} (a : Bool) (m : Nat) (b : Bool) (n : Nat)\r\n```",
+        "createdAt": "2023-10-12T17:26:43Z",
+        "updatedAt": "2023-10-12T17:26:44Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 91,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1357158684,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "```suggestion\r\nlemma bitwise_bit' {f : Bool → Bool → Bool} (a : Bool) (m : Nat) (b : Bool) (n : Nat)\r\n```",
+          "createdAt": "2023-10-12T17:26:43Z",
+          "updatedAt": "2023-10-12T17:26:44Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 91,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4zrmW6",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "originalLine": 21,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1357395676,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I assume you meant to drop the prime too:\r\n```suggestion\r\n`lor`, `land` and `xor`, which are defined in core.\r\n```",
+            "createdAt": "2023-10-12T20:41:41Z",
+            "updatedAt": "2023-10-12T20:41:41Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 21,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1358254824,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Yes I did. These primes are easy to overlook, thanks for double-checking",
+            "createdAt": "2023-10-13T13:17:18Z",
+            "updatedAt": "2023-10-13T13:17:18Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 21,
+            "replyTo": {
+              "databaseId": 1357395676
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1357395676,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "I assume you meant to drop the prime too:\r\n```suggestion\r\n`lor`, `land` and `xor`, which are defined in core.\r\n```",
+        "createdAt": "2023-10-12T20:41:41Z",
+        "updatedAt": "2023-10-12T20:41:41Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 21,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1358254824,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Yes I did. These primes are easy to overlook, thanks for double-checking",
+            "createdAt": "2023-10-13T13:17:18Z",
+            "updatedAt": "2023-10-13T13:17:18Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 21,
+            "replyTo": {
+              "databaseId": 1357395676
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1357395676,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I assume you meant to drop the prime too:\r\n```suggestion\r\n`lor`, `land` and `xor`, which are defined in core.\r\n```",
+          "createdAt": "2023-10-12T20:41:41Z",
+          "updatedAt": "2023-10-12T20:41:41Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 21,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1358254824,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "Yes I did. These primes are easy to overlook, thanks for double-checking",
+          "createdAt": "2023-10-13T13:17:18Z",
+          "updatedAt": "2023-10-13T13:17:18Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 21,
+          "replyTo": {
+            "databaseId": 1357395676
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4z6g4I",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Logic/Basic.lean",
+      "line": null,
+      "originalLine": 700,
+      "diffSide": "LEFT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1363636540,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I don't think this change belongs in this PR; I'm going to revert it and see what breaks.",
+            "createdAt": "2023-10-18T10:28:58Z",
+            "updatedAt": "2023-10-18T10:28:59Z",
+            "path": "Mathlib/Logic/Basic.lean",
+            "line": null,
+            "originalLine": 700,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1363683727,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "I don't remember changing this file, it might be part of a merge gone wrong?",
+            "createdAt": "2023-10-18T11:07:32Z",
+            "updatedAt": "2023-10-18T11:07:33Z",
+            "path": "Mathlib/Logic/Basic.lean",
+            "line": null,
+            "originalLine": 700,
+            "replyTo": {
+              "databaseId": 1363636540
+            }
+          },
+          {
+            "databaseId": 1363745617,
+            "author": {
+              "login": "tobiasgrosser",
+              "isBot": false
+            },
+            "body": "Indeed. That was a mistake on my side.",
+            "createdAt": "2023-10-18T12:03:27Z",
+            "updatedAt": "2023-10-18T12:03:27Z",
+            "path": "Mathlib/Logic/Basic.lean",
+            "line": null,
+            "originalLine": 700,
+            "replyTo": {
+              "databaseId": 1363636540
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1363636540,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "I don't think this change belongs in this PR; I'm going to revert it and see what breaks.",
+        "createdAt": "2023-10-18T10:28:58Z",
+        "updatedAt": "2023-10-18T10:28:59Z",
+        "path": "Mathlib/Logic/Basic.lean",
+        "line": null,
+        "originalLine": 700,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1363683727,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "I don't remember changing this file, it might be part of a merge gone wrong?",
+            "createdAt": "2023-10-18T11:07:32Z",
+            "updatedAt": "2023-10-18T11:07:33Z",
+            "path": "Mathlib/Logic/Basic.lean",
+            "line": null,
+            "originalLine": 700,
+            "replyTo": {
+              "databaseId": 1363636540
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1363745617,
+            "author": {
+              "login": "tobiasgrosser",
+              "isBot": false
+            },
+            "body": "Indeed. That was a mistake on my side.",
+            "createdAt": "2023-10-18T12:03:27Z",
+            "updatedAt": "2023-10-18T12:03:27Z",
+            "path": "Mathlib/Logic/Basic.lean",
+            "line": null,
+            "originalLine": 700,
+            "replyTo": {
+              "databaseId": 1363636540
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1363636540,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I don't think this change belongs in this PR; I'm going to revert it and see what breaks.",
+          "createdAt": "2023-10-18T10:28:58Z",
+          "updatedAt": "2023-10-18T10:28:59Z",
+          "path": "Mathlib/Logic/Basic.lean",
+          "line": null,
+          "originalLine": 700,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1363683727,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "I don't remember changing this file, it might be part of a merge gone wrong?",
+          "createdAt": "2023-10-18T11:07:32Z",
+          "updatedAt": "2023-10-18T11:07:33Z",
+          "path": "Mathlib/Logic/Basic.lean",
+          "line": null,
+          "originalLine": 700,
+          "replyTo": {
+            "databaseId": 1363636540
+          }
+        },
+        {
+          "databaseId": 1363745617,
+          "author": {
+            "login": "tobiasgrosser",
+            "isBot": false
+          },
+          "body": "Indeed. That was a mistake on my side.",
+          "createdAt": "2023-10-18T12:03:27Z",
+          "updatedAt": "2023-10-18T12:03:27Z",
+          "path": "Mathlib/Logic/Basic.lean",
+          "line": null,
+          "originalLine": 700,
+          "replyTo": {
+            "databaseId": 1363636540
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4z6kTE",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "originalLine": 123,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1363658704,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "These are both non-terminal `simp`s; can you squeeze them?",
+            "createdAt": "2023-10-18T10:46:40Z",
+            "updatedAt": "2023-10-18T10:46:41Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 123,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1363694247,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Done",
+            "createdAt": "2023-10-18T11:17:28Z",
+            "updatedAt": "2023-10-18T11:17:28Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 123,
+            "replyTo": {
+              "databaseId": 1363658704
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1363658704,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "These are both non-terminal `simp`s; can you squeeze them?",
+        "createdAt": "2023-10-18T10:46:40Z",
+        "updatedAt": "2023-10-18T10:46:41Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 123,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1363694247,
+            "author": {
+              "login": "alexkeizer",
+              "isBot": false
+            },
+            "body": "Done",
+            "createdAt": "2023-10-18T11:17:28Z",
+            "updatedAt": "2023-10-18T11:17:28Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 123,
+            "replyTo": {
+              "databaseId": 1363658704
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1363658704,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "These are both non-terminal `simp`s; can you squeeze them?",
+          "createdAt": "2023-10-18T10:46:40Z",
+          "updatedAt": "2023-10-18T10:46:41Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 123,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1363694247,
+          "author": {
+            "login": "alexkeizer",
+            "isBot": false
+          },
+          "body": "Done",
+          "createdAt": "2023-10-18T11:17:28Z",
+          "updatedAt": "2023-10-18T11:17:28Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 123,
+          "replyTo": {
+            "databaseId": 1363658704
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4z7Uc-",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": null,
+      "originalLine": 221,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1363976411,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I ended up making a pretty major refactor here; I'll split it to a standalone PR to make it easier to review.",
+            "createdAt": "2023-10-18T14:19:10Z",
+            "updatedAt": "2023-10-18T14:19:11Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 221,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1363979060,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "On second thoughts, nevermind",
+            "createdAt": "2023-10-18T14:21:01Z",
+            "updatedAt": "2023-10-18T14:21:01Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 221,
+            "replyTo": {
+              "databaseId": 1363976411
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1363976411,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "I ended up making a pretty major refactor here; I'll split it to a standalone PR to make it easier to review.",
+        "createdAt": "2023-10-18T14:19:10Z",
+        "updatedAt": "2023-10-18T14:19:11Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": null,
+        "originalLine": 221,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1363979060,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "On second thoughts, nevermind",
+            "createdAt": "2023-10-18T14:21:01Z",
+            "updatedAt": "2023-10-18T14:21:01Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": null,
+            "originalLine": 221,
+            "replyTo": {
+              "databaseId": 1363976411
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1363976411,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I ended up making a pretty major refactor here; I'll split it to a standalone PR to make it easier to review.",
+          "createdAt": "2023-10-18T14:19:10Z",
+          "updatedAt": "2023-10-18T14:19:11Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 221,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1363979060,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "On second thoughts, nevermind",
+          "createdAt": "2023-10-18T14:21:01Z",
+          "updatedAt": "2023-10-18T14:21:01Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": null,
+          "originalLine": 221,
+          "replyTo": {
+            "databaseId": 1363976411
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4z7fCw",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Nat/Bitwise.lean",
+      "line": 211,
+      "originalLine": 211,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1364045785,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I replaced this proof with one using `binaryRec'`, now that we have `bitwise_bit` proven first.",
+            "createdAt": "2023-10-18T15:05:24Z",
+            "updatedAt": "2023-10-18T15:05:24Z",
+            "path": "Mathlib/Data/Nat/Bitwise.lean",
+            "line": 211,
+            "originalLine": 211,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1364045785,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "I replaced this proof with one using `binaryRec'`, now that we have `bitwise_bit` proven first.",
+        "createdAt": "2023-10-18T15:05:24Z",
+        "updatedAt": "2023-10-18T15:05:24Z",
+        "path": "Mathlib/Data/Nat/Bitwise.lean",
+        "line": 211,
+        "originalLine": 211,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1364045785,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I replaced this proof with one using `binaryRec'`, now that we have `bitwise_bit` proven first.",
+          "createdAt": "2023-10-18T15:05:24Z",
+          "updatedAt": "2023-10-18T15:05:24Z",
+          "path": "Mathlib/Data/Nat/Bitwise.lean",
+          "line": 211,
+          "originalLine": 211,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4z7oV7",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Num/Lemmas.lean",
+      "line": 886,
+      "originalLine": 886,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1364105695,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "```suggestion\r\ntheorem bitwise_toNat {f : Num → Num → Num} {g : Bool → Bool → Bool} (p : PosNum → PosNum → Num)\r\n```\r\nI think this is the correct name if it's about `Num.toNat` or something. And the name usually describes the LHS, so maybe swap the direction of the equality.",
+            "createdAt": "2023-10-18T15:42:09Z",
+            "updatedAt": "2023-10-18T15:44:01Z",
+            "path": "Mathlib/Data/Num/Lemmas.lean",
+            "line": 886,
+            "originalLine": 886,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1364105695,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "```suggestion\r\ntheorem bitwise_toNat {f : Num → Num → Num} {g : Bool → Bool → Bool} (p : PosNum → PosNum → Num)\r\n```\r\nI think this is the correct name if it's about `Num.toNat` or something. And the name usually describes the LHS, so maybe swap the direction of the equality.",
+        "createdAt": "2023-10-18T15:42:09Z",
+        "updatedAt": "2023-10-18T15:44:01Z",
+        "path": "Mathlib/Data/Num/Lemmas.lean",
+        "line": 886,
+        "originalLine": 886,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1364105695,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "```suggestion\r\ntheorem bitwise_toNat {f : Num → Num → Num} {g : Bool → Bool → Bool} (p : PosNum → PosNum → Num)\r\n```\r\nI think this is the correct name if it's about `Num.toNat` or something. And the name usually describes the LHS, so maybe swap the direction of the equality.",
+          "createdAt": "2023-10-18T15:42:09Z",
+          "updatedAt": "2023-10-18T15:44:01Z",
+          "path": "Mathlib/Data/Num/Lemmas.lean",
+          "line": 886,
+          "originalLine": 886,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c4z7odx",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Num/Lemmas.lean",
+      "line": 924,
+      "originalLine": 924,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1364106469,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = Nat.lor m n := by\r\n```\r\nThis is just correcting other people's mistakes I know, but we might as well tidy it up, here and everywhere else.",
+            "createdAt": "2023-10-18T15:42:41Z",
+            "updatedAt": "2023-10-18T15:44:01Z",
+            "path": "Mathlib/Data/Num/Lemmas.lean",
+            "line": 924,
+            "originalLine": 924,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1364123647,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I think we should do this in a follow-up PR, where we also fix this to\r\n```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = m ||| n := by\r\n```",
+            "createdAt": "2023-10-18T15:53:58Z",
+            "updatedAt": "2023-10-18T15:53:59Z",
+            "path": "Mathlib/Data/Num/Lemmas.lean",
+            "line": 924,
+            "originalLine": 924,
+            "replyTo": {
+              "databaseId": 1364106469
+            }
+          },
+          {
+            "databaseId": 1364130105,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "okay. I'll let you do the merging, but I approve.",
+            "createdAt": "2023-10-18T15:58:05Z",
+            "updatedAt": "2023-10-18T15:58:05Z",
+            "path": "Mathlib/Data/Num/Lemmas.lean",
+            "line": 924,
+            "originalLine": 924,
+            "replyTo": {
+              "databaseId": 1364106469
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1364106469,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = Nat.lor m n := by\r\n```\r\nThis is just correcting other people's mistakes I know, but we might as well tidy it up, here and everywhere else.",
+        "createdAt": "2023-10-18T15:42:41Z",
+        "updatedAt": "2023-10-18T15:44:01Z",
+        "path": "Mathlib/Data/Num/Lemmas.lean",
+        "line": 924,
+        "originalLine": 924,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1364123647,
+            "author": {
+              "login": "eric-wieser",
+              "isBot": false
+            },
+            "body": "I think we should do this in a follow-up PR, where we also fix this to\r\n```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = m ||| n := by\r\n```",
+            "createdAt": "2023-10-18T15:53:58Z",
+            "updatedAt": "2023-10-18T15:53:59Z",
+            "path": "Mathlib/Data/Num/Lemmas.lean",
+            "line": 924,
+            "originalLine": 924,
+            "replyTo": {
+              "databaseId": 1364106469
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1364130105,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "okay. I'll let you do the merging, but I approve.",
+            "createdAt": "2023-10-18T15:58:05Z",
+            "updatedAt": "2023-10-18T15:58:05Z",
+            "path": "Mathlib/Data/Num/Lemmas.lean",
+            "line": 924,
+            "originalLine": 924,
+            "replyTo": {
+              "databaseId": 1364106469
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1364106469,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = Nat.lor m n := by\r\n```\r\nThis is just correcting other people's mistakes I know, but we might as well tidy it up, here and everywhere else.",
+          "createdAt": "2023-10-18T15:42:41Z",
+          "updatedAt": "2023-10-18T15:44:01Z",
+          "path": "Mathlib/Data/Num/Lemmas.lean",
+          "line": 924,
+          "originalLine": 924,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1364123647,
+          "author": {
+            "login": "eric-wieser",
+            "isBot": false
+          },
+          "body": "I think we should do this in a follow-up PR, where we also fix this to\r\n```suggestion\r\ntheorem toNat_lor : ∀ m n : Num, ↑(m ||| n) = m ||| n := by\r\n```",
+          "createdAt": "2023-10-18T15:53:58Z",
+          "updatedAt": "2023-10-18T15:53:59Z",
+          "path": "Mathlib/Data/Num/Lemmas.lean",
+          "line": 924,
+          "originalLine": 924,
+          "replyTo": {
+            "databaseId": 1364106469
+          }
+        },
+        {
+          "databaseId": 1364130105,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "okay. I'll let you do the merging, but I approve.",
+          "createdAt": "2023-10-18T15:58:05Z",
+          "updatedAt": "2023-10-18T15:58:05Z",
+          "path": "Mathlib/Data/Num/Lemmas.lean",
+          "line": 924,
+          "originalLine": 924,
+          "replyTo": {
+            "databaseId": 1364106469
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "alexkeizer",
+      "reviewer": "eric-wieser",
+      "createdAt": "2023-10-10T14:07:24Z"
+    },
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "alexkeizer",
+      "reviewer": "Vierkantor",
+      "createdAt": "2023-10-10T14:07:24Z"
+    }
+  ],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 7410,
+      "title": "[Merged by Bors] - feat: prove equality of `Nat.bitwise` and `Nat.bitwise'`",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/7410",
+      "actor": "alexkeizer",
+      "createdAt": "2023-10-01T16:42:28Z"
+    },
+    {
+      "type": null,
+      "number": 5920,
+      "title": "[Merged by Bors] - refactor: replace Bitvec with Std.BitVec",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/5920",
+      "actor": "eric-wieser",
+      "createdAt": "2023-10-09T19:38:20Z"
+    },
+    {
+      "type": null,
+      "number": 7593,
+      "title": "[Merged by Bors] - feat(Data/Num): use bitwise notation",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/7593",
+      "actor": "eric-wieser",
+      "createdAt": "2023-10-12T12:05:04Z"
+    }
+  ]
+}

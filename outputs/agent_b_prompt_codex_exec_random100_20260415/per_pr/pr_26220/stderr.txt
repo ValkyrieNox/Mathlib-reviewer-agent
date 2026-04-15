@@ -1,0 +1,1068 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d906b-361b-7b43-b2a8-824f63a76634
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #26220.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` first, then I’ll judge the Lean changes strictly from those artifacts and compress any concerns into a single revision paragraph if needed.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+ succeeded in 205ms:
+{
+  "number": 26220,
+  "title": "[Merged by Bors] - fix: remove explicit `FunLike` instance for `Equiv`",
+  "state": "CLOSED",
+  "body": "Remove explicit `FunLike` instance for `Equiv`. It can already be inferred from the `EquivLike` instance.\r\n\r\n---\r\nThis is a somewhat experimental PR and I want to check there isn't a performance issue from doing this.\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-06-20T12:26:46Z",
+  "updatedAt": "2025-07-04T03:55:43Z",
+  "closedAt": "2025-07-04T03:55:43Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "equiv_funlike_remove",
+  "author": {
+    "login": "linesthatinterlace"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-logic",
+        "color": "33DBEC",
+        "description": "Logic (model theory, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2991379052,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [af84080c81](https://github.com/leanprover-community/mathlib4/pull/26220/commits/4d240b86a283ea0ac41cbc3713f556594a71a7f8)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ coe_apply`\n`+ instFunLike`\n`+ inv_apply_eq`\n`- instance : FunLike (α ≃ β) α β`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-06-20T12:27:54Z",
+        "updatedAt": "2025-07-03T14:47:25Z"
+      },
+      {
+        "databaseId": 3032169441,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by YaelDillies.",
+        "createdAt": "2025-07-03T12:56:13Z",
+        "updatedAt": "2025-07-03T12:56:13Z"
+      },
+      {
+        "databaseId": 3034234532,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "body": "Thanks :tada:\r\n\r\nbors merge",
+        "createdAt": "2025-07-04T02:33:12Z",
+        "updatedAt": "2025-07-04T02:33:12Z"
+      },
+      {
+        "databaseId": 3034353675,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [CI Success](https://github.com/leanprover-community/mathlib4/actions/runs/16064946505/job/45339117598)",
+        "createdAt": "2025-07-04T03:55:42Z",
+        "updatedAt": "2025-07-04T03:55:42Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "518463f79ba2835ed8f7cb791e1ff9d202b8dd39",
+          "message": "Remove explict Equiv FunLike instance",
+          "authoredDate": "2025-06-20T12:25:36Z",
+          "committedDate": "2025-06-20T12:25:36Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 6,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "04f7367de007e8544dbbdc10413772364db4cc5f",
+          "message": "Add coe_apply lemma",
+          "authoredDate": "2025-06-20T13:29:08Z",
+          "committedDate": "2025-06-20T13:29:08Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 17,
+          "deletions": 11,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "facff1dea9c654654700b1a821b37680695c71c9",
+          "message": "Fix proof",
+          "authoredDate": "2025-06-20T14:13:21Z",
+          "committedDate": "2025-06-20T14:13:21Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 1,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "8b6cdff8dc3d74385ed6cf286e9862ca9a1129d0",
+          "message": "Fix",
+          "authoredDate": "2025-06-20T14:17:58Z",
+          "committedDate": "2025-06-20T14:17:58Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b936f5d253bef53da4f574700fc2e0ab7ec5c8d7",
+          "message": "Add more coe_apply",
+          "authoredDate": "2025-06-20T14:23:13Z",
+          "committedDate": "2025-06-20T14:23:13Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "33ae74bcab686cfc463afac968aed2ab9785120e",
+          "message": "Add docstring",
+          "authoredDate": "2025-06-20T14:32:09Z",
+          "committedDate": "2025-06-20T14:32:09Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ac62920c7133d65ca5b089bef88b48bee05e0c5d",
+          "message": "Merge branch 'master' into equiv_funlike_remove",
+          "authoredDate": "2025-07-03T12:44:53Z",
+          "committedDate": "2025-07-03T12:44:53Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 29587,
+          "deletions": 14948,
+          "changedFilesIfAvailable": 2651
+        }
+      },
+      {
+        "commit": {
+          "oid": "4d8752cb5b60ed993abed9b24edce1043538f32f",
+          "message": "Fix date format",
+          "authoredDate": "2025-07-03T13:11:47Z",
+          "committedDate": "2025-07-03T13:11:47Z",
+          "author": {
+
+ succeeded in 210ms:
+  514 pr.json
+  150 pr.diff
+  664 total
+
+ succeeded in 254ms:
+diff --git a/Mathlib/Algebra/Category/AlgCat/Limits.lean b/Mathlib/Algebra/Category/AlgCat/Limits.lean
+index 9650a24077684f..e91cdeaeb852f8 100644
+--- a/Mathlib/Algebra/Category/AlgCat/Limits.lean
++++ b/Mathlib/Algebra/Category/AlgCat/Limits.lean
+@@ -109,20 +109,20 @@ def limitConeIsLimit : IsLimit (limitCone.{v, w} F) := by
+     simp only [Functor.mapCone_π_app, forget_map, map_one, Pi.one_apply]
+   · intro x y
+     ext j
+-    simp only [Functor.comp_obj, forget_obj, Equiv.toFun_as_coe, Functor.mapCone_pt,
++    simp only [Functor.comp_obj, forget_obj, Functor.mapCone_pt,
+       Functor.mapCone_π_app, forget_map, Equiv.symm_apply_apply,
+-      Types.Small.limitCone_pt, equivShrink_symm_mul]
++      Types.Small.limitCone_pt, equivShrink_symm_mul, EquivLike.coe_apply]
+     apply map_mul
+   · ext j
+-    simp only [Functor.comp_obj, forget_obj, Equiv.toFun_as_coe, Functor.mapCone_pt,
++    simp only [Functor.comp_obj, forget_obj, Functor.mapCone_pt,
+       Functor.mapCone_π_app, forget_map, Equiv.symm_apply_apply,
+-      equivShrink_symm_zero]
++      equivShrink_symm_zero, EquivLike.coe_apply]
+     apply map_zero
+   · intro x y
+     ext j
+-    simp only [Functor.comp_obj, forget_obj, Equiv.toFun_as_coe, Functor.mapCone_pt,
++    simp only [Functor.comp_obj, forget_obj, Functor.mapCone_pt,
+       Functor.mapCone_π_app, forget_map, Equiv.symm_apply_apply,
+-      Types.Small.limitCone_pt, equivShrink_symm_add]
++      Types.Small.limitCone_pt, equivShrink_symm_add, EquivLike.coe_apply]
+     apply map_add
+   · intro r
+     simp only [Equiv.algebraMap_def, Equiv.symm_symm]
+diff --git a/Mathlib/Algebra/Category/MonCat/Limits.lean b/Mathlib/Algebra/Category/MonCat/Limits.lean
+index c18a1cb2eb0d76..c562c3c6d321de 100644
+--- a/Mathlib/Algebra/Category/MonCat/Limits.lean
++++ b/Mathlib/Algebra/Category/MonCat/Limits.lean
+@@ -95,7 +95,7 @@ noncomputable def limitConeIsLimit : IsLimit (limitCone F) := by
+   · simp only [Functor.mapCone_π_app, forget_map, map_one]
+     rfl
+   · intro x y
+-    simp only [Functor.mapCone_π_app, forget_map, map_mul, Functor.comp_obj, Equiv.toFun_as_coe]
++    simp only [EquivLike.coe_apply, Functor.mapCone_π_app, forget_map, map_mul]
+     rw [← equivShrink_mul]
+     rfl
+ 
+diff --git a/Mathlib/Algebra/Category/Ring/Limits.lean b/Mathlib/Algebra/Category/Ring/Limits.lean
+index ce8b64899c2173..b609aa41a8c7ba 100644
+--- a/Mathlib/Algebra/Category/Ring/Limits.lean
++++ b/Mathlib/Algebra/Category/Ring/Limits.lean
+@@ -95,15 +95,15 @@ def limitConeIsLimit : IsLimit (limitCone F) := by
+   · simp only [Functor.mapCone_π_app, forget_map, map_one]
+     rfl
+   · intro x y
+-    simp only [Functor.comp_obj, Equiv.toFun_as_coe, Functor.mapCone_pt, Functor.mapCone_π_app,
+-      forget_map, map_mul]
++    simp only [Functor.comp_obj, Functor.mapCone_pt, Functor.mapCone_π_app,
++      forget_map, map_mul, EquivLike.coe_apply]
+     rw [← equivShrink_mul]
+     rfl
+   · simp only [Functor.mapCone_π_app, forget_map, map_zero]
+     rfl
+   · intro x y
+-    simp only [Functor.comp_obj, Equiv.toFun_as_coe, Functor.mapCone_pt, Functor.mapCone_π_app,
+-      forget_map, map_add]
++    simp only [Functor.comp_obj, Functor.mapCone_pt, Functor.mapCone_π_app,
++      forget_map, map_add, EquivLike.coe_apply]
+     rw [← equivShrink_add]
+     rfl
+ 
+diff --git a/Mathlib/Data/FunLike/Equiv.lean b/Mathlib/Data/FunLike/Equiv.lean
+index 94099262974a3b..96441e9d607772 100644
+--- a/Mathlib/Data/FunLike/Equiv.lean
++++ b/Mathlib/Data/FunLike/Equiv.lean
+@@ -159,6 +159,12 @@ instance (priority := 100) toFunLike : FunLike E α β where
+   coe_injective' e g h :=
+     coe_injective' e g h ((left_inv e).eq_rightInverse (h.symm ▸ right_inv g))
+ 
++@[simp] theorem coe_apply {e : E} {a : α} : coe e a = e a := rfl
++
++theorem inv_apply_eq {e : E} {b : β} {a : α} : inv e b = a ↔ b = e a := by
++  constructor <;> rintro ⟨_, rfl⟩
++  exacts [(right_inv e b).symm, left_inv e a]
++
+ instance (priority := 100) toEmbeddingLike : EmbeddingLike E α β where
+   injective' e := (left_inv e).injective
+ 
+@@ -193,8 +199,7 @@ or its equivalent.
+ 
+ TODO: define a generic form of `Equiv.symm`. -/
+ @[simp]
+-theorem inv_apply_apply (e : E) (a : α) : EquivLike.inv e (e a) = a :=
+-  left_inv _ _
++theorem inv_apply_apply (e : E) (a : α) : inv e (e a) = a := left_inv _ _
+ 
+ /-- This lemma is only supposed to be used in the generic context, when working with instances
+ of classes extending `EquivLike`.
+@@ -203,11 +208,10 @@ or its equivalent.
+ 
+ TODO: define a generic form of `Equiv.symm`. -/
+ @[simp]
+-theorem apply_inv_apply (e : E) (b : β) : e (EquivLike.inv e b) = b :=
+-  right_inv _ _
++theorem apply_inv_apply (e : E) (b : β) : e (inv e b) = b := right_inv _ _
+ 
+-lemma inv_apply_eq_iff_eq_apply {e : E} {b : β} {a : α} : (EquivLike.inv e b) = a ↔ b = e a := by
+-  constructor <;> rintro ⟨_, rfl⟩ <;> simp
++@[deprecated inv_apply_eq (since := "2025-06-20")]
++lemma inv_apply_eq_iff_eq_apply {e : E} {b : β} {a : α} : inv e b = a ↔ b = e a := inv_apply_eq
+ 
+ theorem comp_injective (f : α → β) (e : F) : Function.Injective (e ∘ f) ↔ Function.Injective f :=
+   EmbeddingLike.comp_injective f e
+diff --git a/Mathlib/Logic/Equiv/Defs.lean b/Mathlib/Logic/Equiv/Defs.lean
+index a6a75fcafb13c1..d257046a33f8ca 100644
+--- a/Mathlib/Logic/Equiv/Defs.lean
++++ b/Mathlib/Logic/Equiv/Defs.lean
+@@ -96,12 +96,10 @@ instance : EquivLike (α ≃ β) α β where
+   right_inv := Equiv.right_inv
+   coe_injective' e₁ e₂ h₁ h₂ := by cases e₁; cases e₂; congr
+ 
+-/-- Helper instance when inference gets stuck on following the normal chain
+-`EquivLike → FunLike`.
+-
+-TODO: this instance doesn't appear to be necessary: remove it (after benchmarking?)
+--/
+-instance : FunLike (α ≃ β) α β where
++/-- Deprecated helper instance for when inference gets stuck on following the normal chain
++`EquivLike → FunLike`. -/
++@[deprecated EquivLike.toFunLike (since := "2025-06-20")]
++def instFunLike : FunLike (α ≃ β) α β where
+   coe := Equiv.toFun
+   coe_injective' := DFunLike.coe_injective
+ 
+diff --git a/Mathlib/Order/Interval/Finset/Defs.lean b/Mathlib/Order/Interval/Finset/Defs.lean
+index 4d82800f405cfd..2b26259c83d738 100644
+--- a/Mathlib/Order/Interval/Finset/Defs.lean
++++ b/Mathlib/Order/Interval/Finset/Defs.lean
+@@ -1332,10 +1332,10 @@ abbrev LocallyFiniteOrder.ofOrderIsoClass {F M N : Type*} [Preorder M] [Preorder
+   finsetIco x y := (finsetIco (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+   finsetIoc x y := (finsetIoc (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+   finsetIoo x y := (finsetIoo (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+-  finset_mem_Icc := by simp [finset_mem_Icc, EquivLike.inv_apply_eq_iff_eq_apply]
++  finset_mem_Icc := by simp [finset_mem_Icc, EquivLike.inv_apply_eq]
+   finset_mem_Ico := by
+-    simp [finset_mem_Ico, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ico, EquivLike.inv_apply_eq, map_lt_map_iff]
+   finset_mem_Ioc := by
+-    simp [finset_mem_Ioc, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ioc, EquivLike.inv_apply_eq, map_lt_map_iff]
+   finset_mem_Ioo := by
+-    simp [finset_mem_Ioo, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ioo, EquivLike.inv_apply_eq, map_lt_map_iff]
+
+codex
+I have the main patch now. Next I’m checking the PR metadata for review context and whether the diff is doing a clean canonical-API simplification rather than introducing a second public surface.
+exec
+/bin/bash -lc "rg -n 'review|reviews|requested|thread|comment|ready-to-merge|changes' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+exec
+/bin/bash -lc "sed -n '220,514p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+ exited 127 in 256ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 211ms:
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "4d240b86a283ea0ac41cbc3713f556594a71a7f8",
+          "message": "Fix lints",
+          "authoredDate": "2025-07-03T14:45:59Z",
+          "committedDate": "2025-07-03T14:45:59Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wrenna.robson@bristol.ac.uk"
+          },
+          "additions": 5,
+          "deletions": 5,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2983059974,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Looks easy enough otherwise, thanks!\r\n\r\nmaintainer delegate",
+        "submittedAt": "2025-07-03T12:55:47Z"
+      },
+      {
+        "databaseId": 2983107259,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-07-03T13:08:27Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5TrH_K",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/FunLike/Equiv.lean",
+        "line": null,
+        "originalLine": 213,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2182714173,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Can you please type `depr`, then autocomplete? This will give you the correct syntax for the date",
+              "createdAt": "2025-07-03T12:54:47Z",
+              "updatedAt": "2025-07-03T12:55:48Z",
+              "path": "Mathlib/Data/FunLike/Equiv.lean",
+              "line": null,
+              "originalLine": 213,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2182744093,
+              "author": {
+                "login": "linesthatinterlace",
+                "isBot": false
+              },
+              "body": "My bad, thanks.\r\n",
+              "createdAt": "2025-07-03T13:08:27Z",
+              "updatedAt": "2025-07-03T13:08:28Z",
+              "path": "Mathlib/Data/FunLike/Equiv.lean",
+              "line": null,
+              "originalLine": 213,
+              "replyTo": {
+                "databaseId": 2182714173
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-06-20T12:26:55Z",
+        "actor": {
+          "login": "linesthatinterlace"
+        },
+        "label": {
+          "name": "WIP"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-06-20T12:27:58Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-logic"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-06-20T15:27:02Z",
+        "actor": {
+          "login": "linesthatinterlace"
+        },
+        "label": {
+          "name": "WIP"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-07-03T12:56:13Z",
+        "actor": null,
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-07-03T13:34:49Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "currentTitle": "fix: remove explicit `FunLike` instance for `Equiv`",
+        "previousTitle": "fix: Removes explict `FunLike` instance for `Equiv`"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-07-04T02:33:25Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-07-04T02:33:26Z",
+        "actor": null,
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-07-04T03:55:43Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - fix: remove explicit `FunLike` instance for `Equiv`",
+        "previousTitle": "fix: remove explicit `FunLike` instance for `Equiv`"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-07-04T03:55:43Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5TrH_K",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Data/FunLike/Equiv.lean",
+      "line": null,
+      "originalLine": 213,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2182714173,
+            "author": {
+              "login": "YaelDillies"
+            },
+            "body": "Can you please type `depr`, then autocomplete? This will give you the correct syntax for the date",
+            "createdAt": "2025-07-03T12:54:47Z",
+            "updatedAt": "2025-07-03T12:55:48Z",
+            "path": "Mathlib/Data/FunLike/Equiv.lean",
+            "line": null,
+            "originalLine": 213,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2182744093,
+            "author": {
+              "login": "linesthatinterlace"
+            },
+            "body": "My bad, thanks.\r\n",
+            "createdAt": "2025-07-03T13:08:27Z",
+            "updatedAt": "2025-07-03T13:08:28Z",
+            "path": "Mathlib/Data/FunLike/Equiv.lean",
+            "line": null,
+            "originalLine": 213,
+            "replyTo": {
+              "databaseId": 2182714173
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2182714173,
+        "author": {
+          "login": "YaelDillies"
+        },
+        "body": "Can you please type `depr`, then autocomplete? This will give you the correct syntax for the date",
+        "createdAt": "2025-07-03T12:54:47Z",
+        "updatedAt": "2025-07-03T12:55:48Z",
+        "path": "Mathlib/Data/FunLike/Equiv.lean",
+        "line": null,
+        "originalLine": 213,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 2182744093,
+            "author": {
+              "login": "linesthatinterlace"
+            },
+            "body": "My bad, thanks.\r\n",
+            "createdAt": "2025-07-03T13:08:27Z",
+            "updatedAt": "2025-07-03T13:08:28Z",
+            "path": "Mathlib/Data/FunLike/Equiv.lean",
+            "line": null,
+            "originalLine": 213,
+            "replyTo": {
+              "databaseId": 2182714173
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2182714173,
+          "author": {
+            "login": "YaelDillies"
+          },
+          "body": "Can you please type `depr`, then autocomplete? This will give you the correct syntax for the date",
+          "createdAt": "2025-07-03T12:54:47Z",
+          "updatedAt": "2025-07-03T12:55:48Z",
+          "path": "Mathlib/Data/FunLike/Equiv.lean",
+          "line": null,
+          "originalLine": 213,
+          "replyTo": null
+        },
+        {
+          "databaseId": 2182744093,
+          "author": {
+            "login": "linesthatinterlace"
+          },
+          "body": "My bad, thanks.\r\n",
+          "createdAt": "2025-07-03T13:08:27Z",
+          "updatedAt": "2025-07-03T13:08:28Z",
+          "path": "Mathlib/Data/FunLike/Equiv.lean",
+          "line": null,
+          "originalLine": 213,
+          "replyTo": {
+            "databaseId": 2182714173
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+
+codex
+The metadata shows only one resolved style remark and no unresolved review content. I’m checking whether the replacement of the explicit `Equiv` `FunLike` instance with a deprecated named definition leaves any duplicate-wheel public API behind or changes inference-facing semantics in the touched downstream files.
+exec
+/bin/bash -lc "grep -n \"Data/FunLike/Equiv.lean\\|Logic/Equiv/Defs.lean\\|MonCat/Limits.lean\\|Ring/Limits.lean\\|AlgCat/Limits.lean\\|Finset/Defs.lean\" -n pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+exec
+/bin/bash -lc "sed -n '60,150p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+ succeeded in 305ms:
+1:diff --git a/Mathlib/Algebra/Category/AlgCat/Limits.lean b/Mathlib/Algebra/Category/AlgCat/Limits.lean
+3:--- a/Mathlib/Algebra/Category/AlgCat/Limits.lean
+4:+++ b/Mathlib/Algebra/Category/AlgCat/Limits.lean
+32:diff --git a/Mathlib/Algebra/Category/MonCat/Limits.lean b/Mathlib/Algebra/Category/MonCat/Limits.lean
+34:--- a/Mathlib/Algebra/Category/MonCat/Limits.lean
+35:+++ b/Mathlib/Algebra/Category/MonCat/Limits.lean
+45:diff --git a/Mathlib/Algebra/Category/Ring/Limits.lean b/Mathlib/Algebra/Category/Ring/Limits.lean
+47:--- a/Mathlib/Algebra/Category/Ring/Limits.lean
+48:+++ b/Mathlib/Algebra/Category/Ring/Limits.lean
+69:diff --git a/Mathlib/Data/FunLike/Equiv.lean b/Mathlib/Data/FunLike/Equiv.lean
+71:--- a/Mathlib/Data/FunLike/Equiv.lean
+72:+++ b/Mathlib/Data/FunLike/Equiv.lean
+111:diff --git a/Mathlib/Logic/Equiv/Defs.lean b/Mathlib/Logic/Equiv/Defs.lean
+113:--- a/Mathlib/Logic/Equiv/Defs.lean
+114:+++ b/Mathlib/Logic/Equiv/Defs.lean
+132:diff --git a/Mathlib/Order/Interval/Finset/Defs.lean b/Mathlib/Order/Interval/Finset/Defs.lean
+134:--- a/Mathlib/Order/Interval/Finset/Defs.lean
+135:+++ b/Mathlib/Order/Interval/Finset/Defs.lean
+
+ succeeded in 303ms:
+     rfl
+   · intro x y
+-    simp only [Functor.comp_obj, Equiv.toFun_as_coe, Functor.mapCone_pt, Functor.mapCone_π_app,
+-      forget_map, map_add]
++    simp only [Functor.comp_obj, Functor.mapCone_pt, Functor.mapCone_π_app,
++      forget_map, map_add, EquivLike.coe_apply]
+     rw [← equivShrink_add]
+     rfl
+ 
+diff --git a/Mathlib/Data/FunLike/Equiv.lean b/Mathlib/Data/FunLike/Equiv.lean
+index 94099262974a3b..96441e9d607772 100644
+--- a/Mathlib/Data/FunLike/Equiv.lean
++++ b/Mathlib/Data/FunLike/Equiv.lean
+@@ -159,6 +159,12 @@ instance (priority := 100) toFunLike : FunLike E α β where
+   coe_injective' e g h :=
+     coe_injective' e g h ((left_inv e).eq_rightInverse (h.symm ▸ right_inv g))
+ 
++@[simp] theorem coe_apply {e : E} {a : α} : coe e a = e a := rfl
++
++theorem inv_apply_eq {e : E} {b : β} {a : α} : inv e b = a ↔ b = e a := by
++  constructor <;> rintro ⟨_, rfl⟩
++  exacts [(right_inv e b).symm, left_inv e a]
++
+ instance (priority := 100) toEmbeddingLike : EmbeddingLike E α β where
+   injective' e := (left_inv e).injective
+ 
+@@ -193,8 +199,7 @@ or its equivalent.
+ 
+ TODO: define a generic form of `Equiv.symm`. -/
+ @[simp]
+-theorem inv_apply_apply (e : E) (a : α) : EquivLike.inv e (e a) = a :=
+-  left_inv _ _
++theorem inv_apply_apply (e : E) (a : α) : inv e (e a) = a := left_inv _ _
+ 
+ /-- This lemma is only supposed to be used in the generic context, when working with instances
+ of classes extending `EquivLike`.
+@@ -203,11 +208,10 @@ or its equivalent.
+ 
+ TODO: define a generic form of `Equiv.symm`. -/
+ @[simp]
+-theorem apply_inv_apply (e : E) (b : β) : e (EquivLike.inv e b) = b :=
+-  right_inv _ _
++theorem apply_inv_apply (e : E) (b : β) : e (inv e b) = b := right_inv _ _
+ 
+-lemma inv_apply_eq_iff_eq_apply {e : E} {b : β} {a : α} : (EquivLike.inv e b) = a ↔ b = e a := by
+-  constructor <;> rintro ⟨_, rfl⟩ <;> simp
++@[deprecated inv_apply_eq (since := "2025-06-20")]
++lemma inv_apply_eq_iff_eq_apply {e : E} {b : β} {a : α} : inv e b = a ↔ b = e a := inv_apply_eq
+ 
+ theorem comp_injective (f : α → β) (e : F) : Function.Injective (e ∘ f) ↔ Function.Injective f :=
+   EmbeddingLike.comp_injective f e
+diff --git a/Mathlib/Logic/Equiv/Defs.lean b/Mathlib/Logic/Equiv/Defs.lean
+index a6a75fcafb13c1..d257046a33f8ca 100644
+--- a/Mathlib/Logic/Equiv/Defs.lean
++++ b/Mathlib/Logic/Equiv/Defs.lean
+@@ -96,12 +96,10 @@ instance : EquivLike (α ≃ β) α β where
+   right_inv := Equiv.right_inv
+   coe_injective' e₁ e₂ h₁ h₂ := by cases e₁; cases e₂; congr
+ 
+-/-- Helper instance when inference gets stuck on following the normal chain
+-`EquivLike → FunLike`.
+-
+-TODO: this instance doesn't appear to be necessary: remove it (after benchmarking?)
+--/
+-instance : FunLike (α ≃ β) α β where
++/-- Deprecated helper instance for when inference gets stuck on following the normal chain
++`EquivLike → FunLike`. -/
++@[deprecated EquivLike.toFunLike (since := "2025-06-20")]
++def instFunLike : FunLike (α ≃ β) α β where
+   coe := Equiv.toFun
+   coe_injective' := DFunLike.coe_injective
+ 
+diff --git a/Mathlib/Order/Interval/Finset/Defs.lean b/Mathlib/Order/Interval/Finset/Defs.lean
+index 4d82800f405cfd..2b26259c83d738 100644
+--- a/Mathlib/Order/Interval/Finset/Defs.lean
++++ b/Mathlib/Order/Interval/Finset/Defs.lean
+@@ -1332,10 +1332,10 @@ abbrev LocallyFiniteOrder.ofOrderIsoClass {F M N : Type*} [Preorder M] [Preorder
+   finsetIco x y := (finsetIco (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+   finsetIoc x y := (finsetIoc (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+   finsetIoo x y := (finsetIoo (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+-  finset_mem_Icc := by simp [finset_mem_Icc, EquivLike.inv_apply_eq_iff_eq_apply]
++  finset_mem_Icc := by simp [finset_mem_Icc, EquivLike.inv_apply_eq]
+   finset_mem_Ico := by
+-    simp [finset_mem_Ico, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ico, EquivLike.inv_apply_eq, map_lt_map_iff]
+   finset_mem_Ioc := by
+-    simp [finset_mem_Ioc, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ioc, EquivLike.inv_apply_eq, map_lt_map_iff]
+   finset_mem_Ioo := by
+-    simp [finset_mem_Ioo, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ioo, EquivLike.inv_apply_eq, map_lt_map_iff]
+
+codex
+I’m narrowing this to the core API question now: whether the patch simply removes a redundant `Equiv`-specific wrapper in favor of the existing `EquivLike` owner abstraction, while keeping compatibility via deprecated aliases only.
+exec
+/bin/bash -lc "grep -n \"namespace EquivLike\\|section\\|class\" pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+exec
+/bin/bash -lc "sed -n '69,125p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+ succeeded in 268ms:
+diff --git a/Mathlib/Data/FunLike/Equiv.lean b/Mathlib/Data/FunLike/Equiv.lean
+index 94099262974a3b..96441e9d607772 100644
+--- a/Mathlib/Data/FunLike/Equiv.lean
++++ b/Mathlib/Data/FunLike/Equiv.lean
+@@ -159,6 +159,12 @@ instance (priority := 100) toFunLike : FunLike E α β where
+   coe_injective' e g h :=
+     coe_injective' e g h ((left_inv e).eq_rightInverse (h.symm ▸ right_inv g))
+ 
++@[simp] theorem coe_apply {e : E} {a : α} : coe e a = e a := rfl
++
++theorem inv_apply_eq {e : E} {b : β} {a : α} : inv e b = a ↔ b = e a := by
++  constructor <;> rintro ⟨_, rfl⟩
++  exacts [(right_inv e b).symm, left_inv e a]
++
+ instance (priority := 100) toEmbeddingLike : EmbeddingLike E α β where
+   injective' e := (left_inv e).injective
+ 
+@@ -193,8 +199,7 @@ or its equivalent.
+ 
+ TODO: define a generic form of `Equiv.symm`. -/
+ @[simp]
+-theorem inv_apply_apply (e : E) (a : α) : EquivLike.inv e (e a) = a :=
+-  left_inv _ _
++theorem inv_apply_apply (e : E) (a : α) : inv e (e a) = a := left_inv _ _
+ 
+ /-- This lemma is only supposed to be used in the generic context, when working with instances
+ of classes extending `EquivLike`.
+@@ -203,11 +208,10 @@ or its equivalent.
+ 
+ TODO: define a generic form of `Equiv.symm`. -/
+ @[simp]
+-theorem apply_inv_apply (e : E) (b : β) : e (EquivLike.inv e b) = b :=
+-  right_inv _ _
++theorem apply_inv_apply (e : E) (b : β) : e (inv e b) = b := right_inv _ _
+ 
+-lemma inv_apply_eq_iff_eq_apply {e : E} {b : β} {a : α} : (EquivLike.inv e b) = a ↔ b = e a := by
+-  constructor <;> rintro ⟨_, rfl⟩ <;> simp
++@[deprecated inv_apply_eq (since := "2025-06-20")]
++lemma inv_apply_eq_iff_eq_apply {e : E} {b : β} {a : α} : inv e b = a ↔ b = e a := inv_apply_eq
+ 
+ theorem comp_injective (f : α → β) (e : F) : Function.Injective (e ∘ f) ↔ Function.Injective f :=
+   EmbeddingLike.comp_injective f e
+diff --git a/Mathlib/Logic/Equiv/Defs.lean b/Mathlib/Logic/Equiv/Defs.lean
+index a6a75fcafb13c1..d257046a33f8ca 100644
+--- a/Mathlib/Logic/Equiv/Defs.lean
++++ b/Mathlib/Logic/Equiv/Defs.lean
+@@ -96,12 +96,10 @@ instance : EquivLike (α ≃ β) α β where
+   right_inv := Equiv.right_inv
+   coe_injective' e₁ e₂ h₁ h₂ := by cases e₁; cases e₂; congr
+ 
+-/-- Helper instance when inference gets stuck on following the normal chain
+-`EquivLike → FunLike`.
+-
+-TODO: this instance doesn't appear to be necessary: remove it (after benchmarking?)
+--/
+-instance : FunLike (α ≃ β) α β where
++/-- Deprecated helper instance for when inference gets stuck on following the normal chain
+
+ succeeded in 396ms:
+95: of classes extending `EquivLike`.
+
+exec
+/bin/bash -lc "sed -n '125,150p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26220
+ succeeded in 0ms:
++/-- Deprecated helper instance for when inference gets stuck on following the normal chain
++`EquivLike → FunLike`. -/
++@[deprecated EquivLike.toFunLike (since := "2025-06-20")]
++def instFunLike : FunLike (α ≃ β) α β where
+   coe := Equiv.toFun
+   coe_injective' := DFunLike.coe_injective
+ 
+diff --git a/Mathlib/Order/Interval/Finset/Defs.lean b/Mathlib/Order/Interval/Finset/Defs.lean
+index 4d82800f405cfd..2b26259c83d738 100644
+--- a/Mathlib/Order/Interval/Finset/Defs.lean
++++ b/Mathlib/Order/Interval/Finset/Defs.lean
+@@ -1332,10 +1332,10 @@ abbrev LocallyFiniteOrder.ofOrderIsoClass {F M N : Type*} [Preorder M] [Preorder
+   finsetIco x y := (finsetIco (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+   finsetIoc x y := (finsetIoc (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+   finsetIoo x y := (finsetIoo (f x) (f y)).map ⟨EquivLike.inv f, (EquivLike.right_inv f).injective⟩
+-  finset_mem_Icc := by simp [finset_mem_Icc, EquivLike.inv_apply_eq_iff_eq_apply]
++  finset_mem_Icc := by simp [finset_mem_Icc, EquivLike.inv_apply_eq]
+   finset_mem_Ico := by
+-    simp [finset_mem_Ico, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ico, EquivLike.inv_apply_eq, map_lt_map_iff]
+   finset_mem_Ioc := by
+-    simp [finset_mem_Ioc, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ioc, EquivLike.inv_apply_eq, map_lt_map_iff]
+   finset_mem_Ioo := by
+-    simp [finset_mem_Ioo, EquivLike.inv_apply_eq_iff_eq_apply, map_lt_map_iff]
++    simp [finset_mem_Ioo, EquivLike.inv_apply_eq, map_lt_map_iff]
+
+codex
+APPROVED
+tokens used
+115,885

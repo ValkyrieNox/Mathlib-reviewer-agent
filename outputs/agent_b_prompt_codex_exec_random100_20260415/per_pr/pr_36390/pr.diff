@@ -1,0 +1,56 @@
+diff --git a/Mathlib/RingTheory/Ideal/Operations.lean b/Mathlib/RingTheory/Ideal/Operations.lean
+index c619bd730cd522..71937986157bf2 100644
+--- a/Mathlib/RingTheory/Ideal/Operations.lean
++++ b/Mathlib/RingTheory/Ideal/Operations.lean
+@@ -1380,8 +1380,11 @@ theorem Ideal.primeCompl_le_nonZeroDivisors {R : Type*} [CommSemiring R] [NoZero
+ 
+ namespace Submodule
+ 
+-variable {R : Type u} {M : Type v}
+-variable [CommSemiring R] [AddCommMonoid M] [Module R M]
++variable {R : Type*}
++
++section
++
++variable [CommSemiring R] {M : Type*} [AddCommMonoid M] [Module R M]
+ 
+ instance moduleSubmodule : Module (Ideal R) (Submodule R M) where
+   smul_add := smul_sup
+@@ -1438,6 +1441,20 @@ instance algebraIdeal : Algebra (Ideal R) (Submodule R A) where
+   right_inv I := (map_comp _ _ I).symm.trans <|
+     (congr_arg (map · I) <| LinearMap.ext (f.right_inv ·)).trans (map_id I)
+ 
++end
++
++variable [Semiring R] {M N : Type*}
++
++lemma smul_top_le_comap_smul_top [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module R N]
++    (I : Ideal R) (f : M →ₗ[R] N) : I • ⊤ ≤ comap f (I • ⊤) :=
++  map_le_iff_le_comap.mp <| le_of_eq_of_le (map_smul'' _ _ _) <|
++    smul_mono_right _ le_top
++
++lemma comap_smul_top_of_surjective [AddCommGroup M] [AddCommGroup N] [Module R M] [Module R N]
++    (I : Ideal R) (f : M →ₗ[R] N) (h : Function.Surjective f) :
++    comap f (I • ⊤) = I • ⊤ ⊔ (LinearMap.ker f) := by
++  rw [← Submodule.comap_map_eq f, Submodule.map_smul'', map_top, LinearMap.range_eq_top.mpr h]
++
+ end Submodule
+ 
+ instance {R} [Semiring R] : NonUnitalSubsemiringClass (Ideal R) R where
+diff --git a/Mathlib/RingTheory/Regular/RegularSequence.lean b/Mathlib/RingTheory/Regular/RegularSequence.lean
+index 78cd1e8445a946..20fb4163a12f1d 100644
+--- a/Mathlib/RingTheory/Regular/RegularSequence.lean
++++ b/Mathlib/RingTheory/Regular/RegularSequence.lean
+@@ -70,12 +70,6 @@ end Ideal
+ 
+ namespace Submodule
+ 
+-lemma smul_top_le_comap_smul_top [Semiring R] [AddCommMonoid M]
+-    [AddCommMonoid M₂] [Module R M] [Module R M₂] (I : Ideal R)
+-    (f : M →ₗ[R] M₂) : I • ⊤ ≤ comap f (I • ⊤) :=
+-  map_le_iff_le_comap.mp <| le_of_eq_of_le (map_smul'' _ _ _) <|
+-    smul_mono_right _ le_top
+-
+ variable (M) [CommRing R] [AddCommGroup M] [AddCommGroup M₂]
+     [Module R M] [Module R M₂] (r : R) (rs : List R)
+ 

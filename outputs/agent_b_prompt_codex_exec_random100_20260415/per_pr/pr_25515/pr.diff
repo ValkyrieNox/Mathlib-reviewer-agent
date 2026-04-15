@@ -1,0 +1,304 @@
+diff --git a/Mathlib/Algebra/Group/Subsemigroup/Operations.lean b/Mathlib/Algebra/Group/Subsemigroup/Operations.lean
+index 1334c50299d911..714b31fded74e1 100644
+--- a/Mathlib/Algebra/Group/Subsemigroup/Operations.lean
++++ b/Mathlib/Algebra/Group/Subsemigroup/Operations.lean
+@@ -215,11 +215,7 @@ theorem apply_coe_mem_map (f : M →ₙ* N) (S : Subsemigroup M) (x : S) : f x 
+ theorem map_map (g : N →ₙ* P) (f : M →ₙ* N) : (S.map f).map g = S.map (g.comp f) :=
+   SetLike.coe_injective <| image_image _ _ _
+ 
+--- The simpNF linter says that the LHS can be simplified via `Subsemigroup.mem_map`.
+--- However this is a higher priority lemma.
+--- It seems the side condition `hf` is not applied by `simpNF`.
+--- https://github.com/leanprover/std4/issues/207
+-@[to_additive (attr := simp, nolint simpNF)]
++@[to_additive (attr := simp high)]
+ theorem mem_map_iff_mem {f : M →ₙ* N} (hf : Function.Injective f) {S : Subsemigroup M} {x : M} :
+     f x ∈ S.map f ↔ x ∈ S :=
+   hf.mem_set_image
+diff --git a/Mathlib/CategoryTheory/EqToHom.lean b/Mathlib/CategoryTheory/EqToHom.lean
+index cef968bfb2342c..89e3961b4285e2 100644
+--- a/Mathlib/CategoryTheory/EqToHom.lean
++++ b/Mathlib/CategoryTheory/EqToHom.lean
+@@ -119,30 +119,21 @@ theorem heq_comp {C} [Category C] {X Y Z X' Y' Z' : C}
+ variable {β : Sort*}
+ 
+ /-- We can push `eqToHom` to the left through families of morphisms. -/
+--- The simpNF linter incorrectly claims that this will never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem eqToHom_naturality {f g : β → C} (z : ∀ b, f b ⟶ g b) {j j' : β} (w : j = j') :
+     z j ≫ eqToHom (by simp [w]) = eqToHom (by simp [w]) ≫ z j' := by
+   cases w
+   simp
+ 
+ /-- A variant on `eqToHom_naturality` that helps Lean identify the families `f` and `g`. -/
+--- The simpNF linter incorrectly claims that this will never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem eqToHom_iso_hom_naturality {f g : β → C} (z : ∀ b, f b ≅ g b) {j j' : β} (w : j = j') :
+     (z j).hom ≫ eqToHom (by simp [w]) = eqToHom (by simp [w]) ≫ (z j').hom := by
+   cases w
+   simp
+ 
+ /-- A variant on `eqToHom_naturality` that helps Lean identify the families `f` and `g`. -/
+--- The simpNF linter incorrectly claims that this will never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem eqToHom_iso_inv_naturality {f g : β → C} (z : ∀ b, f b ≅ g b) {j j' : β} (w : j = j') :
+     (z j).inv ≫ eqToHom (by simp [w]) = eqToHom (by simp [w]) ≫ (z j').inv := by
+   cases w
+diff --git a/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean b/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean
+index e842e84ab6ad68..b219f7a167b026 100644
+--- a/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean
++++ b/Mathlib/CategoryTheory/Limits/Shapes/Biproducts.lean
+@@ -439,25 +439,18 @@ theorem biproduct.ι_π_self (f : J → C) [HasBiproduct f] (j : J) :
+ theorem biproduct.ι_π_ne (f : J → C) [HasBiproduct f] {j j' : J} (h : j ≠ j') :
+     biproduct.ι f j ≫ biproduct.π f j' = 0 := by simp [h]
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `biproduct.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem biproduct.eqToHom_comp_ι (f : J → C) [HasBiproduct f] {j j' : J} (w : j = j') :
+     eqToHom (by simp [w]) ≫ biproduct.ι f j' = biproduct.ι f j := by
+   cases w
+   simp
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `biproduct.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++-- TODO?: simp can prove this using `eqToHom_naturality`
++-- but `eqToHom_naturality` applies less easily than this lemma
++@[reassoc]
+ theorem biproduct.π_comp_eqToHom (f : J → C) [HasBiproduct f] {j j' : J} (w : j = j') :
+     biproduct.π f j ≫ eqToHom (by simp [w]) = biproduct.π f j' := by
+-  cases w
+-  simp
++  simp [*]
+ 
+ /-- Given a collection of maps into the summands, we obtain a map into the biproduct. -/
+ abbrev biproduct.lift {f : J → C} [HasBiproduct f] {P : C} (p : ∀ b, P ⟶ f b) : P ⟶ ⨁ f :=
+diff --git a/Mathlib/CategoryTheory/Limits/Shapes/Products.lean b/Mathlib/CategoryTheory/Limits/Shapes/Products.lean
+index da9fb18bd67559..dcef6f499d1e0f 100644
+--- a/Mathlib/CategoryTheory/Limits/Shapes/Products.lean
++++ b/Mathlib/CategoryTheory/Limits/Shapes/Products.lean
+@@ -218,21 +218,14 @@ def productIsProduct (f : β → C) [HasProduct f] : IsLimit (Fan.mk _ (Pi.π f)
+ def coproductIsCoproduct (f : β → C) [HasCoproduct f] : IsColimit (Cofan.mk _ (Sigma.ι f)) :=
+   IsColimit.ofIsoColimit (colimit.isColimit (Discrete.functor f)) (Cocones.ext (Iso.refl _))
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `Pi.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++-- TODO?: simp can prove this using `eqToHom_naturality`
++-- but `eqToHom_naturality` applies less easily than this lemma
++@[reassoc]
+ theorem Pi.π_comp_eqToHom {J : Type*} (f : J → C) [HasProduct f] {j j' : J} (w : j = j') :
+     Pi.π f j ≫ eqToHom (by simp [w]) = Pi.π f j' := by
+-  cases w
+-  simp
++  simp [*]
+ 
+--- The `simpNF` linter incorrectly identifies these as simp lemmas that could never apply.
+--- It seems the side condition `w` is not applied by `simpNF`.
+--- https://github.com/leanprover-community/mathlib4/issues/5049
+--- They are used by `simp` in `Sigma.whiskerEquiv` below.
+-@[reassoc (attr := simp, nolint simpNF)]
++@[reassoc (attr := simp)]
+ theorem Sigma.eqToHom_comp_ι {J : Type*} (f : J → C) [HasCoproduct f] {j j' : J} (w : j = j') :
+     eqToHom (by simp [w]) ≫ Sigma.ι f j' = Sigma.ι f j := by
+   cases w
+diff --git a/Mathlib/CategoryTheory/WithTerminal/Basic.lean b/Mathlib/CategoryTheory/WithTerminal/Basic.lean
+index 279a2b686f7f16..f7a71da23784ca 100644
+--- a/Mathlib/CategoryTheory/WithTerminal/Basic.lean
++++ b/Mathlib/CategoryTheory/WithTerminal/Basic.lean
+@@ -86,7 +86,6 @@ def comp : ∀ {X Y Z : WithTerminal C}, Hom X Y → Hom Y Z → Hom X Z
+   | star, of _X, _ => fun f _g => PEmpty.elim f
+   | _, star, of _Y => fun _f g => PEmpty.elim g
+   | star, star, star => fun _ _ => PUnit.unit
+-attribute [nolint simpNF] comp.eq_3
+ attribute [nolint simpNF] comp.eq_4
+ 
+ instance : Category.{v} (WithTerminal C) where
+@@ -476,7 +475,6 @@ def comp : ∀ {X Y Z : WithInitial C}, Hom X Y → Hom Y Z → Hom X Z
+   | of _Y, star, _ => fun f _g => PEmpty.elim f
+   | star, star, star => fun _ _ => PUnit.unit
+ attribute [nolint simpNF] comp.eq_3
+-attribute [nolint simpNF] comp.eq_4
+ 
+ instance : Category.{v} (WithInitial C) where
+   Hom X Y := Hom X Y
+diff --git a/Mathlib/Data/Int/Cast/Basic.lean b/Mathlib/Data/Int/Cast/Basic.lean
+index b4db54994737cb..f0ba8f5af23340 100644
+--- a/Mathlib/Data/Int/Cast/Basic.lean
++++ b/Mathlib/Data/Int/Cast/Basic.lean
+@@ -56,7 +56,7 @@ theorem cast_zero : ((0 : ℤ) : R) = 0 :=
+   (AddGroupWithOne.intCast_ofNat 0).trans Nat.cast_zero
+ 
+ -- This lemma competes with `Int.ofNat_eq_natCast` to come later
+-@[simp high, nolint simpNF, norm_cast]
++@[simp high, norm_cast]
+ theorem cast_natCast (n : ℕ) : ((n : ℤ) : R) = n :=
+   AddGroupWithOne.intCast_ofNat _
+ 
+diff --git a/Mathlib/Geometry/RingedSpace/Stalks.lean b/Mathlib/Geometry/RingedSpace/Stalks.lean
+index d463861180d35e..f89771d0b9f843 100644
+--- a/Mathlib/Geometry/RingedSpace/Stalks.lean
++++ b/Mathlib/Geometry/RingedSpace/Stalks.lean
+@@ -181,8 +181,7 @@ def stalkIso {X Y : PresheafedSpace.{_, _, v} C} (α : X ≅ Y) (x : X) :
+     Y.presheaf.stalk (α.hom.base x) ≅ X.presheaf.stalk x :=
+   asIso (α.hom.stalkMap x)
+ 
+--- See https://github.com/leanprover-community/batteries/issues/365 for the simpNF issue.
+-@[reassoc, elementwise, simp, nolint simpNF]
++@[reassoc (attr := simp), elementwise (attr := simp)]
+ theorem stalkSpecializes_stalkMap {X Y : PresheafedSpace.{_, _, v} C}
+     (f : X ⟶ Y) {x y : X} (h : x ⤳ y) :
+     Y.presheaf.stalkSpecializes (f.base.hom.map_specializes h) ≫ f.stalkMap x =
+diff --git a/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean b/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean
+index c938fe73d2fb87..0899ef911b3e11 100644
+--- a/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean
++++ b/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Basic.lean
+@@ -534,11 +534,7 @@ theorem mem_map {f : P₁ →ᵃ[k] P₂} {x : P₂} {s : AffineSubspace k P₁}
+ theorem mem_map_of_mem {x : P₁} {s : AffineSubspace k P₁} (h : x ∈ s) : f x ∈ s.map f :=
+   Set.mem_image_of_mem _ h
+ 
+--- The simpNF linter says that the LHS can be simplified via `AffineSubspace.mem_map`.
+--- However this is a higher priority lemma.
+--- It seems the side condition `hf` is not applied by `simpNF`.
+--- https://github.com/leanprover/std4/issues/207
+-@[simp 1100, nolint simpNF]
++@[simp 1100]
+ theorem mem_map_iff_mem_of_injective {f : P₁ →ᵃ[k] P₂} {x : P₁} {s : AffineSubspace k P₁}
+     (hf : Function.Injective f) : f x ∈ s.map f ↔ x ∈ s :=
+   hf.mem_set_image
+diff --git a/Mathlib/LinearAlgebra/Projection.lean b/Mathlib/LinearAlgebra/Projection.lean
+index 6e97c137d33692..624aa5c8b11b12 100644
+--- a/Mathlib/LinearAlgebra/Projection.lean
++++ b/Mathlib/LinearAlgebra/Projection.lean
+@@ -290,8 +290,7 @@ def ofIsComplProdEquiv {p q : Submodule R₁ E} (h : IsCompl p q) :
+ 
+ end
+ 
+-@[simp, nolint simpNF] -- Porting note: linter claims that LHS doesn't simplify, but it does
+--- It seems the side condition `hf` is not applied by `simpNF`.
++@[simp]
+ theorem linearProjOfIsCompl_of_proj (f : E →ₗ[R] p) (hf : ∀ x : p, f x = x) :
+     p.linearProjOfIsCompl (ker f) (isCompl_of_proj hf) = f := by
+   ext x
+diff --git a/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean b/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean
+index 53eeb4bea22a54..4012d6cd7f8a7c 100644
+--- a/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean
++++ b/Mathlib/LinearAlgebra/TensorAlgebra/ToTensorPower.lean
+@@ -103,9 +103,7 @@ theorem ofDirectSum_toDirectSum (x : TensorAlgebra R M) :
+     ofDirectSum (TensorAlgebra.toDirectSum x) = x :=
+   AlgHom.congr_fun ofDirectSum_comp_toDirectSum x
+ 
+--- See https://github.com/leanprover-community/batteries/issues/365 for the simpNF issue.
+--- It seems the side condition `h` is not applied by `simpNF`.
+-@[simp, nolint simpNF]
++@[simp]
+ theorem mk_reindex_cast {n m : ℕ} (h : n = m) (x : ⨂[R]^n M) :
+     GradedMonoid.mk (A := fun i => (⨂[R]^i) M) m
+     (PiTensorProduct.reindex R (fun _ ↦ M) (Equiv.cast <| congr_arg Fin h) x) =
+diff --git a/Mathlib/MeasureTheory/Function/AEEqFun.lean b/Mathlib/MeasureTheory/Function/AEEqFun.lean
+index dee2645dfc1496..259d060f9724e0 100644
+--- a/Mathlib/MeasureTheory/Function/AEEqFun.lean
++++ b/Mathlib/MeasureTheory/Function/AEEqFun.lean
+@@ -742,8 +742,7 @@ section Div
+ instance instDiv : Div (α →ₘ[μ] γ) :=
+   ⟨comp₂ Div.div continuous_div'⟩
+ 
+-@[to_additive (attr := simp, nolint simpNF)] -- Porting note: LHS does not simplify.
+--- It seems the side conditions `hf` and `hg` are not applied by `simpNF`.
++@[to_additive (attr := simp)]
+ theorem mk_div (f g : α → γ) (hf : AEStronglyMeasurable f μ) (hg : AEStronglyMeasurable g μ) :
+     mk (f / g) (hf.div hg) = (mk f hf : α →ₘ[μ] γ) / mk g hg :=
+   rfl
+diff --git a/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean b/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean
+index 46cc87531fe88f..3dd14dfb02cc10 100644
+--- a/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean
++++ b/Mathlib/MeasureTheory/Function/SimpleFuncDense.lean
+@@ -141,8 +141,7 @@ lemma approxOn_range_nonneg [Zero α] [Preorder α] {f : β → α}
+     exact hf x
+   exact fun _ ↦ this <| approxOn_mem ..
+ 
+-@[simp, nolint simpNF] -- Porting note: LHS doesn't simplify.
+--- It seems the side conditions `hf` and `hg` are not applied by `simpNF`.
++@[simp]
+ theorem approxOn_comp {γ : Type*} [MeasurableSpace γ] {f : β → α} (hf : Measurable f) {g : γ → β}
+     (hg : Measurable g) {s : Set α} {y₀ : α} (h₀ : y₀ ∈ s) [SeparableSpace s] (n : ℕ) :
+     approxOn (f ∘ g) (hf.comp hg) s y₀ h₀ n = (approxOn f hf s y₀ h₀ n).comp g hg :=
+diff --git a/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean b/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean
+index 2038826e1ab494..f3ac2872ef3b70 100644
+--- a/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean
++++ b/Mathlib/MeasureTheory/Integral/Bochner/Basic.lean
+@@ -317,15 +317,18 @@ lemma integral_congr_ae₂ {β : Type*} {_ : MeasurableSpace β} {ν : Measure 
+   apply integral_congr_ae
+   filter_upwards [ha] with _ hb using hb
+ 
+--- Porting note: `nolint simpNF` added because simplify fails on left-hand side
+-@[simp, nolint simpNF]
+-theorem L1.integral_of_fun_eq_integral {f : α → G} (hf : Integrable f μ) :
+-    ∫ a, (hf.toL1 f) a ∂μ = ∫ a, f a ∂μ := by
++@[simp]
++theorem L1.integral_of_fun_eq_integral' {f : α → G} (hf : Integrable f μ) :
++    ∫ a, (AEEqFun.mk f hf.aestronglyMeasurable) a ∂μ = ∫ a, f a ∂μ := by
+   by_cases hG : CompleteSpace G
+   · simp only [MeasureTheory.integral, hG, L1.integral]
+     exact setToFun_toL1 (dominatedFinMeasAdditive_weightedSMul μ) hf
+   · simp [MeasureTheory.integral, hG]
+ 
++theorem L1.integral_of_fun_eq_integral {f : α → G} (hf : Integrable f μ) :
++    ∫ a, (hf.toL1 f) a ∂μ = ∫ a, f a ∂μ := by
++  simp [hf]
++
+ @[continuity]
+ theorem continuous_integral : Continuous fun f : α →₁[μ] G => ∫ a, f a ∂μ := by
+   by_cases hG : CompleteSpace G
+diff --git a/Mathlib/Topology/Sheaves/Stalks.lean b/Mathlib/Topology/Sheaves/Stalks.lean
+index 6fc734f866e0e2..b930c81c725a84 100644
+--- a/Mathlib/Topology/Sheaves/Stalks.lean
++++ b/Mathlib/Topology/Sheaves/Stalks.lean
+@@ -362,9 +362,7 @@ theorem stalkSpecializes_stalkFunctor_map {F G : X.Presheaf C} (f : F ⟶ G) {x
+   change (_ : colimit _ ⟶ _) = (_ : colimit _ ⟶ _)
+   ext; delta stalkFunctor; simpa [stalkSpecializes] using by rfl
+ 
+--- See https://github.com/leanprover-community/batteries/issues/365 for the simpNF issue.
+--- It seems the side condition `h` is not applied by `simpNF`.
+-@[reassoc, elementwise, simp, nolint simpNF]
++@[reassoc (attr := simp), elementwise (attr := simp)]
+ theorem stalkSpecializes_stalkPushforward (f : X ⟶ Y) (F : X.Presheaf C) {x y : X} (h : x ⤳ y) :
+     (f _* F).stalkSpecializes (f.hom.map_specializes h) ≫ F.stalkPushforward _ f x =
+       F.stalkPushforward _ f y ≫ F.stalkSpecializes h := by
+diff --git a/Mathlib/Topology/Specialization.lean b/Mathlib/Topology/Specialization.lean
+index 1262ff97ac5b04..2bbd977693d04c 100644
+--- a/Mathlib/Topology/Specialization.lean
++++ b/Mathlib/Topology/Specialization.lean
+@@ -35,13 +35,13 @@ variable {α β γ : Type*}
+ 
+ -- In Lean 3, `dsimp` would use theorems proved by `Iff.rfl`.
+ -- If that were still the case, this would useful as a `@[simp]` lemma,
+--- despite the fact that it is provable by `simp` (by not `dsimp`).
++-- despite the fact that it is provable by `simp` (but not `dsimp`).
+ @[simp, nolint simpNF] -- See https://github.com/leanprover-community/mathlib4/issues/10675
+ lemma toEquiv_inj {a b : α} : toEquiv a = toEquiv b ↔ a = b := Iff.rfl
+ 
+ -- In Lean 3, `dsimp` would use theorems proved by `Iff.rfl`.
+ -- If that were still the case, this would useful as a `@[simp]` lemma,
+--- despite the fact that it is provable by `simp` (by not `dsimp`).
++-- despite the fact that it is provable by `simp` (but not `dsimp`).
+ @[simp, nolint simpNF] -- See https://github.com/leanprover-community/mathlib4/issues/10675
+ lemma ofEquiv_inj {a b : Specialization α} : ofEquiv a = ofEquiv b ↔ a = b :=
+   Iff.rfl

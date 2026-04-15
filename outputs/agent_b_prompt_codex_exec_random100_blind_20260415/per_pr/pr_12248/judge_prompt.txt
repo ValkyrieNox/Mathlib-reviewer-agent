@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 12248,
+    "title": "feat(Algebra/Free): List is FreeMonoid"
+  },
+  "generated_review": "REVISE: The main issue in the diff is that `FreeMonoid.Monoid` is introduced as an ordinary `instance Monoid : Monoid (List α)` and only afterwards given `scoped[FreeMonoid] attribute [instance] FreeMonoid.Monoid`; that does not keep the structure local to the `FreeMonoid` view, so this change appears to leak an append-based `Monoid (List α)` globally, and `@[to_additive]` likely leaks the additive analogue too. That is a much stronger API change than the intended bridge from `WithOne (FreeSemigroup α)` to lists, so the instance should be made genuinely scoped (or otherwise kept explicit/local), with the equivalence built on that non-global free-monoid presentation instead of globally changing typeclass search for all lists.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/Free.lean",
+      "line": null,
+      "original_line": 908,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    simp?\n```"
+    }
+  ]
+}

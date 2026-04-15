@@ -1,0 +1,989 @@
+{
+  "number": 23947,
+  "title": "[Merged by Bors] - refactor: prove `lintegral_eq_zero_iff'` without monotone convergence",
+  "state": "CLOSED",
+  "body": "Currently `lintegral_eq_zero_iff'` is proved using a two-function variant of Markov's inequality, which in turn requires the additive property of Lebesgue integrals (`lintegral_add_left`), which in turn requires the monotone convergence theorem. This was causing some oddities in #23860, where a number of imports in other files had to be bumped because they used `lintegral_eq_zero_iff`.\r\n\r\nIt is however possible to prove `lintegral_eq_zero_iff'` with just the classical Markov's inequality, without additionally relying on monotone convergence. This PR does this and moves the six affected lemmas _before_ monotone convergence.",
+  "createdAt": "2025-04-11T13:23:22Z",
+  "updatedAt": "2025-04-12T13:00:10Z",
+  "closedAt": "2025-04-12T13:00:06Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "markov-without-monoconv",
+  "author": {
+    "login": "Parcly-Taxel"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-measure-probability",
+        "color": "33DBEC",
+        "description": "Measure theory / Probability theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2796912451,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [89617a3b1c](https://github.com/leanprover-community/mathlib4/pull/23947/commits/89617a3b1c503503613acba8136b014429305ad1)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\nNo declarations were harmed in the making of this PR! 🐙\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-04-11T13:24:36Z",
+        "updatedAt": "2025-04-12T12:39:46Z"
+      },
+      {
+        "databaseId": 2797051221,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "body": "I'm not sure I prefer this version, where the different versions of Markov inequality (for one or two functions) are scattered around two different places. If you need a direct early proof of `lintegral_eq_zero_iff'` to streamline imports, I'd rather go through the direct proof you gave on Zulip (as cleaned up by Rémy), with a comment that it uses implicitely Markov inequality but that you give a direct proof for the sake of imports. Would that make sense to you?",
+        "createdAt": "2025-04-11T14:18:13Z",
+        "updatedAt": "2025-04-11T14:18:13Z"
+      },
+      {
+        "databaseId": 2797123535,
+        "author": {
+          "login": "Parcly-Taxel",
+          "isBot": false
+        },
+        "body": "> I'm not sure I prefer this version, where the different versions of Markov inequality (for one or two functions) are scattered around two different places. If you need a direct early proof of `lintegral_eq_zero_iff'` to streamline imports, I'd rather go through the direct proof you gave on Zulip (as cleaned up by Rémy), with a comment that it uses implicitely Markov inequality but that you give a direct proof for the sake of imports. Would that make sense to you?\r\n\r\nOK, done.",
+        "createdAt": "2025-04-11T14:44:09Z",
+        "updatedAt": "2025-04-11T14:44:09Z"
+      },
+      {
+        "databaseId": 2798819467,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "body": "bors r+\r\nThanks!",
+        "createdAt": "2025-04-12T12:48:03Z",
+        "updatedAt": "2025-04-12T12:48:03Z"
+      },
+      {
+        "databaseId": 2798823349,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/14419750342/job/40440825558)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/14419750342/job/40440825704)",
+        "createdAt": "2025-04-12T13:00:06Z",
+        "updatedAt": "2025-04-12T13:00:06Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "438d5605c12fcfcbb292f6235a21a38b1df78863",
+          "message": "refactor: prove Markov's inequality without monotone convergence",
+          "authoredDate": "2025-04-11T13:16:30Z",
+          "committedDate": "2025-04-11T13:16:30Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 63,
+          "deletions": 49,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f218ec15e031ffcf186e73684c6ddfdad04c4be8",
+          "message": "tidy up",
+          "authoredDate": "2025-04-11T13:36:46Z",
+          "committedDate": "2025-04-11T13:36:46Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6f1f2d5a7e131797dd437ae2efecc46d2a4b8f72",
+          "message": "fix",
+          "authoredDate": "2025-04-11T14:42:14Z",
+          "committedDate": "2025-04-11T14:42:14Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 30,
+          "deletions": 24,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b394cf92dd5638eaec318d4a61fce506ff24b2d2",
+          "message": "fix",
+          "authoredDate": "2025-04-11T17:31:46Z",
+          "committedDate": "2025-04-11T17:31:46Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "81e850b5fe569673c9f987f6f14b30c04306bd8a",
+          "message": "revert",
+          "authoredDate": "2025-04-11T23:48:31Z",
+          "committedDate": "2025-04-11T23:48:31Z",
+          "author": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "Parcly Taxel",
+            "email": "reddeloostw@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 13,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "dfdf07923ef70b5f9affdd2ceb2cb33f6ab032a1",
+          "message": "Update Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean\n\nCo-authored-by: Sebastien Gouezel <sebastien.gouezel@univ-rennes1.fr>",
+          "authoredDate": "2025-04-12T12:03:12Z",
+          "committedDate": "2025-04-12T12:03:12Z",
+          "author": {
+            "name": "Jeremy Tan Jie Rui",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "89617a3b1c503503613acba8136b014429305ad1",
+          "message": "Update Basic.lean",
+          "authoredDate": "2025-04-12T12:38:43Z",
+          "committedDate": "2025-04-12T12:38:43Z",
+          "author": {
+            "name": "Jeremy Tan Jie Rui",
+            "email": "reddeloostw@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2761027013,
+        "author": {
+          "login": "urkud",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-04-11T17:17:07Z"
+      },
+      {
+        "databaseId": 2761085322,
+        "author": {
+          "login": "Parcly-Taxel",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-04-11T17:32:07Z"
+      },
+      {
+        "databaseId": 2761210744,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-04-11T18:21:25Z"
+      },
+      {
+        "databaseId": 2761826710,
+        "author": {
+          "login": "Parcly-Taxel",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-04-11T23:49:01Z"
+      },
+      {
+        "databaseId": 2762147300,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-04-12T11:54:59Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5N-KuT",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 830,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2039964679,
+              "author": {
+                "login": "urkud",
+                "isBot": false
+              },
+              "body": "Please don't drop Chebyshev's name here. He was Markov's teacher and he proved it first (see Wikipedia).",
+              "createdAt": "2025-04-11T17:17:07Z",
+              "updatedAt": "2025-04-11T17:17:07Z",
+              "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+              "line": null,
+              "originalLine": 830,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2040003734,
+              "author": {
+                "login": "Parcly-Taxel",
+                "isBot": false
+              },
+              "body": "Done.",
+              "createdAt": "2025-04-11T17:32:07Z",
+              "updatedAt": "2025-04-11T17:32:07Z",
+              "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+              "line": null,
+              "originalLine": 830,
+              "replyTo": {
+                "databaseId": 2039964679
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5N-b7T",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": 283,
+        "originalLine": 280,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2040080722,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "Could you add a comment to the proof saying that this proof implicitely uses Markov inequality, but that for import reasons you are instead doing it by hand?",
+              "createdAt": "2025-04-11T18:17:33Z",
+              "updatedAt": "2025-04-11T18:21:25Z",
+              "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+              "line": 283,
+              "originalLine": 280,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2040433728,
+              "author": {
+                "login": "Parcly-Taxel",
+                "isBot": false
+              },
+              "body": "All done.",
+              "createdAt": "2025-04-11T23:49:01Z",
+              "updatedAt": "2025-04-11T23:49:01Z",
+              "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+              "line": 283,
+              "originalLine": 280,
+              "replyTo": {
+                "databaseId": 2040080722
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5N-cbw",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 834,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2040083892,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "Not sure why you want to switch to a calc block instead of the shorter current proof. But having the statement with `≤` and the proof with `≥` looks really confusing.",
+              "createdAt": "2025-04-11T18:19:51Z",
+              "updatedAt": "2025-04-11T18:21:25Z",
+              "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+              "line": null,
+              "originalLine": 834,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5N-cjm",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 840,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2040084710,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "The previous docstring was strictly better, as it gave a pointer to the aemeasurable version.",
+              "createdAt": "2025-04-11T18:20:27Z",
+              "updatedAt": "2025-04-11T18:21:25Z",
+              "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+              "line": null,
+              "originalLine": 840,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5N_37K",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 281,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2040641840,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n/-- The Lebesgue integral is zero iff the function is a.e. zero. -/\r\n@[simp]\r\ntheorem lintegral_eq_zero_iff' {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) :\r\n    ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 := by\r\n  /- The proof implicitly uses Markov's inequality, but it has been inlined for the sake of imports. -/\r\n```\r\nThe comment about the proof should not be in the tooltip docstring for the theorem: people using the theorem don't care how it is proved.",
+              "createdAt": "2025-04-12T11:54:43Z",
+              "updatedAt": "2025-04-12T11:54:59Z",
+              "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+              "line": null,
+              "originalLine": 281,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-04-11T13:23:22Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "label": {
+          "name": "t-measure-probability"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-04-11T13:23:22Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "requestedReviewer": {
+          "login": "RemyDegenne"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-04-11T13:23:22Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "requestedReviewer": {
+          "login": "sgouezel"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-04-11T13:23:22Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "requestedReviewer": {
+          "login": "YaelDillies"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-04-11T18:21:49Z",
+        "actor": {
+          "login": "sgouezel"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-04-11T23:49:21Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "currentTitle": "refactor: prove `lintegral_eq_zero_iff'` without monotone convergence",
+        "previousTitle": "refactor: prove Markov's inequality without monotone convergence"
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-04-11T23:49:24Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "requestedReviewer": {
+          "login": "sgouezel"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-04-11T23:49:26Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "requestedReviewer": {
+          "login": "urkud"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-04-11T23:49:29Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-04-12T12:38:56Z",
+        "actor": {
+          "login": "Parcly-Taxel"
+        },
+        "requestedReviewer": {
+          "login": "sgouezel"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-04-12T12:48:18Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-04-12T13:00:07Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - refactor: prove `lintegral_eq_zero_iff'` without monotone convergence",
+        "previousTitle": "refactor: prove `lintegral_eq_zero_iff'` without monotone convergence"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-04-12T13:00:07Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5N-KuT",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+      "line": null,
+      "originalLine": 830,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2039964679,
+            "author": {
+              "login": "urkud"
+            },
+            "body": "Please don't drop Chebyshev's name here. He was Markov's teacher and he proved it first (see Wikipedia).",
+            "createdAt": "2025-04-11T17:17:07Z",
+            "updatedAt": "2025-04-11T17:17:07Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": null,
+            "originalLine": 830,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2040003734,
+            "author": {
+              "login": "Parcly-Taxel"
+            },
+            "body": "Done.",
+            "createdAt": "2025-04-11T17:32:07Z",
+            "updatedAt": "2025-04-11T17:32:07Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": null,
+            "originalLine": 830,
+            "replyTo": {
+              "databaseId": 2039964679
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2039964679,
+        "author": {
+          "login": "urkud"
+        },
+        "body": "Please don't drop Chebyshev's name here. He was Markov's teacher and he proved it first (see Wikipedia).",
+        "createdAt": "2025-04-11T17:17:07Z",
+        "updatedAt": "2025-04-11T17:17:07Z",
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 830,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 2040003734,
+            "author": {
+              "login": "Parcly-Taxel"
+            },
+            "body": "Done.",
+            "createdAt": "2025-04-11T17:32:07Z",
+            "updatedAt": "2025-04-11T17:32:07Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": null,
+            "originalLine": 830,
+            "replyTo": {
+              "databaseId": 2039964679
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2039964679,
+          "author": {
+            "login": "urkud"
+          },
+          "body": "Please don't drop Chebyshev's name here. He was Markov's teacher and he proved it first (see Wikipedia).",
+          "createdAt": "2025-04-11T17:17:07Z",
+          "updatedAt": "2025-04-11T17:17:07Z",
+          "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+          "line": null,
+          "originalLine": 830,
+          "replyTo": null
+        },
+        {
+          "databaseId": 2040003734,
+          "author": {
+            "login": "Parcly-Taxel"
+          },
+          "body": "Done.",
+          "createdAt": "2025-04-11T17:32:07Z",
+          "updatedAt": "2025-04-11T17:32:07Z",
+          "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+          "line": null,
+          "originalLine": 830,
+          "replyTo": {
+            "databaseId": 2039964679
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5N-b7T",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+      "line": 283,
+      "originalLine": 280,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2040080722,
+            "author": {
+              "login": "sgouezel"
+            },
+            "body": "Could you add a comment to the proof saying that this proof implicitely uses Markov inequality, but that for import reasons you are instead doing it by hand?",
+            "createdAt": "2025-04-11T18:17:33Z",
+            "updatedAt": "2025-04-11T18:21:25Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": 283,
+            "originalLine": 280,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2040433728,
+            "author": {
+              "login": "Parcly-Taxel"
+            },
+            "body": "All done.",
+            "createdAt": "2025-04-11T23:49:01Z",
+            "updatedAt": "2025-04-11T23:49:01Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": 283,
+            "originalLine": 280,
+            "replyTo": {
+              "databaseId": 2040080722
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2040080722,
+        "author": {
+          "login": "sgouezel"
+        },
+        "body": "Could you add a comment to the proof saying that this proof implicitely uses Markov inequality, but that for import reasons you are instead doing it by hand?",
+        "createdAt": "2025-04-11T18:17:33Z",
+        "updatedAt": "2025-04-11T18:21:25Z",
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": 283,
+        "originalLine": 280,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 2040433728,
+            "author": {
+              "login": "Parcly-Taxel"
+            },
+            "body": "All done.",
+            "createdAt": "2025-04-11T23:49:01Z",
+            "updatedAt": "2025-04-11T23:49:01Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": 283,
+            "originalLine": 280,
+            "replyTo": {
+              "databaseId": 2040080722
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2040080722,
+          "author": {
+            "login": "sgouezel"
+          },
+          "body": "Could you add a comment to the proof saying that this proof implicitely uses Markov inequality, but that for import reasons you are instead doing it by hand?",
+          "createdAt": "2025-04-11T18:17:33Z",
+          "updatedAt": "2025-04-11T18:21:25Z",
+          "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+          "line": 283,
+          "originalLine": 280,
+          "replyTo": null
+        },
+        {
+          "databaseId": 2040433728,
+          "author": {
+            "login": "Parcly-Taxel"
+          },
+          "body": "All done.",
+          "createdAt": "2025-04-11T23:49:01Z",
+          "updatedAt": "2025-04-11T23:49:01Z",
+          "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+          "line": 283,
+          "originalLine": 280,
+          "replyTo": {
+            "databaseId": 2040080722
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5N-cbw",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+      "line": null,
+      "originalLine": 834,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2040083892,
+            "author": {
+              "login": "sgouezel"
+            },
+            "body": "Not sure why you want to switch to a calc block instead of the shorter current proof. But having the statement with `≤` and the proof with `≥` looks really confusing.",
+            "createdAt": "2025-04-11T18:19:51Z",
+            "updatedAt": "2025-04-11T18:21:25Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": null,
+            "originalLine": 834,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2040083892,
+        "author": {
+          "login": "sgouezel"
+        },
+        "body": "Not sure why you want to switch to a calc block instead of the shorter current proof. But having the statement with `≤` and the proof with `≥` looks really confusing.",
+        "createdAt": "2025-04-11T18:19:51Z",
+        "updatedAt": "2025-04-11T18:21:25Z",
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 834,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2040083892,
+          "author": {
+            "login": "sgouezel"
+          },
+          "body": "Not sure why you want to switch to a calc block instead of the shorter current proof. But having the statement with `≤` and the proof with `≥` looks really confusing.",
+          "createdAt": "2025-04-11T18:19:51Z",
+          "updatedAt": "2025-04-11T18:21:25Z",
+          "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+          "line": null,
+          "originalLine": 834,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5N-cjm",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+      "line": null,
+      "originalLine": 840,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2040084710,
+            "author": {
+              "login": "sgouezel"
+            },
+            "body": "The previous docstring was strictly better, as it gave a pointer to the aemeasurable version.",
+            "createdAt": "2025-04-11T18:20:27Z",
+            "updatedAt": "2025-04-11T18:21:25Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": null,
+            "originalLine": 840,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2040084710,
+        "author": {
+          "login": "sgouezel"
+        },
+        "body": "The previous docstring was strictly better, as it gave a pointer to the aemeasurable version.",
+        "createdAt": "2025-04-11T18:20:27Z",
+        "updatedAt": "2025-04-11T18:21:25Z",
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 840,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2040084710,
+          "author": {
+            "login": "sgouezel"
+          },
+          "body": "The previous docstring was strictly better, as it gave a pointer to the aemeasurable version.",
+          "createdAt": "2025-04-11T18:20:27Z",
+          "updatedAt": "2025-04-11T18:21:25Z",
+          "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+          "line": null,
+          "originalLine": 840,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5N_37K",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+      "line": null,
+      "originalLine": 281,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2040641840,
+            "author": {
+              "login": "sgouezel"
+            },
+            "body": "```suggestion\r\n/-- The Lebesgue integral is zero iff the function is a.e. zero. -/\r\n@[simp]\r\ntheorem lintegral_eq_zero_iff' {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) :\r\n    ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 := by\r\n  /- The proof implicitly uses Markov's inequality, but it has been inlined for the sake of imports. -/\r\n```\r\nThe comment about the proof should not be in the tooltip docstring for the theorem: people using the theorem don't care how it is proved.",
+            "createdAt": "2025-04-12T11:54:43Z",
+            "updatedAt": "2025-04-12T11:54:59Z",
+            "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+            "line": null,
+            "originalLine": 281,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2040641840,
+        "author": {
+          "login": "sgouezel"
+        },
+        "body": "```suggestion\r\n/-- The Lebesgue integral is zero iff the function is a.e. zero. -/\r\n@[simp]\r\ntheorem lintegral_eq_zero_iff' {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) :\r\n    ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 := by\r\n  /- The proof implicitly uses Markov's inequality, but it has been inlined for the sake of imports. -/\r\n```\r\nThe comment about the proof should not be in the tooltip docstring for the theorem: people using the theorem don't care how it is proved.",
+        "createdAt": "2025-04-12T11:54:43Z",
+        "updatedAt": "2025-04-12T11:54:59Z",
+        "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+        "line": null,
+        "originalLine": 281,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2040641840,
+          "author": {
+            "login": "sgouezel"
+          },
+          "body": "```suggestion\r\n/-- The Lebesgue integral is zero iff the function is a.e. zero. -/\r\n@[simp]\r\ntheorem lintegral_eq_zero_iff' {f : α → ℝ≥0∞} (hf : AEMeasurable f μ) :\r\n    ∫⁻ a, f a ∂μ = 0 ↔ f =ᵐ[μ] 0 := by\r\n  /- The proof implicitly uses Markov's inequality, but it has been inlined for the sake of imports. -/\r\n```\r\nThe comment about the proof should not be in the tooltip docstring for the theorem: people using the theorem don't care how it is proved.",
+          "createdAt": "2025-04-12T11:54:43Z",
+          "updatedAt": "2025-04-12T11:54:59Z",
+          "path": "Mathlib/MeasureTheory/Integral/Lebesgue/Basic.lean",
+          "line": null,
+          "originalLine": 281,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "Parcly-Taxel",
+      "reviewer": "RemyDegenne",
+      "createdAt": "2025-04-11T13:23:22Z"
+    },
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "Parcly-Taxel",
+      "reviewer": "sgouezel",
+      "createdAt": "2025-04-11T13:23:22Z"
+    },
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "Parcly-Taxel",
+      "reviewer": "YaelDillies",
+      "createdAt": "2025-04-11T13:23:22Z"
+    },
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "Parcly-Taxel",
+      "reviewer": "sgouezel",
+      "createdAt": "2025-04-11T23:49:24Z"
+    },
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "Parcly-Taxel",
+      "reviewer": "urkud",
+      "createdAt": "2025-04-11T23:49:26Z"
+    },
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "Parcly-Taxel",
+      "reviewer": "sgouezel",
+      "createdAt": "2025-04-12T12:38:56Z"
+    }
+  ],
+  "crossReferences": []
+}

@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 22419,
+    "title": "[Merged by Bors] - chore: scope ⇒ notation to Relator"
+  },
+  "generated_review": "REVISE: `Mathlib/Logic/Relator.lean` changes `⇒` from a global infix to a scoped notation, but `Mathlib/Order/Filter/Extr.lean` is updated only from `open Set Filter` to `open Set Filter Relator`, which opens the namespace rather than the notation scope; unlike the other touched files that use `open scoped Relator`, this diff does not show the needed scope activation for the later `⇒` uses in that file, so the rewrite is not yet consistently correct.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Logic/Relator.lean",
+      "line": 34,
+      "original_line": 34,
+      "body": "Off-topic, but this is a very unhelpful docstring. It'd probably be better to just replace it by `@[inherit_doc]` and mention the notation in `LiftFun`'s docstring.\nI'd be happy to merge a PR with a docstring improvement!"
+    }
+  ]
+}

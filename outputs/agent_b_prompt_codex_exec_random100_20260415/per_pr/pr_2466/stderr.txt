@@ -1,0 +1,1107 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9046-f3af-7d21-ab6f-39f8500e28fb
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #2466.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll assess the Lean changes strictly from those artifacts and decide whether the PR should be approved or revised.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+ succeeded in 798ms:
+ 1226 pr.json
+  276 pr.diff
+ 1502 total
+
+ succeeded in 849ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 7818fdc1d6dad4..d7b40a790e0129 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -427,6 +427,7 @@ import Mathlib.CategoryTheory.Monoidal.Category
+ import Mathlib.CategoryTheory.Monoidal.End
+ import Mathlib.CategoryTheory.Monoidal.Functor
+ import Mathlib.CategoryTheory.Monoidal.Functorial
++import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
+ import Mathlib.CategoryTheory.Monoidal.Preadditive
+ import Mathlib.CategoryTheory.NatIso
+ import Mathlib.CategoryTheory.NatTrans
+diff --git a/Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean b/Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean
+new file mode 100644
+index 00000000000000..0c6c0f49e41dcf
+--- /dev/null
++++ b/Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean
+@@ -0,0 +1,258 @@
++/-
++Copyright (c) 2020 Scott Morrison. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Scott Morrison
++
++! This file was ported from Lean 3 source module category_theory.monoidal.natural_transformation
++! leanprover-community/mathlib commit d047eb4671130d5998b185e49a0443a0d2e9b191
++! Please do not edit these lines, except to modify the commit id
++! if you have ported upstream changes.
++-/
++import Mathlib.CategoryTheory.Monoidal.Functor
++import Mathlib.CategoryTheory.FullSubcategory
++
++/-!
++# Monoidal natural transformations
++
++Natural transformations between (lax) monoidal functors must satisfy
++an additional compatibility relation with the tensorators:
++`F.μ X Y ≫ app (X ⊗ Y) = (app X ⊗ app Y) ≫ G.μ X Y`.
++
++(Lax) monoidal functors between a fixed pair of monoidal categories
++themselves form a category.
++-/
++
++set_option autoImplicit false
++
++open CategoryTheory
++
++universe v₁ v₂ v₃ u₁ u₂ u₃
++
++open CategoryTheory.Category
++
++open CategoryTheory.Functor
++
++namespace CategoryTheory
++
++open MonoidalCategory
++
++variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory.{v₁} C] {D : Type u₂} [Category.{v₂} D]
++  [MonoidalCategory.{v₂} D]
++
++/- ./././Mathport/Syntax/Translate/Expr.lean:177:8: unsupported: ambiguous notation -/
++/- ./././Mathport/Syntax/Translate/Expr.lean:177:8: unsupported: ambiguous notation -/
++/-- A monoidal natural transformation is a natural transformation between (lax) monoidal functors
++additionally satisfying:
++`F.μ X Y ≫ app (X ⊗ Y) = (app X ⊗ app Y) ≫ G.μ X Y`
++-/
++@[ext]
++structure MonoidalNatTrans (F G : LaxMonoidalFunctor C D) extends
++  NatTrans F.toFunctor G.toFunctor where
++  /-- The unit condition for a monoidal natural transformation. -/
++  unit : F.ε ≫ app (𝟙_ C) = G.ε := by aesop_cat
++  /-- The tensor condition for a monoidal natural transformation. -/
++  tensor : ∀ X Y, F.μ _ _ ≫ app (X ⊗ Y) = (app X ⊗ app Y) ≫ G.μ _ _ := by aesop_cat
++#align category_theory.monoidal_nat_trans CategoryTheory.MonoidalNatTrans
++
++-- Porting note: `reassoc (attr := simp)` seems to add a `simp`
++-- attribute to the original lemma as well.
++attribute [reassoc (attr := simp)] MonoidalNatTrans.tensor
++attribute [reassoc (attr := simp)] MonoidalNatTrans.unit
++
++#align category_theory.monoidal_nat_trans.unit CategoryTheory.MonoidalNatTrans.unit
++#align category_theory.monoidal_nat_trans.unit_assoc CategoryTheory.MonoidalNatTrans.unit_assoc
++#align category_theory.monoidal_nat_trans.tensor CategoryTheory.MonoidalNatTrans.tensor
++#align category_theory.monoidal_nat_trans.tensor_assoc CategoryTheory.MonoidalNatTrans.tensor_assoc
++
++namespace MonoidalNatTrans
++
++/-- The identity monoidal natural transformation. -/
++@[simps!]
++def id (F : LaxMonoidalFunctor C D) : MonoidalNatTrans F F :=
++  { 𝟙 F.toFunctor with }
++#align category_theory.monoidal_nat_trans.id CategoryTheory.MonoidalNatTrans.id
++
++instance (F : LaxMonoidalFunctor C D) : Inhabited (MonoidalNatTrans F F) :=
++  ⟨id F⟩
++
++/-- Vertical composition of monoidal natural transformations. -/
++@[simps!]
++def vcomp {F G H : LaxMonoidalFunctor C D} (α : MonoidalNatTrans F G) (β : MonoidalNatTrans G H) :
++    MonoidalNatTrans F H :=
++  { NatTrans.vcomp α.toNatTrans β.toNatTrans with }
++#align category_theory.monoidal_nat_trans.vcomp CategoryTheory.MonoidalNatTrans.vcomp
++
++instance categoryLaxMonoidalFunctor : Category (LaxMonoidalFunctor C D)
++    where
++  Hom := MonoidalNatTrans
++  id := id
++  comp α β := vcomp α β
++#align category_theory.monoidal_nat_trans.category_lax_monoidal_functor CategoryTheory.MonoidalNatTrans.categoryLaxMonoidalFunctor
++
++@[simp]
++theorem comp_toNatTrans_lax {F G H : LaxMonoidalFunctor C D} {α : F ⟶ G} {β : G ⟶ H} :
++    (α ≫ β).toNatTrans = @CategoryStruct.comp (C ⥤ D) _ _ _ _ α.toNatTrans β.toNatTrans :=
++  rfl
++#align category_theory.monoidal_nat_trans.comp_to_nat_trans_lax CategoryTheory.MonoidalNatTrans.comp_toNatTrans_lax
++
++instance categoryMonoidalFunctor : Category (MonoidalFunctor C D) :=
++  InducedCategory.category MonoidalFunctor.toLaxMonoidalFunctor
++#align category_theory.monoidal_nat_trans.category_monoidal_functor CategoryTheory.MonoidalNatTrans.categoryMonoidalFunctor
++
++@[simp]
++theorem comp_toNatTrans {F G H : MonoidalFunctor C D} {α : F ⟶ G} {β : G ⟶ H} :
++    (α ≫ β).toNatTrans = @CategoryStruct.comp (C ⥤ D) _ _ _ _ α.toNatTrans β.toNatTrans :=
++  rfl
++#align category_theory.monoidal_nat_trans.comp_to_nat_trans CategoryTheory.MonoidalNatTrans.comp_toNatTrans
++
++variable {E : Type u₃} [Category.{v₃} E] [MonoidalCategory.{v₃} E]
++
++/-- Horizontal composition of monoidal natural transformations. -/
++@[simps]
++def hcomp {F G : LaxMonoidalFunctor C D} {H K : LaxMonoidalFunctor D E} (α : MonoidalNatTrans F G)
++    (β : MonoidalNatTrans H K) : MonoidalNatTrans (F ⊗⋙ H) (G ⊗⋙ K) :=
++  { NatTrans.hcomp α.toNatTrans
++      β.toNatTrans with
++    unit := by
++      dsimp; simp
++      conv_lhs => rw [← K.toFunctor.map_comp, α.unit]
++    tensor := fun X Y => by
++      dsimp; simp
++      conv_lhs => rw [← K.toFunctor.map_comp, α.tensor, K.toFunctor.map_comp] }
++#align category_theory.monoidal_nat_trans.hcomp CategoryTheory.MonoidalNatTrans.hcomp
++
++section
++
++attribute [local simp] NatTrans.naturality MonoidalNatTrans.unit MonoidalNatTrans.tensor
++
++/-- The cartesian product of two monoidal natural transformations is monoidal. -/
++@[simps]
++def prod {F G : LaxMonoidalFunctor C D} {H K : LaxMonoidalFunctor C E} (α : MonoidalNatTrans F G)
++    (β : MonoidalNatTrans H K) : MonoidalNatTrans (F.prod' H) (G.prod' K)
++    where app X := (α.app X, β.app X)
++#align category_theory.monoidal_nat_trans.prod CategoryTheory.MonoidalNatTrans.prod
++
++end
++
++end MonoidalNatTrans
++
++namespace MonoidalNatIso
++
++variable {F G : LaxMonoidalFunctor C D}
++
++/-- Construct a monoidal natural isomorphism from object level isomorphisms,
++and the monoidal naturality in the forward direction. -/
++def ofComponents (app : ∀ X : C, F.obj X ≅ G.obj X)
++    (naturality' : ∀ {X Y : C} (f : X ⟶ Y), F.map f ≫ (app Y).hom = (app X).hom ≫ G.map f)
++    (unit' : F.ε ≫ (app (𝟙_ C)).hom = G.ε)
++    (tensor' : ∀ X Y, F.μ X Y ≫ (app (X ⊗ Y)).hom = ((app X).hom ⊗ (app Y).hom) ≫ G.μ X Y) : F ≅ G
++    where
++  hom := { app := fun X => (app X).hom }
++  inv := {
++    (NatIso.ofComponents app
++        @naturality').inv with
++    app := fun X => (app X).inv
++    unit := by
++      dsimp
++      rw [← unit', assoc, Iso.hom_inv_id, comp_id]
++    tensor := fun X Y => by
++      dsimp
++      rw [Iso.comp_inv_eq, assoc, tensor', ← tensor_comp_assoc,
++        Iso.inv_hom_id, Iso.inv_hom_id, tensor_id, id_comp] }
++  hom_inv_id := by
++    apply MonoidalNatTrans.ext
++    ext x
++    exact (app x).hom_inv_id
++  inv_hom_id := by
++    apply MonoidalNatTrans.ext
++    ext x
++    exact (app x).inv_hom_id
++#align category_theory.monoidal_nat_iso.of_components CategoryTheory.MonoidalNatIso.ofComponents
++
++@[simp]
++theorem ofComponents.hom_app (app : ∀ X : C, F.obj X ≅ G.obj X) (naturality) (unit) (tensor) (X) :
++    (ofComponents app naturality unit tensor).hom.app X = (app X).hom :=
++  rfl
++#align category_theory.monoidal_nat_iso.of_components.hom_app CategoryTheory.MonoidalNatIso.ofComponents.hom_app
++
++@[simp]
++theorem ofComponents.inv_app (app : ∀ X : C, F.obj X ≅ G.obj X) (naturality) (unit) (tensor) (X) :
++    (ofComponents app naturality unit tensor).inv.app X = (app X).inv := by simp [ofComponents]
++#align category_theory.monoidal_nat_iso.of_components.inv_app CategoryTheory.MonoidalNatIso.ofComponents.inv_app
++
++instance isIso_of_isIso_app (α : F ⟶ G) [∀ X : C, IsIso (α.app X)] : IsIso α :=
++  ⟨(IsIso.of_iso
++        (ofComponents (fun X => asIso (α.app X)) (fun f => α.toNatTrans.naturality f) α.unit
++          α.tensor)).1⟩
++#align category_theory.monoidal_nat_iso.is_iso_of_is_iso_app CategoryTheory.MonoidalNatIso.isIso_of_isIso_app
++
++end MonoidalNatIso
++
++noncomputable section
++
++/-- The unit of a monoidal equivalence can be upgraded to a monoidal natural transformation. -/
++@[simps! toNatTrans] -- Porting note: have to manually specify the toNatTrans projection
++def monoidalUnit (F : MonoidalFunctor C D) [IsEquivalence F.toFunctor] :
++    LaxMonoidalFunctor.id C ⟶ F.toLaxMonoidalFunctor ⊗⋙ (monoidalInverse F).toLaxMonoidalFunctor :=
++  let e := F.toFunctor.asEquivalence
++  { toNatTrans := e.unit
++    tensor := fun X Y => by
++      -- This proof is not pretty; golfing welcome!
++      dsimp
++      simp only [Adjunction.homEquiv_unit, Adjunction.homEquiv_naturality_right,
++        id_comp, assoc]
++      simp only [← Functor.map_comp, assoc]
++      erw [e.counit_app_functor, e.counit_app_functor,
++        F.toLaxMonoidalFunctor.μ_natural, IsIso.inv_hom_id_assoc]
++      simp only [CategoryTheory.IsEquivalence.inv_fun_map]
++      slice_rhs 2 3 => erw [Iso.hom_inv_id_app]
++      dsimp
++      simp only [CategoryTheory.Category.id_comp]
++      slice_rhs 1 2 =>
++        rw [← tensor_comp, Iso.hom_inv_id_app, Iso.hom_inv_id_app]
++        dsimp
++        rw [tensor_id]
++      simp }
++#align category_theory.monoidal_unit CategoryTheory.monoidalUnit
++
++instance (F : MonoidalFunctor C D) [IsEquivalence F.toFunctor] : IsIso (monoidalUnit F) :=
++  haveI : ∀ X : C, IsIso ((monoidalUnit F).toNatTrans.app X) := by
++    dsimp ; infer_instance
++  MonoidalNatIso.isIso_of_isIso_app _
++
++/-- The counit of a monoidal equivalence can be upgraded to a monoidal natural transformation. -/
++@[simps! toNatTrans] -- Porting note: have to manually specify the toNatTrans projection
++def monoidalCounit (F : MonoidalFunctor C D) [IsEquivalence F.toFunctor] :
++    (monoidalInverse F).toLaxMonoidalFunctor ⊗⋙ F.toLaxMonoidalFunctor ⟶ LaxMonoidalFunctor.id D :=
++  let e := F.toFunctor.asEquivalence
++  { toNatTrans := e.counit
++    unit := by
++      dsimp
++      simp only [comp_id, assoc, Functor.map_inv, Functor.map_comp,
++        NatIso.inv_inv_app, IsIso.inv_comp, IsEquivalence.fun_inv_map, Adjunction.homEquiv_unit]
++      erw [e.counit_app_functor, ← e.functor.map_comp_assoc, Iso.hom_inv_id_app]
++      dsimp; simp
++    tensor := fun X Y => by
++      dsimp
++      simp only [Adjunction.homEquiv_unit, Adjunction.homEquiv_naturality_right, assoc,
++        comp_id, Functor.map_comp]
++      simp only [IsEquivalence.fun_inv_map]
++      erw [e.counit_app_functor]
++      simp only [assoc]
++      erw [← e.functor.map_comp_assoc]
+
+ succeeded in 1004ms:
+{
+  "number": 2466,
+  "title": "[Merged by Bors] - feat: Port CategoryTheory.Monoidal.NaturalTransformation",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n\r\n",
+  "createdAt": "2023-02-23T16:48:28Z",
+  "updatedAt": "2023-03-24T19:50:43Z",
+  "closedAt": "2023-03-24T19:50:35Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "port/CategoryTheory.Monoidal.NaturalTransformation",
+  "author": {
+    "login": "adamtopaz"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "mathlib-port",
+        "color": "006B75",
+        "description": "This is a port of a theory file from mathlib."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1455570190,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Build failed:\n  * Build",
+        "createdAt": "2023-03-06T07:13:34Z",
+        "updatedAt": "2023-03-06T07:13:34Z"
+      },
+      {
+        "databaseId": 1481457039,
+        "author": {
+          "login": "adamtopaz",
+          "isBot": false
+        },
+        "body": "Sorry! I've been too busy to follow up on this PR for the past few days. I'll try to get back to it soon.\r\nI'll add the appropriate labels for now.",
+        "createdAt": "2023-03-23T16:00:19Z",
+        "updatedAt": "2023-03-23T16:00:19Z"
+      },
+      {
+        "databaseId": 1483253930,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2023-03-24T18:39:43Z",
+        "updatedAt": "2023-03-24T18:39:43Z"
+      },
+      {
+        "databaseId": 1483332685,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * Build\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/4514436545/jobs/7950516913)",
+        "createdAt": "2023-03-24T19:50:34Z",
+        "updatedAt": "2023-03-24T19:50:34Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "9c950389211d64c9d22d3c2c4764c4f723289c88",
+          "message": "feat: port CategoryTheory.Monoidal.NaturalTransformation",
+          "authoredDate": "2023-02-23T16:47:44Z",
+          "committedDate": "2023-02-23T16:47:44Z",
+          "author": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "committer": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 0
+        }
+      },
+      {
+        "commit": {
+          "oid": "05568747c4517a4c584da4038968820c5a7f250d",
+          "message": "Initial file copy from mathport",
+          "authoredDate": "2023-02-23T16:47:44Z",
+          "committedDate": "2023-02-23T16:47:44Z",
+          "author": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "committer": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "additions": 264,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c5c183ad537fb7bdb052ac00043ada9f85bd47e4",
+          "message": "automated fixes\n\nMathbin -> Mathlib\n\nfix certain import statements\n\nmove \"by\" to end of line\n\nadd import to Mathlib.lean",
+          "authoredDate": "2023-02-23T16:47:44Z",
+          "committedDate": "2023-02-23T16:47:44Z",
+          "author": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "committer": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "3d6cebc1fb3bd69380165443341dd98b6224c3a1",
+          "message": "WIP",
+          "authoredDate": "2023-02-23T17:31:15Z",
+          "committedDate": "2023-02-23T17:31:15Z",
+          "author": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "committer": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "additions": 59,
+          "deletions": 42,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "0048499e13503ec9d09b42cb4fde0ff546dc51df",
+          "message": "wip",
+          "authoredDate": "2023-02-23T18:19:34Z",
+          "committedDate": "2023-02-23T18:19:34Z",
+          "author": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "committer": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "additions": 22,
+          "deletions": 23,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "72997653895d39fe1eac6bfe4b6bdff6993d3197",
+          "message": "well, at least the file compiles now...",
+          "authoredDate": "2023-02-23T19:34:56Z",
+          "committedDate": "2023-02-23T19:34:56Z",
+          "author": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "committer": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "additions": 19,
+          "deletions": 30,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "fcbb885f12614654708255f74924a5ee015aa2cc",
+          "message": "add aligns, fix warnings",
+          "authoredDate": "2023-02-23T19:45:51Z",
+          "committedDate": "2023-02-23T19:45:51Z",
+          "author": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "committer": {
+            "name": "adamtopaz",
+            "email": "github@adamtopaz.com"
+          },
+          "additions": 13,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "dde11ed7c6aa42e1f6c03c52cb8b62f55d8baef0",
+          "message": "add note",
+          "authoredDate": "2023-02-23T19:48:37Z",
+          "committedDate": "2023-02-23T19:48:37Z",
+          "author": {
+
+codex
+I’ve got the PR metadata and most of the new Lean file; now I’m reading the remainder of the diff and checking whether the public API is a faithful port around the existing monoidal-functor abstractions rather than a new wrapper layer.
+exec
+/bin/bash -lc 'rg -n "review|requested|changes|thread|comment" pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+exec
+/bin/bash -lc "sed -n '261,360p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+ exited 127 in 506ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 1250ms:
++      simp only [CategoryTheory.Iso.inv_hom_id_app, CategoryTheory.Iso.inv_hom_id_app_assoc]
++      erw [Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]
++      simp only [id_comp, CategoryTheory.Iso.inv_hom_id_app,
++        CategoryTheory.IsIso.hom_inv_id_assoc]
++      erw [comp_id]
++      rfl }
++#align category_theory.monoidal_counit CategoryTheory.monoidalCounit
++
++instance (F : MonoidalFunctor C D) [IsEquivalence F.toFunctor] : IsIso (monoidalCounit F) :=
++  haveI : ∀ X : D, IsIso ((monoidalCounit F).toNatTrans.app X) :=
++    by dsimp ; infer_instance
++  MonoidalNatIso.isIso_of_isIso_app _
++
++end
++
++end CategoryTheory
+
+codex
+`rg` isn’t available in this environment, so I’m falling back to plain reads/searches. I only need the rest of `pr.diff` and any review-context fields from `pr.json`.
+exec
+/bin/bash -lc "grep -nE 'review|requested|changes|thread|comment' pr.json | head -80" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+ succeeded in 1401ms:
+5:  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n\r\n",
+35:  "comments": {
+482:  "reviews": {
+536:  "reviewThreads": {
+546:        "comments": {
+664:          "name": "awaiting-review"
+694:          "name": "awaiting-review"
+744:          "name": "awaiting-review"
+812:          "name": "awaiting-review"
+886:          "name": "awaiting-review"
+896:          "name": "awaiting-review"
+926:          "name": "awaiting-review"
+946:          "name": "awaiting-review"
+968:  "reviewThreadsEnriched": [
+977:      "comments": {
+1043:      "commentTree": {
+1110:      "commentsFlat": [
+1176:  "reviewRequestHistory": [],
+
+codex
+The diff is complete. I’m checking the recorded review discussion next, mainly to see whether any prior reviewer identified abstraction or API-shape problems that the final patch might still carry.
+exec
+/bin/bash -lc "sed -n '470,620p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+exec
+/bin/bash -lc "sed -n '968,1185p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+ succeeded in 1103ms:
+          },
+          "committer": {
+            "name": "Adam Topaz",
+            "email": "adamtopaz@users.noreply.github.com"
+          },
+          "additions": 8,
+          "deletions": 10,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1325620710,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks :tada:\r\n\r\nbors merge",
+        "submittedAt": "2023-03-06T07:12:03Z"
+      },
+      {
+        "databaseId": 1354946592,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-03-23T15:51:03Z"
+      },
+      {
+        "databaseId": 1355035956,
+        "author": {
+          "login": "adamtopaz",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-03-23T16:35:23Z"
+      },
+      {
+        "databaseId": 1356922950,
+        "author": {
+          "login": "adamtopaz",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-03-24T15:14:10Z"
+      },
+      {
+        "databaseId": 1357027630,
+        "author": {
+          "login": "adamtopaz",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-03-24T16:12:09Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4rrxld",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+        "line": null,
+        "originalLine": 226,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1146407887,
+              "author": {
+                "login": "ChrisHughes24",
+                "isBot": false
+              },
+              "body": "I don't think this is the right thing to do here. `simp` does not do the same thing as `simps`. I think it is the `let` that is stopping `simps` from working here, so either `simps` should be changed to work with `let`s or the definition should be rewritten without `let` and with a porting note explaining the change",
+              "createdAt": "2023-03-23T15:51:03Z",
+              "updatedAt": "2023-03-23T15:51:03Z",
+              "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+              "line": null,
+              "originalLine": 226,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1146468518,
+              "author": {
+                "login": "adamtopaz",
+                "isBot": false
+              },
+              "body": "Agreed. @Parcly-Taxel I appreciate the help, but we don't want issues like this to somehow get merged as they will be harder to diagnose later. If you are unsure about how to proceed with a porting PR (especially if you are modifying someone else'a PR), please ask on Zulip. Also, we have the `help-wanted` label for a reason. ",
+              "createdAt": "2023-03-23T16:35:23Z",
+              "updatedAt": "2023-03-23T16:35:23Z",
+              "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+              "line": null,
+              "originalLine": 226,
+              "replyTo": {
+                "databaseId": 1146407887
+              }
+            },
+            {
+              "databaseId": 1147724725,
+              "author": {
+                "login": "adamtopaz",
+                "isBot": false
+              },
+              "body": "Hmmm.... it seems that the `let` was not the issue. Something else is going on. Will investigate soon.",
+              "createdAt": "2023-03-24T15:14:10Z",
+              "updatedAt": "2023-03-24T15:14:10Z",
+              "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+              "line": null,
+              "originalLine": 226,
+              "replyTo": {
+                "databaseId": 1146407887
+              }
+            },
+            {
+              "databaseId": 1147794560,
+              "author": {
+                "login": "adamtopaz",
+                "isBot": false
+              },
+              "body": "Both `[simp]` have been reverted to `simps!` and the errors fixed by specifying the toNatTrans projection.",
+              "createdAt": "2023-03-24T16:12:09Z",
+              "updatedAt": "2023-03-24T16:12:10Z",
+              "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+              "line": null,
+              "originalLine": 226,
+              "replyTo": {
+                "databaseId": 1146407887
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-02-23T16:48:28Z",
+        "actor": {
+
+ succeeded in 1300ms:
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c4rrxld",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+      "line": null,
+      "originalLine": 226,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1146407887,
+            "author": {
+              "login": "ChrisHughes24",
+              "isBot": false
+            },
+            "body": "I don't think this is the right thing to do here. `simp` does not do the same thing as `simps`. I think it is the `let` that is stopping `simps` from working here, so either `simps` should be changed to work with `let`s or the definition should be rewritten without `let` and with a porting note explaining the change",
+            "createdAt": "2023-03-23T15:51:03Z",
+            "updatedAt": "2023-03-23T15:51:03Z",
+            "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+            "line": null,
+            "originalLine": 226,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1146468518,
+            "author": {
+              "login": "adamtopaz",
+              "isBot": false
+            },
+            "body": "Agreed. @Parcly-Taxel I appreciate the help, but we don't want issues like this to somehow get merged as they will be harder to diagnose later. If you are unsure about how to proceed with a porting PR (especially if you are modifying someone else'a PR), please ask on Zulip. Also, we have the `help-wanted` label for a reason. ",
+            "createdAt": "2023-03-23T16:35:23Z",
+            "updatedAt": "2023-03-23T16:35:23Z",
+            "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+            "line": null,
+            "originalLine": 226,
+            "replyTo": {
+              "databaseId": 1146407887
+            }
+          },
+          {
+            "databaseId": 1147724725,
+            "author": {
+              "login": "adamtopaz",
+              "isBot": false
+            },
+            "body": "Hmmm.... it seems that the `let` was not the issue. Something else is going on. Will investigate soon.",
+            "createdAt": "2023-03-24T15:14:10Z",
+            "updatedAt": "2023-03-24T15:14:10Z",
+            "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+            "line": null,
+            "originalLine": 226,
+            "replyTo": {
+              "databaseId": 1146407887
+            }
+          },
+          {
+            "databaseId": 1147794560,
+            "author": {
+              "login": "adamtopaz",
+              "isBot": false
+            },
+            "body": "Both `[simp]` have been reverted to `simps!` and the errors fixed by specifying the toNatTrans projection.",
+            "createdAt": "2023-03-24T16:12:09Z",
+            "updatedAt": "2023-03-24T16:12:10Z",
+            "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+            "line": null,
+            "originalLine": 226,
+            "replyTo": {
+              "databaseId": 1146407887
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1146407887,
+        "author": {
+          "login": "ChrisHughes24",
+          "isBot": false
+        },
+        "body": "I don't think this is the right thing to do here. `simp` does not do the same thing as `simps`. I think it is the `let` that is stopping `simps` from working here, so either `simps` should be changed to work with `let`s or the definition should be rewritten without `let` and with a porting note explaining the change",
+        "createdAt": "2023-03-23T15:51:03Z",
+        "updatedAt": "2023-03-23T15:51:03Z",
+        "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+        "line": null,
+        "originalLine": 226,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1146468518,
+            "author": {
+              "login": "adamtopaz",
+              "isBot": false
+            },
+            "body": "Agreed. @Parcly-Taxel I appreciate the help, but we don't want issues like this to somehow get merged as they will be harder to diagnose later. If you are unsure about how to proceed with a porting PR (especially if you are modifying someone else'a PR), please ask on Zulip. Also, we have the `help-wanted` label for a reason. ",
+            "createdAt": "2023-03-23T16:35:23Z",
+            "updatedAt": "2023-03-23T16:35:23Z",
+            "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+            "line": null,
+            "originalLine": 226,
+            "replyTo": {
+              "databaseId": 1146407887
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1147724725,
+            "author": {
+              "login": "adamtopaz",
+              "isBot": false
+            },
+            "body": "Hmmm.... it seems that the `let` was not the issue. Something else is going on. Will investigate soon.",
+            "createdAt": "2023-03-24T15:14:10Z",
+            "updatedAt": "2023-03-24T15:14:10Z",
+            "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+            "line": null,
+            "originalLine": 226,
+            "replyTo": {
+              "databaseId": 1146407887
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1147794560,
+            "author": {
+              "login": "adamtopaz",
+              "isBot": false
+            },
+            "body": "Both `[simp]` have been reverted to `simps!` and the errors fixed by specifying the toNatTrans projection.",
+            "createdAt": "2023-03-24T16:12:09Z",
+            "updatedAt": "2023-03-24T16:12:10Z",
+            "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+            "line": null,
+            "originalLine": 226,
+            "replyTo": {
+              "databaseId": 1146407887
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1146407887,
+          "author": {
+            "login": "ChrisHughes24",
+            "isBot": false
+          },
+          "body": "I don't think this is the right thing to do here. `simp` does not do the same thing as `simps`. I think it is the `let` that is stopping `simps` from working here, so either `simps` should be changed to work with `let`s or the definition should be rewritten without `let` and with a porting note explaining the change",
+          "createdAt": "2023-03-23T15:51:03Z",
+          "updatedAt": "2023-03-23T15:51:03Z",
+          "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+          "line": null,
+          "originalLine": 226,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1146468518,
+          "author": {
+            "login": "adamtopaz",
+            "isBot": false
+          },
+          "body": "Agreed. @Parcly-Taxel I appreciate the help, but we don't want issues like this to somehow get merged as they will be harder to diagnose later. If you are unsure about how to proceed with a porting PR (especially if you are modifying someone else'a PR), please ask on Zulip. Also, we have the `help-wanted` label for a reason. ",
+          "createdAt": "2023-03-23T16:35:23Z",
+          "updatedAt": "2023-03-23T16:35:23Z",
+          "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+          "line": null,
+          "originalLine": 226,
+          "replyTo": {
+            "databaseId": 1146407887
+          }
+        },
+        {
+          "databaseId": 1147724725,
+          "author": {
+            "login": "adamtopaz",
+            "isBot": false
+          },
+          "body": "Hmmm.... it seems that the `let` was not the issue. Something else is going on. Will investigate soon.",
+          "createdAt": "2023-03-24T15:14:10Z",
+          "updatedAt": "2023-03-24T15:14:10Z",
+          "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+          "line": null,
+          "originalLine": 226,
+          "replyTo": {
+            "databaseId": 1146407887
+          }
+        },
+        {
+          "databaseId": 1147794560,
+          "author": {
+            "login": "adamtopaz",
+            "isBot": false
+          },
+          "body": "Both `[simp]` have been reverted to `simps!` and the errors fixed by specifying the toNatTrans projection.",
+          "createdAt": "2023-03-24T16:12:09Z",
+          "updatedAt": "2023-03-24T16:12:10Z",
+          "path": "Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean",
+          "line": null,
+          "originalLine": 226,
+          "replyTo": {
+            "databaseId": 1146407887
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 3038,
+      "title": "[Merged by Bors] - feat: port CategoryTheory.Monoidal.Discrete",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/3038",
+      "actor": "joelriou",
+      "createdAt": "2023-03-22T16:38:18Z"
+    },
+
+codex
+I’ve narrowed this to one likely review issue: the port is mathematically faithful and uses the right owner abstractions, but I’m checking whether any public theorems still expose non-idiomatic elaboration scaffolding in their statements.
+exec
+/bin/bash -lc "grep -n '@' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_2466
+ succeeded in 1142ms:
+5:@@ -427,6 +427,7 @@ import Mathlib.CategoryTheory.Monoidal.Category
+18:@@ -0,0 +1,258 @@
+66:+@[ext]
+88:+@[simps!]
+97:+@[simps!]
+110:+@[simp]
+112:+    (α ≫ β).toNatTrans = @CategoryStruct.comp (C ⥤ D) _ _ _ _ α.toNatTrans β.toNatTrans :=
+120:+@[simp]
+122:+    (α ≫ β).toNatTrans = @CategoryStruct.comp (C ⥤ D) _ _ _ _ α.toNatTrans β.toNatTrans :=
+129:+@[simps]
+147:+@[simps]
+171:+        @naturality').inv with
+190:+@[simp]
+196:+@[simp]
+212:+@[simps! toNatTrans] -- Porting note: have to manually specify the toNatTrans projection
+242:+@[simps! toNatTrans] -- Porting note: have to manually specify the toNatTrans projection
+
+codex
+REVISE: At the core/canonical layer this is the right ported abstraction for monoidal natural transformations, but the final public surface still exposes too much porting/elaboration scaffolding: in particular `Mathlib/CategoryTheory/Monoidal/NaturalTransformation.lean` leaves the public simp lemmas `comp_toNatTrans_lax` and `comp_toNatTrans` stated using `@CategoryStruct.comp (C ⥤ D) _ _ _ _ ...` instead of the ordinary underlying composition of natural transformations, and the file still contains several non-idiomatic proof terms with explicit `@...`, ASCII `fun ... =>`, and deeply qualified names such as `CategoryTheory.Category.id_comp`/`CategoryTheory.IsEquivalence.inv_fun_map` that should be shortened away once the port typechecks.
+tokens used
+33,496

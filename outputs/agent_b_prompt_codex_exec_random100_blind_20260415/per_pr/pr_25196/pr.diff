@@ -1,0 +1,707 @@
+diff --git a/Mathlib/Algebra/Category/CoalgCat/ComonEquivalence.lean b/Mathlib/Algebra/Category/CoalgCat/ComonEquivalence.lean
+index 8e8260f630d0f6..0780c407a53975 100644
+--- a/Mathlib/Algebra/Category/CoalgCat/ComonEquivalence.lean
++++ b/Mathlib/Algebra/Category/CoalgCat/ComonEquivalence.lean
+@@ -3,10 +3,12 @@ Copyright (c) 2024 Amelia Livingston. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Amelia Livingston
+ -/
+-import Mathlib.CategoryTheory.Monoidal.Braided.Opposite
++import Mathlib.Algebra.Category.CoalgCat.Basic
+ import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
++import Mathlib.CategoryTheory.Monoidal.Braided.Opposite
+ import Mathlib.CategoryTheory.Monoidal.Comon_
+-import Mathlib.Algebra.Category.CoalgCat.Basic
++import Mathlib.LinearAlgebra.TensorProduct.Tower
++import Mathlib.RingTheory.Coalgebra.TensorProduct
+ 
+ /-!
+ # The category equivalence between `R`-coalgebras and comonoid objects in `R-Mod`
+@@ -147,10 +149,8 @@ theorem comul_tensorObj :
+     Coalgebra.comul (R := R) (A := (CoalgCat.of R M ⊗ CoalgCat.of R N : CoalgCat R))
+       = Coalgebra.comul (A := M ⊗[R] N) := by
+   rw [ofComonObjCoalgebraStruct_comul]
+-  dsimp only [Equivalence.symm_inverse, comonEquivalence_functor, toComon_obj,
+-    comul_def]
+-  simp only [Comon_.monoidal_tensorObj_comul, toComonObj_X,
+-    toComonObj_comul, tensorμ_eq_tensorTensorTensorComm]
++  simp [tensorμ_eq_tensorTensorTensorComm, TensorProduct.comul_def,
++    AlgebraTensorModule.tensorTensorTensorComm_eq]
+   rfl
+ 
+ theorem comul_tensorObj_tensorObj_right :
+@@ -158,14 +158,11 @@ theorem comul_tensorObj_tensorObj_right :
+       (CoalgCat.of R N ⊗ CoalgCat.of R P) : CoalgCat R))
+       = Coalgebra.comul (A := M ⊗[R] N ⊗[R] P) := by
+   rw [ofComonObjCoalgebraStruct_comul]
+-  dsimp only [Equivalence.symm_inverse, comonEquivalence_functor, toComon_obj,
+-    comul_def]
+-  simp only [Comon_.monoidal_tensorObj_comul, toComonObj_X, ModuleCat.of_coe, toComonObj_comul]
++  dsimp
++  simp only [Comon_.monoidal_tensorObj_comul, toComonObj_comul]
+   rw [ofComonObjCoalgebraStruct_comul]
+-  dsimp only [Equivalence.symm_inverse, comonEquivalence_functor, toComon_obj]
+-  simp only [instMonoidalCategoryStruct_tensorObj, ModuleCat.MonoidalCategory.tensorObj,
+-    ModuleCat.coe_of, Comon_.monoidal_tensorObj_comul, toComonObj_X, toComonObj_comul,
+-    tensorμ_eq_tensorTensorTensorComm]
++  simp [tensorμ_eq_tensorTensorTensorComm, TensorProduct.comul_def,
++    AlgebraTensorModule.tensorTensorTensorComm_eq]
+   rfl
+ 
+ theorem comul_tensorObj_tensorObj_left :
+@@ -173,31 +170,34 @@ theorem comul_tensorObj_tensorObj_left :
+       (A := ((CoalgCat.of R M ⊗ CoalgCat.of R N) ⊗ CoalgCat.of R P : CoalgCat R))
+       = Coalgebra.comul (A := (M ⊗[R] N) ⊗[R] P) := by
+   rw [ofComonObjCoalgebraStruct_comul]
+-  dsimp only [Equivalence.symm_inverse, comonEquivalence_functor, toComon_obj,
+-    comul_def]
+-  simp only [Comon_.monoidal_tensorObj_comul, toComonObj_X, ModuleCat.of_coe, toComonObj_comul]
++  dsimp
++  simp only [Comon_.monoidal_tensorObj_comul, toComonObj_comul]
+   rw [ofComonObjCoalgebraStruct_comul]
+-  dsimp only [Equivalence.symm_inverse, comonEquivalence_functor, toComon_obj]
+-  simp only [instMonoidalCategoryStruct_tensorObj, ModuleCat.MonoidalCategory.tensorObj,
+-    ModuleCat.coe_of, Comon_.monoidal_tensorObj_comul, toComonObj_X, toComonObj_comul,
+-    tensorμ_eq_tensorTensorTensorComm]
++  simp [tensorμ_eq_tensorTensorTensorComm, TensorProduct.comul_def,
++    AlgebraTensorModule.tensorTensorTensorComm_eq]
+   rfl
+ 
+ theorem counit_tensorObj :
+     Coalgebra.counit (R := R) (A := (CoalgCat.of R M ⊗ CoalgCat.of R N : CoalgCat R))
+       = Coalgebra.counit (A := M ⊗[R] N) := by
++  rw [ofComonObjCoalgebraStruct_counit]
++  simp [TensorProduct.counit_def, TensorProduct.AlgebraTensorModule.rid_eq_rid, ← lid_eq_rid]
+   rfl
+ 
+ theorem counit_tensorObj_tensorObj_right :
+     Coalgebra.counit (R := R)
+       (A := (CoalgCat.of R M ⊗ (CoalgCat.of R N ⊗ CoalgCat.of R P) : CoalgCat R))
+       = Coalgebra.counit (A := M ⊗[R] (N ⊗[R] P)) := by
+-  ext; rfl
++  rw [ofComonObjCoalgebraStruct_counit]
++  simp [TensorProduct.counit_def, TensorProduct.AlgebraTensorModule.rid_eq_rid, ← lid_eq_rid]
++  rfl
+ 
+ theorem counit_tensorObj_tensorObj_left :
+     Coalgebra.counit (R := R)
+       (A := ((CoalgCat.of R M ⊗ CoalgCat.of R N) ⊗ CoalgCat.of R P : CoalgCat R))
+       = Coalgebra.counit (A := (M ⊗[R] N) ⊗[R] P) := by
+-  ext; rfl
++  rw [ofComonObjCoalgebraStruct_counit]
++  simp [TensorProduct.counit_def, TensorProduct.AlgebraTensorModule.rid_eq_rid, ← lid_eq_rid]
++  rfl
+ 
+ end CoalgCat.MonoidalCategoryAux
+diff --git a/Mathlib/Algebra/Category/CoalgCat/Monoidal.lean b/Mathlib/Algebra/Category/CoalgCat/Monoidal.lean
+index ab8408b56c4e26..6abb342f80083e 100644
+--- a/Mathlib/Algebra/Category/CoalgCat/Monoidal.lean
++++ b/Mathlib/Algebra/Category/CoalgCat/Monoidal.lean
+@@ -4,6 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Amelia Livingston
+ -/
+ 
++import Mathlib.Algebra.Category.CoalgCat.Basic
++import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
++import Mathlib.CategoryTheory.Monoidal.Transport
+ import Mathlib.RingTheory.Coalgebra.TensorProduct
+ 
+ /-!
+diff --git a/Mathlib/LinearAlgebra/TensorProduct/Tower.lean b/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
+index 13d3f2877ee82f..d8622b1321fb2e 100644
+--- a/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
++++ b/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
+@@ -520,6 +520,13 @@ theorem tensorTensorTensorComm_symm_tmul (m : M) (n : N) (p : P) (q : Q) :
+     (tensorTensorTensorComm R A M N P Q).symm ((m ⊗ₜ p) ⊗ₜ (n ⊗ₜ q)) = (m ⊗ₜ n) ⊗ₜ (p ⊗ₜ q) :=
+   rfl
+ 
++/-- The heterobasic version of `tensorTensorTensorComm` coincides with the regular version. -/
++theorem tensorTensorTensorComm_eq :
++    tensorTensorTensorComm R R M N P Q = TensorProduct.tensorTensorTensorComm R M N P Q := by
++  apply LinearEquiv.toLinearMap_injective
++  ext
++  simp
++
+ end tensorTensorTensorComm
+ 
+ end CommSemiring
+diff --git a/Mathlib/RingTheory/Bialgebra/TensorProduct.lean b/Mathlib/RingTheory/Bialgebra/TensorProduct.lean
+index a6e457d6d239a8..9a25df53363bdb 100644
+--- a/Mathlib/RingTheory/Bialgebra/TensorProduct.lean
++++ b/Mathlib/RingTheory/Bialgebra/TensorProduct.lean
+@@ -1,7 +1,7 @@
+ /-
+ Copyright (c) 2024 Amelia Livingston. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Amelia Livingston
++Authors: Amelia Livingston, Andrew Yang
+ -/
+ import Mathlib.RingTheory.Bialgebra.Equiv
+ import Mathlib.RingTheory.Coalgebra.TensorProduct
+@@ -14,53 +14,38 @@ We define the data in the monoidal structure on the category of bialgebras - e.g
+ instance on a tensor product of bialgebras, and the tensor product of two `BialgHom`s as a
+ `BialgHom`. This is done by combining the corresponding API for coalgebras and algebras.
+ 
+-## Implementation notes
+-
+-Since the coalgebra instance on a tensor product of coalgebras is defined using a universe
+-monomorphic monoidal category structure on `ModuleCat R`, we require our bialgebras to be in the
+-same universe as the base ring `R` here too. Any contribution that achieves universe polymorphism
+-would be welcome. For instance, the tensor product of bialgebras in the
+-[FLT repo](https://github.com/ImperialCollegeLondon/FLT/blob/eef74b4538c8852363936dfaad23e6ffba72eca5/FLT/mathlibExperiments/Coalgebra/TensorProduct.lean)
+-is already universe polymorphic since it does not go via category theory.
+-
+ -/
+ 
+-universe v u
+-
+ open scoped TensorProduct
+ 
+ namespace Bialgebra.TensorProduct
+ 
+-variable (R A B : Type*) [CommRing R] [Ring A] [Ring B] [Bialgebra R A] [Bialgebra R B]
++open Coalgebra.TensorProduct
++
++variable (R A B C D : Type*) [CommSemiring R] [Semiring A] [Semiring B]
++  [Bialgebra R A] [Bialgebra R B] [Semiring C] [Semiring D] [Bialgebra R C] [Bialgebra R D]
+ 
+ lemma counit_eq_algHom_toLinearMap :
+     Coalgebra.counit (R := R) (A := A ⊗[R] B) =
+-      ((Algebra.TensorProduct.lmul' R).comp (Algebra.TensorProduct.map
+-      (Bialgebra.counitAlgHom R A) (Bialgebra.counitAlgHom R B))).toLinearMap := by
++      ((Algebra.TensorProduct.rid _ _ _).toAlgHom.comp (Algebra.TensorProduct.map
++      (Bialgebra.counitAlgHom R A) (Bialgebra.counitAlgHom R B))).toLinearMap :=
+   rfl
+ 
+ lemma comul_eq_algHom_toLinearMap :
+     Coalgebra.comul (R := R) (A := A ⊗[R] B) =
+       ((Algebra.TensorProduct.tensorTensorTensorComm R R A A B B).toAlgHom.comp
+       (Algebra.TensorProduct.map (Bialgebra.comulAlgHom R A)
+-      (Bialgebra.comulAlgHom R B))).toLinearMap := by
+-  ext; simp [← Algebra.TensorProduct.toLinearEquiv_tensorTensorTensorComm]
+-
+-end Bialgebra.TensorProduct
++      (Bialgebra.comulAlgHom R B))).toLinearMap :=
++  rfl
+ 
+-noncomputable instance TensorProduct.instBialgebra
+-    {R A B : Type u} [CommRing R] [Ring A] [Ring B]
+-    [Bialgebra R A] [Bialgebra R B] : Bialgebra R (A ⊗[R] B) := by
+-  have hcounit := congr(DFunLike.coe $(Bialgebra.TensorProduct.counit_eq_algHom_toLinearMap R A B))
+-  have hcomul := congr(DFunLike.coe $(Bialgebra.TensorProduct.comul_eq_algHom_toLinearMap R A B))
++noncomputable instance _root_.TensorProduct.instBialgebra : Bialgebra R (A ⊗[R] B) := by
++  have hcounit := congr(DFunLike.coe $(counit_eq_algHom_toLinearMap R A B))
++  have hcomul := congr(DFunLike.coe $(comul_eq_algHom_toLinearMap R A B))
+   refine Bialgebra.mk' R (A ⊗[R] B) ?_ (fun {x y} => ?_) ?_ (fun {x y} => ?_) <;>
+   simp_all only [AlgHom.toLinearMap_apply] <;>
+   simp only [map_one, map_mul]
+ 
+-namespace Bialgebra.TensorProduct
+-
+-variable {R A B C D : Type u} [CommRing R] [Ring A] [Ring B] [Ring C] [Ring D]
+-    [Bialgebra R A] [Bialgebra R B] [Bialgebra R C] [Bialgebra R D]
++variable {R A B C D}
+ 
+ /-- The tensor product of two bialgebra morphisms as a bialgebra morphism. -/
+ noncomputable def map (f : A →ₐc[R] B) (g : C →ₐc[R] D) :
+@@ -107,7 +92,7 @@ theorem assoc_toCoalgEquiv :
+ @[simp]
+ theorem assoc_toAlgEquiv :
+     (Bialgebra.TensorProduct.assoc R A B C : _ ≃ₐ[R] _) =
+-    Algebra.TensorProduct.assoc R A B C := rfl
++    Algebra.TensorProduct.assoc R A B C := by ext; rfl
+ 
+ variable (R A) in
+ /-- The base ring is a left identity for the tensor product of bialgebras, up to
+@@ -132,8 +117,7 @@ theorem lid_symm_apply (a : A) : (Bialgebra.TensorProduct.lid R A).symm a = 1 
+ /- TODO: make this defeq, which would involve adding a heterobasic version of
+ `Coalgebra.TensorProduct.rid`. -/
+ theorem coalgebra_rid_eq_algebra_rid_apply (x : A ⊗[R] R) :
+-    Coalgebra.TensorProduct.rid R A x = Algebra.TensorProduct.rid R R A x :=
+-  congr($((TensorProduct.AlgebraTensorModule.rid_eq_rid R A).symm) x)
++    Coalgebra.TensorProduct.rid R A x = Algebra.TensorProduct.rid R R A x := rfl
+ 
+ variable (R A) in
+ /-- The base ring is a right identity for the tensor product of bialgebras, up to
+@@ -147,7 +131,7 @@ protected noncomputable def rid : A ⊗[R] R ≃ₐc[R] A where
+ 
+ @[simp]
+ theorem rid_toCoalgEquiv :
+-    (Bialgebra.TensorProduct.rid R A : A ⊗[R] R ≃ₗc[R] A) = Coalgebra.TensorProduct.rid R A := rfl
++    (TensorProduct.rid R A : A ⊗[R] R ≃ₗc[R] A) = Coalgebra.TensorProduct.rid R A := rfl
+ 
+ @[simp]
+ theorem rid_toAlgEquiv :
+@@ -164,7 +148,7 @@ theorem rid_symm_apply (a : A) : (Bialgebra.TensorProduct.rid R A).symm a = a 
+ end Bialgebra.TensorProduct
+ namespace BialgHom
+ 
+-variable {R A B C : Type u} [CommRing R] [Ring A] [Ring B] [Ring C]
++variable {R A B C : Type*} [CommRing R] [Ring A] [Ring B] [Ring C]
+     [Bialgebra R A] [Bialgebra R B] [Bialgebra R C]
+ 
+ variable (A)
+diff --git a/Mathlib/RingTheory/Coalgebra/Basic.lean b/Mathlib/RingTheory/Coalgebra/Basic.lean
+index 3a82d427a0d12f..bf9a1717a2ff69 100644
+--- a/Mathlib/RingTheory/Coalgebra/Basic.lean
++++ b/Mathlib/RingTheory/Coalgebra/Basic.lean
+@@ -3,9 +3,6 @@ Copyright (c) 2023 Ali Ramsey. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Ali Ramsey, Eric Wieser
+ -/
+-import Mathlib.Algebra.Algebra.Bilinear
+-import Mathlib.LinearAlgebra.DFinsupp
+-import Mathlib.LinearAlgebra.Prod
+ import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+ import Mathlib.LinearAlgebra.TensorProduct.Associator
+ 
+@@ -380,36 +377,3 @@ instance instCoalgebra : Coalgebra R (ι →₀ A) where
+         TensorProduct.map_map_comp_assoc_eq]
+ 
+ end Finsupp
+-
+-namespace TensorProduct
+-open Coalgebra
+-
+-variable {R A B : Type*} [CommSemiring R] [AddCommMonoid A] [AddCommMonoid B]
+-  [Module R A] [Module R B] [CoalgebraStruct R A] [CoalgebraStruct R B]
+-
+-/-- See `Mathlib/RingTheory/Coalgebra/TensorProduct.lean` for the `Coalgebra` instance. -/
+-instance instCoalgebraStruct : CoalgebraStruct R (A ⊗[R] B) where
+-  comul := TensorProduct.tensorTensorTensorComm R A A B B ∘ₗ TensorProduct.map comul comul
+-  counit := LinearMap.mul' R R ∘ₗ TensorProduct.map counit counit
+-
+-lemma comul_def :
+-    Coalgebra.comul (R := R) (A := A ⊗[R] B) =
+-    tensorTensorTensorComm R A A B B ∘ₗ map comul comul :=
+-  rfl
+-
+-@[deprecated (since := "2025-04-09")] alias instCoalgebraStruct_comul := comul_def
+-
+-@[simp] lemma comul_tmul (a : A) (b : B) :
+-    comul (R := R) (a ⊗ₜ[R] b) =
+-      tensorTensorTensorComm _ _ _ _ _ (comul (R := R) a ⊗ₜ[R] comul (R := R) b) := rfl
+-
+-lemma counit_def :
+-    Coalgebra.counit (R := R) (A := A ⊗[R] B) = LinearMap.mul' R R ∘ₗ map counit counit :=
+-  rfl
+-
+-@[deprecated (since := "2025-04-09")] alias instCoalgebraStruct_counit := counit_def
+-
+-@[simp] lemma counit_tmul (a : A) (b : B) :
+-    counit (R := R) (a ⊗ₜ[R] b) = counit a * counit b := rfl
+-
+-end TensorProduct
+diff --git a/Mathlib/RingTheory/Coalgebra/TensorProduct.lean b/Mathlib/RingTheory/Coalgebra/TensorProduct.lean
+index 04878032cc763b..0c7eac63ea1cc0 100644
+--- a/Mathlib/RingTheory/Coalgebra/TensorProduct.lean
++++ b/Mathlib/RingTheory/Coalgebra/TensorProduct.lean
+@@ -1,90 +1,165 @@
+ /-
+ Copyright (c) 2024 Amelia Livingston. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Amelia Livingston
++Authors: Amelia Livingston, Andrew Yang
+ -/
+-import Mathlib.Algebra.Category.CoalgCat.ComonEquivalence
++import Mathlib.LinearAlgebra.TensorProduct.Tower
++import Mathlib.RingTheory.Coalgebra.Equiv
+ 
+ /-!
+ # Tensor products of coalgebras
+ 
+ Given two `R`-coalgebras `M, N`, we can define a natural comultiplication map
+ `Δ : M ⊗[R] N → (M ⊗[R] N) ⊗[R] (M ⊗[R] N)` and counit map `ε : M ⊗[R] N → R` induced by
+-the comultiplication and counit maps of `M` and `N`. These `Δ, ε` are declared as linear maps
+-in `TensorProduct.instCoalgebraStruct` in `Mathlib/RingTheory/Coalgebra/Basic.lean`.
++the comultiplication and counit maps of `M` and `N`.
+ 
+ In this file we show that `Δ, ε` satisfy the axioms of a coalgebra, and also define other data
+ in the monoidal structure on `R`-coalgebras, like the tensor product of two coalgebra morphisms
+ as a coalgebra morphism.
+ 
+-## Implementation notes
++-/
+ 
+-We keep the linear maps underlying `Δ, ε` and other definitions in this file syntactically equal
+-to the corresponding definitions for tensor products of modules in the hope that this makes
+-life easier. However, to fill in prop fields, we use the API in
+-`Mathlib/Algebra/Category/CoalgCat/ComonEquivalence.lean`. That file defines the monoidal category
+-structure on coalgebras induced by an equivalence with comonoid objects in the category of modules,
+-`CoalgCat.instMonoidalCategoryAux`, but we do not declare this as an instance - we just use it
+-to prove things. Then, we use the definitions in this file to make a monoidal category instance on
+-`CoalgCat R` in `Mathlib/Algebra/Category/CoalgCat/Monoidal.lean` that has simpler data.
++open TensorProduct
+ 
+-However, this approach forces our coalgebras to be in the same universe as the base ring `R`,
+-since it relies on the monoidal category structure on `ModuleCat R`, which is currently
+-universe monomorphic. Any contribution that achieves universe polymorphism would be welcome. For
+-instance, the tensor product of coalgebras in the
+-[FLT repo](https://github.com/ImperialCollegeLondon/FLT/blob/eef74b4538c8852363936dfaad23e6ffba72eca5/FLT/mathlibExperiments/Coalgebra/TensorProduct.lean)
+-is already universe polymorphic since it does not go via category theory.
++variable {R A B : Type*} [CommSemiring R] [AddCommMonoid B] [AddCommMonoid A]
++    [Module R A] [Module R B] [Coalgebra R A] [Coalgebra R B]
+ 
+--/
++namespace TensorProduct
+ 
+-universe v u
++open Coalgebra
+ 
+-open CategoryTheory
+-open scoped TensorProduct
++noncomputable
++instance instCoalgebraStruct : CoalgebraStruct R (A ⊗[R] B) where
++  comul :=
++    AlgebraTensorModule.tensorTensorTensorComm R R A A B B ∘ₗ
++      AlgebraTensorModule.map comul comul
++  counit := AlgebraTensorModule.rid R R R ∘ₗ AlgebraTensorModule.map counit counit
+ 
+-section
++lemma comul_def :
++    Coalgebra.comul (R := R) (A := A ⊗[R] B) =
++      AlgebraTensorModule.tensorTensorTensorComm R R A A B B ∘ₗ
++        AlgebraTensorModule.map Coalgebra.comul Coalgebra.comul :=
++  rfl
+ 
+-variable {R M N P Q : Type u} [CommRing R]
+-  [AddCommGroup M] [AddCommGroup N] [Module R M] [Module R N] [Coalgebra R M] [Coalgebra R N]
+-
+-open MonoidalCategory in
+-noncomputable instance TensorProduct.instCoalgebra : Coalgebra R (M ⊗[R] N) :=
+-  let I := Monoidal.transport ((CoalgCat.comonEquivalence R).symm)
+-  CoalgEquiv.toCoalgebra
+-    (A := (CoalgCat.of R M ⊗ CoalgCat.of R N : CoalgCat R))
+-    { LinearEquiv.refl R _ with
+-      counit_comp := rfl
+-      map_comp_comul := by
+-        rw [CoalgCat.ofComonObjCoalgebraStruct_comul]
+-        simp [-Mon_.monMonoidalStruct_tensorObj_X,
+-          ModuleCat.MonoidalCategory.instMonoidalCategoryStruct_tensorHom,
+-          ModuleCat.hom_comp, ModuleCat.of, ModuleCat.ofHom, comul_def,
+-          ModuleCat.MonoidalCategory.tensorμ_eq_tensorTensorTensorComm] }
++@[deprecated (since := "2025-04-09")] alias instCoalgebraStruct_comul := comul_def
+ 
+-end
++lemma counit_def :
++    Coalgebra.counit (R := R) (A := A ⊗[R] B) =
++      AlgebraTensorModule.rid R R R ∘ₗ AlgebraTensorModule.map counit counit :=
++  rfl
++
++@[deprecated (since := "2025-04-09")] alias instCoalgebraStruct_counit := counit_def
++
++@[simp]
++lemma comul_tmul (x : A) (y : B) :
++    comul (x ⊗ₜ y) =
++      AlgebraTensorModule.tensorTensorTensorComm R R A A B B (comul x ⊗ₜ comul y) := rfl
++
++@[simp]
++lemma counit_tmul (x : A) (y : B) :
++    counit (R := R) (x ⊗ₜ[R] y) = counit (R := R) y • counit (R := R) x := rfl
++
++open Lean.Parser.Tactic in
++/-- `hopf_tensor_induction x with x₁ x₂` attempts to replace `x` by
++`x₁ ⊗ₜ x₂` via linearity. This is an implementation detail that is used to set up tensor products
++of coalgebras, bialgebras, and hopf algebras, and shouldn't be relied on downstream. -/
++scoped macro "hopf_tensor_induction " var:elimTarget "with " var₁:ident var₂:ident : tactic =>
++  `(tactic|
++    (induction $var with
++      | zero => simp only [tmul_zero, LinearEquiv.map_zero, LinearMap.map_zero,
++          zero_tmul, zero_mul, mul_zero]
++      | add _ _ h₁ h₂ =>
++        -- avoid the more general `map_add` for performance reasons
++        simp only [LinearEquiv.map_add, LinearMap.map_add,
++          tmul_add, add_tmul, add_mul, mul_add, h₁, h₂]
++      | tmul $var₁ $var₂ => ?_))
++
++private lemma coassoc :
++    TensorProduct.assoc R (A ⊗[R] B) (A ⊗[R] B) (A ⊗[R] B) ∘ₗ
++      (comul (R := R) (A := (A ⊗[R] B))).rTensor (A ⊗[R] B) ∘ₗ
++        (comul (R := R) (A := (A ⊗[R] B))) =
++    (comul (R := R) (A := (A ⊗[R] B))).lTensor (A ⊗[R] B) ∘ₗ
++      (comul (R := R) (A := (A ⊗[R] B))) := by
++  ext x y
++  let F : (A ⊗[R] A ⊗[R] A) ⊗[R] (B ⊗[R] B ⊗[R] B) ≃ₗ[R]
++    (A ⊗[R] B) ⊗[R] (A ⊗[R] B) ⊗[R] A ⊗[R] B :=
++    AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _ ≪≫ₗ
++      AlgebraTensorModule.congr (.refl _ _)
++        (AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _)
++  let F' : (A ⊗[R] A ⊗[R] A) ⊗[R] (B ⊗[R] B ⊗[R] B) →ₗ[R]
++      (A ⊗[R] B) ⊗[R] (A ⊗[R] B) ⊗[R] A ⊗[R] B :=
++    TensorProduct.mapOfCompatibleSMul _ _ _ _ ∘ₗ
++        TensorProduct.map .id (TensorProduct.mapOfCompatibleSMul _ _ _ _) ∘ₗ F.toLinearMap
++  convert congr(F ($(Coalgebra.coassoc_apply x) ⊗ₜ[R] $(Coalgebra.coassoc_apply y))) using 1
++  · dsimp
++    hopf_tensor_induction comul (R := R) x with x₁ x₂
++    hopf_tensor_induction comul (R := R) y with y₁ y₂
++    dsimp
++    hopf_tensor_induction comul (R := R) x₁ with x₁₁ x₁₂
++    hopf_tensor_induction comul (R := R) y₁ with y₁₁ y₁₂
++    rfl
++  · dsimp
++    hopf_tensor_induction comul (R := R) x with x₁ x₂
++    hopf_tensor_induction comul (R := R) y with y₁ y₂
++    dsimp
++    hopf_tensor_induction comul (R := R) x₂ with x₂₁ x₂₂
++    hopf_tensor_induction comul (R := R) y₂ with y₂₁ y₂₂
++    rfl
++
++noncomputable
++instance instCoalgebra : Coalgebra R (A ⊗[R] B) where
++  coassoc := coassoc (R := R)
++  rTensor_counit_comp_comul := by
++    ext x y
++    convert congr((TensorProduct.lid R _).symm
++      (TensorProduct.lid _ _ $(rTensor_counit_comul (R := R) x) ⊗ₜ[R]
++        TensorProduct.lid _ _ $(rTensor_counit_comul (R := R) y)))
++    · dsimp
++      hopf_tensor_induction comul (R := R) x with x₁ x₂
++      hopf_tensor_induction comul (R := R) y with y₁ y₂
++      apply (TensorProduct.lid R _).injective
++      dsimp
++      rw [tmul_smul, mul_smul, one_smul, smul_tmul']
++    · dsimp
++      simp only [one_smul]
++  lTensor_counit_comp_comul := by
++    ext x y
++    convert congr((TensorProduct.rid R _).symm
++      (TensorProduct.rid _ _ $(lTensor_counit_comul (R := R) x) ⊗ₜ[R]
++        TensorProduct.rid _ _ $(lTensor_counit_comul (R := R) y)))
++    · dsimp
++      hopf_tensor_induction comul (R := R) x with x₁ x₂
++      hopf_tensor_induction comul (R := R) y with y₁ y₂
++      apply (TensorProduct.rid R _).injective
++      dsimp
++      rw [tmul_smul, mul_smul, one_smul, smul_tmul']
++    · dsimp
++      simp only [one_smul]
++
++end TensorProduct
+ 
+ namespace Coalgebra
+ namespace TensorProduct
+ 
+-open CoalgCat.MonoidalCategoryAux MonoidalCategory
+-
+-variable {R M N P Q : Type u} [CommRing R]
+-  [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [AddCommGroup Q] [Module R M] [Module R N]
+-  [Module R P] [Module R Q] [Coalgebra R M] [Coalgebra R N] [Coalgebra R P] [Coalgebra R Q]
++variable {R M N P Q : Type*} [CommSemiring R]
++  [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P] [AddCommMonoid Q] [Module R M] [Module R N]
++  [Module R P] [Module R Q] [Coalgebra R M]
++  [Coalgebra R N] [Coalgebra R P] [Coalgebra R Q]
+ 
+-attribute [local instance] CoalgCat.instMonoidalCategoryAux in
+ section
+ 
+ /-- The tensor product of two coalgebra morphisms as a coalgebra morphism. -/
+ noncomputable def map (f : M →ₗc[R] N) (g : P →ₗc[R] Q) :
+     M ⊗[R] P →ₗc[R] N ⊗[R] Q where
+-  toLinearMap := _root_.TensorProduct.map f.toLinearMap g.toLinearMap
+-  counit_comp := by
+-    simp_rw [← tensorHom_toLinearMap]
+-    apply (CoalgCat.ofHom f ⊗ CoalgCat.ofHom g).1.counit_comp
++  toLinearMap := AlgebraTensorModule.map f.toLinearMap g.toLinearMap
++  counit_comp := by ext; simp
+   map_comp_comul := by
+-    simp_rw [← tensorHom_toLinearMap, ← comul_tensorObj]
+-    apply (CoalgCat.ofHom f ⊗ CoalgCat.ofHom g).1.map_comp_comul
++    ext x y
++    dsimp
++    simp only [← CoalgHomClass.map_comp_comul_apply]
++    hopf_tensor_induction comul (R := R) x with x₁ x₂
++    hopf_tensor_induction comul (R := R) y with y₁ y₂
++    simp
+ 
+ @[simp]
+ theorem map_tmul (f : M →ₗc[R] N) (g : P →ₗc[R] Q) (x : M) (y : P) :
+@@ -93,24 +168,22 @@ theorem map_tmul (f : M →ₗc[R] N) (g : P →ₗc[R] Q) (x : M) (y : P) :
+ 
+ @[simp]
+ theorem map_toLinearMap (f : M →ₗc[R] N) (g : P →ₗc[R] Q) :
+-    map f g = _root_.TensorProduct.map (f : M →ₗ[R] N) (g : P →ₗ[R] Q) := rfl
++    map f g = AlgebraTensorModule.map (f : M →ₗ[R] N) (g : P →ₗ[R] Q) := rfl
+ 
+ variable (R M N P)
+ 
+ /-- The associator for tensor products of R-coalgebras, as a coalgebra equivalence. -/
+ protected noncomputable def assoc :
+     (M ⊗[R] N) ⊗[R] P ≃ₗc[R] M ⊗[R] (N ⊗[R] P) :=
+-  { _root_.TensorProduct.assoc R M N P with
+-    counit_comp := by
+-      simp_rw [← associator_hom_toLinearMap, ← counit_tensorObj_tensorObj_right,
+-        ← counit_tensorObj_tensorObj_left]
+-      apply CoalgHom.counit_comp (α_ (CoalgCat.of R M) (CoalgCat.of R N)
+-        (CoalgCat.of R P)).hom.1
++  { AlgebraTensorModule.assoc R R R M N P with
++    counit_comp := by ext; simp [mul_assoc]
+     map_comp_comul := by
+-      simp_rw [← associator_hom_toLinearMap, ← comul_tensorObj_tensorObj_left,
+-        ← comul_tensorObj_tensorObj_right]
+-      exact CoalgHom.map_comp_comul (α_ (CoalgCat.of R M)
+-        (CoalgCat.of R N) (CoalgCat.of R P)).hom.1 }
++      ext x y z
++      dsimp
++      hopf_tensor_induction comul (R := R) x with x₁ x₂
++      hopf_tensor_induction comul (R := R) y with y₁ y₂
++      hopf_tensor_induction comul (R := R) z with z₁ z₂
++      simp }
+ 
+ variable {R M N P}
+ 
+@@ -126,51 +199,53 @@ theorem assoc_symm_tmul (x : M) (y : N) (z : P) :
+ 
+ @[simp]
+ theorem assoc_toLinearEquiv :
+-    Coalgebra.TensorProduct.assoc R M N P = _root_.TensorProduct.assoc R M N P := rfl
++    Coalgebra.TensorProduct.assoc R M N P = AlgebraTensorModule.assoc R R R M N P := rfl
+ 
+-variable (R M)
++variable (R P)
+ 
+ /-- The base ring is a left identity for the tensor product of coalgebras, up to
+ coalgebra equivalence. -/
+-protected noncomputable def lid : R ⊗[R] M ≃ₗc[R] M :=
+-  { _root_.TensorProduct.lid R M with
+-    counit_comp := by
+-      simp only [← leftUnitor_hom_toLinearMap]
+-      apply CoalgHom.counit_comp (λ_ (CoalgCat.of R M)).hom.1
++protected noncomputable def lid : R ⊗[R] P ≃ₗc[R] P :=
++  { _root_.TensorProduct.lid R P with
++    counit_comp := by ext; simp
+     map_comp_comul := by
+-      simp_rw [← leftUnitor_hom_toLinearMap, ← comul_tensorObj]
+-      apply CoalgHom.map_comp_comul (λ_ (CoalgCat.of R M)).hom.1 }
++      ext x
++      dsimp
++      simp only [one_smul]
++      hopf_tensor_induction comul (R := R) x with x₁ x₂
++      simp }
+ 
+-variable {R M}
++variable {R P}
+ 
+ @[simp]
+ theorem lid_toLinearEquiv :
+-    (Coalgebra.TensorProduct.lid R M) = _root_.TensorProduct.lid R M := rfl
++    (Coalgebra.TensorProduct.lid R P) = _root_.TensorProduct.lid R P := rfl
+ 
+ @[simp]
+-theorem lid_tmul (r : R) (a : M) : Coalgebra.TensorProduct.lid R M (r ⊗ₜ a) = r • a := rfl
++theorem lid_tmul (r : R) (a : P) : Coalgebra.TensorProduct.lid R P (r ⊗ₜ a) = r • a := rfl
+ 
+ @[simp]
+-theorem lid_symm_apply (a : M) : (Coalgebra.TensorProduct.lid R M).symm a = 1 ⊗ₜ a := rfl
++theorem lid_symm_apply (a : P) : (Coalgebra.TensorProduct.lid R P).symm a = 1 ⊗ₜ a := rfl
+ 
+ variable (R M)
+ 
+ /-- The base ring is a right identity for the tensor product of coalgebras, up to
+ coalgebra equivalence. -/
+ protected noncomputable def rid : M ⊗[R] R ≃ₗc[R] M :=
+-  { _root_.TensorProduct.rid R M with
+-    counit_comp := by
+-      simp only [← rightUnitor_hom_toLinearMap]
+-      apply CoalgHom.counit_comp (ρ_ (CoalgCat.of R M)).hom.1
++  { AlgebraTensorModule.rid R R M with
++    counit_comp := by ext; simp
+     map_comp_comul := by
+-      simp_rw [← rightUnitor_hom_toLinearMap, ← comul_tensorObj]
+-      apply CoalgHom.map_comp_comul (ρ_ (CoalgCat.of R M)).hom.1 }
++      ext x
++      dsimp
++      simp only [one_smul]
++      hopf_tensor_induction comul (R := R) x with x₁ x₂
++      simp }
+ 
+ variable {R M}
+ 
+ @[simp]
+ theorem rid_toLinearEquiv :
+-    (Coalgebra.TensorProduct.rid R M) = _root_.TensorProduct.rid R M := rfl
++    (Coalgebra.TensorProduct.rid R M) = AlgebraTensorModule.rid R R M := rfl
+ 
+ @[simp]
+ theorem rid_tmul (r : R) (a : M) : Coalgebra.TensorProduct.rid R M (a ⊗ₜ r) = r • a := rfl
+@@ -184,7 +259,7 @@ end TensorProduct
+ end Coalgebra
+ namespace CoalgHom
+ 
+-variable {R M N P : Type u} [CommRing R]
++variable {R M N P : Type*} [CommRing R]
+   [AddCommGroup M] [AddCommGroup N] [AddCommGroup P] [Module R M] [Module R N]
+   [Module R P] [Coalgebra R M] [Coalgebra R N] [Coalgebra R P]
+ 
+diff --git a/Mathlib/RingTheory/HopfAlgebra/TensorProduct.lean b/Mathlib/RingTheory/HopfAlgebra/TensorProduct.lean
+index f7da457f477b1a..926a3dfa663596 100644
+--- a/Mathlib/RingTheory/HopfAlgebra/TensorProduct.lean
++++ b/Mathlib/RingTheory/HopfAlgebra/TensorProduct.lean
+@@ -1,7 +1,7 @@
+ /-
+ Copyright (c) 2024 Amelia Livingston. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Amelia Livingston
++Authors: Amelia Livingston, Andrew Yang
+ -/
+ import Mathlib.RingTheory.HopfAlgebra.Basic
+ import Mathlib.RingTheory.Bialgebra.TensorProduct
+@@ -13,29 +13,39 @@ We define the Hopf algebra instance on the tensor product of two Hopf algebras.
+ 
+ -/
+ 
+-universe u
++open Coalgebra TensorProduct HopfAlgebra
++
+ namespace TensorProduct
+-variable {R A B : Type u} [CommRing R] [Ring A] [Ring B] [HopfAlgebra R A] [HopfAlgebra R B]
+-
+-open HopfAlgebra
+-
+-noncomputable instance instHopfAlgebra : HopfAlgebra R (A ⊗[R] B) :=
+-  { antipode := map antipode antipode
+-    mul_antipode_rTensor_comul := by
+-      simp only [comul_def, counit_def, LinearMap.rTensor_def,
+-        ← map_id, ← LinearMap.comp_assoc (map _ _), ← tensorTensorTensorComm_comp_map,
+-        Algebra.mul'_comp_tensorTensorTensorComm, ← map_comp]
+-      simp only [← LinearMap.rTensor_def, LinearMap.comp_assoc, mul_antipode_rTensor_comul,
+-        map_comp, Algebra.linearMap_comp_mul']
+-    mul_antipode_lTensor_comul := by
+-      simp only [comul_def, counit_def, LinearMap.lTensor_def,
+-        ← map_id, ← LinearMap.comp_assoc (map _ _), ← tensorTensorTensorComm_comp_map,
+-        Algebra.mul'_comp_tensorTensorTensorComm, ← map_comp]
+-      simp only [← LinearMap.lTensor_def, LinearMap.comp_assoc, mul_antipode_lTensor_comul,
+-        map_comp, Algebra.linearMap_comp_mul'] }
++
++variable {R A B : Type*} [CommSemiring R] [Semiring A] [Semiring B] [HopfAlgebra R A]
++    [HopfAlgebra R B]
++
++noncomputable
++instance : HopfAlgebra R (B ⊗[R] A) where
++  antipode := AlgebraTensorModule.map HopfAlgebra.antipode HopfAlgebra.antipode
++  mul_antipode_rTensor_comul := by
++    ext x y
++    convert congr($(mul_antipode_rTensor_comul_apply (R := R) x) ⊗ₜ[R]
++      $(mul_antipode_rTensor_comul_apply (R := R) y)) using 1
++    · dsimp
++      hopf_tensor_induction comul (R := R) x with x₁ x₂
++      hopf_tensor_induction comul (R := R) y with y₁ y₂
++      simp
++    · dsimp [Algebra.TensorProduct.one_def]
++      simp [Algebra.algebraMap_eq_smul_one, smul_tmul', mul_smul]
++  mul_antipode_lTensor_comul := by
++    ext x y
++    convert congr($(mul_antipode_lTensor_comul_apply (R := R) x) ⊗ₜ[R]
++      $(mul_antipode_lTensor_comul_apply (R := R) y)) using 1
++    · dsimp [Algebra.TensorProduct.one_def]
++      hopf_tensor_induction comul (R := R) x with x₁ x₂
++      hopf_tensor_induction comul (R := R) y with y₁ y₂
++      simp
++    · dsimp [Algebra.TensorProduct.one_def]
++      simp [Algebra.algebraMap_eq_smul_one, smul_tmul', mul_smul]
+ 
+ @[simp]
+ theorem antipode_def :
+-    HopfAlgebra.antipode (R := R) (A := A ⊗[R] B) = map antipode antipode := rfl
++    antipode (R := R) (A := B ⊗[R] A) = AlgebraTensorModule.map antipode antipode := rfl
+ 
+ end TensorProduct

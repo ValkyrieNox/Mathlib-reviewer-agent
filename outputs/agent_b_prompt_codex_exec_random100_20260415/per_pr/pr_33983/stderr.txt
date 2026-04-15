@@ -1,0 +1,662 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_33983
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d906b-fa71-7092-adc8-320571236ead
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #33983.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now. I’ll use the diff as primary evidence and keep the decision tied to what those two artifacts justify.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_33983
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_33983
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_33983
+ succeeded in 459ms:
+diff --git a/Mathlib/AlgebraicGeometry/Limits.lean b/Mathlib/AlgebraicGeometry/Limits.lean
+index ae6ccb1b084b54..a4ea57b1ed96d5 100644
+--- a/Mathlib/AlgebraicGeometry/Limits.lean
++++ b/Mathlib/AlgebraicGeometry/Limits.lean
+@@ -140,6 +140,7 @@ instance {X : Scheme} [IsEmpty X] (U : X.Opens) : Subsingleton Γ(X, U) := by
+ 
+ -- This is also true for schemes with two points.
+ -- But there are non-affine schemes with three points.
++/-- This is true in general for finite discrete schemes. See below. -/
+ instance (priority := low) {X : Scheme.{u}} [Subsingleton X] : IsAffine X := by
+   cases isEmpty_or_nonempty X with
+   | inl h => infer_instance
+@@ -150,6 +151,11 @@ instance (priority := low) {X : Scheme.{u}} [Subsingleton X] : IsAffine X := by
+   obtain rfl : U = ⊤ := by ext y; simpa [Subsingleton.elim y x]
+   exact .of_isIso (Scheme.topIso X).inv
+ 
++theorem IsAffineOpen.of_subsingleton {X : Scheme} {U : X.Opens}
++    (hU : Set.Subsingleton (U : Set X)) : IsAffineOpen U :=
++  have : Subsingleton U := hU.coe_sort
++  inferInstanceAs (IsAffine _)
++
+ end Initial
+ 
+ section Coproduct
+@@ -553,12 +559,60 @@ instance [Finite ι] (R : ι → CommRingCat.{u}) : IsIso (sigmaSpec R) := by
+   rw [this]
+   infer_instance
+ 
+-instance [Finite ι] [∀ i, IsAffine (f i)] : IsAffine (∐ f) :=
+-  .of_isIso ((Sigma.mapIso (fun i ↦ (f i).isoSpec)).hom ≫ sigmaSpec _)
++instance [Finite σ] [∀ i, IsAffine (g i)] : IsAffine (∐ g) := by
++  obtain ⟨ι, ⟨e⟩⟩ := Small.equiv_small.{u} (α := σ)
++  have : Finite ι := e.finite_iff.mp ‹_›
++  have (i : _) : IsAffine ((g ∘ e.symm) i) := by dsimp; infer_instance
++  exact IsAffine.of_isIso ((Sigma.reindex e.symm g).inv ≫
++    (Sigma.mapIso (fun i ↦ Scheme.isoSpec _)).hom ≫ sigmaSpec _)
+ 
+ instance [IsAffine X] [IsAffine Y] : IsAffine (X ⨿ Y) :=
+   .of_isIso ((coprod.mapIso X.isoSpec Y.isoSpec).hom ≫ coprodSpec _ _)
+ 
++open scoped Function in
++/-- A version with more restrictive universes. See `IsAffineOpen.iSup_of_disjoint`. -/
++private lemma IsAffineOpen.iSup_of_disjoint_aux [Finite ι] {U : ι → X.Opens}
++    (hU : ∀ i, IsAffineOpen (U i)) (hU' : Pairwise (Disjoint on U)) :
++    IsAffineOpen (iSup U) := by
++  have := isOpenImmersion_sigmaDesc _ (fun i ↦ (U i).ι)
++    (fun i j e ↦ by convert hU' e using 0; simp [← Opens.coe_disjoint])
++  convert isAffineOpen_opensRange (Sigma.desc fun i ↦ (U i).ι)
++  · ext
++    simp [(sigmaMk _).symm.exists_congr_left, ← Scheme.Hom.comp_apply, Scheme.Opens.exists_toScheme]
++  · have (i : _) : IsAffine _ := hU i
++    infer_instance
++
++open scoped Function in
++lemma IsAffineOpen.iSup_of_disjoint [Finite σ] {U : σ → X.Opens}
++    (hU : ∀ i, IsAffineOpen (U i)) (hU' : Pairwise (Disjoint on U)) :
++    IsAffineOpen (iSup U) := by
++  obtain ⟨ι, ⟨e⟩⟩ := Small.equiv_small.{u} (α := σ)
++  have : Finite ι := e.finite_iff.mp ‹_›
++  rw [← e.symm.iSup_congr fun _ ↦ rfl]
++  exact .iSup_of_disjoint_aux (by simp [*]) fun i j h ↦ hU' (e.symm.injective.ne h)
++
++open scoped Function in
++lemma IsAffineOpen.biSup_of_disjoint {s : Set σ} (hs : s.Finite)
++    {U : σ → X.Opens} (hU : ∀ i ∈ s, IsAffineOpen (U i)) (hU' : s.Pairwise (Disjoint on U)) :
++    IsAffineOpen (⨆ i ∈ s, U i) := by
++  rw [← iSup_subtype'']
++  have := hs.to_subtype
++  exact .iSup_of_disjoint (by simpa) fun i j e ↦ hU' i.2 j.2 (by aesop)
++
++lemma IsAffineOpen.sup_of_disjoint {U V : X.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V)
++    (H : Disjoint U V) :
++    IsAffineOpen (U ⊔ V) := by
++  convert iSup_of_disjoint (U := fun i : Unit ⊕ Unit ↦ i.elim (fun _ ↦ U) (fun _ ↦ V)) (by simp_all)
++    (by simp_all [_root_.Pairwise, Unique.forall_iff, ← Opens.coe_disjoint, disjoint_comm])
++  aesop
++
++instance (priority := low) [Finite X] [DiscreteTopology X] : IsAffine X :=
++  have : IsAffineOpen (⨆ (x : X), (⟨{x}, isOpen_discrete _⟩ : X.Opens)) :=
++    .iSup_of_disjoint (fun i ↦ .of_subsingleton Set.subsingleton_singleton)
++      fun i j e ↦ by simpa [← TopologicalSpace.Opens.coe_disjoint]
++  have : IsAffine (⊤ : X.Opens).toScheme := show IsAffineOpen _ by convert this; ext; simp
++  .of_isIso X.topIso.inv
++
+ end Coproduct
+ 
+ instance {U X Y : Scheme} (f : U ⟶ X) (g : U ⟶ Y) [IsOpenImmersion f] [IsOpenImmersion g]
+diff --git a/Mathlib/AlgebraicGeometry/Restrict.lean b/Mathlib/AlgebraicGeometry/Restrict.lean
+index bd4b2272e8156d..93663c3a4e35ae 100644
+--- a/Mathlib/AlgebraicGeometry/Restrict.lean
++++ b/Mathlib/AlgebraicGeometry/Restrict.lean
+@@ -67,6 +67,12 @@ lemma toScheme_carrier : (U : Type u) = (U : Set X) := rfl
+ 
+ lemma toScheme_presheaf_obj (V) : Γ(U, V) = Γ(X, U.ι ''ᵁ V) := rfl
+ 
++lemma forall_toScheme {U : X.Opens} {P : U.toScheme → Prop} :
++    (∀ x, P x) ↔ ∀ (x : X) (hx : x ∈ U), P ⟨x, hx⟩ := Subtype.forall
++
++lemma exists_toScheme {U : X.Opens} {P : U.toScheme → Prop} :
++    (∃ x, P x) ↔ ∃ (x : X) (hx : x ∈ U), P ⟨x, hx⟩ := Subtype.exists
++
+ @[simp]
+ lemma toScheme_presheaf_map {V W} (i : V ⟶ W) :
+     U.toScheme.presheaf.map i = X.presheaf.map (U.ι.opensFunctor.map i.unop).op := rfl
+
+ succeeded in 453ms:
+  309 pr.json
+  104 pr.diff
+  413 total
+
+ succeeded in 510ms:
+{
+  "number": 33983,
+  "title": "[Merged by Bors] - feat(AlgebraicGeometry): union of disjoint affine opens is affine",
+  "state": "CLOSED",
+  "body": "\n---\n<!-- Your PR title will become the first line of the commit message.\n\nIn this box, the text above the `---` (if not empty) will be appended\nto the commit message, and can be used to give additional context or\ndetails. Please leave a blank newline before the `---`, otherwise GitHub\nwill format the text above it as a title.\n\nFor details on the \"pull request lifecycle\" in mathlib, please see:\nhttps://leanprover-community.github.io/contribute/index.html\n\nIn particular, note that most reviewers will only notice your PR\nif it passes the continuous integration checks.\nPlease ask for help on https://leanprover.zulipchat.com if needed.\n\nWhen merging, all the commits will be squashed into a single commit\nlisting all co-authors.\n\nCo-authors in the squash commit are gathered from two sources:\n\nFirst, all authors of commits to this PR branch are included. Thus,\none way to add co-authors is to include at least one commit authored by\neach co-author among the commits in the pull request. If necessary, you\nmay create empty commits to indicate co-authorship, using commands like so:\n\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\n\nSecond, co-authors can also be listed in lines at the very bottom of\nthe commit message (that is, directly before the `---`) using the following format:\n\nCo-authored-by: Author Name <author@email.com>\n\nIf you are moving or deleting declarations, please include these lines\nat the bottom of the commit message (before the `---`, and also before\nany \"Co-authored-by\" lines) using the following format:\n\nMoves:\n- Vector.* -> List.Vector.*\n- ...\n\nDeletions:\n- Nat.bit1_add_bit1\n- ...\n\nAny other comments you want to keep out of the PR commit should go\nbelow the `---`, and placed outside this HTML comment, or else they\nwill be invisible to reviewers.\n\nIf this PR depends on other PRs, please list them below this comment,\nusing the following format:\n- [ ] depends on: #abc [optional extra text]\n- [ ] depends on: #xyz [optional extra text]\n\n-->\n\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\n",
+  "createdAt": "2026-01-14T23:57:47Z",
+  "updatedAt": "2026-01-22T12:04:07Z",
+  "closedAt": "2026-01-22T12:04:07Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "erd1/isAffineOpen_iSup",
+  "author": {
+    "login": "erdOne"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebraic-geometry",
+        "color": "33DBEC",
+        "description": "Algebraic geometry"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3752244701,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [27dc2a750e](https://github.com/leanprover-community/mathlib4/pull/33983/commits/be26e27fcb211343c04309d4c98deea2f92f01b9)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ IsAffineOpen.biSup_of_disjoint`\n`+ IsAffineOpen.iSup_of_disjoint`\n`+ IsAffineOpen.of_subsingleton`\n`+ IsAffineOpen.sup_of_disjoint`\n`+ exists_toScheme`\n`+ forall_toScheme`\n`+ instance (priority := low) [Finite X] [DiscreteTopology X] : IsAffine X`\n`+ instance [Finite σ] [∀ i, IsAffine (g i)] : IsAffine (∐ g) := by`\n`- instance [Finite ι] [∀ i, IsAffine (f i)] : IsAffine (∐ f)`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2026-01-14T23:59:00Z",
+        "updatedAt": "2026-01-20T19:44:49Z"
+      },
+      {
+        "databaseId": 3783926518,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by robin-carlier.",
+        "createdAt": "2026-01-22T11:35:22Z",
+        "updatedAt": "2026-01-22T11:35:22Z"
+      },
+      {
+        "databaseId": 3783965674,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "body": "Thanks!\r\n\r\nbors merge\r\n",
+        "createdAt": "2026-01-22T11:46:04Z",
+        "updatedAt": "2026-01-22T11:46:04Z"
+      },
+      {
+        "databaseId": 3784037518,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/21247239312/job/61140748404)\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/21247239312/job/61139458310)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/21247239312/job/61139458304)",
+        "createdAt": "2026-01-22T12:04:06Z",
+        "updatedAt": "2026-01-22T12:04:06Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "5fbf0876771e7df393d24bf3ba36f919c2feddcc",
+          "message": "feat(AlgebraicGeometry): union of disjoint affine opens is affine",
+          "authoredDate": "2026-01-14T23:57:38Z",
+          "committedDate": "2026-01-14T23:57:38Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 57,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "be26e27fcb211343c04309d4c98deea2f92f01b9",
+          "message": "merge simp",
+          "authoredDate": "2026-01-20T19:43:15Z",
+          "committedDate": "2026-01-20T19:43:15Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3666972045,
+        "author": {
+          "login": "joelriou",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-01-15T18:18:02Z"
+      },
+      {
+        "databaseId": 3691942418,
+        "author": {
+          "login": "robin-carlier",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks!\n\nmaintainer merge",
+        "submittedAt": "2026-01-22T11:34:55Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5plAeZ",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/AlgebraicGeometry/Limits.lean",
+        "line": null,
+        "originalLine": 581,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2695470472,
+              "author": {
+                "login": "joelriou",
+                "isBot": false
+              },
+              "body": "Could you squeeze this simp?",
+              "createdAt": "2026-01-15T18:18:02Z",
+              "updatedAt": "2026-01-15T18:18:02Z",
+              "path": "Mathlib/AlgebraicGeometry/Limits.lean",
+              "line": null,
+              "originalLine": 581,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-01-14T23:58:57Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-algebraic-geometry"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-01-17T20:39:02Z",
+        "actor": {
+          "login": "joelriou"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2026-01-20T19:52:37Z",
+        "actor": {
+          "login": "erdOne"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-01-22T11:35:23Z",
+        "actor": null,
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-01-22T11:46:13Z",
+        "actor": null,
+        "label": {
+
+codex
+I have the changed declarations and the one resolved review note. I’m checking whether the new finite-discrete affine argument and the disjoint-union lemmas stay faithful to the existing `IsAffine`/`IsAffineOpen` owner abstractions rather than adding ad hoc wrappers.
+exec
+/bin/bash -lc "sed -n '261,340p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_33983
+exec
+/bin/bash -lc "sed -n '1,140p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_33983
+ succeeded in 344ms:
+diff --git a/Mathlib/AlgebraicGeometry/Limits.lean b/Mathlib/AlgebraicGeometry/Limits.lean
+index ae6ccb1b084b54..a4ea57b1ed96d5 100644
+--- a/Mathlib/AlgebraicGeometry/Limits.lean
++++ b/Mathlib/AlgebraicGeometry/Limits.lean
+@@ -140,6 +140,7 @@ instance {X : Scheme} [IsEmpty X] (U : X.Opens) : Subsingleton Γ(X, U) := by
+ 
+ -- This is also true for schemes with two points.
+ -- But there are non-affine schemes with three points.
++/-- This is true in general for finite discrete schemes. See below. -/
+ instance (priority := low) {X : Scheme.{u}} [Subsingleton X] : IsAffine X := by
+   cases isEmpty_or_nonempty X with
+   | inl h => infer_instance
+@@ -150,6 +151,11 @@ instance (priority := low) {X : Scheme.{u}} [Subsingleton X] : IsAffine X := by
+   obtain rfl : U = ⊤ := by ext y; simpa [Subsingleton.elim y x]
+   exact .of_isIso (Scheme.topIso X).inv
+ 
++theorem IsAffineOpen.of_subsingleton {X : Scheme} {U : X.Opens}
++    (hU : Set.Subsingleton (U : Set X)) : IsAffineOpen U :=
++  have : Subsingleton U := hU.coe_sort
++  inferInstanceAs (IsAffine _)
++
+ end Initial
+ 
+ section Coproduct
+@@ -553,12 +559,60 @@ instance [Finite ι] (R : ι → CommRingCat.{u}) : IsIso (sigmaSpec R) := by
+   rw [this]
+   infer_instance
+ 
+-instance [Finite ι] [∀ i, IsAffine (f i)] : IsAffine (∐ f) :=
+-  .of_isIso ((Sigma.mapIso (fun i ↦ (f i).isoSpec)).hom ≫ sigmaSpec _)
++instance [Finite σ] [∀ i, IsAffine (g i)] : IsAffine (∐ g) := by
++  obtain ⟨ι, ⟨e⟩⟩ := Small.equiv_small.{u} (α := σ)
++  have : Finite ι := e.finite_iff.mp ‹_›
++  have (i : _) : IsAffine ((g ∘ e.symm) i) := by dsimp; infer_instance
++  exact IsAffine.of_isIso ((Sigma.reindex e.symm g).inv ≫
++    (Sigma.mapIso (fun i ↦ Scheme.isoSpec _)).hom ≫ sigmaSpec _)
+ 
+ instance [IsAffine X] [IsAffine Y] : IsAffine (X ⨿ Y) :=
+   .of_isIso ((coprod.mapIso X.isoSpec Y.isoSpec).hom ≫ coprodSpec _ _)
+ 
++open scoped Function in
++/-- A version with more restrictive universes. See `IsAffineOpen.iSup_of_disjoint`. -/
++private lemma IsAffineOpen.iSup_of_disjoint_aux [Finite ι] {U : ι → X.Opens}
++    (hU : ∀ i, IsAffineOpen (U i)) (hU' : Pairwise (Disjoint on U)) :
++    IsAffineOpen (iSup U) := by
++  have := isOpenImmersion_sigmaDesc _ (fun i ↦ (U i).ι)
++    (fun i j e ↦ by convert hU' e using 0; simp [← Opens.coe_disjoint])
++  convert isAffineOpen_opensRange (Sigma.desc fun i ↦ (U i).ι)
++  · ext
++    simp [(sigmaMk _).symm.exists_congr_left, ← Scheme.Hom.comp_apply, Scheme.Opens.exists_toScheme]
++  · have (i : _) : IsAffine _ := hU i
++    infer_instance
++
++open scoped Function in
++lemma IsAffineOpen.iSup_of_disjoint [Finite σ] {U : σ → X.Opens}
++    (hU : ∀ i, IsAffineOpen (U i)) (hU' : Pairwise (Disjoint on U)) :
++    IsAffineOpen (iSup U) := by
++  obtain ⟨ι, ⟨e⟩⟩ := Small.equiv_small.{u} (α := σ)
++  have : Finite ι := e.finite_iff.mp ‹_›
++  rw [← e.symm.iSup_congr fun _ ↦ rfl]
++  exact .iSup_of_disjoint_aux (by simp [*]) fun i j h ↦ hU' (e.symm.injective.ne h)
++
++open scoped Function in
++lemma IsAffineOpen.biSup_of_disjoint {s : Set σ} (hs : s.Finite)
++    {U : σ → X.Opens} (hU : ∀ i ∈ s, IsAffineOpen (U i)) (hU' : s.Pairwise (Disjoint on U)) :
++    IsAffineOpen (⨆ i ∈ s, U i) := by
++  rw [← iSup_subtype'']
++  have := hs.to_subtype
++  exact .iSup_of_disjoint (by simpa) fun i j e ↦ hU' i.2 j.2 (by aesop)
++
++lemma IsAffineOpen.sup_of_disjoint {U V : X.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen V)
++    (H : Disjoint U V) :
++    IsAffineOpen (U ⊔ V) := by
++  convert iSup_of_disjoint (U := fun i : Unit ⊕ Unit ↦ i.elim (fun _ ↦ U) (fun _ ↦ V)) (by simp_all)
++    (by simp_all [_root_.Pairwise, Unique.forall_iff, ← Opens.coe_disjoint, disjoint_comm])
++  aesop
++
++instance (priority := low) [Finite X] [DiscreteTopology X] : IsAffine X :=
++  have : IsAffineOpen (⨆ (x : X), (⟨{x}, isOpen_discrete _⟩ : X.Opens)) :=
++    .iSup_of_disjoint (fun i ↦ .of_subsingleton Set.subsingleton_singleton)
++      fun i j e ↦ by simpa [← TopologicalSpace.Opens.coe_disjoint]
++  have : IsAffine (⊤ : X.Opens).toScheme := show IsAffineOpen _ by convert this; ext; simp
++  .of_isIso X.topIso.inv
++
+ end Coproduct
+ 
+ instance {U X Y : Scheme} (f : U ⟶ X) (g : U ⟶ Y) [IsOpenImmersion f] [IsOpenImmersion g]
+diff --git a/Mathlib/AlgebraicGeometry/Restrict.lean b/Mathlib/AlgebraicGeometry/Restrict.lean
+index bd4b2272e8156d..93663c3a4e35ae 100644
+--- a/Mathlib/AlgebraicGeometry/Restrict.lean
++++ b/Mathlib/AlgebraicGeometry/Restrict.lean
+@@ -67,6 +67,12 @@ lemma toScheme_carrier : (U : Type u) = (U : Set X) := rfl
+ 
+ lemma toScheme_presheaf_obj (V) : Γ(U, V) = Γ(X, U.ι ''ᵁ V) := rfl
+ 
++lemma forall_toScheme {U : X.Opens} {P : U.toScheme → Prop} :
++    (∀ x, P x) ↔ ∀ (x : X) (hx : x ∈ U), P ⟨x, hx⟩ := Subtype.forall
++
++lemma exists_toScheme {U : X.Opens} {P : U.toScheme → Prop} :
++    (∃ x, P x) ↔ ∃ (x : X) (hx : x ∈ U), P ⟨x, hx⟩ := Subtype.exists
++
+ @[simp]
+ lemma toScheme_presheaf_map {V W} (i : V ⟶ W) :
+     U.toScheme.presheaf.map i = X.presheaf.map (U.ι.opensFunctor.map i.unop).op := rfl
+
+ succeeded in 601ms:
+        "nodes": [
+          {
+            "databaseId": 2695470472,
+            "author": {
+              "login": "joelriou"
+            },
+            "body": "Could you squeeze this simp?",
+            "createdAt": "2026-01-15T18:18:02Z",
+            "updatedAt": "2026-01-15T18:18:02Z",
+            "path": "Mathlib/AlgebraicGeometry/Limits.lean",
+            "line": null,
+            "originalLine": 581,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2695470472,
+        "author": {
+          "login": "joelriou"
+        },
+        "body": "Could you squeeze this simp?",
+        "createdAt": "2026-01-15T18:18:02Z",
+        "updatedAt": "2026-01-15T18:18:02Z",
+        "path": "Mathlib/AlgebraicGeometry/Limits.lean",
+        "line": null,
+        "originalLine": 581,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2695470472,
+          "author": {
+            "login": "joelriou"
+          },
+          "body": "Could you squeeze this simp?",
+          "createdAt": "2026-01-15T18:18:02Z",
+          "updatedAt": "2026-01-15T18:18:02Z",
+          "path": "Mathlib/AlgebraicGeometry/Limits.lean",
+          "line": null,
+          "originalLine": 581,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+}
+codex
+APPROVED
+tokens used
+27,667

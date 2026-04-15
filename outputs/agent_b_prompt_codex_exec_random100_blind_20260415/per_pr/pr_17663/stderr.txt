@@ -1,0 +1,664 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_17663
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9128-6d8f-7b03-bd52-7c63eb0a31f3
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #17663.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR `#17663` from the two provided artifacts only. I’m reading `pr.json` for title/body/review context and `pr.diff` for the actual Lean changes before deciding.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_17663
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_17663
+ succeeded in 2801ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 945eeef5e10985..8c8d1ad5a4a148 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -992,6 +992,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Defs
+ import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
+ import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+ import Mathlib.Analysis.Calculus.ContDiff.RCLike
++import Mathlib.Analysis.Calculus.ContDiff.WithLp
+ import Mathlib.Analysis.Calculus.Darboux
+ import Mathlib.Analysis.Calculus.Deriv.Abs
+ import Mathlib.Analysis.Calculus.Deriv.Add
+@@ -1029,6 +1030,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
+ import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+ import Mathlib.Analysis.Calculus.FDeriv.Star
+ import Mathlib.Analysis.Calculus.FDeriv.Symmetric
++import Mathlib.Analysis.Calculus.FDeriv.WithLp
+ import Mathlib.Analysis.Calculus.FormalMultilinearSeries
+ import Mathlib.Analysis.Calculus.Gradient.Basic
+ import Mathlib.Analysis.Calculus.Implicit
+diff --git a/Mathlib/Analysis/Calculus/ContDiff/WithLp.lean b/Mathlib/Analysis/Calculus/ContDiff/WithLp.lean
+new file mode 100644
+index 00000000000000..4c99b51e455bab
+--- /dev/null
++++ b/Mathlib/Analysis/Calculus/ContDiff/WithLp.lean
+@@ -0,0 +1,41 @@
++/-
++Copyright (c) 2022 Anatole Dedecker. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Anatole Dedecker, Eric Wieser
++-/
++import Mathlib.Analysis.Calculus.ContDiff.Basic
++import Mathlib.Analysis.Normed.Lp.PiLp
++
++/-!
++# Derivatives on `WithLp`
++-/
++
++section PiLp
++
++open ContinuousLinearMap
++
++variable {𝕜 ι : Type*} {E : ι → Type*} {H : Type*}
++variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup H] [∀ i, NormedAddCommGroup (E i)]
++  [∀ i, NormedSpace 𝕜 (E i)] [NormedSpace 𝕜 H] [Fintype ι] (p) [Fact (1 ≤ p)]
++  {f : H → PiLp p E} {f' : H →L[𝕜] PiLp p E} {t : Set H} {y : H}
++
++theorem contDiffWithinAt_piLp {n : ℕ∞} :
++    ContDiffWithinAt 𝕜 n f t y ↔ ∀ i, ContDiffWithinAt 𝕜 n (fun x => f x i) t y := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_contDiffWithinAt_iff, contDiffWithinAt_pi]
++  rfl
++
++theorem contDiffAt_piLp {n : ℕ∞} :
++    ContDiffAt 𝕜 n f y ↔ ∀ i, ContDiffAt 𝕜 n (fun x => f x i) y := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_contDiffAt_iff, contDiffAt_pi]
++  rfl
++
++theorem contDiffOn_piLp {n : ℕ∞} :
++    ContDiffOn 𝕜 n f t ↔ ∀ i, ContDiffOn 𝕜 n (fun x => f x i) t := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_contDiffOn_iff, contDiffOn_pi]
++  rfl
++
++theorem contDiff_piLp {n : ℕ∞} : ContDiff 𝕜 n f ↔ ∀ i, ContDiff 𝕜 n fun x => f x i := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_contDiff_iff, contDiff_pi]
++  rfl
++
++end PiLp
+diff --git a/Mathlib/Analysis/Calculus/FDeriv/WithLp.lean b/Mathlib/Analysis/Calculus/FDeriv/WithLp.lean
+new file mode 100644
+index 00000000000000..1953b606870a99
+--- /dev/null
++++ b/Mathlib/Analysis/Calculus/FDeriv/WithLp.lean
+@@ -0,0 +1,56 @@
++/-
++Copyright (c) 2022 Anatole Dedecker. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Anatole Dedecker, Eric Wieser
++-/
++import Mathlib.Analysis.Calculus.FDeriv.Prod
++import Mathlib.Analysis.Calculus.FDeriv.Equiv
++import Mathlib.Analysis.Normed.Lp.PiLp
++
++
++/-!
++# Derivatives on `WithLp`
++-/
++
++section PiLp
++
++open ContinuousLinearMap
++
++variable {𝕜 ι : Type*} {E : ι → Type*} {H : Type*}
++variable [NontriviallyNormedField 𝕜] [NormedAddCommGroup H] [∀ i, NormedAddCommGroup (E i)]
++  [∀ i, NormedSpace 𝕜 (E i)] [NormedSpace 𝕜 H] [Fintype ι] (p) [Fact (1 ≤ p)]
++  {f : H → PiLp p E} {f' : H →L[𝕜] PiLp p E} {t : Set H} {y : H}
++
++theorem differentiableWithinAt_piLp :
++    DifferentiableWithinAt 𝕜 f t y ↔ ∀ i, DifferentiableWithinAt 𝕜 (fun x => f x i) t y := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_differentiableWithinAt_iff,
++    differentiableWithinAt_pi]
++  rfl
++
++theorem differentiableAt_piLp :
++    DifferentiableAt 𝕜 f y ↔ ∀ i, DifferentiableAt 𝕜 (fun x => f x i) y := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_differentiableAt_iff, differentiableAt_pi]
++  rfl
++
++theorem differentiableOn_piLp :
++    DifferentiableOn 𝕜 f t ↔ ∀ i, DifferentiableOn 𝕜 (fun x => f x i) t := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_differentiableOn_iff, differentiableOn_pi]
++  rfl
++
++theorem differentiable_piLp : Differentiable 𝕜 f ↔ ∀ i, Differentiable 𝕜 fun x => f x i := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_differentiable_iff, differentiable_pi]
++  rfl
++
++theorem hasStrictFDerivAt_piLp :
++    HasStrictFDerivAt f f' y ↔
++      ∀ i, HasStrictFDerivAt (fun x => f x i) (PiLp.proj _ _ i ∘L f') y := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_hasStrictFDerivAt_iff, hasStrictFDerivAt_pi']
++  rfl
++
++theorem hasFDerivWithinAt_piLp :
++    HasFDerivWithinAt f f' t y ↔
++      ∀ i, HasFDerivWithinAt (fun x => f x i) (PiLp.proj _ _ i ∘L f') t y := by
++  rw [← (PiLp.continuousLinearEquiv p 𝕜 E).comp_hasFDerivWithinAt_iff, hasFDerivWithinAt_pi']
++  rfl
++
++end PiLp
+diff --git a/Mathlib/Analysis/InnerProductSpace/Calculus.lean b/Mathlib/Analysis/InnerProductSpace/Calculus.lean
+index 44808e4d72423f..018aa26547ec5c 100644
+--- a/Mathlib/Analysis/InnerProductSpace/Calculus.lean
++++ b/Mathlib/Analysis/InnerProductSpace/Calculus.lean
+@@ -6,6 +6,8 @@ Authors: Yury Kudryashov
+ import Mathlib.Analysis.InnerProductSpace.PiL2
+ import Mathlib.Analysis.SpecialFunctions.Sqrt
+ import Mathlib.Analysis.NormedSpace.HomeomorphBall
++import Mathlib.Analysis.Calculus.ContDiff.WithLp
++import Mathlib.Analysis.Calculus.FDeriv.WithLp
+ 
+ /-!
+ # Calculus in inner product spaces
+@@ -264,60 +266,52 @@ end DerivInner
+ 
+ section PiLike
+ 
++/-! ### Convenience aliases of `PiLp` lemmas for `EuclideanSpace` -/
++
+ open ContinuousLinearMap
+ 
+ variable {𝕜 ι H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [NormedSpace 𝕜 H] [Fintype ι]
+   {f : H → EuclideanSpace 𝕜 ι} {f' : H →L[𝕜] EuclideanSpace 𝕜 ι} {t : Set H} {y : H}
+ 
+ theorem differentiableWithinAt_euclidean :
+-    DifferentiableWithinAt 𝕜 f t y ↔ ∀ i, DifferentiableWithinAt 𝕜 (fun x => f x i) t y := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_differentiableWithinAt_iff, differentiableWithinAt_pi]
+-  rfl
++    DifferentiableWithinAt 𝕜 f t y ↔ ∀ i, DifferentiableWithinAt 𝕜 (fun x => f x i) t y :=
++  differentiableWithinAt_piLp _
+ 
+ theorem differentiableAt_euclidean :
+-    DifferentiableAt 𝕜 f y ↔ ∀ i, DifferentiableAt 𝕜 (fun x => f x i) y := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_differentiableAt_iff, differentiableAt_pi]
+-  rfl
++    DifferentiableAt 𝕜 f y ↔ ∀ i, DifferentiableAt 𝕜 (fun x => f x i) y :=
++  differentiableAt_piLp _
+ 
+ theorem differentiableOn_euclidean :
+-    DifferentiableOn 𝕜 f t ↔ ∀ i, DifferentiableOn 𝕜 (fun x => f x i) t := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_differentiableOn_iff, differentiableOn_pi]
+-  rfl
++    DifferentiableOn 𝕜 f t ↔ ∀ i, DifferentiableOn 𝕜 (fun x => f x i) t :=
++  differentiableOn_piLp _
+ 
+-theorem differentiable_euclidean : Differentiable 𝕜 f ↔ ∀ i, Differentiable 𝕜 fun x => f x i := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_differentiable_iff, differentiable_pi]
+-  rfl
++theorem differentiable_euclidean : Differentiable 𝕜 f ↔ ∀ i, Differentiable 𝕜 fun x => f x i :=
++  differentiable_piLp _
+ 
+ theorem hasStrictFDerivAt_euclidean :
+     HasStrictFDerivAt f f' y ↔
+-      ∀ i, HasStrictFDerivAt (fun x => f x i) (EuclideanSpace.proj i ∘L f') y := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_hasStrictFDerivAt_iff, hasStrictFDerivAt_pi']
+-  rfl
++      ∀ i, HasStrictFDerivAt (fun x => f x i) (PiLp.proj _ _ i ∘L f') y :=
++  hasStrictFDerivAt_piLp _
+ 
+ theorem hasFDerivWithinAt_euclidean :
+     HasFDerivWithinAt f f' t y ↔
+-      ∀ i, HasFDerivWithinAt (fun x => f x i) (EuclideanSpace.proj i ∘L f') t y := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_hasFDerivWithinAt_iff, hasFDerivWithinAt_pi']
+-  rfl
++      ∀ i, HasFDerivWithinAt (fun x => f x i) (PiLp.proj _ _ i ∘L f') t y :=
++  hasFDerivWithinAt_piLp _
+ 
+ theorem contDiffWithinAt_euclidean {n : ℕ∞} :
+-    ContDiffWithinAt 𝕜 n f t y ↔ ∀ i, ContDiffWithinAt 𝕜 n (fun x => f x i) t y := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_contDiffWithinAt_iff, contDiffWithinAt_pi]
+-  rfl
++    ContDiffWithinAt 𝕜 n f t y ↔ ∀ i, ContDiffWithinAt 𝕜 n (fun x => f x i) t y :=
++  contDiffWithinAt_piLp _
+ 
+ theorem contDiffAt_euclidean {n : ℕ∞} :
+-    ContDiffAt 𝕜 n f y ↔ ∀ i, ContDiffAt 𝕜 n (fun x => f x i) y := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_contDiffAt_iff, contDiffAt_pi]
+-  rfl
++    ContDiffAt 𝕜 n f y ↔ ∀ i, ContDiffAt 𝕜 n (fun x => f x i) y :=
++  contDiffAt_piLp _
+ 
+ theorem contDiffOn_euclidean {n : ℕ∞} :
+-    ContDiffOn 𝕜 n f t ↔ ∀ i, ContDiffOn 𝕜 n (fun x => f x i) t := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_contDiffOn_iff, contDiffOn_pi]
+-  rfl
++    ContDiffOn 𝕜 n f t ↔ ∀ i, ContDiffOn 𝕜 n (fun x => f x i) t :=
++  contDiffOn_piLp _
+ 
+-theorem contDiff_euclidean {n : ℕ∞} : ContDiff 𝕜 n f ↔ ∀ i, ContDiff 𝕜 n fun x => f x i := by
+-  rw [← (EuclideanSpace.equiv ι 𝕜).comp_contDiff_iff, contDiff_pi]
+-  rfl
++theorem contDiff_euclidean {n : ℕ∞} : ContDiff 𝕜 n f ↔ ∀ i, ContDiff 𝕜 n fun x => f x i :=
++  contDiff_piLp _
+ 
+ end PiLike
+ 
+diff --git a/Mathlib/Analysis/InnerProductSpace/PiL2.lean b/Mathlib/Analysis/InnerProductSpace/PiL2.lean
+index 5fb4aa1c202934..5939c1a1f0644a 100644
+--- a/Mathlib/Analysis/InnerProductSpace/PiL2.lean
++++ b/Mathlib/Analysis/InnerProductSpace/PiL2.lean
+@@ -200,18 +200,11 @@ abbrev EuclideanSpace.equiv : EuclideanSpace 𝕜 ι ≃L[𝕜] ι → 𝕜 :=
+ 
+ variable {ι 𝕜}
+ 
+--- TODO : This should be generalized to `PiLp`.
+ /-- The projection on the `i`-th coordinate of `EuclideanSpace 𝕜 ι`, as a linear map. -/
+-@[simps!]
+-def EuclideanSpace.projₗ (i : ι) : EuclideanSpace 𝕜 ι →ₗ[𝕜] 𝕜 :=
+-  (LinearMap.proj i).comp (WithLp.linearEquiv 2 𝕜 (ι → 𝕜) : EuclideanSpace 𝕜 ι →ₗ[𝕜] ι → 𝕜)
++abbrev EuclideanSpace.projₗ (i : ι) : EuclideanSpace 𝕜 ι →ₗ[𝕜] 𝕜 := PiLp.projₗ _ _ i
+ 
+--- TODO : This should be generalized to `PiLp`.
+-/-- The projection on the `i`-th coordinate of `EuclideanSpace 𝕜 ι`,
+-as a continuous linear map. -/
+-@[simps! apply coe]
+-def EuclideanSpace.proj (i : ι) : EuclideanSpace 𝕜 ι →L[𝕜] 𝕜 :=
+-  ⟨EuclideanSpace.projₗ i, continuous_apply i⟩
++/-- The projection on the `i`-th coordinate of `EuclideanSpace 𝕜 ι`, as a continuous linear map. -/
++abbrev EuclideanSpace.proj (i : ι) : EuclideanSpace 𝕜 ι →L[𝕜] 𝕜 := PiLp.proj _ _ i
+ 
+ section DecEq
+ 
+diff --git a/Mathlib/Analysis/Normed/Lp/PiLp.lean b/Mathlib/Analysis/Normed/Lp/PiLp.lean
+index decc9152899804..e68b278c195180 100644
+--- a/Mathlib/Analysis/Normed/Lp/PiLp.lean
++++ b/Mathlib/Analysis/Normed/Lp/PiLp.lean
+@@ -91,7 +91,7 @@ section
+ /- Register simplification lemmas for the applications of `PiLp` elements, as the usual lemmas
+ for Pi types will not trigger. -/
+ variable {𝕜 p α}
+-variable [SeminormedRing 𝕜] [∀ i, SeminormedAddCommGroup (β i)]
+
+ succeeded in 2904ms:
+{
+  "number": 17663,
+  "title": "[Merged by Bors] - feat: generalize results from EuclideanSpace to PiLp",
+  "state": "CLOSED",
+  "body": "The EuclideanSpace results are left in place for convenience.\r\n\r\nThis generalizes leanprover-community/mathlib3#15363\r\n\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-10-11T20:08:32Z",
+  "updatedAt": "2024-10-18T10:05:28Z",
+  "closedAt": "2024-10-18T10:05:24Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "eric-wieser/piLp-deriv",
+  "author": {
+    "login": "eric-wieser"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-analysis",
+        "color": "33DBEC",
+        "description": "Analysis (normed *, calculus)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "12dafa4bb39c22338565a7879b94d43976b94c7f",
+          "message": "feat: generalize results from EuclideanSpace to PiLp\n\nThe EuclideanSpace results are left in place for convenience.",
+          "authoredDate": "2024-10-11T20:06:48Z",
+          "committedDate": "2024-10-11T20:08:21Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 100,
+          "deletions": 36,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "cd17eb1afee47dcfe862bff3c464a6ce9d5886b8",
+          "message": "split files",
+          "authoredDate": "2024-10-11T22:11:56Z",
+          "committedDate": "2024-10-11T22:11:56Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 99,
+          "deletions": 65,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "d4ba7b21edcf9e36b28b4bcb25eb2e58b889b238",
+          "message": "import",
+          "authoredDate": "2024-10-11T22:31:53Z",
+          "committedDate": "2024-10-11T22:31:53Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5fa56258f5f3fc17f44c9534e62b45d4a099aec3",
+          "message": "shake",
+          "authoredDate": "2024-10-11T22:48:11Z",
+          "committedDate": "2024-10-11T22:48:11Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "committer": {
+            "name": "Eric Wieser",
+            "email": "wieser.eric@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "b2a0f8ead3141a22083411a23a6b86c02e60ef01",
+          "message": "Update Calculus.lean",
+          "authoredDate": "2024-10-12T13:41:55Z",
+          "committedDate": "2024-10-12T13:41:55Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "efw@google.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "49fa07ed7a3d0cc608508c08f892dff5b4c66bc5",
+          "message": "Update Mathlib/Analysis/Normed/Lp/PiLp.lean\n\nCo-authored-by: Anatole Dedecker <anatolededecker@gmail.com>",
+          "authoredDate": "2024-10-18T09:45:27Z",
+          "committedDate": "2024-10-18T09:45:27Z",
+          "author": {
+            "name": "Eric Wieser",
+            "email": "efw@google.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 17665,
+      "title": "[Merged by Bors] - feat: derivatives of piLp operations",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/17665",
+      "actor": "eric-wieser",
+      "createdAt": "2024-10-11T21:52:59Z"
+    }
+  ]
+}
+
+codex
+The diff looks large enough that I need to page through it carefully rather than skim. I’m pulling the file contents in chunks and checking whether the refinement preserves a canonical source-facing API or introduces wrappers/aliasing.
+codex
+I’ve got the metadata and the first chunk of the patch. The change is a fairly clean generalization from `EuclideanSpace` to `PiLp`, so the main question is whether any old API is left as redundant wrapper surface rather than direct canonical reuse.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_17663
+ succeeded in 4500ms:
++variable [Semiring 𝕜] [∀ i, SeminormedAddCommGroup (β i)]
+ variable [∀ i, Module 𝕜 (β i)] (c : 𝕜)
+ variable (x y : PiLp p β) (i : ι)
+ 
+@@ -121,6 +121,13 @@ theorem smul_apply : (c • x) i = c • x i :=
+ @[simp]
+ theorem neg_apply : (-x) i = -x i :=
+   rfl
++
++variable (p) in
++/-- The projection on the `i`-th coordinate of `WithLp p (∀ i, α i)`, as a linear map. -/
++@[simps!]
++def projₗ (i : ι) : PiLp p β →ₗ[𝕜] β i :=
++  (LinearMap.proj i : (∀ i, β i) →ₗ[𝕜] β i) ∘ₗ (WithLp.linearEquiv p 𝕜 (∀ i, β i)).toLinearMap
++
+ end
+ 
+ /-! Note that the unapplied versions of these lemmas are deliberately omitted, as they break
+@@ -892,6 +899,13 @@ protected def continuousLinearEquiv : PiLp p β ≃L[𝕜] ∀ i, β i where
+   continuous_toFun := continuous_equiv _ _
+   continuous_invFun := continuous_equiv_symm _ _
+ 
++variable {𝕜} in
++/-- The projection on the `i`-th coordinate of `PiLp p β`, as a continuous linear map. -/
++@[simps!]
++def proj (i : ι) : PiLp p β →L[𝕜] β i where
++  __ := projₗ p β i
++  cont := continuous_apply i
++
+ end Fintype
+ 
+ section Basis
+
+codex
+I’ve now seen the remaining hunks. I’m checking the few places where the new `PiLp` owner API is reused from `EuclideanSpace`, especially whether the retained Euclidean lemmas are merely convenience aliases or whether they keep a second root API around.
+exec
+/bin/bash -lc 'rg -n "''^(diff --git|@@|'"\\+theorem|\\+def|\\+abbrev|\\-theorem|\\-def|\\-abbrev|"'^[+-]/--|''^[+-]@[''^"] )" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_17663
+exec
+/bin/bash -lc 'wc -l pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_17663
+ succeeded in 2100ms:
+292 pr.diff
+
+2026-04-15T12:42:44.550816Z ERROR codex_core::tools::router: error=write_stdin failed: stdin is closed for this session; rerun exec_command with tty=true to keep stdin open
+codex
+REVISE: The new `PiLp` lemmas are the right core/canonical abstraction, but the retained `*_euclidean` results in `Mathlib/Analysis/InnerProductSpace/Calculus.lean` still leave a parallel bridge/view wrapper API with no new mathematics, which conflicts with the “no duplicate wheel / no parallel public wrapper API” part of the review checklist; downstream use should migrate to the `PiLp` owner declarations directly, and the Euclidean specialization should be reduced to minimal reuse or deprecation glue rather than another full public theorem family.
+tokens used
+32,141

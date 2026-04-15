@@ -1,0 +1,36 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 29415,
+    "title": "[Merged by Bors] - feat(Data/Finset/Max): `min'_pair`, `max'_pair`"
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Finset/Max.lean",
+      "line": null,
+      "original_line": 259,
+      "body": "If you move this down the file the proof is just\r\n```suggestion\r\n  rw [min'_insert, min'_singleton, min_comm]\r\n```\nThe `min_comm` suggests to me that `min'_insert` might be stated backwards, though I haven't thought much about it."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Data/Finset/Max.lean",
+      "line": null,
+      "original_line": 330,
+      "body": "Probably we should fix this to\r\n```suggestion\r\n    (insert a s).min' (s.insert_nonempty a) = min a (s.min' H) :=\r\n```\r\nto match `min_insert` above"
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_19245
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d9161-8a10-7e81-9d7d-f09cd4b85890
+--------
+user
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 19245,
+    "title": "[Merged by Bors] - feat: interaction of `Finset.sup` and `Nat.cast`"
+  },
+  "generated_review": "REVISE: The new `Nat.cast_finsetSup'`/`cast_finsetInf'` bridge lemmas look directionally right, but this PR needlessly changes the public API of existing `Nat.cast_min`/`Nat.cast_max` by flipping formerly implicit binders to explicit ones just to feed them to `comp_sup...`, which can break downstream uses without adding mathematical content; keep those declarations stable and eta-expand locally instead. Also, `cast_finsetSup` is presented only under `[CanonicallyLinearOrderedSemifield R]`, which looks stronger than the proof ingredients visible in the diff (`cast_max` plus preservation of `0`), so the public bridge should be organized around the weakest natural ordered-semiring/canonical-order abstraction rather than an unnecessarily specific field-level target.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1851575221,
+      "author": "Ruben-VandeVelde",
+      "path": "scripts/no_lints_prime_decls.txt",
+      "line": null,
+      "original_line": 3232,
+      "body": "Those are about `inf'`/`sup'` so should probably be nolinted at the declaration"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 1851577183,
+      "author": "Ruben-VandeVelde",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 28,
+      "body": "Probably `s` should be implicit, and I think in all the other new lemmas as well?"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 1,
+      "database_id": 1855173820,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 28,
+      "body": "This is an exception to the rule that arguments that can be inferred from later ones should be implicit. The reason is that `hs` can be filled in by unification from both the LHS and RHS when rewriting, so it won't need to be provided. In contrast, the `s` argument can be used to disambiguate rewrites"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 2,
+      "database_id": 1851578013,
+      "author": "Ruben-VandeVelde",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 28,
+      "body": "Is it worth making this a definition? (Can be deferred)"
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 2,
+      "database_id": 1855173992,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 28,
+      "body": "Don't think so. I have inlined it"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 3,
+      "database_id": 1851581480,
+      "author": "Ruben-VandeVelde",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 19,
+      "body": "Consider `assert_not_exists GroupWithZero`"
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 3,
+      "database_id": 1855174044,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 19,
+      "body": "Well spotted"
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 4,
+      "database_id": 1855501467,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 14,
+      "body": "Let's add a more helpful docstring here: for instance it certainly shouldn't be the same as the one for GroupWithZero"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 4,
+      "database_id": 1856415354,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 14,
+      "body": "What about now?"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 5,
+      "database_id": 1855502370,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 42,
+      "body": "I usually find lemmas like these quite a bit more useful in the opposite direction, especially for rewriting. It's typically cleaner to push the `sup'` inside as much as possible, in order to use arithmetic operations on the overall equation. What do you think?"
+    },
+    {
+      "comment_index": 10,
+      "thread_index": 5,
+      "database_id": 1856456662,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 42,
+      "body": "When I use these lemmas, usually further simplications become available when I push the multiplication inside, eg it cancels out a division, or it goes into an `ite` with one side being `0`, etc... so I like them this way. Generally (/always?), distributivity lemmas are stated as \"non-distributed version = distributed version\" for this particular reason that further simplifications are available after distributing"
+    },
+    {
+      "comment_index": 11,
+      "thread_index": 5,
+      "database_id": 1856993565,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 42,
+      "body": "Interesting, I have exactly the opposite experience, that further simplifications are available when keeping the multiplication on the outside. For example, `s.sup' hs f - a = b` allows algebraic manipulations involving the entire equation, and these usually mean the goal is easier to prove.\r\n\r\nSimilarly when writing informally, we typically keep as little inside a supremum as possible: `Sup_i (f i + c)` is almost always viewed as less simple than `Sup_i (f i) + c`.\r\n\r\nBut let's see how these ones get used. Certainly I'll be almost exclusively using them in reverse :)"
+    },
+    {
+      "comment_index": 12,
+      "thread_index": 6,
+      "database_id": 1855502415,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 65,
+      "body": "oof, this is an unfortunate name!"
+    },
+    {
+      "comment_index": 13,
+      "thread_index": 6,
+      "database_id": 1856449567,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 65,
+      "body": "I agree :/"
+    },
+    {
+      "comment_index": 14,
+      "thread_index": 7,
+      "database_id": 1855502605,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/GroupWithZero/Finset.lean",
+      "line": null,
+      "original_line": 45,
+      "body": "We should also have versions of these on the other side. I'd say the GroupWithZero ones should be in a different PR."
+    },
+    {
+      "comment_index": 15,
+      "thread_index": 7,
+      "database_id": 1856400236,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/GroupWithZero/Finset.lean",
+      "line": null,
+      "original_line": 45,
+      "body": "Added the other side version of this one. I doubt the other side version of the `div` is true"
+    },
+    {
+      "comment_index": 16,
+      "thread_index": 8,
+      "database_id": 1855502791,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 40,
+      "body": "This docstring doesn't make much sense to me - both `Finset.sup'_add` and `Finset.sup'_add'` say that the other works for canonically ordered monoids."
+    },
+    {
+      "comment_index": 17,
+      "thread_index": 9,
+      "database_id": 1855503474,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 22,
+      "body": "This is definitionally a special case of `sup_add`, right, or am I missing something? If it is, then I'd say we should deprecate this in favour of that."
+    },
+    {
+      "comment_index": 18,
+      "thread_index": 9,
+      "database_id": 1856355920,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Group/Finset.lean",
+      "line": null,
+      "original_line": 22,
+      "body": "I'm not sure it is, no, because it is specialised to `WithBot M` where `⊥ + a = ⊥`"
+    },
+    {
+      "comment_index": 19,
+      "thread_index": 10,
+      "database_id": 1855504133,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 21,
+      "body": "Don't these lemmas also work for something much weaker than semiring? It looks like this one needs less than `sup'_mul₀`."
+    },
+    {
+      "comment_index": 20,
+      "thread_index": 11,
+      "database_id": 1856997098,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 11,
+      "body": "Now this file is just about casts interacting with `Finset.sup`, so maybe a docstring describing it that way would be nice"
+    },
+    {
+      "comment_index": 21,
+      "thread_index": 12,
+      "database_id": 1857109515,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 37,
+      "body": "```suggestion\r\nvariable [LinearOrderedSemiring R] {s : Finset ι}\r\n\r\nset_option linter.docPrime false in\r\n@[simp, norm_cast]\r\nlemma cast_finsetSup' (f : ι → ℕ) (hs) : ((s.sup' hs f : ℕ) : R) = s.sup' hs fun i ↦ (f i : R) := by\r\n  induction hs using Finset.Nonempty.cons_induction <;> simp [*]\r\n\r\nset_option linter.docPrime false in\r\n@[simp, norm_cast]\r\nlemma cast_finsetInf' (f : ι → ℕ) (hs) : (↑(s.inf' hs f) : R) = s.inf' hs fun i ↦ (f i : R) := by\r\n  induction hs using Finset.Nonempty.cons_induction <;> simp [*]\r\n```\r\n\r\nthese can all be easily golfed and generalised"
+    },
+    {
+      "comment_index": 22,
+      "thread_index": 12,
+      "database_id": 1857116908,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 37,
+      "body": "Oh nice. I didn't think an adjoint-less proof was possible"
+    },
+    {
+      "comment_index": 23,
+      "thread_index": 13,
+      "database_id": 1857116272,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 42,
+      "body": "following the above, this one doesn't need floor semiring any more."
+    },
+    {
+      "comment_index": 24,
+      "thread_index": 14,
+      "database_id": 1857116617,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 46,
+      "body": "```suggestion\r\n  comp_sup_eq_sup_comp _ (by simp) (by simp)\r\n```"
+    },
+    {
+      "comment_index": 25,
+      "thread_index": 14,
+      "database_id": 1857124253,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 46,
+      "body": "btw, @YaelDillies, I think we should have the version of `comp_sup_eq_sup_comp` that works for `sup'`, asks for the finset to be nonempty and has no assumption about what happens to bot. Its proof should be analogous to the ones I gave above, but it gives those two lemmas as easy special cases. I'd normally say that that can be a different PR but this one is small enough that you can combine them if you want."
+    },
+    {
+      "comment_index": 26,
+      "thread_index": 14,
+      "database_id": 1857134267,
+      "author": "YaelDillies",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 46,
+      "body": "It already exists, actually 😉"
+    },
+    {
+      "comment_index": 27,
+      "thread_index": 14,
+      "database_id": 1857136173,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/Order/Ring/Finset.lean",
+      "line": null,
+      "original_line": 46,
+      "body": "Oh! Then I'm still correct that it should exist ;)"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+{"comment_results":[{"comment_index":0,"verdict":"no_match","reason":"The generated review does not discuss nolinting the `inf'`/`sup'` declarations."},{"comment_index":1,"verdict":"partial_overlap","reason":"Both discuss binder implicitness, but the original comment is specifically about making `s` implicit on the new lemmas, while the generated review objects to changing existing `Nat.cast_min`/`Nat.cast_max` binder visibility."},{"comment_index":2,"verdict":"partial_overlap","reason":"This is also about explicit vs implicit arguments for rewriting, which is related to the generated review's API/binder-visibility concern, but it addresses a different argument (`s`) and argues the opposite choice."},{"comment_index":3,"verdict":"no_match","reason":"The generated review does not address whether the construction should be a definition."},{"comment_index":4,"verdict":"no_match","reason":"The generated review does not address inlining versus making it a definition."},{"comment_index":5,"verdict":"no_match","reason":"The generated review does not mention `assert_not_exists GroupWithZero`."},{"comment_index":6,"verdict":"no_match","reason":"This is only an acknowledgment of the previous `assert_not_exists` point, which is not covered by the generated review."},{"comment_index":7,"verdict":"no_match","reason":"The generated review does not discuss improving the docstring."},{"comment_index":8,"verdict":"no_match","reason":"This follow-up about the revised docstring is not covered by the generated review."},{"comment_index":9,"verdict":"no_match","reason":"The generated review does not discuss preferred rewrite direction for the distributivity lemmas."},{"comment_index":10,"verdict":"no_match","reason":"The generated review does not address the author's defense of the chosen rewrite direction."},{"comment_index":11,"verdict":"no_match","reason":"The generated review does not address the debate about reverse usage or keeping multiplication outside the supremum."},{"comment_index":12,"verdict":"no_match","reason":"The generated review does not discuss the lemma name being unfortunate."},{"comment_index":13,"verdict":"no_match","reason":"This is only agreement about the poor name, which is not covered by the generated review."},{"comment_index":14,"verdict":"no_match","reason":"The generated review does not discuss adding versions on the other side or splitting GroupWithZero work into another PR."},{"comment_index":15,"verdict":"no_match","reason":"The generated review does not address adding the other-side version or the `div` variant."},{"comment_index":16,"verdict":"no_match","reason":"The generated review does not discuss the confusing docstring comparison between `sup'_add` lemmas."},{"comment_index":17,"verdict":"no_match","reason":"The generated review does not discuss deprecating a lemma as a definitional special case of `sup_add`."},{"comment_index":18,"verdict":"no_match","reason":"The generated review does not address whether the lemma is really a special case of `sup_add`."},{"comment_index":19,"verdict":"same_issue","reason":"Both raise that the assumptions are stronger than necessary and that the lemmas should be stated under weaker typeclass hypotheses."},{"comment_index":20,"verdict":"no_match","reason":"The generated review does not discuss the file-level docstring."},{"comment_index":21,"verdict":"same_issue","reason":"The generated review's complaint that `cast_finsetSup` is stated only for `[CanonicallyLinearOrderedSemifield R]` and should be generalized matches this suggestion to golf/generalize the bridge lemmas to a weaker `LinearOrderedSemiring` setting."},{"comment_index":22,"verdict":"no_match","reason":"This is only a reaction to the alternative proof idea, which the generated review does not address."},{"comment_index":23,"verdict":"same_issue","reason":"Both comments say the lemma should no longer require such a strong structure and can be stated with weaker assumptions."},{"comment_index":24,"verdict":"partial_overlap","reason":"The generated review mentions using `comp_sup...` as the motivation for an unnecessary API change, so it is related to this proof-level `comp_sup_eq_sup_comp` suggestion, but it does not capture the concrete simplification itself."},{"comment_index":25,"verdict":"partial_overlap","reason":"Both are about organizing the result around a `sup'`-appropriate `comp_sup_eq_sup_comp` abstraction instead of stronger assumptions, but the generated review focuses on avoiding API churn and weakening hypotheses rather than explicitly requesting that helper lemma."},{"comment_index":26,"verdict":"partial_overlap","reason":"The generated review is related to the same `comp_sup...` infrastructure point, but it does not capture the specific claim that the needed `sup'` version already exists."},{"comment_index":27,"verdict":"partial_overlap","reason":"This follow-up continues the `comp_sup...` helper-lemma discussion touched indirectly by the generated review, but the specific point is not stated there."}],"judgment_summary":"The generated review covers the hypothesis-generalization concerns well, partially overlaps with the binder/API discussion and the `comp_sup...` helper-lemma thread, and misses the many comments about nolints, docstrings, naming, definitions, direction of rewriting, and side-version requests."}
+tokens used
+21,294

@@ -1,0 +1,1184 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d903c-0a53-7753-b452-df44f179a095
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #32210.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, with the diff as primary evidence and the PR metadata only for context. After that I’ll decide whether the Lean changes look semantically and stylistically acceptable under the stated review policy.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 142ms:
+{
+  "number": 32210,
+  "title": "feat: iteratedFDeriv as a linear map on test functions",
+  "state": "OPEN",
+  "body": "Add `TestFunction.iteratedFDeriv[WithOrder]LM`, analogous to [ContDiffMapSupportedIn.iteratedFDerivWithOrderLM](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.html#ContDiffMapSupportedIn.iteratedFDerivWithOrderLM) and [ContDiffMapSupportedIn.iteratedFDerivLM](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.html#ContDiffMapSupportedIn.iteratedFDerivLM)\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\nCo-authored-by: @luigi-massacci \r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-11-28T14:11:01Z",
+  "updatedAt": "2026-03-11T00:01:07Z",
+  "closedAt": null,
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "AD_iteratedFDerivLM_testFunctions",
+  "author": {
+    "login": "ADedecker"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "awaiting-author",
+        "color": "f9d0c4",
+        "description": "A reviewer has asked the author a question or requested changes."
+      },
+      {
+        "name": "merge-conflict",
+        "color": "f99094",
+        "description": "The PR has a merge conflict with master, and needs manual merging. (this label is managed by a bot)"
+      },
+      {
+        "name": "t-analysis",
+        "color": "33DBEC",
+        "description": "Analysis (normed *, calculus)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "urkud"
+      },
+      {
+        "login": "j-loreaux"
+      },
+      {
+        "login": "grunweg"
+      },
+      {
+        "login": "sgouezel"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3589487790,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [b187818844](https://github.com/leanprover-community/mathlib4/pull/32210/commits/c0c345276f6ab4d114614b9bec7c417243708a98)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ continuous_iff_comp_order_le`\n`+ iteratedFDerivLM`\n`+ iteratedFDerivLM_apply_of_gt`\n`+ iteratedFDerivLM_apply_of_le`\n`+ iteratedFDerivLM_eq_of_scalars`\n`+ norm_iteratedFDeriv_apply_le_seminorm_top`\n`+ seminorm_top_le_iff`\n`+ structureMapCLM_top_apply`\n`+ structureMapLM_top_apply`\n`++- iteratedFDerivLM_apply`\n`- continuous_iff_comp_withOrder`\n`- norm_iteratedFDeriv_apply_le_seminorm_withOrder`\n`- seminorm_le_iff_withOrder`\n`- structureMapCLM_apply_withOrder`\n`- structureMapLM_apply_withOrder`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/pr_summary/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/pr_summary/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `scripts/pr_summary/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/reporting/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-11-28T14:12:05Z",
+        "updatedAt": "2026-03-06T23:11:36Z"
+      },
+      {
+        "databaseId": 3595862462,
+        "author": {
+          "login": "mathlib4-merge-conflict-bot",
+          "isBot": true
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2025-12-01T10:48:06Z",
+        "updatedAt": "2025-12-01T10:48:06Z"
+      },
+      {
+        "databaseId": 3608870140,
+        "author": {
+          "login": "mathlib4-merge-conflict-bot",
+          "isBot": true
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2025-12-03T21:15:36Z",
+        "updatedAt": "2025-12-03T21:15:36Z"
+      },
+      {
+        "databaseId": 3730823083,
+        "author": {
+          "login": "mathlib4-merge-conflict-bot",
+          "isBot": true
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2026-01-09T22:41:26Z",
+        "updatedAt": "2026-01-09T22:41:26Z"
+      },
+      {
+        "databaseId": 4035252450,
+        "author": {
+          "login": "mathlib-merge-conflicts",
+          "isBot": false
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2026-03-11T00:01:07Z",
+        "updatedAt": "2026-03-11T00:01:07Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "1bc48252f21f61bae11b2d2998b8feb885774e2d",
+          "message": "feat: iteratedFDeriv as a linear map on test functions",
+          "authoredDate": "2025-11-28T14:09:09Z",
+          "committedDate": "2025-11-28T14:09:09Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 106,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "874c6122ada760683eede822ed59c47b211bbe2c",
+          "message": "Merge remote-tracking branch 'upstream/master' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2025-12-01T11:13:23Z",
+          "committedDate": "2025-12-01T11:13:23Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 6809,
+          "deletions": 1674,
+          "changedFilesIfAvailable": 507
+        }
+      },
+      {
+        "commit": {
+          "oid": "89ef0e66ccf2249f13fac195ca7596a2fbb9d7ca",
+          "message": "fix",
+          "authoredDate": "2025-12-01T13:14:27Z",
+          "committedDate": "2025-12-01T13:14:27Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 13,
+          "deletions": 11,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f6b7c9f3a2caf0a5c45309f4303363757287df5a",
+          "message": "Merge remote-tracking branch 'upstream/master' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2025-12-12T13:27:35Z",
+          "committedDate": "2025-12-12T13:27:35Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 39229,
+          "deletions": 21061,
+          "changedFilesIfAvailable": 1889
+        }
+      },
+      {
+        "commit": {
+          "oid": "90916cadc374b87ea00213460d37da83bf4572bf",
+          "message": "Merge remote-tracking branch 'upstream/master' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2025-12-15T18:18:14Z",
+          "committedDate": "2025-12-15T18:18:14Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 10571,
+          "deletions": 3510,
+          "changedFilesIfAvailable": 995
+        }
+      },
+      {
+        "commit": {
+          "oid": "bb0b99b5dfb390b2551e684753e2791455664569",
+          "message": "chore(Distributions): remove \"WithOrder\" duplication",
+          "authoredDate": "2026-03-06T20:58:00Z",
+          "committedDate": "2026-03-06T20:58:00Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 51,
+          "deletions": 86,
+          "changedFilesIfAvailable": 1
+
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 0ms:
+diff --git a/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean b/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean
+index 6058d8e032463d..04a9ff0824e5f9 100644
+--- a/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean
++++ b/Mathlib/Analysis/Distribution/ContDiffMapSupportedIn.lean
+@@ -33,11 +33,9 @@ larger space of test functions.
+ 
+ - `ContDiffMapSupportedIn E F n K`: the type of bundled `n`-times continuously differentiable
+   functions `E → F` which vanish outside of `K`.
+-- `ContDiffMapSupportedIn.iteratedFDerivWithOrderLM`: wrapper, as a `𝕜`-linear map, for
++- `ContDiffMapSupportedIn.iteratedFDerivLM`: wrapper, as a `𝕜`-linear map, for
+   `iteratedFDeriv` from `ContDiffMapSupportedIn E F n K` to
+   `ContDiffMapSupportedIn E (E [×i]→L[ℝ] F) k K`.
+-- `ContDiffMapSupportedIn.iteratedFDerivLM`: specialization of the above, giving a `𝕜`-linear map
+-  from `ContDiffMapSupportedIn E F ⊤ K` to `ContDiffMapSupportedIn E (E [×i]→L[ℝ] F) ⊤ K`.
+ - `ContDiffMapSupportedIn.topologicalSpace`, `ContDiffMapSupportedIn.uniformSpace`: the topology
+   and uniform structures on `𝓓^{n}_{K}(E, F)`, given by uniform convergence of the functions and
+   all their derivatives up to order `n`.
+@@ -64,10 +62,15 @@ In the `Distributions` scope, we introduce the following notations:
+ 
+ * The technical choice of spelling `EqOn f 0 Kᶜ` in the definition, as opposed to `tsupport f ⊆ K`
+   is to make rewriting `f x` to `0` easier when `x ∉ K`.
+-* Since the most common case is by far the smooth case, we often reserve the "expected" name
+-  of a result/definition to this case, and add `WithOrder` to the declaration applying to
+-  any regularity.
+-* In `iteratedFDerivWithOrderLM`, we define the `i`-th iterated differentiation operator as
++* Having the parameter `n` (instead of just using smooth functions) is useful because
++  it allows us to track the regularity of our operations, which will tell us how the order
++  of a distribution behaves under the transpose of said operation. For example, the fact
++  that differentiation of test functions *decreases* regularity by (at most) one will imply that
++  differentiation of distributions *increases* their order by (at most) one. This comes
++  with the downside of many regularity parameters; we considered specializing all the
++  definitions to the (most common) smooth case, but we believe it is better to wait and see
++  what is more practical to use later on.
++* In `iteratedFDerivLM`, we define the `i`-th iterated differentiation operator as
+   a map from `𝓓^{n}_{K}` to `𝓓^{k}_{K}` without imposing relations on `n`, `k` and `i`. Of course
+   this is defined as `0` if `k + i > n`. This creates some verbosity as all of these variables are
+   explicit, but it allows the most flexibility while avoiding DTT hell.
+@@ -319,20 +322,20 @@ lemma postcompLM_apply [LinearMap.CompatibleSMul F F' ℝ 𝕜] (T : F →L[𝕜
+   rfl
+ 
+ variable (n k) in
+-/-- `iteratedFDerivWithOrderLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to
++/-- `iteratedFDerivLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to
+ its `i`-th iterated derivative as an element of `𝓓^{k}_{K}(E, E [×i]→L[ℝ] F)`.
+ This only makes mathematical sense if `k + i ≤ n`, otherwise we define it as the zero map.
+ 
+ See `iteratedFDerivLM` for the very common case where everything is infinitely differentiable.
+ 
+-This is subsumed by `iteratedFDerivWithOrderCLM` (not yet in Mathlib), which also bundles the
++This is subsumed by `iteratedFDerivCLM` (not yet in Mathlib), which also bundles the
+ continuity. -/
+-noncomputable def iteratedFDerivWithOrderLM (i : ℕ) :
++noncomputable def iteratedFDerivLM (i : ℕ) :
+     𝓓^{n}_{K}(E, F) →ₗ[𝕜] 𝓓^{k}_{K}(E, E [×i]→L[ℝ] F) where
+   /-
+   Note: it is tempting to define this as some linear map if `k + i ≤ n`,
+   and the zero map otherwise. However, we would lose the definitional equality between
+-  `iteratedFDerivWithOrderLM 𝕜 n k i f` and `iteratedFDerivWithOrderLM ℝ n k i f`.
++  `iteratedFDerivLM 𝕜 n k i f` and `iteratedFDerivLM ℝ n k i f`.
+ 
+   This is caused by the fact that the equality `f (if p then x else y) = if p then f x else f y`
+   is not definitional.
+@@ -357,68 +360,30 @@ noncomputable def iteratedFDerivWithOrderLM (i : ℕ) :
+     · simp
+ 
+ @[simp]
+-lemma iteratedFDerivWithOrderLM_apply {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+-    iteratedFDerivWithOrderLM 𝕜 n k i f = if k + i ≤ n then iteratedFDeriv ℝ i f else 0 := by
+-  rw [ContDiffMapSupportedIn.iteratedFDerivWithOrderLM]
++lemma iteratedFDerivLM_apply {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
++    iteratedFDerivLM 𝕜 n k i f = if k + i ≤ n then iteratedFDeriv ℝ i f else 0 := by
++  rw [ContDiffMapSupportedIn.iteratedFDerivLM]
+   split_ifs <;> rfl
+ 
+-lemma iteratedFDerivWithOrderLM_apply_of_le {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) (hin : k + i ≤ n) :
+-    iteratedFDerivWithOrderLM 𝕜 n k i f = iteratedFDeriv ℝ i f := by
++lemma iteratedFDerivLM_apply_of_le {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) (hin : k + i ≤ n) :
++    iteratedFDerivLM 𝕜 n k i f = iteratedFDeriv ℝ i f := by
+   simp [hin]
+ 
+-lemma iteratedFDerivWithOrderLM_apply_of_gt {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) (hin : ¬ (k + i ≤ n)) :
+-    iteratedFDerivWithOrderLM 𝕜 n k i f = 0 := by
++lemma iteratedFDerivLM_apply_of_gt {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) (hin : ¬ (k + i ≤ n)) :
++    iteratedFDerivLM 𝕜 n k i f = 0 := by
+   ext : 1
+   simp [hin]
+ 
+-lemma iteratedFDerivWithOrderLM_eq_of_scalars {i : ℕ} (𝕜' : Type*) [NontriviallyNormedField 𝕜']
+-    [NormedSpace 𝕜' F] [SMulCommClass ℝ 𝕜' F] :
+-    (iteratedFDerivWithOrderLM 𝕜 n k i : 𝓓^{n}_{K}(E, F) → _)
+-      = iteratedFDerivWithOrderLM 𝕜' n k i :=
+-  rfl
+-
+-/-- `iteratedFDerivLM 𝕜 i` is the `𝕜`-linear-map sending `f : 𝓓_{K}(E, F)` to
+-its `i`-th iterated derivative as an element of `𝓓_{K}(E, E [×i]→L[ℝ] F)`.
+-
+-See also `iteratedFDerivWithOrderLM` if you need more control on the regularities.
+-
+-This is subsumed by `iteratedFDerivCLM` (not yet in Mathlib), which also bundles the
+-continuity. -/
+-noncomputable def iteratedFDerivLM (i : ℕ) :
+-    𝓓_{K}(E, F) →ₗ[𝕜] 𝓓_{K}(E, E [×i]→L[ℝ] F) where
+-  toFun f := .of_support_subset
+-    (f.contDiff.iteratedFDeriv_right le_rfl)
+-    ((support_iteratedFDeriv_subset i).trans f.tsupport_subset)
+-  map_add' f g := by
+-    have hi : (i : WithTop ℕ∞) ≤ ∞ := mod_cast le_top
+-    ext
+-    simp [iteratedFDeriv_add (f.contDiff.of_le hi) (g.contDiff.of_le hi)]
+-  map_smul' c f := by
+-    have hi : (i : WithTop ℕ∞) ≤ ∞ := mod_cast le_top
+-    ext
+-    simp [iteratedFDeriv_const_smul_apply (f.contDiff.of_le hi).contDiffAt]
+-
+-@[simp]
+-lemma iteratedFDerivLM_apply {i : ℕ} (f : 𝓓_{K}(E, F)) :
+-    iteratedFDerivLM 𝕜 i f = iteratedFDeriv ℝ i f :=
+-  rfl
+-
+-/-- Note: this turns out to be a definitional equality thanks to decidablity of the order
+-on `ℕ∞`. This means we could have *defined* `iteratedFDerivLM` this way, but we avoid it
+-to make sure that `if`s won't appear in the smooth case. -/
+-lemma iteratedFDerivLM_eq_withOrder (i : ℕ) :
+-    (iteratedFDerivLM 𝕜 i : 𝓓_{K}(E, F) →ₗ[𝕜] _) = iteratedFDerivWithOrderLM 𝕜 ⊤ ⊤ i :=
+-  rfl
+-
+ lemma iteratedFDerivLM_eq_of_scalars {i : ℕ} (𝕜' : Type*) [NontriviallyNormedField 𝕜']
+     [NormedSpace 𝕜' F] [SMulCommClass ℝ 𝕜' F] :
+-    (iteratedFDerivLM 𝕜 i : 𝓓_{K}(E, F) → _) = iteratedFDerivLM 𝕜' i :=
++    (iteratedFDerivLM 𝕜 n k i : 𝓓^{n}_{K}(E, F) → _)
++      = iteratedFDerivLM 𝕜' n k i :=
+   rfl
+ 
+ variable (n) in
+ /-- `structureMapLM 𝕜 n i` is the `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to its
+ `i`-th iterated derivative as an element of `E →ᵇ (E [×i]→L[ℝ] F)`. In other words, it
+-is the composition of `toBoundedContinuousFunctionLM 𝕜` and `iteratedFDerivWithOrderLM 𝕜 n 0 i`.
++is the composition of `toBoundedContinuousFunctionLM 𝕜` and `iteratedFDerivLM 𝕜 n 0 i`.
+ This only makes mathematical sense if `i ≤ n`, otherwise we define it as the zero map.
+ 
+ We call these "structure maps" because they define the topology on `𝓓^{n}_{K}(E, F)`.
+@@ -427,19 +392,19 @@ This is subsumed by `structureMapCLM`, which also bundles the
+ continuity. -/
+ noncomputable def structureMapLM (i : ℕ) :
+     𝓓^{n}_{K}(E, F) →ₗ[𝕜] E →ᵇ (E [×i]→L[ℝ] F) :=
+-  toBoundedContinuousFunctionLM 𝕜 ∘ₗ iteratedFDerivWithOrderLM 𝕜 n 0 i
++  toBoundedContinuousFunctionLM 𝕜 ∘ₗ iteratedFDerivLM 𝕜 n 0 i
+ 
+ lemma structureMapLM_eq {i : ℕ} :
+-    (structureMapLM 𝕜 ⊤ i : 𝓓_{K}(E, F) →ₗ[𝕜] E →ᵇ (E [×i]→L[ℝ] F)) =
+-      (toBoundedContinuousFunctionLM 𝕜 : 𝓓_{K}(E, E [×i]→L[ℝ] F) →ₗ[𝕜] E →ᵇ (E [×i]→L[ℝ] F)) ∘ₗ
+-      (iteratedFDerivLM 𝕜 i : 𝓓_{K}(E, F) →ₗ[𝕜] 𝓓_{K}(E, E [×i]→L[ℝ] F)) :=
++    (structureMapLM 𝕜 n i : 𝓓^{n}_{K}(E, F) →ₗ[𝕜] E →ᵇ (E [×i]→L[ℝ] F)) =
++      (toBoundedContinuousFunctionLM 𝕜 : 𝓓^{0}_{K}(E, E [×i]→L[ℝ] F) →ₗ[𝕜] E →ᵇ (E [×i]→L[ℝ] F)) ∘ₗ
++      (iteratedFDerivLM 𝕜 n 0 i : 𝓓^{n}_{K}(E, F) →ₗ[𝕜] 𝓓^{0}_{K}(E, E [×i]→L[ℝ] F)) :=
+   rfl
+ 
+-lemma structureMapLM_apply_withOrder {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
++lemma structureMapLM_apply {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+     structureMapLM 𝕜 n i f = if i ≤ n then iteratedFDeriv ℝ i f else 0 := by
+   simp [structureMapLM]
+ 
+-lemma structureMapLM_apply {i : ℕ} (f : 𝓓_{K}(E, F)) :
++lemma structureMapLM_top_apply {i : ℕ} (f : 𝓓_{K}(E, F)) :
+     structureMapLM 𝕜 ⊤ i f = iteratedFDeriv ℝ i f := by
+   simp [structureMapLM_eq]
+ 
+@@ -451,7 +416,7 @@ lemma structureMapLM_eq_of_scalars {i : ℕ} (𝕜' : Type*) [NontriviallyNormed
+ lemma structureMapLM_zero_apply {f : 𝓓^{n}_{K}(E, F)} {x : E} :
+     structureMapLM 𝕜 n 0 f x = ContinuousMultilinearMap.uncurry0 ℝ E (f x) := by
+   ext
+-  simp [structureMapLM_apply_withOrder, iteratedFDeriv_zero_eq_comp]
++  simp [structureMapLM_apply, iteratedFDeriv_zero_eq_comp]
+ 
+ lemma structureMapLM_zero_injective :
+     Injective (structureMapLM 𝕜 n 0 : 𝓓^{n}_{K}(E, F) → E →ᵇ E [×0]→L[ℝ] F) := by
+@@ -497,13 +462,13 @@ noncomputable def structureMapCLM (i : ℕ) :
+   cont := continuous_iInf_dom continuous_induced_dom
+ 
+ @[simp]
+-lemma structureMapCLM_apply_withOrder {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
++lemma structureMapCLM_apply {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+     structureMapCLM 𝕜 n i f = if i ≤ n then iteratedFDeriv ℝ i f else 0 := by
+-  simp [structureMapCLM, structureMapLM_apply_withOrder]
++  simp [structureMapCLM, structureMapLM_apply]
+ 
+-lemma structureMapCLM_apply {i : ℕ} (f : 𝓓_{K}(E, F)) :
++lemma structureMapCLM_top_apply {i : ℕ} (f : 𝓓_{K}(E, F)) :
+     structureMapCLM 𝕜 ⊤ i f = iteratedFDeriv ℝ i f := by
+-  simp [structureMapCLM, structureMapLM_apply]
++  simp [structureMapCLM, structureMapLM_top_apply]
+ 
+ lemma structureMapCLM_eq_of_scalars {i : ℕ} (𝕜' : Type*) [NontriviallyNormedField 𝕜']
+     [NormedSpace 𝕜' F] [SMulCommClass ℝ 𝕜' F] :
+@@ -532,7 +497,7 @@ is continuous if and only if its composition with each structure map
+ `structureMapCLM ℝ n i : 𝓓^{n}_{K}(E, F) → (E →ᵇ (E [×i]→L[ℝ] F))` is continuous.
+ 
+ Since `structureMapCLM ℝ n i` is zero whenever `i > n`, it suffices to check it for `i ≤ n`,
+-as proven by `continuous_iff_comp_withOrder`. -/
++as proven by `continuous_iff_comp_order_le`. -/
+ -- Note: if needed, we could allow an extra parameter `𝕜` in case the user wants to use
+ -- `structureMapCLM 𝕜 n i`.
+ theorem continuous_iff_comp {X} [TopologicalSpace X] (φ : X → 𝓓^{n}_{K}(E, F)) :
+@@ -545,14 +510,14 @@ is continuous if and only if its composition with the structure map
+ `i ≤ n`. -/
+ -- Note: if needed, we could allow an extra parameter `𝕜` in case the user wants to use
+ -- `structureMapCLM 𝕜 n i`.
+-theorem continuous_iff_comp_withOrder {X : Type*} [TopologicalSpace X] (φ : X → 𝓓^{n}_{K}(E, F)) :
++theorem continuous_iff_comp_order_le {X : Type*} [TopologicalSpace X] (φ : X → 𝓓^{n}_{K}(E, F)) :
+     Continuous φ ↔ ∀ (i : ℕ), i ≤ n → Continuous (structureMapCLM ℝ n i ∘ φ) := by
+   rw [continuous_iff_comp]
+   congrm (∀ i, ?_)
+   by_cases hin : i ≤ n <;> simp only [hin, true_imp_iff, false_imp_iff, iff_true]
+   refine continuous_zero.congr fun x ↦ ?_
+   ext t : 1
+-  simp [hin, structureMapCLM_apply_withOrder]
++  simp [hin, structureMapCLM_apply]
+ 
+ variable (E F n K)
+ 
+@@ -609,9 +574,9 @@ protected theorem seminorm_eq_bot_of_gt {i : ℕ} (hin : n < i) :
+   have : ¬(i ≤ n) := by simpa using hin
+   ext f
+   simp [ContDiffMapSupportedIn.seminorm_apply, BoundedContinuousFunction.ext_iff,
+-    structureMapCLM_apply_withOrder, this]
++    structureMapCLM_apply, this]
+ 
+-protected theorem seminorm_le_iff_withOrder {C : ℝ} (hC : 0 ≤ C) (i : ℕ) (f : 𝓓^{n}_{K}(E, F)) :
++protected theorem seminorm_le_iff {C : ℝ} (hC : 0 ≤ C) (i : ℕ) (f : 𝓓^{n}_{K}(E, F)) :
+     N[𝕜]_{K, n, i} f ≤ C ↔ (i ≤ n → ∀ x ∈ K, ‖iteratedFDeriv ℝ i f x‖ ≤ C) := by
+   have : (∀ x, ‖iteratedFDeriv ℝ i f x‖ ≤ C) ↔ (∀ x ∈ K, ‖iteratedFDeriv ℝ i f x‖ ≤ C) := by
+     congrm ∀ x, ?_
+@@ -619,38 +584,38 @@ protected theorem seminorm_le_iff_withOrder {C : ℝ} (hC : 0 ≤ C) (i : ℕ) (
+     · simp [hx]
+     · simp [hx, f.iteratedFDeriv_zero_on_compl hx, hC]
+   by_cases hi : i ≤ n
+-  · simp [hi, forall_const, ContDiffMapSupportedIn.seminorm_apply, structureMapCLM_apply_withOrder,
++  · simp [hi, forall_const, ContDiffMapSupportedIn.seminorm_apply, structureMapCLM_apply,
+       BoundedContinuousFunction.norm_le hC, this]
+   · push_neg at hi
+     simp [hi, ContDiffMapSupportedIn.seminorm_eq_bot_of_gt _ hi, hC]
+ 
+-protected theorem seminorm_le_iff {C : ℝ} (hC : 0 ≤ C) (i : ℕ) (f : 𝓓_{K}(E, F)) :
++protected theorem seminorm_top_le_iff {C : ℝ} (hC : 0 ≤ C) (i : ℕ) (f : 𝓓_{K}(E, F)) :
+     N[𝕜]_{K, i} f ≤ C ↔ ∀ x ∈ K, ‖iteratedFDeriv ℝ i f x‖ ≤ C := by
+-  simp_rw [ContDiffMapSupportedIn.seminorm_le_iff_withOrder 𝕜 hC, le_top, forall_const]
++  simp_rw [ContDiffMapSupportedIn.seminorm_le_iff 𝕜 hC, le_top, forall_const]
+ 
+-theorem norm_iteratedFDeriv_apply_le_seminorm_withOrder {i : ℕ} (hin : i ≤ n)
++theorem norm_iteratedFDeriv_apply_le_seminorm {i : ℕ} (hin : i ≤ n)
+     {f : 𝓓^{n}_{K}(E, F)} {x : E} :
+     ‖iteratedFDeriv ℝ i f x‖ ≤ N[𝕜]_{K, n, i} f :=
+   calc
+       ‖iteratedFDeriv ℝ i f x‖
+-  _ = ‖structureMapLM ℝ n i f x‖ := by simp [structureMapLM_apply_withOrder, hin]
++  _ = ‖structureMapLM ℝ n i f x‖ := by simp [structureMapLM_apply, hin]
+   _ ≤ ‖structureMapLM ℝ n i f‖ := BoundedContinuousFunction.norm_coe_le_norm _ _
+   _ = N[𝕜]_{K, n, i} f := rfl
+ 
+-theorem norm_iteratedFDeriv_apply_le_seminorm {i : ℕ}
+
+codex
+I’ve got the PR metadata and the main patch. I’m reading the rest of the diff now to check whether the refactor is a clean canonical-generalization or whether it subtly weakens the smooth-case API or changes semantics around the `⊤` specialization.
+exec
+/bin/bash -lc "sed -n '261,420p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 0ms:
++theorem norm_iteratedFDeriv_apply_le_seminorm_top {i : ℕ}
+     {f : 𝓓_{K}(E, F)} {x : E} :
+     ‖iteratedFDeriv ℝ i f x‖ ≤ N[𝕜]_{K, i} f :=
+-  norm_iteratedFDeriv_apply_le_seminorm_withOrder 𝕜 (mod_cast le_top)
++  norm_iteratedFDeriv_apply_le_seminorm 𝕜 (mod_cast le_top)
+ 
+ theorem norm_apply_le_seminorm {f : 𝓓^{n}_{K}(E, F)} {x : E} :
+     ‖f x‖ ≤ N[𝕜]_{K, n, 0} f := by
+   rw [← norm_iteratedFDeriv_zero (𝕜 := ℝ) (f := f) (x := x)]
+-  exact norm_iteratedFDeriv_apply_le_seminorm_withOrder 𝕜 (zero_le _)
++  exact norm_iteratedFDeriv_apply_le_seminorm 𝕜 (zero_le _)
+ 
+ theorem norm_toBoundedContinuousFunction (f : 𝓓^{n}_{K}(E, F)) :
+     ‖(f : E →ᵇ F)‖ = N[𝕜]_{K, n, 0} f := by
+   simp [BoundedContinuousFunction.norm_eq_iSup_norm,
+-    ContDiffMapSupportedIn.seminorm_apply, structureMapCLM_apply_withOrder]
++    ContDiffMapSupportedIn.seminorm_apply, structureMapCLM_apply]
+ 
+ /-- The inclusion of the space `𝓓^{n}_{K}(E, F)` into the space `E →ᵇ F` of bounded continuous
+ functions as a continuous `𝕜`-linear map. -/
+@@ -683,7 +648,7 @@ theorem seminorm_postcompLM_le [LinearMap.CompatibleSMul F F' ℝ 𝕜] {i : ℕ
+     N[𝕜]_{K, n, i} (postcompLM T f) ≤ ‖T‖ * N[𝕜]_{K, n, i} f := by
+   set T' := T.restrictScalars ℝ
+   change N[ℝ]_{K, n, i} (postcompLM T' f) ≤ ‖T'‖ * N[ℝ]_{K, n, i} f
+-  rw [ContDiffMapSupportedIn.seminorm_le_iff_withOrder ℝ (by positivity)]
++  rw [ContDiffMapSupportedIn.seminorm_le_iff ℝ (by positivity)]
+   intro hi x hx
+   rw [postcompLM_apply]
+   calc
+@@ -691,7 +656,7 @@ theorem seminorm_postcompLM_le [LinearMap.CompatibleSMul F F' ℝ 𝕜] {i : ℕ
+   _ = ‖T'.compContinuousMultilinearMap (iteratedFDeriv ℝ i f x)‖ := by
+         rw [T'.iteratedFDeriv_comp_left f.contDiff.contDiffAt (mod_cast hi)]
+   _ ≤ ‖T'‖ * ‖iteratedFDeriv ℝ i f x‖ := T'.norm_compContinuousMultilinearMap_le _
+-  _ ≤ ‖T'‖ * N[ℝ]_{K, n, i} f := by grw [norm_iteratedFDeriv_apply_le_seminorm_withOrder ℝ hi]
++  _ ≤ ‖T'‖ * N[ℝ]_{K, n, i} f := by grw [norm_iteratedFDeriv_apply_le_seminorm ℝ hi]
+ 
+ variable {𝕜} in
+ -- Note: generalizing this to a semilinear setting would require a semilinear version of
+diff --git a/Mathlib/Analysis/Distribution/TestFunction.lean b/Mathlib/Analysis/Distribution/TestFunction.lean
+index e0814f89f50e88..3e4b4a0a06ea64 100644
+--- a/Mathlib/Analysis/Distribution/TestFunction.lean
++++ b/Mathlib/Analysis/Distribution/TestFunction.lean
+@@ -55,13 +55,13 @@ distributions, test function
+ @[expose] public section
+ 
+ open Function Seminorm SeminormFamily Set TopologicalSpace UniformSpace
+-open scoped BoundedContinuousFunction NNReal Topology
++open scoped BoundedContinuousFunction NNReal Topology ContDiff
+ 
+ variable {𝕜 𝕂 : Type*} [NontriviallyNormedField 𝕜]
+   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {Ω : Opens E}
+   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace 𝕜 F]
+   {F' : Type*} [NormedAddCommGroup F'] [NormedSpace ℝ F'] [NormedSpace 𝕜 F']
+-  {n : ℕ∞}
++  {n k : ℕ∞}
+ 
+ variable (Ω F n) in
+ /-- The type of bundled `n`-times continuously differentiable maps with compact support -/
+@@ -411,4 +411,108 @@ lemma postcompCLM_apply (T : F →L[𝕜] F')
+ 
+ end postcomp
+ 
++section IteratedFDeriv
++
++variable (𝕜 n k) in
++/-- `iteratedFDerivWithOrderLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}(Ω, F)` to
++its `i`-th iterated derivative as an element of `𝓓^{k}(Ω, E [×i]→L[ℝ] F)`.
++This only makes mathematical sense if `k + i ≤ n`, otherwise we define it as the zero map.
++
++See `iteratedFDerivLM` for the very common case where everything is infinitely differentiable.
++
++This is subsumed by `iteratedFDerivWithOrderCLM` (not yet in Mathlib), which also bundles the
++continuity. -/
++noncomputable def iteratedFDerivWithOrderLM [SMulCommClass ℝ 𝕜 F] (i : ℕ) :
++    𝓓^{n}(Ω, F) →ₗ[𝕜] 𝓓^{k}(Ω, E [×i]→L[ℝ] F) where
++  /-
++  Note: it is tempting to define this as some linear map if `k + i ≤ n`,
++  and the zero map otherwise. However, we would lose the definitional equality between
++  `iteratedFDerivWithOrderLM 𝕜 n k i f` and `iteratedFDerivWithOrderLM ℝ n k i f`.
++
++  This is caused by the fact that the equality `f (if p then x else y) = if p then f x else f y`
++  is not definitional.
++  -/
++  toFun f :=
++    if hi : k + i ≤ n then
++      ⟨iteratedFDeriv ℝ i f, f.contDiff.iteratedFDeriv_right (mod_cast hi),
++        f.hasCompactSupport.iteratedFDeriv _,
++        tsupport_iteratedFDeriv_subset _ |>.trans f.tsupport_subset⟩
++    else 0
++  map_add' f g := by
++    split_ifs with hi
++    · have hi' : (i : WithTop ℕ∞) ≤ n := mod_cast (le_of_add_le_right hi)
++      ext
++      simp [iteratedFDeriv_add (f.contDiff.of_le hi') (g.contDiff.of_le hi')]
++    · simp
++  map_smul' c f := by
++    split_ifs with hi
++    · have hi' : (i : WithTop ℕ∞) ≤ n := mod_cast (le_of_add_le_right hi)
++      ext
++      simp [iteratedFDeriv_const_smul_apply (f.contDiff.of_le hi').contDiffAt]
++    · simp
++
++@[simp]
++lemma iteratedFDerivWithOrderLM_apply [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F)) :
++    iteratedFDerivWithOrderLM 𝕜 n k i f = if k + i ≤ n then iteratedFDeriv ℝ i f else 0 := by
++  rw [iteratedFDerivWithOrderLM]
++  split_ifs <;> rfl
++
++lemma iteratedFDerivWithOrderLM_apply_of_le [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))
++    (hin : k + i ≤ n) :
++    iteratedFDerivWithOrderLM 𝕜 n k i f = iteratedFDeriv ℝ i f := by
++  simp [hin]
++
++lemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))
++    (hin : ¬ (k + i ≤ n)) :
++    iteratedFDerivWithOrderLM 𝕜 n k i f = 0 := by
++  ext : 1
++  simp [hin]
++
++lemma iteratedFDerivWithOrderLM_eq_of_scalars [SMulCommClass ℝ 𝕜 F] {i : ℕ} (𝕜' : Type*)
++    [NontriviallyNormedField 𝕜'] [NormedSpace 𝕜' F] [SMulCommClass ℝ 𝕜' F] :
++    (iteratedFDerivWithOrderLM 𝕜 n k i : 𝓓^{n}(Ω, F) → _)
++      = iteratedFDerivWithOrderLM 𝕜' n k i :=
++  rfl
++
++variable (𝕜) in
++/-- `iteratedFDerivLM 𝕜 i` is the `𝕜`-linear-map sending `f : 𝓓(Ω, F)` to
++its `i`-th iterated derivative as an element of `𝓓(Ω, E [×i]→L[ℝ] F)`.
++
++See also `iteratedFDerivWithOrderLM` if you need more control on the regularities.
++
++This is subsumed by `iteratedFDerivCLM` (not yet in Mathlib), which also bundles the
++continuity. -/
++noncomputable def iteratedFDerivLM [SMulCommClass ℝ 𝕜 F] (i : ℕ) :
++    𝓓(Ω, F) →ₗ[𝕜] 𝓓(Ω, E [×i]→L[ℝ] F) where
++  toFun f := ⟨iteratedFDeriv ℝ i f, f.contDiff.iteratedFDeriv_right le_rfl,
++      f.hasCompactSupport.iteratedFDeriv _,
++      tsupport_iteratedFDeriv_subset _ |>.trans f.tsupport_subset⟩
++  map_add' f g := by
++    have hi : (i : WithTop ℕ∞) ≤ ∞ := mod_cast le_top
++    ext
++    simp [iteratedFDeriv_add (f.contDiff.of_le hi) (g.contDiff.of_le hi)]
++  map_smul' c f := by
++    have hi : (i : WithTop ℕ∞) ≤ ∞ := mod_cast le_top
++    ext
++    simp [iteratedFDeriv_const_smul_apply (f.contDiff.of_le hi).contDiffAt]
++
++@[simp]
++lemma iteratedFDerivLM_apply [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓(Ω, F)) :
++    iteratedFDerivLM 𝕜 i f = iteratedFDeriv ℝ i f :=
++  rfl
++
++/-- Note: this turns out to be a definitional equality thanks to decidablity of the order
++on `ℕ∞`. This means we could have *defined* `iteratedFDerivLM` this way, but we avoid it
++to make sure that `if`s won't appear in the smooth case. -/
++lemma iteratedFDerivLM_eq_withOrder [SMulCommClass ℝ 𝕜 F] (i : ℕ) :
++    (iteratedFDerivLM 𝕜 i : 𝓓(Ω, F) →ₗ[𝕜] _) = iteratedFDerivWithOrderLM 𝕜 ⊤ ⊤ i :=
++  rfl
++
++lemma iteratedFDerivLM_eq_of_scalars [SMulCommClass ℝ 𝕜 F] {i : ℕ} (𝕜' : Type*)
+
+exec
+/bin/bash -lc "sed -n '421,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 148ms:
++    [NontriviallyNormedField 𝕜'] [NormedSpace 𝕜' F] [SMulCommClass ℝ 𝕜' F] :
++    (iteratedFDerivLM 𝕜 i : 𝓓(Ω, F) → _) = iteratedFDerivLM 𝕜' i :=
++  rfl
++
++end IteratedFDeriv
++
+ end TestFunction
+
+codex
+I’ve narrowed this to an API/abstraction question rather than a proof-level one: whether the new test-function operators are introduced at the right layer, and whether the `ContDiffMapSupportedIn` cleanup preserves the intended general-vs-smooth split without leaving a broken or misleading public surface.
+exec
+/bin/bash -lc 'rg -n "WithOrder|iteratedFDerivLM_eq_withOrder|continuous_iff_comp_withOrder|seminorm_le_iff_withOrder|structureMapLM_apply_withOrder|structureMapCLM_apply_withOrder" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ exited 127 in 246ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+`rg` isn’t available here, so I’m falling back to `grep` just to make sure there aren’t lingering references in the diff that would suggest an incomplete rename or an inconsistent public API.
+exec
+/bin/bash -lc 'grep -nE "WithOrder|iteratedFDerivLM_eq_withOrder|continuous_iff_comp_withOrder|seminorm_le_iff_withOrder|structureMapLM_apply_withOrder|structureMapCLM_apply_withOrder" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 107ms:
+9:-- `ContDiffMapSupportedIn.iteratedFDerivWithOrderLM`: wrapper, as a `𝕜`-linear map, for
+23:-  of a result/definition to this case, and add `WithOrder` to the declaration applying to
+25:-* In `iteratedFDerivWithOrderLM`, we define the `i`-th iterated differentiation operator as
+42:-/-- `iteratedFDerivWithOrderLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to
+49:-This is subsumed by `iteratedFDerivWithOrderCLM` (not yet in Mathlib), which also bundles the
+52:-noncomputable def iteratedFDerivWithOrderLM (i : ℕ) :
+58:-  `iteratedFDerivWithOrderLM 𝕜 n k i f` and `iteratedFDerivWithOrderLM ℝ n k i f`.
+63:@@ -357,68 +360,30 @@ noncomputable def iteratedFDerivWithOrderLM (i : ℕ) :
+67:-lemma iteratedFDerivWithOrderLM_apply {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+68:-    iteratedFDerivWithOrderLM 𝕜 n k i f = if k + i ≤ n then iteratedFDeriv ℝ i f else 0 := by
+69:-  rw [ContDiffMapSupportedIn.iteratedFDerivWithOrderLM]
+75:-lemma iteratedFDerivWithOrderLM_apply_of_le {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) (hin : k + i ≤ n) :
+76:-    iteratedFDerivWithOrderLM 𝕜 n k i f = iteratedFDeriv ℝ i f := by
+81:-lemma iteratedFDerivWithOrderLM_apply_of_gt {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) (hin : ¬ (k + i ≤ n)) :
+82:-    iteratedFDerivWithOrderLM 𝕜 n k i f = 0 := by
+88:-lemma iteratedFDerivWithOrderLM_eq_of_scalars {i : ℕ} (𝕜' : Type*) [NontriviallyNormedField 𝕜']
+90:-    (iteratedFDerivWithOrderLM 𝕜 n k i : 𝓓^{n}_{K}(E, F) → _)
+91:-      = iteratedFDerivWithOrderLM 𝕜' n k i :=
+97:-See also `iteratedFDerivWithOrderLM` if you need more control on the regularities.
+123:-lemma iteratedFDerivLM_eq_withOrder (i : ℕ) :
+124:-    (iteratedFDerivLM 𝕜 i : 𝓓_{K}(E, F) →ₗ[𝕜] _) = iteratedFDerivWithOrderLM 𝕜 ⊤ ⊤ i :=
+137:-is the composition of `toBoundedContinuousFunctionLM 𝕜` and `iteratedFDerivWithOrderLM 𝕜 n 0 i`.
+146:-  toBoundedContinuousFunctionLM 𝕜 ∘ₗ iteratedFDerivWithOrderLM 𝕜 n 0 i
+158:-lemma structureMapLM_apply_withOrder {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+172:-  simp [structureMapLM_apply_withOrder, iteratedFDeriv_zero_eq_comp]
+181:-lemma structureMapCLM_apply_withOrder {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+184:-  simp [structureMapCLM, structureMapLM_apply_withOrder]
+199:-as proven by `continuous_iff_comp_withOrder`. -/
+208:-theorem continuous_iff_comp_withOrder {X : Type*} [TopologicalSpace X] (φ : X → 𝓓^{n}_{K}(E, F)) :
+216:-  simp [hin, structureMapCLM_apply_withOrder]
+225:-    structureMapCLM_apply_withOrder, this]
+228:-protected theorem seminorm_le_iff_withOrder {C : ℝ} (hC : 0 ≤ C) (i : ℕ) (f : 𝓓^{n}_{K}(E, F)) :
+233:@@ -619,38 +584,38 @@ protected theorem seminorm_le_iff_withOrder {C : ℝ} (hC : 0 ≤ C) (i : ℕ) (
+237:-  · simp [hi, forall_const, ContDiffMapSupportedIn.seminorm_apply, structureMapCLM_apply_withOrder,
+246:-  simp_rw [ContDiffMapSupportedIn.seminorm_le_iff_withOrder 𝕜 hC, le_top, forall_const]
+255:-  _ = ‖structureMapLM ℝ n i f x‖ := by simp [structureMapLM_apply_withOrder, hin]
+276:-    ContDiffMapSupportedIn.seminorm_apply, structureMapCLM_apply_withOrder]
+285:-  rw [ContDiffMapSupportedIn.seminorm_le_iff_withOrder ℝ (by positivity)]
+326:+/-- `iteratedFDerivWithOrderLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}(Ω, F)` to
+332:+This is subsumed by `iteratedFDerivWithOrderCLM` (not yet in Mathlib), which also bundles the
+334:+noncomputable def iteratedFDerivWithOrderLM [SMulCommClass ℝ 𝕜 F] (i : ℕ) :
+339:+  `iteratedFDerivWithOrderLM 𝕜 n k i f` and `iteratedFDerivWithOrderLM ℝ n k i f`.
+364:+lemma iteratedFDerivWithOrderLM_apply [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F)) :
+365:+    iteratedFDerivWithOrderLM 𝕜 n k i f = if k + i ≤ n then iteratedFDeriv ℝ i f else 0 := by
+366:+  rw [iteratedFDerivWithOrderLM]
+369:+lemma iteratedFDerivWithOrderLM_apply_of_le [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))
+371:+    iteratedFDerivWithOrderLM 𝕜 n k i f = iteratedFDeriv ℝ i f := by
+374:+lemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))
+376:+    iteratedFDerivWithOrderLM 𝕜 n k i f = 0 := by
+380:+lemma iteratedFDerivWithOrderLM_eq_of_scalars [SMulCommClass ℝ 𝕜 F] {i : ℕ} (𝕜' : Type*)
+382:+    (iteratedFDerivWithOrderLM 𝕜 n k i : 𝓓^{n}(Ω, F) → _)
+383:+      = iteratedFDerivWithOrderLM 𝕜' n k i :=
+390:+See also `iteratedFDerivWithOrderLM` if you need more control on the regularities.
+416:+lemma iteratedFDerivLM_eq_withOrder [SMulCommClass ℝ 𝕜 F] (i : ℕ) :
+417:+    (iteratedFDerivLM 𝕜 i : 𝓓(Ω, F) →ₗ[𝕜] _) = iteratedFDerivWithOrderLM 𝕜 ⊤ ⊤ i :=
+
+exec
+/bin/bash -lc 'grep -n "See `iteratedFDerivLM`'"\\|See also "'`iteratedFDerivWithOrderLM`'"\\|continuous_iff_comp_order_le\\|seminorm_top_le_iff\" pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+codex
+I hit shell quoting noise from the backticks in the docstrings. I’m checking those specific added comments directly so I can tell whether there’s only a naming cleanup here or whether the refactor left a misleading source-facing statement behind.
+exec
+/bin/bash -lc "sed -n '320,355p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 102ms:
+ 
+ end postcomp
+ 
++section IteratedFDeriv
++
++variable (𝕜 n k) in
++/-- `iteratedFDerivWithOrderLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}(Ω, F)` to
++its `i`-th iterated derivative as an element of `𝓓^{k}(Ω, E [×i]→L[ℝ] F)`.
++This only makes mathematical sense if `k + i ≤ n`, otherwise we define it as the zero map.
++
++See `iteratedFDerivLM` for the very common case where everything is infinitely differentiable.
++
++This is subsumed by `iteratedFDerivWithOrderCLM` (not yet in Mathlib), which also bundles the
++continuity. -/
++noncomputable def iteratedFDerivWithOrderLM [SMulCommClass ℝ 𝕜 F] (i : ℕ) :
++    𝓓^{n}(Ω, F) →ₗ[𝕜] 𝓓^{k}(Ω, E [×i]→L[ℝ] F) where
++  /-
++  Note: it is tempting to define this as some linear map if `k + i ≤ n`,
++  and the zero map otherwise. However, we would lose the definitional equality between
++  `iteratedFDerivWithOrderLM 𝕜 n k i f` and `iteratedFDerivWithOrderLM ℝ n k i f`.
++
++  This is caused by the fact that the equality `f (if p then x else y) = if p then f x else f y`
++  is not definitional.
++  -/
++  toFun f :=
++    if hi : k + i ≤ n then
++      ⟨iteratedFDeriv ℝ i f, f.contDiff.iteratedFDeriv_right (mod_cast hi),
++        f.hasCompactSupport.iteratedFDeriv _,
++        tsupport_iteratedFDeriv_subset _ |>.trans f.tsupport_subset⟩
++    else 0
++  map_add' f g := by
++    split_ifs with hi
++    · have hi' : (i : WithTop ℕ∞) ≤ n := mod_cast (le_of_add_le_right hi)
++      ext
++      simp [iteratedFDeriv_add (f.contDiff.of_le hi') (g.contDiff.of_le hi')]
++    · simp
+
+ exited 1 in 10355ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "sed -n '38,70p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 0ms:
+@@ -319,20 +322,20 @@ lemma postcompLM_apply [LinearMap.CompatibleSMul F F' ℝ 𝕜] (T : F →L[𝕜
+   rfl
+ 
+ variable (n k) in
+-/-- `iteratedFDerivWithOrderLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to
++/-- `iteratedFDerivLM 𝕜 n k i` is the `𝕜`-linear-map sending `f : 𝓓^{n}_{K}(E, F)` to
+ its `i`-th iterated derivative as an element of `𝓓^{k}_{K}(E, E [×i]→L[ℝ] F)`.
+ This only makes mathematical sense if `k + i ≤ n`, otherwise we define it as the zero map.
+ 
+ See `iteratedFDerivLM` for the very common case where everything is infinitely differentiable.
+ 
+-This is subsumed by `iteratedFDerivWithOrderCLM` (not yet in Mathlib), which also bundles the
++This is subsumed by `iteratedFDerivCLM` (not yet in Mathlib), which also bundles the
+ continuity. -/
+-noncomputable def iteratedFDerivWithOrderLM (i : ℕ) :
++noncomputable def iteratedFDerivLM (i : ℕ) :
+     𝓓^{n}_{K}(E, F) →ₗ[𝕜] 𝓓^{k}_{K}(E, E [×i]→L[ℝ] F) where
+   /-
+   Note: it is tempting to define this as some linear map if `k + i ≤ n`,
+   and the zero map otherwise. However, we would lose the definitional equality between
+-  `iteratedFDerivWithOrderLM 𝕜 n k i f` and `iteratedFDerivWithOrderLM ℝ n k i f`.
++  `iteratedFDerivLM 𝕜 n k i f` and `iteratedFDerivLM ℝ n k i f`.
+ 
+   This is caused by the fact that the equality `f (if p then x else y) = if p then f x else f y`
+   is not definitional.
+@@ -357,68 +360,30 @@ noncomputable def iteratedFDerivWithOrderLM (i : ℕ) :
+     · simp
+ 
+ @[simp]
+-lemma iteratedFDerivWithOrderLM_apply {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+-    iteratedFDerivWithOrderLM 𝕜 n k i f = if k + i ≤ n then iteratedFDeriv ℝ i f else 0 := by
+-  rw [ContDiffMapSupportedIn.iteratedFDerivWithOrderLM]
++lemma iteratedFDerivLM_apply {i : ℕ} (f : 𝓓^{n}_{K}(E, F)) :
+
+codex
+I want one more pass over the PR metadata in case there’s explicit review context beyond the bots and labels; if there are unresolved review requests recorded there, that matters for whether this should be approved on a read-only pass.
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_32210
+ succeeded in 251ms:
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c0c345276f6ab4d114614b9bec7c417243708a98",
+          "message": "Merge branch 'AD_remove_withOrder' into AD_iteratedFDerivLM_testFunctions",
+          "authoredDate": "2026-03-06T23:10:23Z",
+          "committedDate": "2026-03-06T23:10:23Z",
+          "author": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "committer": {
+            "name": "ADedecker",
+            "email": "anatolededecker@gmail.com"
+          },
+          "additions": 217267,
+          "deletions": 100089,
+          "changedFilesIfAvailable": 6821
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3584852243,
+        "author": {
+          "login": "j-loreaux",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "I have some minor concern here.",
+        "submittedAt": "2025-12-16T20:43:42Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5mUu7W",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+        "line": 466,
+        "originalLine": 462,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2624662330,
+              "author": {
+                "login": "j-loreaux",
+                "isBot": false
+              },
+              "body": "```suggestion\nlemma iteratedFDerivWithOrderLM_apply_of_gt [SMulCommClass ℝ 𝕜 F] {i : ℕ} (f : 𝓓^{n}(Ω, F))\n    (hin : n < k + i) :\n```",
+              "createdAt": "2025-12-16T20:38:16Z",
+              "updatedAt": "2025-12-16T20:43:42Z",
+              "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+              "line": 466,
+              "originalLine": 462,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5mUxKO",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+        "line": 486,
+        "originalLine": 482,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2624674157,
+              "author": {
+                "login": "j-loreaux",
+                "isBot": false
+              },
+              "body": "As I commented on Luigi's PR #30240, I think this (and the other declarations that already exist like this) should be an `abbrev`. I think the fears about the `if` showing up are overblown, and it would be better to have fewer distinct definitions floating around. Currently, we're talking about having *all* of the following:\n\n`{iteratedFDeriv, FDeriv} × {LM, CLM} × {WithOrder, ⊤} × {TestFunctions, Distributions}` which is already 16 (!!) closely related declarations. It would be nice to cut those in half.",
+              "createdAt": "2025-12-16T20:42:59Z",
+              "updatedAt": "2025-12-16T20:43:42Z",
+              "path": "Mathlib/Analysis/Distribution/TestFunction.lean",
+              "line": 486,
+              "originalLine": 482,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-11-28T14:11:02Z",
+        "actor": {
+          "login": "ADedecker"
+        },
+        "label": {
+          "name": "t-analysis"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-11-28T14:24:16Z",
+        "actor": {
+          "login": "ADedecker"
+        },
+        "source": {
+          "number": 32211,
+          "title": "feat: inclusion from `ContDiffMapSupportedIn` to `TestFunction` is a topological embedding",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/32211"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-12-01T10:48:06Z",
+        "actor": {
+          "login": "mathlib4-merge-conflict-bot"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-12-01T11:14:12Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-12-03T21:15:35Z",
+        "actor": {
+          "login": "mathlib4-merge-conflict-bot"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-12-12T13:28:30Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-13T01:01:14Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "urkud"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-14T01:01:37Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "j-loreaux"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-15T01:01:24Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "grunweg"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-12-16T01:01:29Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "sgouezel"
+        }
+      },
+      {
+
+codex
+REVISE: The new `TestFunction` API still leaves a duplicate wheel at the `bridge/view` layer: `iteratedFDerivLM` is just the smooth `⊤`-specialization of `iteratedFDerivWithOrderLM`, but it is introduced as a second independent definition with parallel lemmas instead of a thin `abbrev`/recall, which expands an already crowded `{FDeriv/iteratedFDeriv} × {LM/CLM} × {WithOrder/⊤}` surface without adding new mathematics and cuts against the same deduplication this PR applies in `ContDiffMapSupportedIn`; I would keep the with-order construction as the owner and expose the smooth case only as a lightweight alias/bridge, and while touching this API, switch `iteratedFDerivWithOrderLM_apply_of_gt` to the more natural hypothesis `n < k + i` rather than `¬ (k + i ≤ n)`.
+tokens used
+44,551

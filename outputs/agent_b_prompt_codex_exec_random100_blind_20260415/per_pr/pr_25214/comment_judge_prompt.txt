@@ -1,0 +1,62 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 25214,
+    "title": "[Merged by Bors] - feat: various lemmas to support construction of Lie algebra from root system"
+  },
+  "generated_review": "REVISE: In `Mathlib/Algebra/Lie/Matrix.lean`, the new public instances `LieRingModule (Matrix n n R) (n → R)` and `LieModule R (Matrix n n R) (n → R)` appear to repackage the canonical associative-action-to-Lie-module construction at the concrete matrix level, so this change is acting at the `bridge/view` layer but introduces a second root owner abstraction around the coordinate model `Matrix`; it would be cleaner and more faithful to mathlib’s owner API to reuse the existing associative/Lie action machinery and keep only bridge lemmas such as `LieModule.toEnd_matrix` and the resulting faithfulness consequence, rather than exposing bespoke matrix-specific instances.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2107683613,
+      "author": "b-mehta",
+      "path": "Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean",
+      "line": 329,
+      "original_line": 321,
+      "body": "I suggest putting this lemma before `prod_eq_single_of_mem` or after `prod_eq_single`, so those two can stay together"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 2107815093,
+      "author": "ocfnash",
+      "path": "Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean",
+      "line": 329,
+      "original_line": 321,
+      "body": "Done!"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 1,
+      "database_id": 2107685439,
+      "author": "b-mehta",
+      "path": "Mathlib/Data/Matrix/Diagonal.lean",
+      "line": null,
+      "original_line": 152,
+      "body": "The earlier examples in this file come in natCast/ofNat pairs, can we add `natCast_apply` for this one too (unless it already exists)"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 1,
+      "database_id": 2107815050,
+      "author": "ocfnash",
+      "path": "Mathlib/Data/Matrix/Diagonal.lean",
+      "line": null,
+      "original_line": 152,
+      "body": "Good idea; done."
+    }
+  ]
+}

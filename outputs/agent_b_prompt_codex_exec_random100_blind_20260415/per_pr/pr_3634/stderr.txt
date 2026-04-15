@@ -1,0 +1,451 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_3634
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9127-83f7-76a0-ab4c-278afa816d0a
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #3634.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#3634` from the two provided artifacts only. I’ll read `pr.json` for context and `pr.diff` for the actual Lean changes, then decide strictly from that evidence.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_3634
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_3634
+ succeeded in 4599ms:
+diff --git a/Mathlib/Analysis/Convex/Combination.lean b/Mathlib/Analysis/Convex/Combination.lean
+index e788c8ff569982..31bfbe4e545cbd 100644
+--- a/Mathlib/Analysis/Convex/Combination.lean
++++ b/Mathlib/Analysis/Convex/Combination.lean
+@@ -297,10 +297,13 @@ theorem convexHull_range_eq_exists_affineCombination (v : ι → E) : convexHull
+     exact affineCombination_mem_convexHull hw₀ hw₁
+ #align convex_hull_range_eq_exists_affine_combination convexHull_range_eq_exists_affineCombination
+ 
+-/-- Convex hull of `s` is equal to the set of all centers of masses of `Finset`s `t`, `z '' t ⊆ s`.
+-This version allows finsets in any type in any universe. -/
++/--
++Convex hull of `s` is equal to the set of all centers of masses of `Finset`s `t`, `z '' t ⊆ s`.
++For universe reasons, you shouldn't use this lemma to prove that a given center of mass belongs 
++to the convex hull. Use convexity of the convex hull instead.
++-/
+ theorem convexHull_eq (s : Set E) : convexHull R s =
+-    { x : E | ∃ (ι : Type u') (t : Finset ι) (w : ι → R) (z : ι → E) (_ : ∀ i ∈ t, 0 ≤ w i)
++    { x : E | ∃ (ι : Type) (t : Finset ι) (w : ι → R) (z : ι → E) (_ : ∀ i ∈ t, 0 ≤ w i)
+     (_ : ∑ i in t, w i = 1) (_ : ∀ i ∈ t, z i ∈ s), t.centerMass w z = x } := by
+   refine' Subset.antisymm (convexHull_min _ _) _
+   · intro x hx
+@@ -362,8 +365,7 @@ theorem convexHull_eq_union_convexHull_finite_subsets (s : Set E) :
+     convexHull R s = ⋃ (t : Finset E) (w : ↑t ⊆ s), convexHull R ↑t := by
+   refine' Subset.antisymm _ _
+   · rw [_root_.convexHull_eq]
+-    -- Porting note: We have to specify the universe of `ι`
+-    rintro x ⟨ι : Type u_1, t, w, z, hw₀, hw₁, hz, rfl⟩
++    rintro x ⟨ι, t, w, z, hw₀, hw₁, hz, rfl⟩
+     simp only [mem_iUnion]
+     refine' ⟨t.image z, _, _⟩
+     · rw [coe_image, Set.image_subset_iff]
+@@ -377,9 +379,8 @@ theorem convexHull_eq_union_convexHull_finite_subsets (s : Set E) :
+ theorem mk_mem_convexHull_prod {t : Set F} {x : E} {y : F} (hx : x ∈ convexHull R s)
+     (hy : y ∈ convexHull R t) : (x, y) ∈ convexHull R (s ×ˢ t) := by
+   rw [_root_.convexHull_eq] at hx hy ⊢
+-  -- Porting note: We have to specify the universe of `ι` and `κ`
+-  obtain ⟨ι : Type u_1, a, w, S, hw, hw', hS, hSp⟩ := hx
+-  obtain ⟨κ : Type u_1, b, v, T, hv, hv', hT, hTp⟩ := hy
++  obtain ⟨ι, a, w, S, hw, hw', hS, hSp⟩ := hx
++  obtain ⟨κ, b, v, T, hv, hv', hT, hTp⟩ := hy
+   have h_sum : ∑ i : ι × κ in a ×ˢ b, w i.fst * v i.snd = 1 := by
+     rw [Finset.sum_product, ← hw']
+     congr
+diff --git a/Mathlib/Analysis/Convex/Jensen.lean b/Mathlib/Analysis/Convex/Jensen.lean
+index 4b8689ec46e669..39c19bade85397 100644
+--- a/Mathlib/Analysis/Convex/Jensen.lean
++++ b/Mathlib/Analysis/Convex/Jensen.lean
+@@ -128,9 +128,8 @@ theorem ConcaveOn.exists_le_of_centerMass (h : ConcaveOn 𝕜 s f) (hw₀ : ∀
+ /-- Maximum principle for convex functions. If a function `f` is convex on the convex hull of `s`,
+ then the eventual maximum of `f` on `convexHull 𝕜 s` lies in `s`. -/
+ theorem ConvexOn.exists_ge_of_mem_convexHull (hf : ConvexOn 𝕜 (convexHull 𝕜 s) f) {x}
+-    (hx : x ∈ convexHull.{u, v} 𝕜 s) : ∃ y ∈ s, f x ≤ f y := by
+-  -- Porting note: `convexHull_eq` has an unspecified universe value that we need to pick.
+-  rw [_root_.convexHull_eq.{u, v, 0}] at hx
++    (hx : x ∈ convexHull 𝕜 s) : ∃ y ∈ s, f x ≤ f y := by
++  rw [_root_.convexHull_eq] at hx
+   obtain ⟨α, t, w, p, hw₀, hw₁, hp, rfl⟩ := hx
+   rcases hf.exists_ge_of_centerMass hw₀ (hw₁.symm ▸ zero_lt_one) fun i hi =>
+       subset_convexHull 𝕜 s (hp i hi) with
+
+ succeeded in 4904ms:
+{
+  "number": 3634,
+  "title": "[Merged by Bors] - chore: no need for universe polymorphism in convexHull_eq",
+  "state": "CLOSED",
+  "body": "\r\n\r\n---\r\n\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-04-24T21:56:50Z",
+  "updatedAt": "2023-08-13T21:11:48Z",
+  "closedAt": "2023-08-11T01:20:50Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "forward_port_18865",
+  "author": {
+    "login": "kim-em"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-analysis",
+        "color": "33DBEC",
+        "description": "Analysis (normed *, calculus)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "a93e877a9bcbf45b5d2da7c430d9df36baf50008",
+          "message": "chore: no need for universe polymorphism in convexHull_eq",
+          "authoredDate": "2023-04-24T21:55:54Z",
+          "committedDate": "2023-04-24T21:55:54Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 6,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "597c4ee461270ae914c1c61544ad78ad36dba2b8",
+          "message": ".",
+          "authoredDate": "2023-04-24T22:00:13Z",
+          "committedDate": "2023-04-24T22:00:13Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c60a9d58c345c54a3621f9ca74057fa01ed1e64b",
+          "message": "Merge remote-tracking branch 'origin/master' into forward_port_18865",
+          "authoredDate": "2023-04-28T05:32:39Z",
+          "committedDate": "2023-04-28T05:32:39Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 19990,
+          "deletions": 1689,
+          "changedFilesIfAvailable": 438
+        }
+      },
+      {
+        "commit": {
+          "oid": "a12de243c6921d29332b0038121e0b1e1828eca4",
+          "message": "merge master",
+          "authoredDate": "2023-04-28T05:34:23Z",
+          "committedDate": "2023-04-28T05:34:23Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "dacdc0791dd7625ecf65efb659cec6d16ab9d1e9",
+          "message": "remove unnecessary universe variables",
+          "authoredDate": "2023-04-28T05:58:09Z",
+          "committedDate": "2023-04-28T05:58:09Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "fe142364ef84ccab5d35a4f01fa3275e84416968",
+          "message": "merge",
+          "authoredDate": "2023-05-16T16:00:01Z",
+          "committedDate": "2023-05-16T16:00:01Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 78714,
+          "deletions": 20165,
+          "changedFilesIfAvailable": 1105
+        }
+      },
+      {
+        "commit": {
+          "oid": "ae3b679e317ca039b1e1c5e57314c82bfdf6ada1",
+          "message": "merge",
+          "authoredDate": "2023-06-01T16:33:37Z",
+          "committedDate": "2023-06-01T16:33:37Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 181411,
+          "deletions": 5115,
+          "changedFilesIfAvailable": 1180
+        }
+      },
+      {
+        "commit": {
+          "oid": "454bdabec6bf5ff536d0ebfaa737c10ef5a41cf5",
+          "message": "merge",
+          "authoredDate": "2023-07-17T04:57:03Z",
+          "committedDate": "2023-07-17T04:57:03Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "committer": {
+            "name": "Scott Morrison",
+            "email": "scott.morrison@gmail.com"
+          },
+          "additions": 297886,
+          "deletions": 21197,
+          "changedFilesIfAvailable": 2570
+        }
+      },
+      {
+        "commit": {
+          "oid": "429d93d2de5b9fdba8281d62fc277bb0720ac87e",
+          "message": "Update Mathlib/Analysis/Convex/Combination.lean\n\nCo-authored-by: Anatole Dedecker <anatolededecker@gmail.com>",
+          "authoredDate": "2023-08-10T23:46:19Z",
+          "committedDate": "2023-08-10T23:46:19Z",
+          "author": {
+            "name": "Scott Morrison",
+            "email": "scott@tqft.net"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+
+codex
+I have both file reads running. Next I’m extracting the PR metadata and diff hunks, then I’ll check whether the change is a faithful recall/bridge or whether it introduces an avoidable wrapper/API regression.
+codex
+APPROVED
+tokens used
+39,651

@@ -1,0 +1,32 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 1551,
+    "title": "[Merged by Bors] - feat: port Data.Multiset.Pi"
+  },
+  "generated_review": "REVISE: From the diff alone, the main substantive issue is that the new public theorem `pi.con_ext` is an unnecessary duplicate of `pi.cons_ext` with the exact same statement and no `#align` or source-facing compatibility justification, which needlessly expands the API instead of reusing the existing canonical lemma; in addition, the file still leaves several ASCII lambdas `fun ... =>` in declaration/proof terms rather than the requested `fun ... ↦` idiom.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1069757008,
+      "author": "jcommelin",
+      "path": "Mathlib/Data/Multiset/Pi.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "```suggestion\r\nfunction `f` such that `f a' : δ a'` for all `a'` in `m`, `Pi.cons m a b f` is a function `g` such\r\n```"
+    }
+  ]
+}

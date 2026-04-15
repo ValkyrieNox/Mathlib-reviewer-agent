@@ -1,0 +1,92 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 36767,
+    "title": "[Merged by Bors] - feat: relax type class assumption on T% elaborator"
+  },
+  "generated_review": "REVISE: The new `findModelFiber?` logic in `Mathlib/Geometry/Manifold/Notation.lean` correctly broadens `T%` so a local `TopologicalSpace (Bundle.TotalSpace F E)` can determine the model fiber even without `[FiberBundle F E]`, but the failure path and updated negative test still claim that a `FiberBundle` instance is the missing requirement; after this change that diagnostic is no longer accurate and will push users toward a strictly stronger assumption than necessary, so the error should mention both supported inference routes (or more neutrally that the model fiber could not be inferred).",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2946308343,
+      "author": "PatrickMassot",
+      "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+      "line": 173,
+      "original_line": 173,
+      "body": "Note I removed assumptions in this test because that test was meant to trigger an error message but didn’t with my improvement."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 2946517151,
+      "author": "grunweg",
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "original_line": 128,
+      "body": "What do you think about this rewording?\n```suggestion\nby searching in local context for either a `FiberBundle F E` or\n`TopologicalSpace (TotalSpace F E)` instance.\n\nWe could try a more systematic search of `TotalSpace F E` anywhere in the local context,\nbut the current heuristic is faster and sufficient so far. -/\n```"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 2,
+      "database_id": 2946542274,
+      "author": "grunweg",
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "original_line": 132,
+      "body": "```suggestion\n  trace[Elab.DiffGeo.TotalSpaceMk] \"Searching for relevant `FiberBundle` instance in context\"\n```"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 3,
+      "database_id": 2946555352,
+      "author": "grunweg",
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "original_line": 139,
+      "body": "```suggestion\n        trace[Elab.DiffGeo.TotalSpaceMk] \"found `FiberBundle` instance for model fiber {← ppExpr F}\"\n```\nmaybe? (similarly below)"
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 4,
+      "database_id": 2946558391,
+      "author": "grunweg",
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "original_line": 146,
+      "body": "```suggestion\n    trace[Elab.DiffGeo.TotalSpaceMk] \"Could not find a relevant `FiberBundle` instance in context\"\n```"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 5,
+      "database_id": 2946754247,
+      "author": "grunweg",
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": 151,
+      "original_line": 150,
+      "body": "Can or should this use match_expr?"
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 5,
+      "database_id": 2947033099,
+      "author": "PatrickMassot",
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": 151,
+      "original_line": 150,
+      "body": "I don’t know, but it doesn’t seem crucial to me compared to consistency between the two cases."
+    }
+  ]
+}

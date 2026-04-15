@@ -1,0 +1,902 @@
+{
+  "number": 36767,
+  "title": "[Merged by Bors] - feat: relax type class assumption on T% elaborator",
+  "state": "CLOSED",
+  "body": "Mathematically this isn’t super relevant, but the current setup does not allow to use this elaborator in very foundational lemmas that do not require a `FiberBundle` instance. This is blocking progress on connections. \r\n\r\n---\r\n<!-- Your PR title will become the first line of the commit message.\r\n\r\nIn this box, the text above the `---` (if not empty) will be appended\r\nto the commit message, and can be used to give additional context or\r\ndetails. Please leave a blank newline before the `---`, otherwise GitHub\r\nwill format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2026-03-17T12:02:38Z",
+  "updatedAt": "2026-03-17T16:50:34Z",
+  "closedAt": "2026-03-17T16:50:34Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "search_model_fiber",
+  "author": {
+    "login": "PatrickMassot"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-meta",
+        "color": "33DBEC",
+        "description": "Tactics, attributes or user commands"
+      },
+      {
+        "name": "t-differential-geometry",
+        "color": "33dbec",
+        "description": "Manifolds etc"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "grunweg"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 4074466074,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [ea243b7daa](https://github.com/leanprover-community/mathlib4/pull/36767/commits/1817cebd17366a8b767ba5618b3b8989786975f6)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ findModelFiber?`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/pr_summary/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/pr_summary/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `scripts/pr_summary/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/reporting/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2026-03-17T12:03:49Z",
+        "updatedAt": "2026-03-17T14:04:26Z"
+      },
+      {
+        "databaseId": 4074756796,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "Are there any new lemmas which can use the elaborators now? (I'm happy to look for that myself, once this PR got merged.)",
+        "createdAt": "2026-03-17T12:55:45Z",
+        "updatedAt": "2026-03-17T12:55:45Z"
+      },
+      {
+        "databaseId": 4074939271,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "!bench",
+        "createdAt": "2026-03-17T13:24:33Z",
+        "updatedAt": "2026-03-17T13:24:33Z"
+      },
+      {
+        "databaseId": 4074939697,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "(just in case)",
+        "createdAt": "2026-03-17T13:24:36Z",
+        "updatedAt": "2026-03-17T13:24:36Z"
+      },
+      {
+        "databaseId": 4074943429,
+        "author": {
+          "login": "leanprover-radar",
+          "isBot": false
+        },
+        "body": "[Benchmark results](https://radar.lean-lang.org/repos/mathlib4/commits/9869834ba553f1b663b92e34d743c55ec8d02beb?reference=ea243b7daaaca6d43b285bd68c4a80341b6b921a) for 9869834ba553f1b663b92e34d743c55ec8d02beb against ea243b7daaaca6d43b285bd68c4a80341b6b921a are in. There are no significant changes. @grunweg\n\n- 🟥 `build//instructions`: **+15.5G** (**+0.01%**)\n\n**Small changes (2🟥)**\n\n- 🟥 `build/module/Mathlib.Geometry.Manifold.Notation//instructions`: **+2.0G** (**+4.56%**)\n- 🟥 `build/module/Mathlib.Util.AliasIn//instructions`: **+266.8M** (**+10.72%**) (reduced significance based on absolute threshold)",
+        "createdAt": "2026-03-17T13:25:06Z",
+        "updatedAt": "2026-03-17T13:45:40Z"
+      },
+      {
+        "databaseId": 4074946975,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: PatrickMassot can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2026-03-17T13:25:41Z",
+        "updatedAt": "2026-03-17T13:25:41Z"
+      },
+      {
+        "databaseId": 4075741298,
+        "author": {
+          "login": "PatrickMassot",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2026-03-17T15:11:55Z",
+        "updatedAt": "2026-03-17T15:11:55Z"
+      },
+      {
+        "databaseId": 4075755746,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Build failed:\n  * [ci (staging) / Build](https://github.com/leanprover-community/mathlib4/actions/runs/23201373472/job/67424353780)",
+        "createdAt": "2026-03-17T15:13:59Z",
+        "updatedAt": "2026-03-17T15:13:59Z"
+      },
+      {
+        "databaseId": 4076355887,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2026-03-17T16:36:29Z",
+        "updatedAt": "2026-03-17T16:36:29Z"
+      },
+      {
+        "databaseId": 4076445004,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [ci (staging) / Build](https://github.com/leanprover-community/mathlib4/actions/runs/23205299465/job/67438874936)\n  * [ci (staging) / Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/23205299465/job/67438874863)\n  * [ci (staging) / Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/23205299465/job/67440606113)\n  * [ci (staging) / Post-CI job](https://github.com/leanprover-community/mathlib4/actions/runs/23205299465/job/67441046693)",
+        "createdAt": "2026-03-17T16:50:31Z",
+        "updatedAt": "2026-03-17T16:50:31Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "9869834ba553f1b663b92e34d743c55ec8d02beb",
+          "message": "feat: Relax type class assumption on T% elaborator",
+          "authoredDate": "2026-03-17T12:00:15Z",
+          "committedDate": "2026-03-17T12:00:15Z",
+          "author": {
+            "name": "Patrick Massot",
+            "email": "patrickmassot@free.fr"
+          },
+          "committer": {
+            "name": "Patrick Massot",
+            "email": "patrickmassot@free.fr"
+          },
+          "additions": 48,
+          "deletions": 16,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "1817cebd17366a8b767ba5618b3b8989786975f6",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: Michael Rothgang <rothgang@math.uni-bonn.de>",
+          "authoredDate": "2026-03-17T14:03:07Z",
+          "committedDate": "2026-03-17T14:03:07Z",
+          "author": {
+            "name": "Patrick Massot",
+            "email": "patrickmassot@free.fr"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 8,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3960262050,
+        "author": {
+          "login": "PatrickMassot",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-17T12:05:41Z"
+      },
+      {
+        "databaseId": 3960480907,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "Thanks! Looks good to me, with a few nits only.",
+        "submittedAt": "2026-03-17T12:54:37Z"
+      },
+      {
+        "databaseId": 3960742748,
+        "author": {
+          "login": "grunweg",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "On second thought, my comments are all very minor: r=me assuming benchmarking shows no surprises.\r\nbors d+",
+        "submittedAt": "2026-03-17T13:25:39Z"
+      },
+      {
+        "databaseId": 3961051864,
+        "author": {
+          "login": "PatrickMassot",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-17T14:06:22Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c502E-J",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+        "line": 173,
+        "originalLine": 173,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2946308343,
+              "author": {
+                "login": "PatrickMassot",
+                "isBot": false
+              },
+              "body": "Note I removed assumptions in this test because that test was meant to trigger an error message but didn’t with my improvement.",
+              "createdAt": "2026-03-17T12:05:41Z",
+              "updatedAt": "2026-03-17T12:05:41Z",
+              "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+              "line": 173,
+              "originalLine": 173,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c502riL",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 128,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2946517151,
+              "author": {
+                "login": "grunweg",
+                "isBot": false
+              },
+              "body": "What do you think about this rewording?\n```suggestion\nby searching in local context for either a `FiberBundle F E` or\n`TopologicalSpace (TotalSpace F E)` instance.\n\nWe could try a more systematic search of `TotalSpace F E` anywhere in the local context,\nbut the current heuristic is faster and sufficient so far. -/\n```",
+              "createdAt": "2026-03-17T12:44:21Z",
+              "updatedAt": "2026-03-17T12:54:37Z",
+              "path": "Mathlib/Geometry/Manifold/Notation.lean",
+              "line": null,
+              "originalLine": 128,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c502wJr",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 132,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2946542274,
+              "author": {
+                "login": "grunweg",
+                "isBot": false
+              },
+              "body": "```suggestion\n  trace[Elab.DiffGeo.TotalSpaceMk] \"Searching for relevant `FiberBundle` instance in context\"\n```",
+              "createdAt": "2026-03-17T12:48:41Z",
+              "updatedAt": "2026-03-17T12:54:37Z",
+              "path": "Mathlib/Geometry/Manifold/Notation.lean",
+              "line": null,
+              "originalLine": 132,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c502ynT",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 139,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2946555352,
+              "author": {
+                "login": "grunweg",
+                "isBot": false
+              },
+              "body": "```suggestion\n        trace[Elab.DiffGeo.TotalSpaceMk] \"found `FiberBundle` instance for model fiber {← ppExpr F}\"\n```\nmaybe? (similarly below)",
+              "createdAt": "2026-03-17T12:51:03Z",
+              "updatedAt": "2026-03-17T12:54:37Z",
+              "path": "Mathlib/Geometry/Manifold/Notation.lean",
+              "line": null,
+              "originalLine": 139,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c502zLp",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 146,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2946558391,
+              "author": {
+                "login": "grunweg",
+                "isBot": false
+              },
+              "body": "```suggestion\n    trace[Elab.DiffGeo.TotalSpaceMk] \"Could not find a relevant `FiberBundle` instance in context\"\n```",
+              "createdAt": "2026-03-17T12:51:36Z",
+              "updatedAt": "2026-03-17T12:54:37Z",
+              "path": "Mathlib/Geometry/Manifold/Notation.lean",
+              "line": null,
+              "originalLine": 146,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c503Xm1",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": 151,
+        "originalLine": 150,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2946754247,
+              "author": {
+                "login": "grunweg",
+                "isBot": false
+              },
+              "body": "Can or should this use match_expr?",
+              "createdAt": "2026-03-17T13:25:17Z",
+              "updatedAt": "2026-03-17T13:25:39Z",
+              "path": "Mathlib/Geometry/Manifold/Notation.lean",
+              "line": 151,
+              "originalLine": 150,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2947033099,
+              "author": {
+                "login": "PatrickMassot",
+                "isBot": false
+              },
+              "body": "I don’t know, but it doesn’t seem crucial to me compared to consistency between the two cases.",
+              "createdAt": "2026-03-17T14:06:22Z",
+              "updatedAt": "2026-03-17T14:06:22Z",
+              "path": "Mathlib/Geometry/Manifold/Notation.lean",
+              "line": 151,
+              "originalLine": 150,
+              "replyTo": {
+                "databaseId": 2946754247
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-17T12:03:55Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-differential-geometry"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2026-03-17T12:43:17Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "currentTitle": "feat: relax type class assumption on T% elaborator",
+        "previousTitle": "feat: Relax type class assumption on T% elaborator"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-17T12:55:15Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "label": {
+          "name": "t-meta"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2026-03-17T12:55:16Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "assignee": {
+          "login": "grunweg"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-17T12:55:19Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-17T13:26:14Z",
+        "actor": {
+          "login": "mathlib-triage"
+        },
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2026-03-17T13:26:15Z",
+        "actor": {
+          "login": "mathlib-triage"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-17T15:12:31Z",
+        "actor": {
+          "login": "mathlib-triage"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2026-03-17T16:50:34Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat: relax type class assumption on T% elaborator",
+        "previousTitle": "feat: relax type class assumption on T% elaborator"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2026-03-17T16:50:34Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c502E-J",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+      "line": 173,
+      "originalLine": 173,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2946308343,
+            "author": {
+              "login": "PatrickMassot"
+            },
+            "body": "Note I removed assumptions in this test because that test was meant to trigger an error message but didn’t with my improvement.",
+            "createdAt": "2026-03-17T12:05:41Z",
+            "updatedAt": "2026-03-17T12:05:41Z",
+            "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+            "line": 173,
+            "originalLine": 173,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2946308343,
+        "author": {
+          "login": "PatrickMassot"
+        },
+        "body": "Note I removed assumptions in this test because that test was meant to trigger an error message but didn’t with my improvement.",
+        "createdAt": "2026-03-17T12:05:41Z",
+        "updatedAt": "2026-03-17T12:05:41Z",
+        "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+        "line": 173,
+        "originalLine": 173,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2946308343,
+          "author": {
+            "login": "PatrickMassot"
+          },
+          "body": "Note I removed assumptions in this test because that test was meant to trigger an error message but didn’t with my improvement.",
+          "createdAt": "2026-03-17T12:05:41Z",
+          "updatedAt": "2026-03-17T12:05:41Z",
+          "path": "MathlibTest/DifferentialGeometry/Notation/Basic.lean",
+          "line": 173,
+          "originalLine": 173,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c502riL",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "originalLine": 128,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2946517151,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "What do you think about this rewording?\n```suggestion\nby searching in local context for either a `FiberBundle F E` or\n`TopologicalSpace (TotalSpace F E)` instance.\n\nWe could try a more systematic search of `TotalSpace F E` anywhere in the local context,\nbut the current heuristic is faster and sufficient so far. -/\n```",
+            "createdAt": "2026-03-17T12:44:21Z",
+            "updatedAt": "2026-03-17T12:54:37Z",
+            "path": "Mathlib/Geometry/Manifold/Notation.lean",
+            "line": null,
+            "originalLine": 128,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2946517151,
+        "author": {
+          "login": "grunweg"
+        },
+        "body": "What do you think about this rewording?\n```suggestion\nby searching in local context for either a `FiberBundle F E` or\n`TopologicalSpace (TotalSpace F E)` instance.\n\nWe could try a more systematic search of `TotalSpace F E` anywhere in the local context,\nbut the current heuristic is faster and sufficient so far. -/\n```",
+        "createdAt": "2026-03-17T12:44:21Z",
+        "updatedAt": "2026-03-17T12:54:37Z",
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 128,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2946517151,
+          "author": {
+            "login": "grunweg"
+          },
+          "body": "What do you think about this rewording?\n```suggestion\nby searching in local context for either a `FiberBundle F E` or\n`TopologicalSpace (TotalSpace F E)` instance.\n\nWe could try a more systematic search of `TotalSpace F E` anywhere in the local context,\nbut the current heuristic is faster and sufficient so far. -/\n```",
+          "createdAt": "2026-03-17T12:44:21Z",
+          "updatedAt": "2026-03-17T12:54:37Z",
+          "path": "Mathlib/Geometry/Manifold/Notation.lean",
+          "line": null,
+          "originalLine": 128,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c502wJr",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "originalLine": 132,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2946542274,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "```suggestion\n  trace[Elab.DiffGeo.TotalSpaceMk] \"Searching for relevant `FiberBundle` instance in context\"\n```",
+            "createdAt": "2026-03-17T12:48:41Z",
+            "updatedAt": "2026-03-17T12:54:37Z",
+            "path": "Mathlib/Geometry/Manifold/Notation.lean",
+            "line": null,
+            "originalLine": 132,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2946542274,
+        "author": {
+          "login": "grunweg"
+        },
+        "body": "```suggestion\n  trace[Elab.DiffGeo.TotalSpaceMk] \"Searching for relevant `FiberBundle` instance in context\"\n```",
+        "createdAt": "2026-03-17T12:48:41Z",
+        "updatedAt": "2026-03-17T12:54:37Z",
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 132,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2946542274,
+          "author": {
+            "login": "grunweg"
+          },
+          "body": "```suggestion\n  trace[Elab.DiffGeo.TotalSpaceMk] \"Searching for relevant `FiberBundle` instance in context\"\n```",
+          "createdAt": "2026-03-17T12:48:41Z",
+          "updatedAt": "2026-03-17T12:54:37Z",
+          "path": "Mathlib/Geometry/Manifold/Notation.lean",
+          "line": null,
+          "originalLine": 132,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c502ynT",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "originalLine": 139,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2946555352,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "```suggestion\n        trace[Elab.DiffGeo.TotalSpaceMk] \"found `FiberBundle` instance for model fiber {← ppExpr F}\"\n```\nmaybe? (similarly below)",
+            "createdAt": "2026-03-17T12:51:03Z",
+            "updatedAt": "2026-03-17T12:54:37Z",
+            "path": "Mathlib/Geometry/Manifold/Notation.lean",
+            "line": null,
+            "originalLine": 139,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2946555352,
+        "author": {
+          "login": "grunweg"
+        },
+        "body": "```suggestion\n        trace[Elab.DiffGeo.TotalSpaceMk] \"found `FiberBundle` instance for model fiber {← ppExpr F}\"\n```\nmaybe? (similarly below)",
+        "createdAt": "2026-03-17T12:51:03Z",
+        "updatedAt": "2026-03-17T12:54:37Z",
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 139,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2946555352,
+          "author": {
+            "login": "grunweg"
+          },
+          "body": "```suggestion\n        trace[Elab.DiffGeo.TotalSpaceMk] \"found `FiberBundle` instance for model fiber {← ppExpr F}\"\n```\nmaybe? (similarly below)",
+          "createdAt": "2026-03-17T12:51:03Z",
+          "updatedAt": "2026-03-17T12:54:37Z",
+          "path": "Mathlib/Geometry/Manifold/Notation.lean",
+          "line": null,
+          "originalLine": 139,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c502zLp",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": null,
+      "originalLine": 146,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2946558391,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "```suggestion\n    trace[Elab.DiffGeo.TotalSpaceMk] \"Could not find a relevant `FiberBundle` instance in context\"\n```",
+            "createdAt": "2026-03-17T12:51:36Z",
+            "updatedAt": "2026-03-17T12:54:37Z",
+            "path": "Mathlib/Geometry/Manifold/Notation.lean",
+            "line": null,
+            "originalLine": 146,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2946558391,
+        "author": {
+          "login": "grunweg"
+        },
+        "body": "```suggestion\n    trace[Elab.DiffGeo.TotalSpaceMk] \"Could not find a relevant `FiberBundle` instance in context\"\n```",
+        "createdAt": "2026-03-17T12:51:36Z",
+        "updatedAt": "2026-03-17T12:54:37Z",
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": null,
+        "originalLine": 146,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2946558391,
+          "author": {
+            "login": "grunweg"
+          },
+          "body": "```suggestion\n    trace[Elab.DiffGeo.TotalSpaceMk] \"Could not find a relevant `FiberBundle` instance in context\"\n```",
+          "createdAt": "2026-03-17T12:51:36Z",
+          "updatedAt": "2026-03-17T12:54:37Z",
+          "path": "Mathlib/Geometry/Manifold/Notation.lean",
+          "line": null,
+          "originalLine": 146,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c503Xm1",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Geometry/Manifold/Notation.lean",
+      "line": 151,
+      "originalLine": 150,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2946754247,
+            "author": {
+              "login": "grunweg"
+            },
+            "body": "Can or should this use match_expr?",
+            "createdAt": "2026-03-17T13:25:17Z",
+            "updatedAt": "2026-03-17T13:25:39Z",
+            "path": "Mathlib/Geometry/Manifold/Notation.lean",
+            "line": 151,
+            "originalLine": 150,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2947033099,
+            "author": {
+              "login": "PatrickMassot"
+            },
+            "body": "I don’t know, but it doesn’t seem crucial to me compared to consistency between the two cases.",
+            "createdAt": "2026-03-17T14:06:22Z",
+            "updatedAt": "2026-03-17T14:06:22Z",
+            "path": "Mathlib/Geometry/Manifold/Notation.lean",
+            "line": 151,
+            "originalLine": 150,
+            "replyTo": {
+              "databaseId": 2946754247
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2946754247,
+        "author": {
+          "login": "grunweg"
+        },
+        "body": "Can or should this use match_expr?",
+        "createdAt": "2026-03-17T13:25:17Z",
+        "updatedAt": "2026-03-17T13:25:39Z",
+        "path": "Mathlib/Geometry/Manifold/Notation.lean",
+        "line": 151,
+        "originalLine": 150,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 2947033099,
+            "author": {
+              "login": "PatrickMassot"
+            },
+            "body": "I don’t know, but it doesn’t seem crucial to me compared to consistency between the two cases.",
+            "createdAt": "2026-03-17T14:06:22Z",
+            "updatedAt": "2026-03-17T14:06:22Z",
+            "path": "Mathlib/Geometry/Manifold/Notation.lean",
+            "line": 151,
+            "originalLine": 150,
+            "replyTo": {
+              "databaseId": 2946754247
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2946754247,
+          "author": {
+            "login": "grunweg"
+          },
+          "body": "Can or should this use match_expr?",
+          "createdAt": "2026-03-17T13:25:17Z",
+          "updatedAt": "2026-03-17T13:25:39Z",
+          "path": "Mathlib/Geometry/Manifold/Notation.lean",
+          "line": 151,
+          "originalLine": 150,
+          "replyTo": null
+        },
+        {
+          "databaseId": 2947033099,
+          "author": {
+            "login": "PatrickMassot"
+          },
+          "body": "I don’t know, but it doesn’t seem crucial to me compared to consistency between the two cases.",
+          "createdAt": "2026-03-17T14:06:22Z",
+          "updatedAt": "2026-03-17T14:06:22Z",
+          "path": "Mathlib/Geometry/Manifold/Notation.lean",
+          "line": 151,
+          "originalLine": 150,
+          "replyTo": {
+            "databaseId": 2946754247
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+}

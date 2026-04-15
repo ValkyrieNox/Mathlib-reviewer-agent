@@ -1,0 +1,62 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 9746,
+    "title": "[Merged by Bors] - feat: construct Haar measure in locally compact non-Hausdorff groups"
+  },
+  "generated_review": "REVISE: At the `core/canonical` layer, `Mathlib/MeasureTheory/Measure/Haar/Unique.lean` introduces a new public object `haarScalarFactor` as `Classical.choose` of `exists_integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport` (with an ad hoc `if ¬ LocallyCompactSpace G then 1` branch), but the diff does not first prove that this scalar is uniquely determined, so an existential bridge has been promoted into a chosen public owner without established canonicity; that violates the no-public-choice rule, and the downstream equalities should instead remain existential/use-site lemmas or only expose `haarScalarFactor` after a uniqueness theorem justifying it as canonical.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1457033212,
+      "author": "RemyDegenne",
+      "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+      "line": null,
+      "original_line": 407,
+      "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time)."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 1457038741,
+      "author": "RemyDegenne",
+      "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+      "line": null,
+      "original_line": 420,
+      "body": "```suggestion\r\nsecond countable group. -/\r\n```"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 2,
+      "database_id": 1457044812,
+      "author": "RemyDegenne",
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "original_line": 1711,
+      "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 3,
+      "database_id": 1457046584,
+      "author": "RemyDegenne",
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "original_line": 1792,
+      "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?"
+    }
+  ]
+}

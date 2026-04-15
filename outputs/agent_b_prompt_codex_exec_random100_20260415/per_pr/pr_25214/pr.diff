@@ -1,0 +1,349 @@
+diff --git a/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean b/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean
+index 575bc03ec07700..01dd3bf1e77d00 100644
+--- a/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean
++++ b/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean
+@@ -325,6 +325,15 @@ theorem prod_eq_single {s : Finset ι} {f : ι → M} (a : ι) (h₀ : ∀ b ∈
+     (prod_congr rfl fun b hb => h₀ b hb <| by rintro rfl; exact this hb).trans <|
+       prod_const_one.trans (h₁ this).symm
+ 
++@[to_additive]
++lemma prod_eq_ite [DecidableEq ι] {s : Finset ι} {f : ι → M} (a : ι)
++    (h₀ : ∀ b ∈ s, b ≠ a → f b = 1) :
++    ∏ x ∈ s, f x = if a ∈ s then f a else 1 := by
++  by_cases h : a ∈ s
++  · simp [Finset.prod_eq_single_of_mem a h h₀, h]
++  · replace h₀ : ∀ b ∈ s, f b = 1 := by aesop
++    simp +contextual [h₀]
++
+ @[to_additive]
+ lemma prod_union_eq_left [DecidableEq ι] (hs : ∀ a ∈ s₂, a ∉ s₁ → f a = 1) :
+     ∏ a ∈ s₁ ∪ s₂, f a = ∏ a ∈ s₁, f a :=
+diff --git a/Mathlib/Algebra/Lie/Basic.lean b/Mathlib/Algebra/Lie/Basic.lean
+index 6afddffa7bdeef..89224ed981718d 100644
+--- a/Mathlib/Algebra/Lie/Basic.lean
++++ b/Mathlib/Algebra/Lie/Basic.lean
+@@ -554,6 +554,8 @@ theorem coe_toLieHom (e : L₁ ≃ₗ⁅R⁆ L₂) : ⇑(e : L₁ →ₗ⁅R⁆
+ theorem coe_toLinearEquiv (e : L₁ ≃ₗ⁅R⁆ L₂) : ⇑(e : L₁ ≃ₗ[R] L₂) = e :=
+   rfl
+ 
++@[simp] theorem coe_coe (e : L₁ ≃ₗ⁅R⁆ L₂) : ⇑e.toLieHom = e := rfl
++
+ @[deprecated (since := "2024-12-30")] alias coe_to_linearEquiv := coe_toLinearEquiv
+ 
+ @[simp]
+diff --git a/Mathlib/Algebra/Lie/Matrix.lean b/Mathlib/Algebra/Lie/Matrix.lean
+index 49ddbd56c32ffd..863dd819507546 100644
+--- a/Mathlib/Algebra/Lie/Matrix.lean
++++ b/Mathlib/Algebra/Lie/Matrix.lean
+@@ -55,18 +55,20 @@ theorem lieEquivMatrix'_symm_apply (A : Matrix n n R) :
+     (@lieEquivMatrix' R _ n _ _).symm A = Matrix.toLin' A :=
+   rfl
+ 
++namespace Matrix
++
+ /-- An invertible matrix induces a Lie algebra equivalence from the space of matrices to itself. -/
+-def Matrix.lieConj (P : Matrix n n R) (h : Invertible P) : Matrix n n R ≃ₗ⁅R⁆ Matrix n n R :=
++def lieConj (P : Matrix n n R) (h : Invertible P) : Matrix n n R ≃ₗ⁅R⁆ Matrix n n R :=
+   ((@lieEquivMatrix' R _ n _ _).symm.trans (P.toLinearEquiv' h).lieConj).trans lieEquivMatrix'
+ 
+ @[simp]
+-theorem Matrix.lieConj_apply (P A : Matrix n n R) (h : Invertible P) :
++theorem lieConj_apply (P A : Matrix n n R) (h : Invertible P) :
+     P.lieConj h A = P * A * P⁻¹ := by
+   simp [LinearEquiv.conj_apply, Matrix.lieConj, LinearMap.toMatrix'_comp,
+     LinearMap.toMatrix'_toLin']
+ 
+ @[simp]
+-theorem Matrix.lieConj_symm_apply (P A : Matrix n n R) (h : Invertible P) :
++theorem lieConj_symm_apply (P A : Matrix n n R) (h : Invertible P) :
+     (P.lieConj h).symm A = P⁻¹ * A * P := by
+   simp [LinearEquiv.symm_conj_apply, Matrix.lieConj, LinearMap.toMatrix'_comp,
+     LinearMap.toMatrix'_toLin']
+@@ -75,7 +77,7 @@ variable {m : Type w₁} [DecidableEq m] [Fintype m] (e : n ≃ m)
+ 
+ /-- For square matrices, the natural map that reindexes a matrix's rows and columns with equivalent
+ types, `Matrix.reindex`, is an equivalence of Lie algebras. -/
+-def Matrix.reindexLieEquiv : Matrix n n R ≃ₗ⁅R⁆ Matrix m m R :=
++def reindexLieEquiv : Matrix n n R ≃ₗ⁅R⁆ Matrix m m R :=
+   { Matrix.reindexLinearEquiv R R e e with
+     toFun := Matrix.reindex e e
+     map_lie' := fun {_ _} => by
+@@ -83,13 +85,40 @@ def Matrix.reindexLieEquiv : Matrix n n R ≃ₗ⁅R⁆ Matrix m m R :=
+         Matrix.submatrix_mul_equiv, Matrix.submatrix_sub, Pi.sub_apply] }
+ 
+ @[simp]
+-theorem Matrix.reindexLieEquiv_apply (M : Matrix n n R) :
++theorem reindexLieEquiv_apply (M : Matrix n n R) :
+     Matrix.reindexLieEquiv e M = Matrix.reindex e e M :=
+   rfl
+ 
+ @[simp]
+-theorem Matrix.reindexLieEquiv_symm :
++theorem reindexLieEquiv_symm :
+     (Matrix.reindexLieEquiv e : _ ≃ₗ⁅R⁆ _).symm = Matrix.reindexLieEquiv e.symm :=
+   rfl
+ 
++instance : LieRingModule (Matrix n n R) (n → R) where
++  bracket := mulVec
++  add_lie := add_mulVec
++  lie_add := mulVec_add
++  leibniz_lie x y v := by simp only [Ring.lie_def, mulVec_mulVec, sub_mulVec, sub_add_cancel]
++
++instance : LieModule R (Matrix n n R) (n → R) where
++  smul_lie := smul_mulVec_assoc
++  lie_smul t A := mulVec_smul A t
++
++@[simp] lemma lie_apply (A : Matrix n n R) (v : n → R) : ⁅A, v⁆ = A *ᵥ v := rfl
++
++end Matrix
++
++namespace LieModule
++
++@[simp]
++theorem toEnd_matrix :
++    toEnd R (Matrix n n R) (n → R) = (lieEquivMatrix' (R := R) (n := n)).symm := by
++  ext; simp
++
++instance : IsFaithful R (Matrix n n R) (n → R) where
++  injective_toEnd := by
++    simpa using EmbeddingLike.injective _
++
++end LieModule
++
+ end Matrices
+diff --git a/Mathlib/Algebra/Lie/OfAssociative.lean b/Mathlib/Algebra/Lie/OfAssociative.lean
+index 0ca691aa4b7341..9b4f1e4c78f2c9 100644
+--- a/Mathlib/Algebra/Lie/OfAssociative.lean
++++ b/Mathlib/Algebra/Lie/OfAssociative.lean
+@@ -233,6 +233,14 @@ lemma isFaithful_iff' : IsFaithful R L M ↔ ∀ x : L, (∀ m : M, ⁅x, m⁆ =
+     refine h _ fun m ↦ ?_
+     rw [sub_lie, sub_eq_zero, ← toEnd_apply_apply R, ← toEnd_apply_apply R, hxy]
+ 
++instance [IsFaithful R L M] {L' : LieSubalgebra R L} :
++    IsFaithful R L' M := by
++  refine ⟨(?_ : Injective (toEnd R L M ∘ ((↑) : L' → L)))⟩
++  exact IsFaithful.injective_toEnd.comp Subtype.val_injective
++
++instance : IsFaithful R (Module.End R M) M where
++  injective_toEnd := by simpa using injective_id
++
+ end LieModule
+ 
+ end IsFaithful
+diff --git a/Mathlib/Data/Matrix/Diagonal.lean b/Mathlib/Data/Matrix/Diagonal.lean
+index e26519c1f69b51..3ddef4a24dede1 100644
+--- a/Mathlib/Data/Matrix/Diagonal.lean
++++ b/Mathlib/Data/Matrix/Diagonal.lean
+@@ -148,6 +148,15 @@ protected theorem map_ofNat [AddMonoidWithOne α] [Zero β]
+     (ofNat(d) : Matrix n n α).map f = diagonal (fun _ => f (OfNat.ofNat d)) :=
+   diagonal_map h
+ 
++theorem natCast_apply [AddMonoidWithOne α] {i j} {d : ℕ} :
++    (d : Matrix n n α) i j = if i = j then d else 0 := by
++  rw [Nat.cast_ite, Nat.cast_zero]
++  rfl
++
++theorem ofNat_apply [AddMonoidWithOne α] {i j} {d : ℕ} [d.AtLeastTwo] :
++    (ofNat(d) : Matrix n n α) i j = if i = j then d else 0 :=
++  natCast_apply
++
+ protected theorem map_intCast [AddGroupWithOne α] [Zero β]
+     {f : α → β} (h : f 0 = 0) (d : ℤ) :
+     (d : Matrix n n α).map f = diagonal (fun _ => f d) :=
+diff --git a/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean b/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean
+index 04f8474d8c2220..dc99ce5478e1df 100644
+--- a/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean
++++ b/Mathlib/LinearAlgebra/LinearIndependent/Lemmas.lean
+@@ -351,6 +351,20 @@ alias LinearIndependent.linear_combination_pair_of_det_ne_zero :=
+   nontriviality R
+   simpa using pair_add_smul_add_smul_iff (x := x) (y := y) 1 b 0 1
+ 
++@[simp] lemma LinearIndependent.pair_add_right_iff :
++    LinearIndependent R ![x, x + y] ↔ LinearIndependent R ![x, y] := by
++  suffices ∀ x y : M, LinearIndependent R ![x, x + y] → LinearIndependent R ![x, y] from
++    ⟨this x y, fun h ↦ by simpa using this (-x) (x + y) (by simpa)⟩
++  simp only [LinearIndependent.pair_iff]
++  intro x y h s t h'
++  obtain ⟨h₁, h₂⟩ := h (s - t) t (by rw [sub_smul, smul_add, ← h']; abel)
++  rw [h₂, sub_zero] at h₁
++  tauto
++
++@[simp] lemma LinearIndependent.pair_add_left_iff :
++    LinearIndependent R ![x + y, y] ↔ LinearIndependent R ![x, y] := by
++  rw [← pair_symm_iff, add_comm, pair_add_right_iff, pair_symm_iff]
++
+ end Pair
+ 
+ end Module
+diff --git a/Mathlib/LinearAlgebra/RootSystem/Base.lean b/Mathlib/LinearAlgebra/RootSystem/Base.lean
+index 97912283e44039..db93bbd8ed13e1 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/Base.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/Base.lean
+@@ -240,6 +240,10 @@ def toWeightBasis :
+     b.toWeightBasis i = P.root i := by
+   simp [toWeightBasis]
+ 
++@[simp] lemma toWeightBasis_repr_root (i : b.support) :
++    b.toWeightBasis.repr (P.root i) = Finsupp.single i 1 := by
++  simp [← LinearEquiv.eq_symm_apply]
++
+ /-- A base of a root system yields a basis of the coroot space. -/
+ def toCoweightBasis :
+     Basis b.support R N :=
+@@ -249,6 +253,10 @@ def toCoweightBasis :
+     b.toCoweightBasis i = P.coroot i :=
+   b.flip.toWeightBasis_apply (P := P.flip) i
+ 
++@[simp] lemma toCoweightBasis_repr_coroot (i : b.support) :
++    b.toCoweightBasis.repr (P.coroot i) = Finsupp.single i 1 := by
++  simp [← LinearEquiv.eq_symm_apply]
++
+ include b
+ variable [Fintype ι]
+ 
+diff --git a/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean b/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean
+index 216d23ec407a06..346d730ebbf037 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/CartanMatrix.lean
+@@ -114,6 +114,17 @@ lemma cartanMatrix_mem_of_ne [Finite ι] [IsDomain R] {i j : b.support} (hij : i
+   refine ⟨⟨{i, j}, by simpa⟩, Finsupp.single i (1 : R) + Finsupp.single j (2 : R), ?_⟩
+   simp [contra, hij, hij.symm]
+ 
++lemma abs_cartanMatrix_apply [Finite ι] [DecidableEq ι] [IsDomain R] {i j : b.support} :
++    |b.cartanMatrix i j| = (if i = j then 4 else 0) - b.cartanMatrix i j := by
++  rcases eq_or_ne i j with rfl | h
++  · simp
++  · simpa [h] using b.cartanMatrix_le_zero_of_ne i j h
++
++@[simp]
++lemma cartanMatrix_map_abs [DecidableEq ι] [Finite ι] [IsDomain R] :
++    b.cartanMatrix.map abs = 4 • 1 - b.cartanMatrix := by
++  ext; simp [abs_cartanMatrix_apply, Matrix.ofNat_apply]
++
+ lemma cartanMatrix_nondegenerate [Finite ι] [IsDomain R]
+     {P : RootSystem ι R M N} [P.IsCrystallographic] (b : P.Base) :
+     b.cartanMatrix.Nondegenerate :=
+diff --git a/Mathlib/LinearAlgebra/RootSystem/Chain.lean b/Mathlib/LinearAlgebra/RootSystem/Chain.lean
+index afd28b1320c39f..2a4dbf8e7107d1 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/Chain.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/Chain.lean
+@@ -154,6 +154,14 @@ lemma root_sub_nsmul_mem_range_iff_le_chainBotCoeff {n : ℕ} :
+   rw [aux, h₂, mem_Icc]
+   omega
+ 
++lemma Iic_chainTopCoeff_eq :
++    Iic (P.chainTopCoeff i j) = {k | P.root j + k • P.root i ∈ range P.root} := by
++  ext; simp [← P.root_add_nsmul_mem_range_iff_le_chainTopCoeff h]
++
++lemma Iic_chainBotCoeff_eq :
++    Iic (P.chainBotCoeff i j) = {k | P.root j - k • P.root i ∈ range P.root} := by
++  ext; simp [← P.root_sub_nsmul_mem_range_iff_le_chainBotCoeff h]
++
+ omit h in
+ lemma one_le_chainTopCoeff_of_root_add_mem [P.IsReduced] (h : P.root i + P.root j ∈ range P.root) :
+     1 ≤ P.chainTopCoeff i j := by
+@@ -180,6 +188,34 @@ lemma root_sub_zsmul_mem_range_iff {z : ℤ} :
+   rw [sub_eq_add_neg, ← neg_smul, P.root_add_zsmul_mem_range_iff h, mem_Icc, mem_Icc]
+   omega
+ 
++lemma setOf_root_add_zsmul_mem_eq_Icc :
++    {k : ℤ | P.root j + k • P.root i ∈ range P.root} =
++      Icc (-P.chainBotCoeff i j : ℤ) (P.chainTopCoeff i j) := by
++  ext; simp [← P.root_add_zsmul_mem_range_iff h]
++
++lemma setOf_root_sub_zsmul_mem_eq_Icc :
++    {k : ℤ | P.root j - k • P.root i ∈ range P.root} =
++      Icc (-P.chainTopCoeff i j : ℤ) (P.chainBotCoeff i j) := by
++  ext; rw [← root_sub_zsmul_mem_range_iff h, mem_setOf_eq]
++
++lemma chainTopCoeff_eq_sSup :
++    P.chainTopCoeff i j = sSup {k | P.root j + k • P.root i ∈ range P.root} := by
++  rw [← Iic_chainTopCoeff_eq h, csSup_Iic]
++
++lemma chainBotCoeff_eq_sSup :
++    P.chainBotCoeff i j = sSup {k | P.root j - k • P.root i ∈ range P.root} := by
++  rw [← Iic_chainBotCoeff_eq h, csSup_Iic]
++
++lemma coe_chainTopCoeff_eq_sSup :
++    P.chainTopCoeff i j = sSup {k : ℤ | P.root j + k • P.root i ∈ range P.root} := by
++  rw [setOf_root_add_zsmul_mem_eq_Icc h]
++  simp
++
++lemma coe_chainBotCoeff_eq_sSup :
++    P.chainBotCoeff i j = sSup {k : ℤ | P.root j - k • P.root i ∈ range P.root} := by
++  rw [setOf_root_sub_zsmul_mem_eq_Icc h]
++  simp
++
+ omit h
+ 
+ private lemma chainCoeff_reflectionPerm_left_aux :
+@@ -271,6 +307,50 @@ lemma chainBotCoeff_reflectionPerm_right :
+   · simpa using this (-P.chainBotCoeff i (-j))
+   · simpa using this (-P.chainTopCoeff i j)
+ 
++lemma chainBotCoeff_eq_zero_iff :
++    P.chainBotCoeff i j = 0 ↔
++      ¬ LinearIndependent R ![P.root i, P.root j] ∨ P.root j - P.root i ∉ range P.root := by
++  by_cases h : LinearIndependent R ![P.root i, P.root j]
++  swap; · simp [chainBotCoeff_of_not_linearIndependent h, h]
++  have : P.chainBotCoeff i j = 0 ↔ Iic (P.chainBotCoeff i j) = {0} := by
++    simpa [Set.ext_iff, mem_Iic, mem_singleton_iff] using ⟨fun h ↦ by simp [h], fun h ↦ by rw [← h]⟩
++  simp only [h, not_true_eq_false, false_or, this, Iic_chainBotCoeff_eq h, Set.ext_iff,
++    mem_setOf_eq, mem_singleton_iff]
++  refine ⟨fun h' ↦ by simpa using h' 1, fun h' n ↦ ⟨fun h'' ↦ ?_, fun h'' ↦ by simp [h'']⟩⟩
++  replace h' : 1 ∉ {k | P.root j - k • P.root i ∈ range P.root} := by simpa using h'
++  rw [← Iic_chainBotCoeff_eq h, mem_Iic, not_le, Nat.lt_one_iff] at h'
++  rw [root_sub_nsmul_mem_range_iff_le_chainBotCoeff h] at h''
++  omega
++
++lemma chainTopCoeff_eq_zero_iff :
++    P.chainTopCoeff i j = 0 ↔
++      ¬ LinearIndependent R ![P.root i, P.root j] ∨ P.root j + P.root i ∉ range P.root := by
++  rw [← chainBotCoeff_reflectionPerm_left]
++  simp [-chainBotCoeff_reflectionPerm_left, chainBotCoeff_eq_zero_iff]
++
++include h
++
++lemma chainBotCoeff_of_add {k : ι} (hk : P.root k = P.root j + P.root i) :
++    P.chainBotCoeff i k = P.chainBotCoeff i j + 1 := by
++  have h' : LinearIndependent R ![P.root i, P.root k] := by simpa [hk, add_comm]
++  apply Nat.cast_injective (R := ℤ)
++  rw [Nat.cast_add, Nat.cast_one, coe_chainBotCoeff_eq_sSup h', coe_chainBotCoeff_eq_sSup h]
++  have (z : ℤ) : P.root k - z • P.root i = P.root j - (z - 1) • P.root i := by rw [hk]; module
++  replace this : {z : ℤ | P.root k - z • P.root i ∈ range P.root} =
++      OrderIso.addRight 1 '' {n | P.root j - n • P.root i ∈ range P.root} := by
++    simp [this, sub_eq_add_neg]
++  have bdd : BddAbove {z : ℤ | P.root j - z • P.root i ∈ range P.root} := by
++    rw [setOf_root_sub_zsmul_mem_eq_Icc h]
++    exact bddAbove_Icc
++  rw [this, ← OrderIso.map_csSup' _ ⟨0, by simp⟩ bdd, OrderIso.addRight_apply]
++
++lemma chainTopCoeff_of_sub {k : ι} (hk : P.root k = P.root j - P.root i) :
++    P.chainTopCoeff i k = P.chainTopCoeff i j + 1 := by
++  letI := P.indexNeg
++  replace hk : P.root k = P.root j + P.root (-i) := by simpa [sub_eq_add_neg] using hk
++  simpa using chainBotCoeff_of_add (by simpa) hk
++
++omit h
+ @[deprecated (since := "2025-05-28")]
+ alias chainBotCoeff_reflection_perm_right := chainBotCoeff_reflectionPerm_right
+ 
+diff --git a/Mathlib/LinearAlgebra/RootSystem/Defs.lean b/Mathlib/LinearAlgebra/RootSystem/Defs.lean
+index a34175baf35707..c5af391b89bc99 100644
+--- a/Mathlib/LinearAlgebra/RootSystem/Defs.lean
++++ b/Mathlib/LinearAlgebra/RootSystem/Defs.lean
+@@ -443,6 +443,14 @@ of a root / coroot. -/
+       mul_neg, sub_neg_eq_add]
+     module
+ 
++lemma ne_neg [NeZero (2 : R)] [IsDomain R] :
++    letI := P.indexNeg
++    i ≠ -i := by
++  have := P.reflexive_left
++  intro contra
++  replace contra : P.root i = -P.root i := by simpa using congr_arg P.root contra
++  simp [eq_neg_iff_add_eq_zero, ← two_smul R, NeZero.out, P.ne_zero i] at contra
++
+ variable {i j} in
+ @[simp]
+ lemma root_eq_neg_iff :

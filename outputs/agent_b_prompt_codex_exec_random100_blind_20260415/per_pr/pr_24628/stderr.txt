@@ -1,0 +1,709 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9130-c3ee-7910-9e70-d5450ef18dbf
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #24628.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll judge the PR strictly from those artifacts and keep the decision to the required one-line format.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628
+ succeeded in 4102ms:
+  217 pr.json
+  295 pr.diff
+  512 total
+
+ succeeded in 5004ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 92f56b4f6a41cd..f1ad5fe096e163 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -6277,6 +6277,7 @@ import Mathlib.Topology.UniformSpace.ProdApproximation
+ import Mathlib.Topology.UniformSpace.Real
+ import Mathlib.Topology.UniformSpace.Separation
+ import Mathlib.Topology.UniformSpace.Ultra.Basic
++import Mathlib.Topology.UniformSpace.Ultra.Completion
+ import Mathlib.Topology.UniformSpace.Ultra.Constructions
+ import Mathlib.Topology.UniformSpace.UniformApproximation
+ import Mathlib.Topology.UniformSpace.UniformConvergence
+diff --git a/Mathlib/Order/Filter/Map.lean b/Mathlib/Order/Filter/Map.lean
+index c69318d651b2f4..ed2efb56a32590 100644
+--- a/Mathlib/Order/Filter/Map.lean
++++ b/Mathlib/Order/Filter/Map.lean
+@@ -703,7 +703,7 @@ theorem map_eq_comap_of_inverse {f : Filter α} {m : α → β} {n : β → α}
+ theorem comap_equiv_symm (e : α ≃ β) (f : Filter α) : comap e.symm f = map e f :=
+   (map_eq_comap_of_inverse e.self_comp_symm e.symm_comp_self).symm
+ 
+-theorem map_swap_eq_comap_swap {f : Filter (α × β)} : Prod.swap <$> f = comap Prod.swap f :=
++theorem map_swap_eq_comap_swap {f : Filter (α × β)} : map Prod.swap f = comap Prod.swap f :=
+   map_eq_comap_of_inverse Prod.swap_swap_eq Prod.swap_swap_eq
+ 
+ /-- A useful lemma when dealing with uniformities. -/
+diff --git a/Mathlib/Order/Filter/NAry.lean b/Mathlib/Order/Filter/NAry.lean
+index 933e6da7c66463..6d8ab0c1b15dc5 100644
+--- a/Mathlib/Order/Filter/NAry.lean
++++ b/Mathlib/Order/Filter/NAry.lean
+@@ -125,7 +125,7 @@ theorem map₂_pure : map₂ m (pure a) (pure b) = pure (m a b) := by rw [map₂
+ 
+ theorem map₂_swap (m : α → β → γ) (f : Filter α) (g : Filter β) :
+     map₂ m f g = map₂ (fun a b => m b a) g f := by
+-  rw [← map_prod_eq_map₂, prod_comm, map_map, ← map_prod_eq_map₂, Function.comp_def]
++  rw [← map_prod_eq_map₂, prod_comm, map_map, ← map_prod_eq_map₂, Function.comp_def]; rfl
+ 
+ @[simp]
+ theorem map₂_left [NeBot g] : map₂ (fun x _ => x) f g = f := by
+diff --git a/Mathlib/Order/Filter/Prod.lean b/Mathlib/Order/Filter/Prod.lean
+index 78018720c807c4..dcafc75339fa62 100644
+--- a/Mathlib/Order/Filter/Prod.lean
++++ b/Mathlib/Order/Filter/Prod.lean
+@@ -238,9 +238,8 @@ theorem prod_comap_comap_eq.{u, v, w, x} {α₁ : Type u} {α₂ : Type v} {β
+ theorem prod_comm' : f ×ˢ g = comap Prod.swap (g ×ˢ f) := by
+   simp only [prod_eq_inf, comap_comap, Function.comp_def, inf_comm, Prod.swap, comap_inf]
+ 
+-theorem prod_comm : f ×ˢ g = map (fun p : β × α => (p.2, p.1)) (g ×ˢ f) := by
++theorem prod_comm : f ×ˢ g = map Prod.swap (g ×ˢ f) := by
+   rw [prod_comm', ← map_swap_eq_comap_swap]
+-  rfl
+ 
+ theorem mem_prod_iff_left {s : Set (α × β)} :
+     s ∈ f ×ˢ g ↔ ∃ t ∈ f, ∀ᶠ y in g, ∀ x ∈ t, (x, y) ∈ s := by
+@@ -281,6 +280,19 @@ theorem eventually_swap_iff {p : α × β → Prop} :
+     (∀ᶠ x : α × β in f ×ˢ g, p x) ↔ ∀ᶠ y : β × α in g ×ˢ f, p y.swap := by
+   rw [prod_comm]; rfl
+ 
++lemma Eventually.trans_prod {h : Filter γ}
++    [NeBot g] {p : α → β → Prop} {q : β → γ → Prop} {r : α → γ → Prop}
++    (hp : ∀ᶠ xy in f ×ˢ g, p xy.1 xy.2) (hq : ∀ᶠ yz in g ×ˢ h, q yz.1 yz.2)
++    (hpqr : ∀ x y z, p x y → q y z → r x z) :
++    ∀ᶠ xz in f ×ˢ h, r xz.1 xz.2 := by
++  replace hp := hp.curry
++  replace hq := eventually_swap_iff.mp hq |>.curry
++  -- Note: the assumptions are slightly too strong, we can replace them by what `hp` and `hq`
++  -- are at this point if needed
++  refine eventually_prod_iff.mpr ⟨_, hp, _, hq, fun {x} hx {z} hz ↦ ?_⟩
++  rcases (hx.and hz).exists with ⟨y, hpy, hqy⟩
++  exact hpqr x y z hpy hqy
++
+ theorem prod_assoc (f : Filter α) (g : Filter β) (h : Filter γ) :
+     map (Equiv.prodAssoc α β γ) ((f ×ˢ g) ×ˢ h) = f ×ˢ (g ×ˢ h) := by
+   simp_rw [← comap_equiv_symm, prod_eq_inf, comap_inf, comap_comap, inf_assoc,
+diff --git a/Mathlib/Topology/Constructions/SumProd.lean b/Mathlib/Topology/Constructions/SumProd.lean
+index 32a4e92f214c24..973dff5f6bd65b 100644
+--- a/Mathlib/Topology/Constructions/SumProd.lean
++++ b/Mathlib/Topology/Constructions/SumProd.lean
+@@ -333,7 +333,7 @@ theorem Filter.EventuallyLE.prodMap_nhds {α β : Type*} [LE α] [LE β] {f₁ f
+   exact hf.prodMap hg
+ 
+ theorem nhds_swap (x : X) (y : Y) : 𝓝 (x, y) = (𝓝 (y, x)).map Prod.swap := by
+-  rw [nhds_prod_eq, Filter.prod_comm, nhds_prod_eq]; rfl
++  rw [nhds_prod_eq, Filter.prod_comm, nhds_prod_eq]
+ 
+ theorem Filter.Tendsto.prodMk_nhds {γ} {x : X} {y : Y} {f : Filter γ} {mx : γ → X} {my : γ → Y}
+     (hx : Tendsto mx f (𝓝 x)) (hy : Tendsto my f (𝓝 y)) :
+diff --git a/Mathlib/Topology/UniformSpace/Defs.lean b/Mathlib/Topology/UniformSpace/Defs.lean
+index 6896ce14cc551b..b55a0a5be3da5f 100644
+--- a/Mathlib/Topology/UniformSpace/Defs.lean
++++ b/Mathlib/Topology/UniformSpace/Defs.lean
+@@ -214,6 +214,12 @@ def IsSymmetricRel (V : Set (α × α)) : Prop :=
+ @[deprecated (since := "2025-03-05")]
+ alias SymmetricRel := IsSymmetricRel
+ 
++lemma isSymmetricRel_idRel : IsSymmetricRel (idRel : Set (α × α)) := by
++  simp [IsSymmetricRel, idRel, eq_comm]
++
++lemma isSymmetricRel_univ : IsSymmetricRel (Set.univ : Set (α × α)) :=
++  preimage_univ
++
+ /-- The maximal symmetric relation contained in a given relation. -/
+ def symmetrizeRel (V : Set (α × α)) : Set (α × α) :=
+   V ∩ Prod.swap ⁻¹' V
+@@ -260,6 +266,20 @@ lemma IsSymmetricRel.preimage_prodMap {U : Set (β × β)} (ht : IsSymmetricRel
+     IsSymmetricRel (Prod.map f f ⁻¹' U) :=
+   Set.ext fun _ ↦ ht.mk_mem_comm
+ 
++lemma IsSymmetricRel.image_prodMap {U : Set (α × α)} (ht : IsSymmetricRel U) (f : α → β) :
++    IsSymmetricRel (Prod.map f f '' U) := by
++  rw [IsSymmetricRel, ← image_swap_eq_preimage_swap, ← image_comp, ← Prod.map_comp_swap, image_comp,
++      image_swap_eq_preimage_swap, ht]
++
++lemma IsSymmetricRel.prod_subset_comm {s : Set (α × α)} {t u : Set α} (hs : IsSymmetricRel s) :
++    t ×ˢ u ⊆ s ↔ u ×ˢ t ⊆ s := by
++  rw [← hs.eq, ← image_subset_iff, image_swap_prod, hs.eq]
++
++lemma IsSymmetricRel.mem_filter_prod_comm {s : Set (α × α)} {f g : Filter α}
++    (hs : IsSymmetricRel s) :
++    s ∈ f ×ˢ g ↔ s ∈ g ×ˢ f := by
++  rw [← hs.eq, ← mem_map, ← prod_comm, hs.eq]
++
+ /-- This core description of a uniform space is outside of the type class hierarchy. It is useful
+   for constructions of uniform spaces, when the topology is derived from the uniform space. -/
+ structure UniformSpace.Core (α : Type u) where
+@@ -475,7 +495,8 @@ theorem comp_symm_of_uniformity {s : Set (α × α)} (hs : s ∈ 𝓤 α) :
+   ⟨t', ht', ht'₁ _ _, Subset.trans (monotone_id.compRel monotone_id ht'₂) ht₂⟩
+ 
+ theorem uniformity_le_symm : 𝓤 α ≤ @Prod.swap α α <$> 𝓤 α := by
+-  rw [map_swap_eq_comap_swap]; exact tendsto_swap_uniformity.le_comap
++  rw [show Prod.swap <$> 𝓤 α = map Prod.swap (𝓤 α) from rfl,
++    map_swap_eq_comap_swap]; exact tendsto_swap_uniformity.le_comap
+ 
+ theorem uniformity_eq_symm : 𝓤 α = @Prod.swap α α <$> 𝓤 α :=
+   le_antisymm uniformity_le_symm symm_le_uniformity
+diff --git a/Mathlib/Topology/UniformSpace/Ultra/Basic.lean b/Mathlib/Topology/UniformSpace/Ultra/Basic.lean
+index 817f632b3b9bbd..e7337f8389a1cb 100644
+--- a/Mathlib/Topology/UniformSpace/Ultra/Basic.lean
++++ b/Mathlib/Topology/UniformSpace/Ultra/Basic.lean
+@@ -36,7 +36,6 @@ but rather extend the relation properties as needed.
+ * Generalize results about open/closed balls and spheres in `IsUltraUniformity` to
+   combine applications for `MetricSpace.ball` and valued "balls"
+ * Use `IsUltraUniformity` to work with profinite/totally separated spaces
+-* Show that the `UniformSpace.Completion` of an `IsUltraUniformity` is `IsUltraUniformity`
+ 
+ ## References
+ 
+@@ -66,6 +65,9 @@ lemma isTransitiveRel_iff_comp_subset_self {s : Set (X × X)} :
+ lemma isTransitiveRel_empty : IsTransitiveRel (X := X) ∅ := by
+   simp [IsTransitiveRel]
+ 
++lemma isTransitiveRel_idRel : IsTransitiveRel (idRel : Set (X × X)) := by
++  simp [IsTransitiveRel, idRel]
++
+ lemma isTransitiveRel_univ : IsTransitiveRel (X := X) Set.univ := by
+   simp [IsTransitiveRel]
+ 
+@@ -104,6 +106,34 @@ lemma IsTransitiveRel.comp_eq_of_idRel_subset {s : Set (X × X)}
+     s ○ s = s :=
+   le_antisymm h.comp_subset_self (subset_comp_self h')
+ 
++lemma IsTransitiveRel.prod_subset_trans {s : Set (X × X)} {t u v : Set X} (hs : IsTransitiveRel s)
++    (htu : t ×ˢ u ⊆ s) (huv : u ×ˢ v ⊆ s) (hu : u.Nonempty) :
++    t ×ˢ v ⊆ s := by
++  rintro ⟨a, b⟩ hab
++  simp only [mem_prod] at hab
++  obtain ⟨x, hx⟩ := hu
++  exact hs (@htu ⟨a, x⟩ ⟨hab.left, hx⟩) (@huv ⟨x, b⟩ ⟨hx, hab.right⟩)
++
++lemma IsTransitiveRel.mem_filter_prod_trans {s : Set (X × X)} {f g h : Filter X} [g.NeBot]
++    (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :
++    s ∈ f ×ˢ h :=
++  Eventually.trans_prod (by simpa using hfg) (by simpa using hgh) hs
++
++lemma IsTransitiveRel.mem_filter_prod_comm {s : Set (X × X)} {f g h : Filter X} [g.NeBot]
++    (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :
++    s ∈ f ×ˢ h := by
++  rw [mem_prod_iff] at hfg hgh ⊢
++  obtain ⟨t, ht, u, hu, htu⟩ := hfg
++  obtain ⟨v, hv, w, hw, hvw⟩ := hgh
++  replace htu : t ×ˢ (u ∩ v) ⊆ s := by
++    rw [Set.prod_inter]
++    refine inter_subset_left.trans htu
++  replace hvw : (u ∩ v) ×ˢ w ⊆ s := by
++    rw [Set.inter_prod]
++    refine inter_subset_right.trans hvw
++  refine ⟨_, ht, _, hw, hs.prod_subset_trans htu hvw <| g.nonempty_of_mem ?_⟩
++  simp [hu, hv]
++
+ open UniformSpace in
+ lemma IsTransitiveRel.ball_subset_of_mem {V : Set (X × X)} (h : IsTransitiveRel V)
+     {x y : X} (hy : y ∈ ball x V) :
+@@ -133,6 +163,17 @@ lemma IsUltraUniformity.mk_of_hasBasis {ι : Type*} {p : ι → Prop} {s : ι 
+     (fun i hi ↦ ⟨s i, ⟨h_basis.mem_of_mem hi, h_symm i hi, h_trans i hi⟩, subset_rfl⟩)
+     (fun _ hs ↦ hs.1)
+ 
++lemma IsUltraUniformity.mem_nhds_iff_symm_trans [IsUltraUniformity X] {x : X} {s : Set X} :
++    s ∈ 𝓝 x ↔ ∃ V ∈ 𝓤 X, IsSymmetricRel V ∧ IsTransitiveRel V ∧ UniformSpace.ball x V ⊆ s := by
++  rw [UniformSpace.mem_nhds_iff]
++  constructor
++  · rintro ⟨V, V_in, V_sub⟩
++    rw [IsUltraUniformity.hasBasis.mem_iff'] at V_in
++    obtain ⟨U, ⟨U_in, U_sym, U_trans⟩, U_sub⟩ := V_in
++    refine ⟨U, U_in, U_sym, U_trans, (UniformSpace.ball_mono U_sub _).trans V_sub⟩
++  · rintro ⟨V, V_in, _, _, V_sub⟩
++    exact ⟨V, V_in, V_sub⟩
++
+ namespace UniformSpace
+ 
+ lemma _root_.IsTransitiveRel.isOpen_ball_of_mem_uniformity (x : X) {V : Set (X × X)}
+diff --git a/Mathlib/Topology/UniformSpace/Ultra/Completion.lean b/Mathlib/Topology/UniformSpace/Ultra/Completion.lean
+new file mode 100644
+index 00000000000000..925daf7f4e4f4f
+--- /dev/null
++++ b/Mathlib/Topology/UniformSpace/Ultra/Completion.lean
+@@ -0,0 +1,80 @@
++/-
++Copyright (c) 2025 Yakov Pechersky. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Yakov Pechersky
++-/
++import Mathlib.Topology.UniformSpace.Completion
++import Mathlib.Topology.UniformSpace.Ultra.Basic
++import Mathlib.Topology.UniformSpace.Ultra.Constructions
++
++/-!
++# Completions of ultrametric (nonarchimedean) uniform spaces
++
++## Main results
++
++* `IsUltraUniformity.completion_iff`: a hausdorff completion has a nonarchimedean uniformity
++  iff the underlying space has a nonarchimedean uniformity.
++
++-/
++
++variable {X Y : Type*}
++
++open Filter Set Topology Uniformity
++
++lemma IsUltraUniformity.of_isUniformInducing {Y : Type*} [UniformSpace X] [UniformSpace Y]
++    [IsUltraUniformity Y] {f : X → Y} (hf : IsUniformInducing f) :
++    IsUltraUniformity X :=
++  hf.comap_uniformSpace ▸ .comap inferInstance f
++
++lemma IsSymmetricRel.cauchyFilter_gen [UniformSpace X] {s : Set (X × X)} (h : IsSymmetricRel s) :
++    IsSymmetricRel (CauchyFilter.gen s) := by
++  simp [IsSymmetricRel, CauchyFilter.gen, h.mem_filter_prod_comm]
++
++lemma IsTransitiveRel.cauchyFilter_gen [UniformSpace X] {s : Set (X × X)} (hs : IsTransitiveRel s) :
++    IsTransitiveRel (CauchyFilter.gen s) := by
++  simp only [IsTransitiveRel, CauchyFilter.gen, mem_setOf_eq]
++  intro f g h hfg hgh
++  exact hs.mem_filter_prod_comm hfg hgh
++
++instance IsUltraUniformity.cauchyFilter [UniformSpace X] [IsUltraUniformity X] :
++    IsUltraUniformity (CauchyFilter X) := by
++  apply mk_of_hasBasis (CauchyFilter.basis_uniformity IsUltraUniformity.hasBasis)
++  · exact fun _ ⟨_, hU, _⟩ ↦ hU.cauchyFilter_gen
++  · exact fun _ ⟨_, _, hU⟩ ↦ hU.cauchyFilter_gen
++
++lemma IsUltraUniformity.cauchyFilter_iff [UniformSpace X] :
+
+ succeeded in 5298ms:
+{
+  "number": 24628,
+  "title": "feat(Topology/UniformSpace/Ultra): completion is ultra uniformity iff base is",
+  "state": "CLOSED",
+  "body": "\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-05-06T05:56:03Z",
+  "updatedAt": "2025-08-18T07:32:59Z",
+  "closedAt": "2025-07-25T00:57:56Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "pechersky/isultraunif-completion",
+  "author": {
+    "login": "pechersky"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "merge-conflict",
+        "color": "f99094",
+        "description": "The PR has a merge conflict with master, and needs manual merging. (this label is managed by a bot)"
+      },
+      {
+        "name": "t-topology",
+        "color": "33DBEC",
+        "description": "Topological spaces, uniform spaces, metric spaces, filters"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "16b35efc6d436fa1730a21d5a1de61a6310eb73c",
+          "message": "feat(Topology/UniformSpace/Ultra): completion is ultra uniformity iff base is",
+          "authoredDate": "2025-05-06T05:55:44Z",
+          "committedDate": "2025-05-06T05:55:44Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 157,
+          "deletions": 0,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "08f3fa6d436b403384d9b4fd9070ddffd4c280f2",
+          "message": "mk_all",
+          "authoredDate": "2025-05-06T11:19:13Z",
+          "committedDate": "2025-05-06T11:19:13Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "11cefddb2c2980d39af2e4d24839373c239c0506",
+          "message": "Filter.Eventually.trans_prod\n\nCo-authored-by: Anatole Dedecker <anatolededecker@gmail.com>",
+          "authoredDate": "2025-06-08T21:59:19Z",
+          "committedDate": "2025-06-08T21:59:19Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 18,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "08e8dcfd47b3e01ae062b76d0a7ecce5a3e44bf6",
+          "message": "basic cleanup",
+          "authoredDate": "2025-06-08T22:00:10Z",
+          "committedDate": "2025-06-08T22:00:10Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "a457fe2e59c5540c45b45f735c72a6f8a9028b61",
+          "message": "Defs cleanup",
+          "authoredDate": "2025-06-08T22:11:11Z",
+          "committedDate": "2025-06-08T22:12:22Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 17,
+          "deletions": 33,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "a68639fb5bb43ace5d7fcb1aae3fc69263ae274b",
+          "message": "Completion cleanup",
+          "authoredDate": "2025-06-08T22:20:25Z",
+          "committedDate": "2025-06-08T22:20:25Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "2eb5ffe51e1b6416bb1f2e21ccd70c96db254d2a",
+          "message": "spacing",
+          "authoredDate": "2025-06-08T22:23:50Z",
+          "committedDate": "2025-06-08T22:23:50Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 13,
+          "deletions": 15,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "f74438f8f19498fdfb8bbf0f8bd5d1858dd79020",
+          "message": "now needs a rfl",
+          "authoredDate": "2025-06-09T01:28:26Z",
+          "committedDate": "2025-06-09T01:28:26Z",
+          "author": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "committer": {
+            "name": "Yakov Pechersky",
+            "email": "ffxen158@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 27453,
+      "title": "[Merged by Bors] - feat(Topology/UniformSpace/Ultra): completion is ultra uniformity iff base is",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/27453",
+      "actor": "pechersky",
+      "createdAt": "2025-07-25T00:57:32Z"
+    }
+  ]
+}
+
+codex
+I have the file reads running. Next step is to extract the PR metadata and inspect the exact Lean changes in the diff for abstraction or semantics regressions.
+codex
+The diff is larger than one chunk. I’m pulling the remainder now, then I’ll decide whether the new completion API stays mathematically faithful and canonically placed.
+exec
+/bin/bash -lc "sed -n '261,340p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628
+exec
+/bin/bash -lc "sed -n '220,320p' Mathlib/Topology/UniformSpace/Ultra/Completion.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628
+exec
+/bin/bash -lc ls in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_24628
+ succeeded in 2595ms:
++    IsUltraUniformity (CauchyFilter X) ↔ IsUltraUniformity X :=
++  ⟨fun h ↦ h.of_isUniformInducing CauchyFilter.isUniformInducing_pureCauchy,
++   fun _ ↦ inferInstance⟩
++
++instance IsUltraUniformity.separationQuotient [UniformSpace X] [IsUltraUniformity X] :
++    IsUltraUniformity (SeparationQuotient X) := by
++  have := IsUltraUniformity.hasBasis.map
++    (Prod.map SeparationQuotient.mk (SeparationQuotient.mk (X := X)))
++  rw [← SeparationQuotient.uniformity_eq] at this
++  apply mk_of_hasBasis this
++  · exact fun _ ⟨_, hU, _⟩ ↦ hU.image_prodMap _
++  · refine fun U ⟨hU', _, hU⟩ ↦ ?_
++    rintro x y z
++    simp only [id_eq, Set.mem_image, Prod.exists, Prod.map_apply, Prod.mk.injEq,
++      forall_exists_index, and_imp]
++    rintro a b hab rfl rfl c d hcd hc rfl
++    have hbc : (b, c) ∈ U := by
++      rw [eq_comm, SeparationQuotient.mk_eq_mk, inseparable_iff_ker_uniformity,
++          Filter.mem_ker] at hc
++      exact hc _ hU'
++    exact ⟨a, d, hU (hU hab hbc) hcd, by simp, by simp⟩
++
++lemma IsUltraUniformity.separationQuotient_iff [UniformSpace X] :
++    IsUltraUniformity (SeparationQuotient X) ↔ IsUltraUniformity X :=
++  ⟨fun h ↦ h.of_isUniformInducing SeparationQuotient.isUniformInducing_mk,
++   fun _ ↦ inferInstance⟩
++
++lemma IsUltraUniformity.completion_iff [UniformSpace X] :
++    IsUltraUniformity (UniformSpace.Completion X) ↔ IsUltraUniformity X := by
++  rw [iff_comm, ← cauchyFilter_iff, ← separationQuotient_iff]
++  exact Iff.rfl
++
++instance IsUltraUniformity.completion [UniformSpace X] [IsUltraUniformity X] :
++    IsUltraUniformity (UniformSpace.Completion X) :=
++  completion_iff.2 inferInstance
+
+ exited 2 in 2499ms:
+sed: can't read Mathlib/Topology/UniformSpace/Ultra/Completion.lean: No such file or directory
+
+ succeeded in 3000ms:
+pr.diff
+pr.json
+prompt_used.txt
+
+codex
+REVISE: `Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.
+tokens used
+32,967

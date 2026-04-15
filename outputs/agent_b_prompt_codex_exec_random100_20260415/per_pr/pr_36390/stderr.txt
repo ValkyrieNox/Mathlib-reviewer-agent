@@ -1,0 +1,763 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_36390
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9049-838a-7fe0-a7b6-112f25e28897
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #36390.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR `#36390` from the provided artifacts only. I’ll read `pr.json` for context and `pr.diff` for the actual Lean changes, then assess whether the diff preserves the intended mathematical/API shape under the review policy.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_36390
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_36390
+ succeeded in 500ms:
+{
+  "number": 36390,
+  "title": "[Merged by Bors] - feat(RingTheory/Ideal): move and add some lemma about smul top",
+  "state": "CLOSED",
+  "body": "move and add some lemma about smul top\r\n\r\n---\r\n<!-- Your PR title will become the first line of the commit message.\r\n\r\nIn this box, the text above the `---` (if not empty) will be appended\r\nto the commit message, and can be used to give additional context or\r\ndetails. Please leave a blank newline before the `---`, otherwise GitHub\r\nwill format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2026-03-09T06:36:25Z",
+  "updatedAt": "2026-03-21T07:41:19Z",
+  "closedAt": "2026-03-21T07:41:19Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "lemma-about-smul-top",
+  "author": {
+    "login": "Thmoas-Guan"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-ring-theory",
+        "color": "33DBEC",
+        "description": "Ring theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "chrisflav"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 4021487587,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [b65c1329d0](https://github.com/leanprover-community/mathlib4/pull/36390/commits/c795e66bb7c5a79b91e12b702fad1438fe9fc577)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ comap_smul_top_of_surjective`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/pr_summary/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/pr_summary/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `scripts/pr_summary/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/reporting/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2026-03-09T06:37:36Z",
+        "updatedAt": "2026-03-20T11:15:04Z"
+      },
+      {
+        "databaseId": 4101451580,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by chrisflav.\n\n---\n[pull_request_review](https://github.com/leanprover-community/mathlib4/actions/runs/23366745390), [wf_run](https://github.com/leanprover-community/mathlib4/actions/runs/23366748457)",
+        "createdAt": "2026-03-20T23:32:58Z",
+        "updatedAt": "2026-03-20T23:32:58Z"
+      },
+      {
+        "databaseId": 4102778533,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * ci (staging) / Post-CI job\n  * [ci (staging) / Build](https://github.com/leanprover-community/mathlib4/actions/runs/23374094688/job/68003137293)\n  * [ci (staging) / Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/23374094688/job/68003137299)\n  * [ci (staging) / Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/23374094688/job/68005365410)",
+        "createdAt": "2026-03-21T07:41:18Z",
+        "updatedAt": "2026-03-21T07:41:18Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "d7f07dc8053cb8a8150c8de09df7854f4d06c156",
+          "message": "add some lemma about smul top",
+          "authoredDate": "2026-03-09T06:35:49Z",
+          "committedDate": "2026-03-09T06:35:49Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 34,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "04f6ccd477b5e467f96de74352a30b15a4c41447",
+          "message": "fix",
+          "authoredDate": "2026-03-09T07:10:17Z",
+          "committedDate": "2026-03-09T07:10:17Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 0,
+          "deletions": 6,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "420a7dc4cd01b0e2f6299e4f1523772011feb903",
+          "message": "use Type*",
+          "authoredDate": "2026-03-10T03:11:06Z",
+          "committedDate": "2026-03-10T03:11:06Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "68f4f95bc22186a55eace34208467889b81502e7",
+          "message": "Merge branch 'master' into lemma-about-smul-top",
+          "authoredDate": "2026-03-17T02:48:52Z",
+          "committedDate": "2026-03-17T02:48:52Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 29594,
+          "deletions": 13671,
+          "changedFilesIfAvailable": 1638
+        }
+      },
+      {
+        "commit": {
+          "oid": "1a29c92d20de22b4a48f9698b3a079f4d5ab1bbf",
+          "message": "Update Operations.lean",
+          "authoredDate": "2026-03-17T03:03:47Z",
+          "committedDate": "2026-03-17T03:03:47Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 7,
+          "deletions": 6,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c386bc95ae051f22ec3e456330854334398dbcbd",
+          "message": "Merge branch 'master' into lemma-about-smul-top",
+          "authoredDate": "2026-03-19T11:57:29Z",
+          "committedDate": "2026-03-19T11:57:29Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 11615,
+          "deletions": 4192,
+          "changedFilesIfAvailable": 656
+        }
+      },
+      {
+        "commit": {
+          "oid": "e7435f60c51a6ca8f5cfd027570c47b2aaab960b",
+          "message": "remove inappropriate lemma",
+          "authoredDate": "2026-03-19T12:31:31Z",
+          "committedDate": "2026-03-19T12:31:31Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 0,
+          "deletions": 13,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6894558306c59a73024000f0d234f03698225b16",
+          "message": "Update Operations.lean",
+          "authoredDate": "2026-03-20T11:13:41Z",
+          "committedDate": "2026-03-20T11:13:41Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+
+ succeeded in 505ms:
+diff --git a/Mathlib/RingTheory/Ideal/Operations.lean b/Mathlib/RingTheory/Ideal/Operations.lean
+index c619bd730cd522..71937986157bf2 100644
+--- a/Mathlib/RingTheory/Ideal/Operations.lean
++++ b/Mathlib/RingTheory/Ideal/Operations.lean
+@@ -1380,8 +1380,11 @@ theorem Ideal.primeCompl_le_nonZeroDivisors {R : Type*} [CommSemiring R] [NoZero
+ 
+ namespace Submodule
+ 
+-variable {R : Type u} {M : Type v}
+-variable [CommSemiring R] [AddCommMonoid M] [Module R M]
++variable {R : Type*}
++
++section
++
++variable [CommSemiring R] {M : Type*} [AddCommMonoid M] [Module R M]
+ 
+ instance moduleSubmodule : Module (Ideal R) (Submodule R M) where
+   smul_add := smul_sup
+@@ -1438,6 +1441,20 @@ instance algebraIdeal : Algebra (Ideal R) (Submodule R A) where
+   right_inv I := (map_comp _ _ I).symm.trans <|
+     (congr_arg (map · I) <| LinearMap.ext (f.right_inv ·)).trans (map_id I)
+ 
++end
++
++variable [Semiring R] {M N : Type*}
++
++lemma smul_top_le_comap_smul_top [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module R N]
++    (I : Ideal R) (f : M →ₗ[R] N) : I • ⊤ ≤ comap f (I • ⊤) :=
++  map_le_iff_le_comap.mp <| le_of_eq_of_le (map_smul'' _ _ _) <|
++    smul_mono_right _ le_top
++
++lemma comap_smul_top_of_surjective [AddCommGroup M] [AddCommGroup N] [Module R M] [Module R N]
++    (I : Ideal R) (f : M →ₗ[R] N) (h : Function.Surjective f) :
++    comap f (I • ⊤) = I • ⊤ ⊔ (LinearMap.ker f) := by
++  rw [← Submodule.comap_map_eq f, Submodule.map_smul'', map_top, LinearMap.range_eq_top.mpr h]
++
+ end Submodule
+ 
+ instance {R} [Semiring R] : NonUnitalSubsemiringClass (Ideal R) R where
+diff --git a/Mathlib/RingTheory/Regular/RegularSequence.lean b/Mathlib/RingTheory/Regular/RegularSequence.lean
+index 78cd1e8445a946..20fb4163a12f1d 100644
+--- a/Mathlib/RingTheory/Regular/RegularSequence.lean
++++ b/Mathlib/RingTheory/Regular/RegularSequence.lean
+@@ -70,12 +70,6 @@ end Ideal
+ 
+ namespace Submodule
+ 
+-lemma smul_top_le_comap_smul_top [Semiring R] [AddCommMonoid M]
+-    [AddCommMonoid M₂] [Module R M] [Module R M₂] (I : Ideal R)
+-    (f : M →ₗ[R] M₂) : I • ⊤ ≤ comap f (I • ⊤) :=
+-  map_le_iff_le_comap.mp <| le_of_eq_of_le (map_smul'' _ _ _) <|
+-    smul_mono_right _ le_top
+-
+ variable (M) [CommRing R] [AddCommGroup M] [AddCommGroup M₂]
+     [Module R M] [Module R M₂] (r : R) (rs : List R)
+ 
+
+codex
+I’ve got the main change set: one lemma moved out of `RegularSequence` into `Ideal/Operations`, plus one new surjectivity lemma there. I’m checking whether the generalization from `CommSemiring`-scoped submodule instances to a later `Semiring` section is mathematically harmless and whether the new lemma belongs to the canonical owner API.
+exec
+/bin/bash -lc 'wc -l pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_36390
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_36390
+ succeeded in 450ms:
+56 pr.diff
+
+ succeeded in 1845ms:
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 2,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c795e66bb7c5a79b91e12b702fad1438fe9fc577",
+          "message": "Merge branch 'master' into lemma-about-smul-top",
+          "authoredDate": "2026-03-20T11:13:48Z",
+          "committedDate": "2026-03-20T11:13:48Z",
+          "author": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Thmoas-Guan",
+            "email": "150537269+Thmoas-Guan@users.noreply.github.com"
+          },
+          "additions": 1750,
+          "deletions": 481,
+          "changedFilesIfAvailable": 140
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3918431714,
+        "author": {
+          "login": "tb65536",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-09T21:52:45Z"
+      },
+      {
+        "databaseId": 3955659988,
+        "author": {
+          "login": "chrisflav",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-16T17:57:32Z"
+      },
+      {
+        "databaseId": 3957858066,
+        "author": {
+          "login": "Thmoas-Guan",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-17T02:39:00Z"
+      },
+      {
+        "databaseId": 3957868548,
+        "author": {
+          "login": "Thmoas-Guan",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-17T02:43:45Z"
+      },
+      {
+        "databaseId": 3957906231,
+        "author": {
+          "login": "Thmoas-Guan",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-17T03:00:05Z"
+      },
+      {
+        "databaseId": 3974610523,
+        "author": {
+          "login": "Thmoas-Guan",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2026-03-19T11:59:16Z"
+      },
+      {
+        "databaseId": 3984570087,
+        "author": {
+          "login": "chrisflav",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks!\nmaintainer merge",
+        "submittedAt": "2026-03-20T23:32:38Z"
+      },
+      {
+        "databaseId": 3985655518,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "Thanks :tada:\n\nbors merge",
+        "submittedAt": "2026-03-21T06:04:30Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5zJCva",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/RingTheory/Ideal/Operations.lean",
+        "line": null,
+        "originalLine": 1330,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2908132412,
+              "author": {
+                "login": "tb65536",
+                "isBot": false
+              },
+              "body": "Why not use `Type*` here and below?",
+              "createdAt": "2026-03-09T21:52:44Z",
+              "updatedAt": "2026-03-09T21:52:45Z",
+              "path": "Mathlib/RingTheory/Ideal/Operations.lean",
+              "line": null,
+              "originalLine": 1330,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c50pvEd",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/RingTheory/Ideal/Operations.lean",
+        "line": null,
+        "originalLine": 1394,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2942009867,
+              "author": {
+                "login": "chrisflav",
+                "isBot": false
+              },
+              "body": "Can you please check if any section variables can be re-used here?",
+              "createdAt": "2026-03-16T17:56:15Z",
+              "updatedAt": "2026-03-16T17:57:32Z",
+              "path": "Mathlib/RingTheory/Ideal/Operations.lean",
+              "line": null,
+              "originalLine": 1394,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2944086460,
+              "author": {
+                "login": "Thmoas-Guan",
+                "isBot": false
+              },
+              "body": "Sadly, no, previous parts have `CommSemiring`, so I need to put them separately. But at least I can extract the variable from the two lemmas I wrote. But one need only `AddCommMonoid` while the other need `AddCommGroup`, so still not much can be re-used.",
+              "createdAt": "2026-03-17T03:00:05Z",
+              "updatedAt": "2026-03-17T03:09:19Z",
+              "path": "Mathlib/RingTheory/Ideal/Operations.lean",
+              "line": null,
+              "originalLine": 1394,
+              "replyTo": {
+                "databaseId": 2942009867
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c50pwZI",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/RingTheory/Ideal/Quotient/Operations.lean",
+        "line": null,
+        "originalLine": 1194,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2942017079,
+              "author": {
+                "login": "chrisflav",
+                "isBot": false
+              },
+              "body": "Could you please provide some context why this lemma is useful?",
+
+codex
+I’m finishing the PR-context read to make sure there wasn’t review feedback changing the intended scope. After that I can decide whether the API relocation and new lemma fit the owner abstraction cleanly or introduce a mismatch.
+exec
+/bin/bash -lc "sed -n '420,520p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_36390
+ succeeded in 650ms:
+              "body": "Could you please provide some context why this lemma is useful?",
+              "createdAt": "2026-03-16T17:57:29Z",
+              "updatedAt": "2026-03-16T17:57:32Z",
+              "path": "Mathlib/RingTheory/Ideal/Quotient/Operations.lean",
+              "line": null,
+              "originalLine": 1194,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2944035413,
+              "author": {
+                "login": "Thmoas-Guan",
+                "isBot": false
+              },
+              "body": "This is when proving the Rees theorem, when I frequently need to proof `IM<M` implies `I(M/xM) < (M/xM)`.",
+              "createdAt": "2026-03-17T02:39:00Z",
+              "updatedAt": "2026-03-17T02:39:00Z",
+              "path": "Mathlib/RingTheory/Ideal/Quotient/Operations.lean",
+              "line": null,
+              "originalLine": 1194,
+              "replyTo": {
+                "databaseId": 2942017079
+              }
+            },
+            {
+              "databaseId": 2944046493,
+              "author": {
+                "login": "Thmoas-Guan",
+                "isBot": false
+              },
+              "body": "It is possible to fit it inside the proof, but since it is used three times I remember, I think it can be a separate lemma?",
+              "createdAt": "2026-03-17T02:43:44Z",
+              "updatedAt": "2026-03-17T02:43:45Z",
+              "path": "Mathlib/RingTheory/Ideal/Quotient/Operations.lean",
+              "line": null,
+              "originalLine": 1194,
+              "replyTo": {
+                "databaseId": 2942017079
+              }
+            },
+            {
+              "databaseId": 2959580940,
+              "author": {
+                "login": "Thmoas-Guan",
+                "isBot": false
+              },
+              "body": "Only two times, with not much use, replaced it with a cost of only 4 lines, I'll delete this.",
+              "createdAt": "2026-03-19T11:59:15Z",
+              "updatedAt": "2026-03-19T12:30:10Z",
+              "path": "Mathlib/RingTheory/Ideal/Quotient/Operations.lean",
+              "line": null,
+              "originalLine": 1194,
+              "replyTo": {
+                "databaseId": 2942017079
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2026-03-09T06:36:51Z",
+        "actor": {
+          "login": "Thmoas-Guan"
+        },
+        "source": {
+          "number": 26212,
+          "title": "feat(Algebra): the Rees theorem for depth",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/26212"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2026-03-09T06:37:43Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-ring-theory"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2026-03-09T09:41:17Z",
+        "actor": {
+          "login": "Thmoas-Guan"
+        },
+        "currentTitle": "feat(RingTheory/Ideal): move and add some lemma about smul top",
+        "previousTitle": "feat(RingTheory/Ideal): add some lemma about smul top"
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2026-03-15T01:03:20Z",
+        "actor": {
+          "login": "mathlib-triage"
+        },
+        "assignee": {
+
+codex
+APPROVED
+tokens used
+42,280

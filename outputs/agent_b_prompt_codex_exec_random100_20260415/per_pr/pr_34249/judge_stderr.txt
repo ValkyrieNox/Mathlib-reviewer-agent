@@ -1,0 +1,60 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_34249
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d9050-dfeb-7b71-9a56-ba1b898dede3
+--------
+user
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 34249,
+    "title": "feat(GroupTheory/GroupAction/Hom): connect existing definitions `MulDistribMulActionHom` and `DistribMulActionHom` using `to_additive`"
+  },
+  "generated_review": "REVISE: This bridge-layer refactor still looks incomplete from the diff: it introduces additive declarations under the misspelled root namespace `_root_.DistriMulActionHom` (`instZero`, `coe_zero`, `zero_apply`), which appears to move canonical `DistribMulActionHom` API into a bogus owner and so risks a public-facing naming regression, and it also leaves the `FunLike` instance as bespoke `DistribMulAction.distribMulActionFunLike` / `mulDistribMulActionFunLike` instead of the expected anonymous/`instFunLike` shape called out in the unresolved review thread, so the `to_additive`-based connection is not yet organized around the existing canonical interface.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": null,
+      "original_line": 575,
+      "body": "Silly nitpick:\n```suggestion\n/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/\n```"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": 641,
+      "original_line": 641,
+      "body": "```suggestion\ninstance DistribMulActionHom.instFunLike [AddMonoid A] [DistribMulAction M A] [AddMonoid B]\n```\nIt's not immediately clear to me why we can't get `to_additive` to generate this: did you try?\nSimilarly in some locations below."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/GroupTheory/GroupAction/Hom.lean",
+      "line": 652,
+      "original_line": 652,
+      "body": "The name here should be just `instFunLike`, you can even just omit it and Lean will supply:\n```suggestion\n@[to_additive existing (dont_translate := M N) (relevant_arg := A)]\ninstance : FunLike (A →ₑ*[φ] B) A B where\n```"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+{"thread_results":[{"thread_index":0,"verdict":"no_match","reason":"The historical thread is only a docstring wording nitpick about describing a reinterpretation as a monoid homomorphism. The generated review does not address documentation wording at all."},{"thread_index":1,"verdict":"same_issue","reason":"The historical thread questions why `to_additive` did not generate the `DistribMulActionHom.instFunLike` instance and points to similar issues elsewhere. The generated review directly says the `FunLike` instance remains bespoke instead of being produced in the expected canonical way, which captures the same concern."},{"thread_index":2,"verdict":"same_issue","reason":"The historical thread says the instance should have the canonical anonymous/`instFunLike` name rather than a bespoke name, tied to the `to_additive existing` setup. The generated review explicitly flags that the `FunLike` instance is still using bespoke names instead of the expected anonymous/`instFunLike` shape, so it matches the underlying issue."}],"judgment_summary":"The generated review matches the two historical threads about the `FunLike` instance not being generated/named canonically via `to_additive`, but it does not cover the separate docstring nitpick."}
+tokens used
+16,563

@@ -1,0 +1,36 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 25214,
+    "title": "[Merged by Bors] - feat: various lemmas to support construction of Lie algebra from root system"
+  },
+  "generated_review": "REVISE: The mathematical additions look reasonable from `pr.diff`, but this patch still misses the required refinement/style bar for public Lean code: `LieModule.toEnd_matrix` uses avoidable named-argument forwarding in `lieEquivMatrix' (R := R) (n := n)`, and the reintroduced `Matrix.reindexLieEquiv` body still contains ASCII `fun ... =>` instead of `fun ... ↦`; under the stated review policy those are hard rejects, so I would clean them up before approval.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean",
+      "line": 329,
+      "original_line": 321,
+      "body": "I suggest putting this lemma before `prod_eq_single_of_mem` or after `prod_eq_single`, so those two can stay together\nDone!"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Data/Matrix/Diagonal.lean",
+      "line": null,
+      "original_line": 152,
+      "body": "The earlier examples in this file come in natCast/ofNat pairs, can we add `natCast_apply` for this one too (unless it already exists)\nGood idea; done."
+    }
+  ]
+}

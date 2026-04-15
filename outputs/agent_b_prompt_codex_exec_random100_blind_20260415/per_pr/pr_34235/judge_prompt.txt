@@ -1,0 +1,50 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 34235,
+    "title": "[Merged by Bors] - feat(Topology/MetricSpace/HausdorffDimension): Hausdorff dimension of convex sets"
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Topology/MetricSpace/HausdorffDimension.lean",
+      "line": null,
+      "original_line": 481,
+      "body": "You're using this definition exactly once, and it's rather short --- please inline it (i.e. replace s' by its definition at the one usage site)."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Topology/MetricSpace/HausdorffDimension.lean",
+      "line": null,
+      "original_line": 484,
+      "body": "Consider inlining this also, it's just used once.\nSorry Michael but I disagree with this change - it's used twice and I think the `rw` is now quite a bit harder to read, the `hs_eq` made it clearer what was happening in this step.\nI was about to say so: it's used twice, so outlining it makes sense."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Topology/MetricSpace/HausdorffDimension.lean",
+      "line": null,
+      "original_line": 479,
+      "body": "Can you extract this as a separate lemma, if it does not exist yet?\nThere's [instNonemptySubtypeMemAffineSubspaceAffineSpanOfElem](https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Defs.html#instNonemptySubtypeMemAffineSubspaceAffineSpanOfElem) and https://leanprover-community.github.io/mathlib4_docs/Mathlib/LinearAlgebra/AffineSpace/AffineSubspace/Defs.html#Set.Nonempty.affineSpan; probably one of these is what you should be using instead"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Topology/MetricSpace/HausdorffDimension.lean",
+      "line": null,
+      "original_line": 477,
+      "body": "Just noticed the `'` on this name - is there a reason for that? I think we don't need it (and so shouldn't have it)\nIt shouldn't be there. I think I mistyped."
+    }
+  ]
+}

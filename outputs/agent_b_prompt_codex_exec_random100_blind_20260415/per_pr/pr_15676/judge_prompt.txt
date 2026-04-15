@@ -1,0 +1,36 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 15676,
+    "title": "perf(CharZero): de-simp `OfNat.ofNat_eq_ofNat` "
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/CharZero/Defs.lean",
+      "line": 98,
+      "original_line": 98,
+      "body": "The standard comment we use (on every lemma) is `-- See note [no_index around OfNat.ofNat]`"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Algebra/CharZero/Defs.lean",
+      "line": 113,
+      "original_line": 113,
+      "body": "```suggestion\r\n-- Note that the `no_index`es forced by leanprover/lean4#2867 make marking this `@[simp]` a performance hazard,\r\n-- as it matches all equalities.\r\nlemma ofNat_eq_ofNat {m n : ℕ} [m.AtLeastTwo] [n.AtLeastTwo] :\r\n```"
+    }
+  ]
+}

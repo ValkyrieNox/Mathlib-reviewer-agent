@@ -1,0 +1,1376 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9063-f18f-7413-b80c-899821f8fe93
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #31217.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#31217` strictly from `pr.json` and `pr.diff`. I’ll read both artifacts first, then check the Lean changes against the source/core/bridge and API-shape constraints before deciding `APPROVED` or `REVISE:`.
+exec
+/bin/bash -lc 'pwd && ls -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ succeeded in 1046ms:
+/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+-rw-r--r-- 1 root root  8594 Apr 15 17:05 pr.diff
+-rw-r--r-- 1 root root 71753 Apr 15 17:05 pr.json
+
+ succeeded in 1050ms:
+ 1705 pr.json
+  199 pr.diff
+ 1904 total
+
+codex
+I’ve confirmed the two review artifacts and their size. Next I’m extracting the PR metadata and the full diff content so the decision is anchored in the stated review context, not just the patch.
+exec
+/bin/bash -lc "jq '{number,title,body,labels:[.labels[].name],state,baseRefName,headRefName,author:.author.login,files:(.files.nodes|length),comments:(.comments.nodes|length),reviews:(.reviews.nodes|length)}' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+exec
+/bin/bash -lc "sed -n '1,220p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ succeeded in 245ms:
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean b/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean
+index be6096db7b8c32..901ef62617562b 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Acyclic.lean
+@@ -153,7 +153,7 @@ theorem isAcyclic_of_path_unique (h : ∀ (v w : V) (p q : G.Path v w), p = q) :
+   cases c with
+   | nil => cases hc.2.1 rfl
+   | cons ha c' =>
+-    simp only [Walk.cons_isTrail_iff, Walk.support_cons, List.tail_cons] at hc
++    simp only [Walk.isTrail_cons, Walk.support_cons, List.tail_cons] at hc
+     specialize h _ _ ⟨c', by simp only [Walk.isPath_def, hc.2]⟩ (Path.singleton ha.symm)
+     rw [Path.singleton, Subtype.mk.injEq] at h
+     simp [h] at hc
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Paths.lean b/Mathlib/Combinatorics/SimpleGraph/Paths.lean
+index 0d65222a7db516..dfb55c47aeb585 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Paths.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Paths.lean
+@@ -54,7 +54,7 @@ variable (G : SimpleGraph V) (G' : SimpleGraph V')
+ 
+ namespace Walk
+ 
+-variable {G} {u v w : V}
++variable {G} {u u' v w : V}
+ 
+ /-! ### Trails, paths, circuits, cycles -/
+ 
+@@ -132,9 +132,14 @@ theorem IsTrail.of_cons {u v w : V} {h : G.Adj u v} {p : G.Walk v w} :
+     (cons h p).IsTrail → p.IsTrail := by simp [isTrail_def]
+ 
+ @[simp]
+-theorem cons_isTrail_iff {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
++theorem isTrail_cons {u v w : V} (h : G.Adj u v) (p : G.Walk v w) :
+     (cons h p).IsTrail ↔ p.IsTrail ∧ s(u, v) ∉ p.edges := by simp [isTrail_def, and_comm]
+ 
++@[deprecated (since := "2025-11-03")] alias cons_isTrail_iff := isTrail_cons
++
++protected lemma IsTrail.cons {w : G.Walk u' v} (hw : w.IsTrail) (hu : G.Adj u u')
++    (hu' : s(u, u') ∉ w.edges) : (w.cons hu).IsTrail := by simp [*]
++
+ theorem IsTrail.reverse {u v : V} (p : G.Walk u v) (h : p.IsTrail) : p.reverse.IsTrail := by
+   simpa [isTrail_def] using h
+ 
+@@ -577,7 +582,7 @@ theorem notMem_edges_of_loop {v : V} {e : Sym2 V} {p : G.Path v v} :
+ 
+ theorem cons_isCycle {u v : V} (p : G.Path v u) (h : G.Adj u v)
+     (he : s(u, v) ∉ (p : G.Walk v u).edges) : (Walk.cons h ↑p).IsCycle := by
+-  simp [Walk.isCycle_def, Walk.cons_isTrail_iff, he]
++  simp [Walk.isCycle_def, Walk.isTrail_cons, he]
+ 
+ end Path
+ 
+@@ -586,7 +591,7 @@ end Path
+ 
+ namespace Walk
+ 
+-variable {G} [DecidableEq V]
++variable {G} [DecidableEq V] {u u' v v' : V}
+ 
+ /-- Given a walk, produces a walk from it by bypassing subwalks between repeated vertices.
+ The result is a path, as shown in `SimpleGraph.Walk.bypass_isPath`.
+@@ -601,12 +606,12 @@ def bypass {u v : V} : G.Walk u v → G.Walk u v
+       cons ha p'
+ 
+ @[simp]
+-theorem bypass_copy {u v u' v'} (p : G.Walk u v) (hu : u = u') (hv : v = v') :
++theorem bypass_copy (p : G.Walk u v) (hu : u = u') (hv : v = v') :
+     (p.copy hu hv).bypass = p.bypass.copy hu hv := by
+   subst_vars
+   rfl
+ 
+-theorem bypass_isPath {u v : V} (p : G.Walk u v) : p.bypass.IsPath := by
++theorem bypass_isPath (p : G.Walk u v) : p.bypass.IsPath := by
+   induction p with
+   | nil => simp!
+   | cons _ p' ih =>
+@@ -615,7 +620,7 @@ theorem bypass_isPath {u v : V} (p : G.Walk u v) : p.bypass.IsPath := by
+     · exact ih.dropUntil hs
+     · simp [*, cons_isPath_iff]
+ 
+-theorem length_bypass_le {u v : V} (p : G.Walk u v) : p.bypass.length ≤ p.length := by
++theorem length_bypass_le (p : G.Walk u v) : p.bypass.length ≤ p.length := by
+   induction p with
+   | nil => rfl
+   | cons _ _ ih =>
+@@ -628,7 +633,7 @@ theorem length_bypass_le {u v : V} (p : G.Walk u v) : p.bypass.length ≤ p.leng
+     · rw [length_cons, length_cons]
+       exact Nat.add_le_add_right ih 1
+ 
+-lemma bypass_eq_self_of_length_le {u v : V} (p : G.Walk u v) (h : p.length ≤ p.bypass.length) :
++lemma bypass_eq_self_of_length_le (p : G.Walk u v) (h : p.length ≤ p.bypass.length) :
+     p.bypass = p := by
+   induction p with
+   | nil => rfl
+@@ -647,10 +652,10 @@ lemma bypass_eq_self_of_length_le {u v : V} (p : G.Walk u v) (h : p.length ≤ p
+       rw [ih h]
+ 
+ /-- Given a walk, produces a path with the same endpoints using `SimpleGraph.Walk.bypass`. -/
+-def toPath {u v : V} (p : G.Walk u v) : G.Path u v :=
++def toPath (p : G.Walk u v) : G.Path u v :=
+   ⟨p.bypass, p.bypass_isPath⟩
+ 
+-theorem support_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.support ⊆ p.support := by
++theorem support_bypass_subset (p : G.Walk u v) : p.bypass.support ⊆ p.support := by
+   induction p with
+   | nil => simp!
+   | cons _ _ ih =>
+@@ -663,11 +668,11 @@ theorem support_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.support ⊆
+       apply List.cons_subset_cons
+       assumption
+ 
+-theorem support_toPath_subset {u v : V} (p : G.Walk u v) :
++theorem support_toPath_subset (p : G.Walk u v) :
+     (p.toPath : G.Walk u v).support ⊆ p.support :=
+   support_bypass_subset _
+ 
+-theorem darts_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.darts ⊆ p.darts := by
++theorem darts_bypass_subset (p : G.Walk u v) : p.bypass.darts ⊆ p.darts := by
+   induction p with
+   | nil => simp!
+   | cons _ _ ih =>
+@@ -678,15 +683,41 @@ theorem darts_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.darts ⊆ p.da
+     · rw [darts_cons]
+       exact List.cons_subset_cons _ ih
+ 
+-theorem edges_bypass_subset {u v : V} (p : G.Walk u v) : p.bypass.edges ⊆ p.edges :=
++theorem edges_bypass_subset (p : G.Walk u v) : p.bypass.edges ⊆ p.edges :=
+   List.map_subset _ p.darts_bypass_subset
+ 
+-theorem darts_toPath_subset {u v : V} (p : G.Walk u v) : (p.toPath : G.Walk u v).darts ⊆ p.darts :=
++theorem darts_toPath_subset (p : G.Walk u v) : (p.toPath : G.Walk u v).darts ⊆ p.darts :=
+   darts_bypass_subset _
+ 
+-theorem edges_toPath_subset {u v : V} (p : G.Walk u v) : (p.toPath : G.Walk u v).edges ⊆ p.edges :=
++theorem edges_toPath_subset (p : G.Walk u v) : (p.toPath : G.Walk u v).edges ⊆ p.edges :=
+   edges_bypass_subset _
+ 
++/-- Bypass repeated vertices like `Walk.bypass`, except the starting vertex.
++
++This is intended to be used for closed walks, for which `Walk.bypass` unhelpfully returns the empty
++walk. -/
++def cycleBypass : G.Walk v v → G.Walk v v
++  | .nil => .nil
++  | .cons hvv' w => .cons hvv' w.bypass
++
++@[simp] lemma cycleBypass_nil : (.nil : G.Walk v v).cycleBypass = .nil := rfl
++
++lemma edges_cycleBypass_subset : ∀ {w : G.Walk v v}, w.cycleBypass.edges ⊆ w.edges
++  | .nil => by simp
++  | .cons (v := v') hvv' w => by
++    classical
++    dsimp only [cycleBypass, edges_cons]
++    gcongr
++    exact edges_bypass_subset _
++
++lemma IsTrail.isCycle_cycleBypass : ∀ {w : G.Walk v v}, w ≠ .nil → w.IsTrail → w.cycleBypass.IsCycle
++  | .cons (v := v') hvv' w, _, hw => by
++    dsimp [cycleBypass]
++    refine ⟨⟨(bypass_isPath _).isTrail.cons _ fun hvv' ↦ ?_, by simp⟩, ?_⟩
++    · simp only [isTrail_cons] at hw
++      exact hw.2 <| edges_bypass_subset _ hvv'
++    · simpa using (bypass_isPath _).support_nodup
++
+ end Walk
+ 
+ /-! ### Mapping paths -/
+@@ -722,7 +753,7 @@ theorem map_isTrail_iff_of_injective (hinj : Function.Injective f) :
+   induction p with
+   | nil => simp
+   | cons _ _ ih =>
+-    rw [map_cons, cons_isTrail_iff, ih, cons_isTrail_iff]
++    rw [map_cons, isTrail_cons, ih, isTrail_cons]
+     apply and_congr_right'
+     rw [← Sym2.map_pair_eq, edges_map, ← List.mem_map_of_injective (Sym2.map.injective hinj)]
+ 
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Trails.lean b/Mathlib/Combinatorics/SimpleGraph/Trails.lean
+index e92c38e1cdbc99..4d395f377ad53f 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Trails.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Trails.lean
+@@ -52,7 +52,7 @@ theorem IsTrail.even_countP_edges_iff {u v : V} {p : G.Walk u v} (ht : p.IsTrail
+   induction p with
+   | nil => simp
+   | cons huv p ih =>
+-    rw [cons_isTrail_iff] at ht
++    rw [isTrail_cons] at ht
+     specialize ih ht.1
+     simp only [List.countP_cons, Ne, edges_cons, Sym2.mem_iff]
+     split_ifs with h
+diff --git a/Mathlib/Tactic/GCongr/CoreAttrs.lean b/Mathlib/Tactic/GCongr/CoreAttrs.lean
+index c3248997128612..949565622041b6 100644
+--- a/Mathlib/Tactic/GCongr/CoreAttrs.lean
++++ b/Mathlib/Tactic/GCongr/CoreAttrs.lean
+@@ -32,6 +32,7 @@ attribute [gcongr] mt
+   List.Sublist.append List.Sublist.append_left List.Sublist.append_right
+   List.Sublist.reverse List.drop_sublist_drop_left List.Sublist.drop
+   List.Perm.append_left List.Perm.append_right List.Perm.append List.Perm.map
++  List.cons_subset_cons
+   Nat.sub_le_sub_left Nat.sub_le_sub_right Nat.sub_lt_sub_left Nat.sub_lt_sub_right
+ 
+ end Mathlib.Tactic.GCongr
+
+2026-04-15T09:07:00.152458Z ERROR codex_core::tools::router: error=write_stdin failed: stdin is closed for this session; rerun exec_command with tty=true to keep stdin open
+ exited 1 in 14051ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "jq '.title, .body, [.labels[].name]' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+exec
+/bin/bash -lc "jq 'keys' pr.json | sed -n '1,120p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ succeeded in 200ms:
+[
+  "assignees",
+  "author",
+  "baseRefName",
+  "body",
+  "closedAt",
+  "comments",
+  "commits",
+  "createdAt",
+  "crossReferences",
+  "headRefName",
+  "isDraft",
+  "labels",
+  "mergedAt",
+  "mergedBy",
+  "milestone",
+  "number",
+  "reviewRequestHistory",
+  "reviewThreads",
+  "reviewThreadsEnriched",
+  "reviews",
+  "state",
+  "timelineItems",
+  "title",
+  "updatedAt"
+]
+
+codex
+I have the full patch content. I’m now pulling just the PR metadata and review-thread signals from `pr.json`, because the patch is small but the decision should still reflect title/body/labels and any stated reviewer intent.
+exec
+/bin/bash -lc "jq -r '.title' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+exec
+/bin/bash -lc "jq -r '.labels[].name' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+exec
+/bin/bash -lc "jq -r '.body' pr.json | sed -n '1,120p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ succeeded in 201ms:
+From the ProofBench workshop
+
+Closes #23637, which does the same thing under a stronger hypothesis on the starting closed walk.
+
+
+---
+<!-- The text above the `---` will become the commit message when your
+PR is merged. Please leave a blank newline before the `---`, otherwise
+GitHub will format the text above it as a title.
+
+For details on the "pull request lifecycle" in mathlib, please see:
+https://leanprover-community.github.io/contribute/index.html
+
+In particular, note that most reviewers will only notice your PR
+if it passes the continuous integration checks.
+Please ask for help on https://leanprover.zulipchat.com if needed.
+
+When merging, all the commits will be squashed into a single commit
+listing all co-authors.
+
+Co-authors in the squash commit are gathered from two sources:
+
+First, all authors of commits to this PR branch are included. Thus,
+one way to add co-authors is to include at least one commit authored by
+each co-author among the commits in the pull request. If necessary, you
+may create empty commits to indicate co-authorship, using commands like so:
+
+git commit --author="Author Name <author@email.com>" --allow-empty -m "add Author Name as coauthor"
+
+Second, co-authors can also be listed in lines at the very bottom of
+the commit message (that is, directly before the `---`) using the following format:
+
+Co-authored-by: Author Name <author@email.com>
+
+If you are moving or deleting declarations, please include these lines
+at the bottom of the commit message (before the `---`, and also before
+any "Co-authored-by" lines) using the following format:
+
+Moves:
+- Vector.* -> List.Vector.*
+- ...
+
+Deletions:
+- Nat.bit1_add_bit1
+- ...
+
+Any other comments you want to keep out of the PR commit should go
+below the `---`, and placed outside this HTML comment, or else they
+will be invisible to reviewers.
+
+If this PR depends on other PRs, please list them below this comment,
+using the following format:
+- [ ] depends on: #abc [optional extra text]
+- [ ] depends on: #xyz [optional extra text]
+
+-->
+
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)
+
+
+ exited 1 in 10706ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "rg -n '\"title\"|\"body\"|\"labels\"|\"reviewThreadsEnriched\"|\"state\"|\"baseRefName\"|\"headRefName\"' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "sed -n '1,140p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ succeeded in 103ms:
+{
+  "number": 31217,
+  "title": "[Merged by Bors] - feat: turn a closed walk into a cycle",
+  "state": "CLOSED",
+  "body": "From the ProofBench workshop\r\n\r\nCloses #23637, which does the same thing under a stronger hypothesis on the starting closed walk.\r\n\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-11-03T11:47:21Z",
+  "updatedAt": "2025-11-20T14:11:56Z",
+  "closedAt": "2025-11-20T13:23:32Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "cycle_bypass",
+  "author": {
+    "login": "YaelDillies"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-combinatorics",
+        "color": "33dbec",
+        "description": "Combinatorics"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "ocfnash"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3480127904,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [9d82d22445](https://github.com/leanprover-community/mathlib4/pull/31217/commits/1168e9cc5651f55fb1ab9d41a2a5347e3187ef09)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ IsTrail.cons`\n`+ IsTrail.isCycle_cycleBypass`\n`+ cycleBypass`\n`+ cycleBypass_nil`\n`+ edges_cycleBypass_subset`\n`+ isTrail_cons`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-11-03T11:48:26Z",
+        "updatedAt": "2025-11-18T18:43:24Z"
+      },
+      {
+        "databaseId": 3557545952,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2025-11-20T11:41:33Z",
+        "updatedAt": "2025-11-20T11:41:33Z"
+      },
+      {
+        "databaseId": 3558043600,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/19536054383/job/55937603310)\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/19536054383/job/55930330646)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/19536054383/job/55930330664)",
+        "createdAt": "2025-11-20T13:23:31Z",
+        "updatedAt": "2025-11-20T13:23:31Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "1168e9cc5651f55fb1ab9d41a2a5347e3187ef09",
+          "message": "feat: turn a closed walk into a cycle\nFrom the ProofBench workshop\n\nCloses #23637, which does the same thing under a stronger hypothesis on the starting closed walk.",
+          "authoredDate": "2025-11-03T11:46:56Z",
+          "committedDate": "2025-11-18T18:36:14Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 50,
+          "deletions": 18,
+          "changedFilesIfAvailable": 4
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3412324137,
+        "author": {
+          "login": "SnirBroshi",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-03T18:32:40Z"
+      },
+      {
+        "databaseId": 3412535539,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-03T19:16:14Z"
+      },
+      {
+        "databaseId": 3412553897,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-03T19:22:02Z"
+      },
+      {
+        "databaseId": 3413330913,
+        "author": {
+          "login": "SnirBroshi",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-03T23:29:02Z"
+      },
+      {
+        "databaseId": 3414901169,
+        "author": {
+
+ exited 1 in 11710ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "sed -n '140,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+exec
+/bin/bash -lc "grep -n 'reviewThreadsEnriched\\|reviewThreads\\|\"state\": \"CHANGES_REQUESTED\"\\|\"state\": \"APPROVED\"\\|\"path\"\\|\"diffSide\"' pr.json | sed -n '1,200p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ succeeded in 102ms:
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-04T09:01:58Z"
+      },
+      {
+        "databaseId": 3460191095,
+        "author": {
+          "login": "MrQubo",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-13T14:52:55Z"
+      },
+      {
+        "databaseId": 3470002401,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-16T09:28:35Z"
+      },
+      {
+        "databaseId": 3470047129,
+        "author": {
+          "login": "MrQubo",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-16T10:56:40Z"
+      },
+      {
+        "databaseId": 3470053225,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-16T11:09:00Z"
+      },
+      {
+        "databaseId": 3478994278,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-18T17:42:52Z"
+      },
+      {
+        "databaseId": 3479137505,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-18T18:12:09Z"
+      },
+      {
+        "databaseId": 3479259981,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-18T18:42:55Z"
+      },
+      {
+        "databaseId": 3483734497,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-19T16:37:30Z"
+      },
+      {
+        "databaseId": 3483736133,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-19T16:37:50Z"
+      },
+      {
+        "databaseId": 3483801092,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-19T16:52:03Z"
+      },
+      {
+        "databaseId": 3487363948,
+        "author": {
+          "login": "ocfnash",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-20T11:41:24Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5gXP-D",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+        "line": null,
+        "originalLine": 697,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2487438941,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "What's the advantage of using `takeUntil` here rather than bypassing without it? Will that make `IsTrail.isCycle_cycleBypass` false?",
+              "createdAt": "2025-11-03T18:19:07Z",
+              "updatedAt": "2025-11-03T18:32:40Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": null,
+              "originalLine": 697,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2487586683,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Yes indeed. Without `takeUntil`, there's no guarantee that you take the edge `s(v, v')` only once",
+              "createdAt": "2025-11-03T19:16:14Z",
+              "updatedAt": "2025-11-03T19:16:14Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": null,
+              "originalLine": 697,
+              "replyTo": {
+                "databaseId": 2487438941
+              }
+            },
+            {
+              "databaseId": 2488148219,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "But that theorem assumes that the walk is a trail, so `s(v, v')` appears only once, and since you're only removing edges it's a guarantee that you'll only take it once.\r\n\r\nCan you share an example that breaks it?",
+              "createdAt": "2025-11-03T23:29:02Z",
+              "updatedAt": "2025-11-03T23:29:02Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": null,
+              "originalLine": 697,
+              "replyTo": {
+                "databaseId": 2487438941
+              }
+            },
+            {
+              "databaseId": 2489359660,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Oh indeed, looks like I didn't need it",
+              "createdAt": "2025-11-04T09:01:57Z",
+              "updatedAt": "2025-11-04T09:01:58Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": null,
+              "originalLine": 697,
+              "replyTo": {
+                "databaseId": 2487438941
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5gXWT7",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+        "line": 699,
+        "originalLine": 695,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2487475738,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "While the current definition works great for trails, I think it can be generalized further.\r\n\r\nI think `v` is a part of a cycle iff there's closed walk from it with `Walk.snd ≠ Walk.penultimate`.\r\n\r\nConsider the complete graph of 3 vertices `{ A, B, C }`, and the closed walk `A → B → A → B → C → A`. The current implementation gives `A → B → A` which is not a cycle, even though the walk does contain a cycle on `A`.\r\n\r\nTo do this the `cons` case needs to separate out the last edge of the walk and not just the first (maybe pattern match on `w.reverse`?), then you get a walk between `snd` and `penultimate` which you can bypass and concat with the first and last edge.\r\n\r\nThis is still not the best possible, for example `A → B → A → B → C → A → B → A` will produce `A → B → A`, but I think solving the previous example is worth it.\r\n\r\nThen the theorem for trails can be changed to iff `snd ≠ penultimate`.",
+              "createdAt": "2025-11-03T18:31:36Z",
+              "updatedAt": "2025-11-03T18:32:40Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 699,
+              "originalLine": 695,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2487600132,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "I considered this, but the exact condition on the closed walk to contain a cycle is basically tautological. I would rather have the \"easy\" version I provide here than the half-fixed version you are suggesting, since its API would have a weird condition that's neither simple nor necessary for there to be a closed cycle.\n\nAlso note that `snd \\ne penultimate` isn't enough as ABACA shows",
+              "createdAt": "2025-11-03T19:22:02Z",
+              "updatedAt": "2025-11-03T19:22:02Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 699,
+              "originalLine": 695,
+              "replyTo": {
+                "databaseId": 2487475738
+              }
+            },
+            {
+              "databaseId": 2523780818,
+              "author": {
+                "login": "MrQubo",
+                "isBot": false
+              },
+              "body": "We can implement a different algorithm for `cycleBypass` that I think works always, unless the spanned subgraph is acyclic, e.g. it works for `A → B → A → B → C → A` and `A → B → A → B → C → A → B → A`. But I agree with @YaelDillies, I don't see any simple condition different than spanned subgraph not being acyclic, which is tautological. Though, a lot of mathlib theorems seem like tautologies from the logical perspective, but are necessary because of the Lean's formalism. We could also prove that the `cycleBypass` returns cycle iff spanned subgraph is not acyclic, which might be useful.\r\n\r\nSee [#Is there code for X? > bipartite iff does not contain an odd cycle @ 💬](https://leanprover.zulipchat.com/#narrow/channel/217875-Is-there-code-for-X.3F/topic/bipartite.20iff.20does.20not.20contain.20an.20odd.20cycle/near/555369802) for the description of the algorithm for `cycleBypass`.\r\n\r\nThe main problem is that it would require different signature for `cycleBypass` as the returned walk does not necessarily has the same endpoints.",
+              "createdAt": "2025-11-13T14:52:55Z",
+              "updatedAt": "2025-11-13T14:55:02Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 699,
+              "originalLine": 695,
+              "replyTo": {
+                "databaseId": 2487475738
+              }
+            },
+            {
+              "databaseId": 2531776058,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Sure, but what you are describing should be a separate definition. In my application, it is important that the cycle starts at the same vertex as the original walk.",
+              "createdAt": "2025-11-16T09:28:35Z",
+              "updatedAt": "2025-11-16T09:28:35Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 699,
+              "originalLine": 695,
+              "replyTo": {
+                "databaseId": 2487475738
+              }
+            },
+            {
+              "databaseId": 2531821535,
+              "author": {
+                "login": "MrQubo",
+                "isBot": false
+              },
+              "body": "In this case the sufficient and necessary condition could be, that there exists a subwalk `G.Walk v v`, such that `v` occurs exactly twice in support, and `snd \\ne penultimate`. Not sure if that's any useful, though.",
+              "createdAt": "2025-11-16T10:56:39Z",
+              "updatedAt": "2025-11-16T11:06:02Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 699,
+              "originalLine": 695,
+
+ succeeded in 102ms:
+260:  "reviewThreads": {
+266:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+269:        "diffSide": "RIGHT",
+281:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+295:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+311:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+327:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+341:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+344:        "diffSide": "RIGHT",
+356:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+370:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+386:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+402:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+418:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+434:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+448:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+451:        "diffSide": "RIGHT",
+463:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+477:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+493:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+507:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+510:        "diffSide": "RIGHT",
+522:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+534:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+537:        "diffSide": "RIGHT",
+549:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+563:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+579:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+595:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+611:              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+757:  "reviewThreadsEnriched": [
+762:      "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+765:      "diffSide": "RIGHT",
+776:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+789:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+804:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+819:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+836:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+849:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+865:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+881:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+900:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+913:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+928:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+943:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+956:      "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+959:      "diffSide": "RIGHT",
+970:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+983:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+998:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1013:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1028:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1043:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1060:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1073:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1089:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1105:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1121:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1137:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1156:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1169:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1184:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1199:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1214:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1229:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1242:      "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1245:      "diffSide": "RIGHT",
+1256:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1269:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1284:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1301:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1314:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1330:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1349:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1362:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1377:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1390:      "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1393:      "diffSide": "RIGHT",
+1404:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1419:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1434:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1445:      "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1448:      "diffSide": "RIGHT",
+1459:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1472:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1487:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1502:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1517:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1534:        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1547:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1563:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1579:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1595:            "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1614:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1627:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1642:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1657:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+1672:          "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+
+ exited 1 in 17406ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "sed -n '420,760p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31217
+ succeeded in 148ms:
+              "originalLine": 695,
+              "replyTo": {
+                "databaseId": 2487475738
+              }
+            },
+            {
+              "databaseId": 2531827598,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Yes indeed, I don't think that's particularly easy to use",
+              "createdAt": "2025-11-16T11:09:00Z",
+              "updatedAt": "2025-11-16T11:09:00Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 699,
+              "originalLine": 695,
+              "replyTo": {
+                "databaseId": 2487475738
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5ijXnf",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+        "line": 594,
+        "originalLine": 590,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2539113555,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "Given you're doing this, could we pull out `p` also:\n```suggestion\nvariable {G} [DecidableEq V] {u u' v v' : V} (p : G.Walk u v)\n```",
+              "createdAt": "2025-11-18T17:36:13Z",
+              "updatedAt": "2025-11-18T17:42:52Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 594,
+              "originalLine": 590,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2539302817,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "I'm generally very wary of moving *explicit* variables to `variable` commands, because it makes the behavior quite surprising. Maybe skip for now?",
+              "createdAt": "2025-11-18T18:42:55Z",
+              "updatedAt": "2025-11-18T18:42:55Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 594,
+              "originalLine": 590,
+              "replyTo": {
+                "databaseId": 2539113555
+              }
+            },
+            {
+              "databaseId": 2542783477,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "I'm not so wary but I'm happy to let this go.",
+              "createdAt": "2025-11-19T16:37:50Z",
+              "updatedAt": "2025-11-19T16:37:50Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 594,
+              "originalLine": 590,
+              "replyTo": {
+                "databaseId": 2539113555
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5ijaYH",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+        "line": null,
+        "originalLine": 705,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2539128384,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "```suggestion\n    dsimp only [cycleBypass, edges_cons]\n```",
+              "createdAt": "2025-11-18T17:41:22Z",
+              "updatedAt": "2025-11-18T17:42:52Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": null,
+              "originalLine": 705,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5ijbTt",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+        "line": 698,
+        "originalLine": 694,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2539133723,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "I might be missing the obvious but is it not possible to have a single `Walk.bypass` which works for open and closed walks and thus obviate the need for `cycleBypass`?",
+              "createdAt": "2025-11-18T17:42:48Z",
+              "updatedAt": "2025-11-18T17:42:52Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 698,
+              "originalLine": 694,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2539217232,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "No, that is impossible. [`SimpleGraph.Walk.bypass_isPath`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Paths.html#SimpleGraph.Walk.bypass_isPath) wouldn't hold for such a definition: `p : G.Walk u u` + `p.IsPath` implies `p = .nil`. See [`SimpleGraph.Walk.isPath_iff_eq_nil`](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Combinatorics/SimpleGraph/Paths.html#SimpleGraph.Walk.isPath_iff_eq_nil)",
+              "createdAt": "2025-11-18T18:12:08Z",
+              "updatedAt": "2025-11-18T18:12:09Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 698,
+              "originalLine": 694,
+              "replyTo": {
+                "databaseId": 2539133723
+              }
+            },
+            {
+              "databaseId": 2542782010,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "Right, I realise this. What I'm asking is whether this has to be so: couldn't we have just one bypass function which produced a path when `u ≠ v`?",
+              "createdAt": "2025-11-19T16:37:26Z",
+              "updatedAt": "2025-11-19T16:37:31Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 698,
+              "originalLine": 694,
+              "replyTo": {
+                "databaseId": 2539133723
+              }
+            },
+            {
+              "databaseId": 2542835362,
+              "author": {
+                "login": "YaelDillies",
+                "isBot": false
+              },
+              "body": "Yes, but then one would need to weaken `bypass_isPath` to have this `u ≠ v` assumption. There are only two uses of `bypass_isPath` in mathlib, but both do want to possibly talk about non-trivial walks `w : G.Walk u u`",
+              "createdAt": "2025-11-19T16:52:03Z",
+              "updatedAt": "2025-11-19T16:52:04Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 698,
+              "originalLine": 694,
+              "replyTo": {
+                "databaseId": 2539133723
+              }
+            },
+            {
+              "databaseId": 2545672665,
+              "author": {
+                "login": "ocfnash",
+                "isBot": false
+              },
+              "body": "OK fair enough.",
+              "createdAt": "2025-11-20T11:41:24Z",
+              "updatedAt": "2025-11-20T11:41:24Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Paths.lean",
+              "line": 698,
+              "originalLine": 694,
+              "replyTo": {
+                "databaseId": 2539133723
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-11-03T11:47:43Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "requestedReviewer": {
+          "login": "b-mehta"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-11-03T11:50:44Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "label": {
+          "name": "t-combinatorics"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-11-03T11:52:48Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "source": {
+          "number": 23637,
+          "title": "feat(Combinatorics/SimpleGraph): every circuit contains a cycle proof ",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/23637"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-11-17T01:01:20Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "b-mehta"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-11-18T17:43:00Z",
+        "actor": {
+          "login": "ocfnash"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-11-18T18:42:21Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "beforeCommit": {
+          "oid": "efeb11057ae0982fd793795deb6d9af17f94109d"
+        },
+        "afterCommit": {
+          "oid": "1168e9cc5651f55fb1ab9d41a2a5347e3187ef09"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-11-18T18:43:00Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-11-20T11:41:40Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-11-20T13:23:32Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat: turn a closed walk into a cycle",
+        "previousTitle": "feat: turn a closed walk into a cycle"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-11-20T13:23:32Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      },
+      {
+        "__typename": "ReviewRequestRemovedEvent",
+        "createdAt": "2025-11-20T14:11:38Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "requestedReviewer": {
+          "login": "b-mehta"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-11-20T14:11:56Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "assignee": {
+          "login": "ocfnash"
+        }
+      },
+      {
+        "__typename": "UnassignedEvent",
+        "createdAt": "2025-11-20T14:11:56Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "assignee": {
+          "login": "b-mehta"
+        }
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5gXP-D",
+      "isResolved": true,
+
+codex
+APPROVED
+tokens used
+33,812

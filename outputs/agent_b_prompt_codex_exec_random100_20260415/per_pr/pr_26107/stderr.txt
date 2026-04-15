@@ -1,0 +1,1690 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9054-b6b7-7841-8d72-c37c772347c3
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #26107.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` for PR context and `pr.diff` for the actual Lean changes, then I’ll decide strictly from those artifacts without assuming anything outside the diff.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+ succeeded in 1100ms:
+ 1289 pr.json
+  286 pr.diff
+ 1575 total
+
+ succeeded in 1698ms:
+diff --git a/Mathlib/GroupTheory/GroupAction/FixedPoints.lean b/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
+index 2c4ddd9e44397a..8609e83a1c3677 100644
+--- a/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
++++ b/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
+@@ -77,14 +77,23 @@ theorem minimalPeriod_eq_one_iff_fixedBy {a : α} {g : G} :
+     Function.minimalPeriod (fun x => g • x) a = 1 ↔ a ∈ fixedBy α g :=
+   Function.minimalPeriod_eq_one_iff_isFixedPt
+ 
++@[to_additive]
++theorem mem_fixedBy_zpow {g : G} {a : α} (h : a ∈ fixedBy α g) (j : ℤ) :
++    a ∈ fixedBy α (g ^ j) := by
++  rw [mem_fixedBy, zpow_smul_eq_iff_minimalPeriod_dvd, minimalPeriod_eq_one_iff_fixedBy.mpr h,
++    Int.natCast_one]
++  exact one_dvd j
++
++@[to_additive]
++theorem mem_fixedBy_zpowers_iff_mem_fixedBy {g : G} {a : α} :
++    (∀ j : ℤ, a ∈ fixedBy α (g ^ j)) ↔ a ∈ fixedBy α g :=
++  ⟨fun h ↦ by simpa using h 1, fun h j ↦ mem_fixedBy_zpow h j⟩
++
+ variable (α) in
+ @[to_additive]
+ theorem fixedBy_subset_fixedBy_zpow (g : G) (j : ℤ) :
+-    fixedBy α g ⊆ fixedBy α (g ^ j) := by
+-  intro a a_in_fixedBy
+-  rw [mem_fixedBy, zpow_smul_eq_iff_minimalPeriod_dvd,
+-    minimalPeriod_eq_one_iff_fixedBy.mpr a_in_fixedBy, Int.natCast_one]
+-  exact one_dvd j
++    fixedBy α g ⊆ fixedBy α (g ^ j) :=
++  fun _ h ↦ mem_fixedBy_zpow h j
+ 
+ variable (M α) in
+ @[to_additive (attr := simp)]
+diff --git a/Mathlib/NumberTheory/NumberField/CMField.lean b/Mathlib/NumberTheory/NumberField/CMField.lean
+index 5dea39ba72cae5..fe5e0b372b1209 100644
+--- a/Mathlib/NumberTheory/NumberField/CMField.lean
++++ b/Mathlib/NumberTheory/NumberField/CMField.lean
+@@ -5,6 +5,7 @@ Authors: Xavier Roblot
+ -/
+ import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+ import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
++import Mathlib.RingTheory.RootsOfUnity.Complex
+ 
+ /-!
+ # CM-extension of number fields
+@@ -83,13 +84,25 @@ theorem isConj_eq_isConj {φ ψ : K →+* ℂ} {σ τ : K ≃ₐ[F] K} (hφ : Is
+     ((isConj_ne_one_iff hφ).mpr <| IsTotallyComplex.complexEmbedding_not_isReal φ)
+     ((isConj_ne_one_iff hψ).mpr <| IsTotallyComplex.complexEmbedding_not_isReal ψ)
+ 
+-variable (K) in
++variable (K)
+ /--
+ The complex conjugation of a `CM`-extension.
+ -/
+ noncomputable def complexConj : K ≃ₐ[F] K :=
+   (exists_isConj F (Classical.choice (inferInstance : Nonempty _))).choose
+ 
++/--
++A variant of the complex conjugation defined as an `AlgEquiv` on the ring of integers.
++-/
++noncomputable abbrev ringOfIntegersComplexConj : (𝓞 K) ≃ₐ[𝓞 F] (𝓞 K) :=
++  RingOfIntegers.mapAlgEquiv (complexConj F K)
++
++variable {K}
++
++@[simp]
++theorem coe_ringOfIntegersComplexConj (x : 𝓞 K) :
++    (ringOfIntegersComplexConj F K x : K) = complexConj F K (x : K) := rfl
++
+ /--
+ The complex conjugation is the conjugation of any complex embedding of a `CM`-extension.
+ -/
+@@ -117,6 +130,11 @@ theorem complexConj_apply_apply (x : K) :
+   let φ : K →+* ℂ := Classical.choice (inferInstance : Nonempty _)
+   exact isConj_apply_apply (isConj_complexConj F φ) x
+ 
++@[simp]
++theorem ringOfIntegersComplexConj_apply_apply (x : 𝓞 K) :
++    ringOfIntegersComplexConj F K (ringOfIntegersComplexConj F K x) = x := by
++  simp [RingOfIntegers.ext_iff]
++
+ variable (K) in
+ /--
+ The complex conjugation is an automorphism of degree `2`.
+@@ -130,11 +148,83 @@ variable (K) in
+ The complex conjugation generates the Galois group of `K/F`.
+ -/
+ theorem zpowers_complexConj_eq_top :
+-    Subgroup.zpowers (complexConj F K) = ⊤ := by
++    Subgroup.zpowers (complexConj F K : K ≃ₐ[F] K) = ⊤ := by
+   refine Subgroup.eq_top_of_card_eq _ ?_
+   rw [Nat.card_zpowers, orderOf_complexConj, IsGalois.card_aut_eq_finrank,
+     IsQuadraticExtension.finrank_eq_two]
+ 
++/--
++An element of `K` is fixed by the complex conjugation iff it comes from `F`.
++-/
++theorem complexConj_eq_self_iff (x : K) :
++    complexConj F K x = x ↔ x ∈ (algebraMap F K).range := by
++  convert (IntermediateField.mem_fixedField_iff (⊤ : Subgroup (K ≃ₐ[F] K)) x).symm using 1
++  · rw [← zpowers_complexConj_eq_top, Subgroup.forall_mem_zpowers]
++    exact (MulAction.mem_fixedBy_zpowers_iff_mem_fixedBy
++      (g := (complexConj F K : K ≃ₐ[F] K)) (a := x)).symm
++  · rw [IsGalois.fixedField_top, IntermediateField.mem_bot, RingHom.mem_range, Set.mem_range]
++
++/--
++An element of `𝓞 K` is fixed by the complex conjugation iff it comes from `𝓞 F`.
++-/
++theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
++    ringOfIntegersComplexConj F K x = x ↔ x ∈ (algebraMap (𝓞 F) (𝓞 K)).range := by
++  rw [← RingOfIntegers.eq_iff, coe_ringOfIntegersComplexConj, complexConj_eq_self_iff,
++    RingOfIntegers.coe_eq_algebraMap, RingHom.mem_range, RingHom.mem_range]
++  refine ⟨fun ⟨a, ha⟩ ↦ ⟨⟨a, ?_⟩, RingOfIntegers.eq_iff.mp ha⟩, ?_⟩
++  · exact (isIntegral_algebraMap_iff
++      (FaithfulSMul.algebraMap_injective F K)).mp (ha ▸ RingOfIntegers.isIntegral_coe x)
++  · rintro ⟨a, rfl⟩
++    exact ⟨a, rfl⟩
++noncomputable section units
++
++open NumberField.Units
++
++/--
++The complex conjugation as a `RingEquiv` on the group of units.
++-/
++abbrev unitsComplexConj : (𝓞 K)ˣ ≃* (𝓞 K)ˣ :=
++  Units.mapEquiv (ringOfIntegersComplexConj F K).toMulEquiv
++
++@[simp]
++theorem coe_unitsComplexConj (x : (𝓞 K)ˣ) :
++    (unitsComplexConj F x : 𝓞 K) = ringOfIntegersComplexConj F K (x : 𝓞 K) := rfl
++
++theorem unitsComplexEmbedding_complexConj (φ : K →+* ℂ) (u : (𝓞 K)ˣ) :
++    Units.complexEmbedding φ (unitsComplexConj F u) = (Units.map (starRingEnd ℂ))
++      (Units.complexEmbedding φ u) := by
++  simp [Units.ext_iff]
++
++/--
++The image of a root of unity by the complex conjugation is its inverse.
++This is the version of `Complex.conj_rootsOfUnity` for CM-fields.
++-/
++@[simp]
++theorem unitsComplexConj_torsion (ζ : torsion K) :
++    unitsComplexConj F (ζ : (𝓞 K)ˣ) = ζ⁻¹ := by
++  let φ : K →+* ℂ := Classical.choice (inferInstance : Nonempty _)
++  rw [← (Units.complexEmbedding_injective φ).eq_iff, unitsComplexEmbedding_complexConj,
++    Units.ext_iff, Units.coe_map, MonoidHom.coe_coe, Subgroup.coe_inv, MonoidHom.map_inv,
++    Complex.conj_rootsOfUnity (n := torsionOrder K)]
++  exact map_complexEmbedding_torsion K  _ ▸ Subgroup.apply_coe_mem_map _ (torsion K) ζ
++
++variable (K) in
++/--
++The subgroup of `(𝓞 K)ˣ` generated by the units coming from `F`. These units are exactly the units
++fixed by the complex conjugation, see `unitsComplexConj_eq_self_iff`.
++-/
++abbrev realUnits : Subgroup (𝓞 K)ˣ := (Units.map (algebraMap (𝓞 F) (𝓞 K)).toMonoidHom).range
++
++theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
++    unitsComplexConj F u = u ↔ u ∈ realUnits F K := by
++  rw [← Units.val_inj, coe_unitsComplexConj, ringOfIntegersComplexConj_eq_self_iff, realUnits,
++    RingHom.mem_range, RingHom.toMonoidHom_eq_coe, MonoidHom.mem_range]
++  refine ⟨fun ⟨x, hx⟩ ↦ ⟨((hx ▸ u.isUnit).of_map).unit, by simpa [Units.ext_iff] using hx⟩, ?_⟩
++  rintro ⟨x, rfl⟩
++  exact ⟨x, rfl⟩
++
++end units
++
+ theorem eq_maximalRealSubfield (E : Subfield K) [IsTotallyReal E] [IsQuadraticExtension E K] :
+     E = maximalRealSubfield K := by
+   refine le_antisymm (IsTotallyReal.le_maximalRealSubfield E) ?_
+@@ -244,6 +334,14 @@ noncomputable instance starRing : StarRing K where
+   star_mul _ _ := by rw [map_mul, mul_comm]
+   star_add _ _ := by rw [map_add]
+ 
++noncomputable instance ringOfIntegersStarRing : StarRing (𝓞 K) where
++  star := CMExtension.ringOfIntegersComplexConj (maximalRealSubfield K) K
++  star_involutive := fun _ ↦ CMExtension.ringOfIntegersComplexConj_apply_apply _ _
++  star_mul := fun _ _ ↦ by rw [map_mul, mul_comm]
++  star_add := fun _ _ ↦ by rw [map_add]
++
++alias complexConj := star
++
+ theorem card_infinitePlace_eq_card_infinitePlace :
+     Fintype.card (InfinitePlace (maximalRealSubfield K)) = Fintype.card (InfinitePlace K) :=
+   CMExtension.card_infinitePlace_eq_card_infinitePlace _ _
+@@ -252,6 +350,31 @@ theorem units_rank_eq_units_rank :
+     Units.rank (maximalRealSubfield K) = Units.rank K :=
+   CMExtension.units_rank_eq_units_rank _ _
+ 
++/--
++An element of `K` is fixed by the complex conjugation iff it comes from its maximal real subfield.
++-/
++theorem complexConj_eq_self_iff (x : K) :
++    complexConj x = x ↔ x ∈ (algebraMap (maximalRealSubfield K) K).range :=
++  CMExtension.complexConj_eq_self_iff _ x
++
++/--
++An element of `𝓞 K` is fixed by the complex conjugation iff it comes from its maximal real subfield.
++-/
++theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
++    complexConj x = x ↔ x ∈ (algebraMap (𝓞 (maximalRealSubfield K)) (𝓞 K)).range :=
++  CMExtension.ringOfIntegersComplexConj_eq_self_iff _ x
++
++/--
++The subgroup of `(𝓞 K)ˣ` generated by the units coming from its maximal real subfield. These
++units are exactly the units fixed by the complex conjugation,
++see `IsCMField.unitsComplexConj_eq_self_iff`.
++-/
++def realUnits : Subgroup (𝓞 K)ˣ := CMExtension.realUnits (maximalRealSubfield K) K
++
++theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
++    complexConj u = u ↔ u ∈ realUnits K :=
++  CMExtension.unitsComplexConj_eq_self_iff (maximalRealSubfield K) u
++
+ end IsCMField
+ 
+ end maximalRealSubfield
+diff --git a/Mathlib/NumberTheory/NumberField/Units/Basic.lean b/Mathlib/NumberTheory/NumberField/Units/Basic.lean
+index e8781c813601fb..883c7e0d2997d0 100644
+--- a/Mathlib/NumberTheory/NumberField/Units/Basic.lean
++++ b/Mathlib/NumberTheory/NumberField/Units/Basic.lean
+@@ -3,9 +3,10 @@ Copyright (c) 2023 Xavier Roblot. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Xavier Roblot
+ -/
++import Mathlib.GroupTheory.Torsion
+ import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+ import Mathlib.RingTheory.LocalRing.RingHom.Basic
+-import Mathlib.GroupTheory.Torsion
++import Mathlib.RingTheory.RootsOfUnity.Complex
+ 
+ /-!
+ # Units of a number field
+@@ -89,8 +90,31 @@ theorem coe_ne_zero (x : (𝓞 K)ˣ) : (x : K) ≠ 0 :=
+ 
+ end coe
+ 
++variable {K}
++
++/--
++The group homomorphism `(𝓞 K)ˣ →* ℂˣ` induced by a complex embedding of `K`.
++-/
++protected def complexEmbedding (φ : K →+* ℂ) : (𝓞 K)ˣ →* ℂˣ :=
++  (map φ).comp (map (algebraMap (𝓞 K) K).toMonoidHom)
++
++@[simp]
++protected theorem complexEmbedding_apply (φ : K →+* ℂ) (u : (𝓞 K)ˣ) :
++    Units.complexEmbedding φ u = φ u := rfl
++
++protected theorem complexEmbedding_injective (φ : K →+* ℂ) :
++    Function.Injective (Units.complexEmbedding φ) :=
++  (map_injective φ.injective).comp (map_injective RingOfIntegers.coe_injective)
++
++@[simp]
++protected theorem complexEmbedding_inj (φ : K →+* ℂ) (u v : (𝓞 K)ˣ) :
++    Units.complexEmbedding φ u = Units.complexEmbedding φ v ↔ u = v :=
++  (Units.complexEmbedding_injective φ).eq_iff
++
+ open NumberField.InfinitePlace
+ 
++variable (K)
+
+ succeeded in 1799ms:
+{
+  "number": 26107,
+  "title": "[Merged by Bors] - feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+  "state": "CLOSED",
+  "body": "Define the subgroup of real units of a CM field and prove that it is equal to the subgroup of units fixed by the complex conjugation. \r\n\r\n---\r\n\r\n- [x] depends on: #23536\r\n- [x] depends on: #23453\r\n- [x] depends on: #26746\r\n",
+  "createdAt": "2025-06-18T15:02:46Z",
+  "updatedAt": "2026-03-16T16:13:48Z",
+  "closedAt": "2025-09-16T20:37:23Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "xfr-iscm_unit1",
+  "author": {
+    "login": "xroblot"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-number-theory",
+        "color": "33DBEC",
+        "description": "Number theory (also use t-algebra or t-analysis to specialize)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "tb65536"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2984584527,
+        "author": {
+          "login": "xroblot",
+          "isBot": false
+        },
+        "body": "## Comments from Original PR #23674\n\n*This section contains 1 comment(s) from the original PR, excluding bot comments.*\n\n---\n\n**@github-actions** ([2025-04-04 17:23 UTC](https://github.com/leanprover-community/mathlib4/pull/23674#issuecomment-2779339314)):\n### PR summary [0114eff24c](https://github.com/leanprover-community/mathlib4/pull/23674/commits/ca3e03a9835bbecd11044bd7f123fa09724b9b16)\n\nImport changes exceeding 2%\n\n| %      | File |\n| -      | -    |\n| +9.24% | `Mathlib.Algebra.Field.Equiv` |\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.Algebra.Field.Equiv | 314 | 343 | +29 (+9.24%) |\n| Mathlib.NumberTheory.NumberField.Units.Basic | 2520 | 2521 | +1 (+0.04%) |\n| Mathlib.NumberTheory.NumberField.CMField | 2816 | 2817 | +1 (+0.04%) |\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n|<details><summary>17 files</summary> `Mathlib.NumberTheory.NumberField.AdeleRing` `Mathlib.NumberTheory.NumberField.CMField` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.FundamentalCone` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.NormLeOne` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.PolarCoord` `Mathlib.NumberTheory.NumberField.ClassNumber` `Mathlib.NumberTheory.NumberField.DedekindZeta` `Mathlib.NumberTheory.NumberField.Discriminant.Basic` `Mathlib.NumberTheory.NumberField.EquivReindex` `Mathlib.NumberTheory.NumberField.House` `Mathlib.NumberTheory.NumberField.Ideal.Asymptotics` `Mathlib.NumberTheory.NumberField.Ideal` `Mathlib.NumberTheory.NumberField.Units.Basic` `Mathlib.NumberTheory.NumberField.Units.DirichletTheorem` `Mathlib.NumberTheory.NumberField.Units.Regulator`</details>|1|\n| `Mathlib.Algebra.Field.Equiv`|29|\n\n</details>\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ Algebra.IsIntegral.isLocalHom`\n`+ IsLocalHom.isField`\n`+ MulEquiv.isField`\n`+ RingHom.IsIntegral.isLocalHom`\n`+ algebraMap_isIntegral_iff`\n`+ coe_ringOfIntegersComplexConj`\n`+ coe_unitsComplexConj`\n`+ complexConj`\n`+ complexEmbedding`\n`+ complexEmbedding_apply`\n`+ complexEmbedding_injective`\n`+ map_complexEmbedding_torsion`\n`+ mem_fixedBy_zpow`\n`+ mem_fixedBy_zpowers_iff_mem_fixedBy`\n`+ ringOfIntegersComplexConj`\n`+ ringOfIntegersComplexConj_apply_apply`\n`+ ringOfIntegersStarRing`\n`+ unitsComplexConj`\n`+ unitsComplexConj_torsion`\n`+ unitsComplexEmbedding_complexConj`\n`++ complexConj_eq_self_iff`\n`++ realUnits`\n`++ ringOfIntegersComplexConj_eq_self_iff`\n`++ unitsComplexConj_eq_self_iff`\n`- isField`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>",
+        "createdAt": "2025-06-18T15:02:48Z",
+        "updatedAt": "2025-06-18T15:02:48Z"
+      },
+      {
+        "databaseId": 2984591132,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [d19d8deec2](https://github.com/leanprover-community/mathlib4/pull/26107/commits/335109a44a50e2e7b9aec9bff95745a763b001a7)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.NumberTheory.NumberField.Units.Basic | 2769 | 2772 | +3 (+0.11%) |\n| Mathlib.NumberTheory.NumberField.CMField | 2929 | 2932 | +3 (+0.10%) |\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n|<details><summary>6 files</summary> `Mathlib.NumberTheory.NumberField.ClassNumber` `Mathlib.NumberTheory.NumberField.DedekindZeta` `Mathlib.NumberTheory.NumberField.Discriminant.Basic` `Mathlib.NumberTheory.NumberField.House` `Mathlib.NumberTheory.NumberField.Ideal.Asymptotics` `Mathlib.NumberTheory.NumberField.Ideal`</details>|1|\n|<details><summary>11 files</summary> `Mathlib.NumberTheory.NumberField.AdeleRing` `Mathlib.NumberTheory.NumberField.CMField` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.Basic` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.FundamentalCone` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.NormLeOne` `Mathlib.NumberTheory.NumberField.CanonicalEmbedding.PolarCoord` `Mathlib.NumberTheory.NumberField.EquivReindex` `Mathlib.NumberTheory.NumberField.Units.Basic` `Mathlib.NumberTheory.NumberField.Units.DirichletTheorem` `Mathlib.NumberTheory.NumberField.Units.Regulator`</details>|3|\n\n</details>\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ coe_ringOfIntegersComplexConj`\n`+ coe_unitsComplexConj`\n`+ complexConj`\n`+ complexEmbedding`\n`+ complexEmbedding_apply`\n`+ complexEmbedding_inj`\n`+ complexEmbedding_injective`\n`+ map_complexEmbedding_torsion`\n`+ mem_fixedBy_zpow`\n`+ mem_fixedBy_zpowers_iff_mem_fixedBy`\n`+ ringOfIntegersComplexConj`\n`+ ringOfIntegersComplexConj_apply_apply`\n`+ ringOfIntegersStarRing`\n`+ unitsComplexConj`\n`+ unitsComplexConj_torsion`\n`+ unitsComplexEmbedding_complexConj`\n`++ complexConj_eq_self_iff`\n`++ realUnits`\n`++ ringOfIntegersComplexConj_eq_self_iff`\n`++ unitsComplexConj_eq_self_iff`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-06-18T15:03:57Z",
+        "updatedAt": "2025-09-16T15:03:35Z"
+      },
+      {
+        "databaseId": 3041299733,
+        "author": {
+          "login": "leanprover-community-bot-assistant",
+          "isBot": false
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2025-07-06T10:33:04Z",
+        "updatedAt": "2025-07-06T10:33:04Z"
+      },
+      {
+        "databaseId": 3172111872,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#23536~~\n* ~~leanprover-community/mathlib4#23453~~\n* ~~leanprover-community/mathlib4#26746~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2025-08-09T21:36:07Z",
+        "updatedAt": "2025-08-09T21:36:07Z"
+      },
+      {
+        "databaseId": 3300229556,
+        "author": {
+          "login": "riccardobrasca",
+          "isBot": false
+        },
+        "body": "Thanks!\r\n\r\nbors merge",
+        "createdAt": "2025-09-16T20:21:21Z",
+        "updatedAt": "2025-09-16T20:21:21Z"
+      },
+      {
+        "databaseId": 3300278349,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [CI Success](https://github.com/leanprover-community/mathlib4/actions/runs/17778032760/job/50531683533)",
+        "createdAt": "2025-09-16T20:37:22Z",
+        "updatedAt": "2025-09-16T20:37:22Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "8a8fea846c351e7fe9b18dbad5287c7c24da0a14",
+          "message": "first commit",
+          "authoredDate": "2025-04-04T17:19:29Z",
+          "committedDate": "2025-04-05T12:10:12Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 431,
+          "deletions": 17,
+          "changedFilesIfAvailable": 8
+        }
+      },
+      {
+        "commit": {
+          "oid": "4685a7b273ef676ef8e27fe2271facdedb8d56d1",
+          "message": "merge with #23684",
+          "authoredDate": "2025-04-04T17:35:11Z",
+          "committedDate": "2025-04-05T12:12:17Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 59,
+          "deletions": 73,
+          "changedFilesIfAvailable": 14
+        }
+      },
+      {
+        "commit": {
+          "oid": "ec3c849ebc309767b6d48dd05331f8420912350d",
+          "message": "Merge remote-tracking branch 'origin/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-05T07:24:22Z",
+          "committedDate": "2025-06-05T07:24:22Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 136737,
+          "deletions": 78745,
+          "changedFilesIfAvailable": 4190
+        }
+      },
+      {
+        "commit": {
+          "oid": "b883c1c1f34994ed9135485ca7666e930abd95dc",
+          "message": "fix after merge",
+          "authoredDate": "2025-06-05T07:24:35Z",
+          "committedDate": "2025-06-05T07:24:35Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 35,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e7acd7435438479106be4dcf228eee1a458fa744",
+          "message": "Merge remote-tracking branch 'origin/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-06T09:38:59Z",
+          "committedDate": "2025-06-06T09:38:59Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 3590,
+          "deletions": 716,
+          "changedFilesIfAvailable": 142
+        }
+      },
+      {
+        "commit": {
+          "oid": "ca3e03a9835bbecd11044bd7f123fa09724b9b16",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-18T08:21:55Z",
+          "committedDate": "2025-06-18T08:21:55Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 25459,
+          "deletions": 11102,
+          "changedFilesIfAvailable": 1423
+        }
+      },
+      {
+        "commit": {
+
+codex
+I have the diff size and I’m pulling the PR metadata and full patch now. Next step is to isolate the touched declarations and check whether the rewrite preserves the source-facing mathematical shape instead of introducing wrapper or control API.
+codex
+The patch touches three files and the mathematical content is concentrated in `CMField` plus a small fixed-point lemma extraction. I’m checking the remaining diff and the review metadata now to see whether there was any concern about the chosen abstraction or naming.
+exec
+/bin/bash -lc "sed -n '261,340p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "rg -n 'reviews|reviewThreads|requested_reviewers|approved|changes requested|authorCanPush|latestReviews' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+ succeeded in 401ms:
++
+ @[simp]
+ protected theorem norm [NumberField K] (x : (𝓞 K)ˣ) :
+     |Algebra.norm ℚ (x : K)| = 1 := by
+@@ -173,6 +197,21 @@ theorem rootsOfUnity_eq_torsion [NumberField K] :
+     exact ⟨torsionOrder K, torsionOrder_pos K, h⟩
+   · exact Subtype.ext_iff.mp (@pow_card_eq_one (torsion K) _ _ ⟨ζ, h⟩)
+ 
++/--
++The image of `torsion K` by a complex embedding is the group of complex roots of unity of
++order `torsionOrder K`.
++-/
++theorem map_complexEmbedding_torsion [NumberField K] (φ : K →+* ℂ) :
++    (torsion K).map (Units.complexEmbedding φ) = rootsOfUnity (torsionOrder K) ℂ := by
++  apply Subgroup.eq_of_le_of_card_ge
++  · rw [← rootsOfUnity_eq_torsion]
++    exact map_rootsOfUnity _ (torsionOrder K)
++  · let e := ((torsion K).equivMapOfInjective (Units.complexEmbedding φ)
++      (Units.complexEmbedding_injective φ)).symm.toEquiv
++    rw [Nat.card_eq_fintype_card, Complex.card_rootsOfUnity, Nat.card_congr e, torsionOrder,
++      Nat.card_eq_fintype_card]
++
++
+ theorem even_torsionOrder [NumberField K] :
+     Even (torsionOrder K) := by
+   suffices orderOf (⟨-1, neg_one_mem_torsion⟩ : torsion K) = 2 by
+
+ exited 127 in 305ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 443ms:
+        "commit": {
+          "oid": "7adeeb9338fa10953419abddaffc6956904c5f8b",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-18T15:02:20Z",
+          "committedDate": "2025-06-18T15:02:20Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 1358,
+          "deletions": 523,
+          "changedFilesIfAvailable": 35
+        }
+      },
+      {
+        "commit": {
+          "oid": "ed4c5b4aa24c59a9f63b8b78ba1b241b7d57f5e9",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-08-10T00:12:15Z",
+          "committedDate": "2025-08-10T00:12:15Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 94917,
+          "deletions": 50934,
+          "changedFilesIfAvailable": 4489
+        }
+      },
+      {
+        "commit": {
+          "oid": "a3a25b1eac6f04153501de877e1e1f8dc53e8005",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-09-16T14:10:00Z",
+          "committedDate": "2025-09-16T14:10:00Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 85636,
+          "deletions": 48893,
+          "changedFilesIfAvailable": 3872
+        }
+      },
+      {
+        "commit": {
+          "oid": "38be66f124a533bc303be607b5f832499055900f",
+          "message": "review",
+          "authoredDate": "2025-09-16T14:31:04Z",
+          "committedDate": "2025-09-16T14:31:04Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 16,
+          "deletions": 3,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "ae9b27832cb8604fc42f844ec6d860c2bb669ab9",
+          "message": "Docstring",
+          "authoredDate": "2025-09-16T14:40:16Z",
+          "committedDate": "2025-09-16T14:40:16Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 4,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "335109a44a50e2e7b9aec9bff95745a763b001a7",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-09-16T15:02:18Z",
+          "committedDate": "2025-09-16T15:02:18Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 971,
+          "deletions": 511,
+          "changedFilesIfAvailable": 84
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3229814887,
+        "author": {
+          "login": "riccardobrasca",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-09-16T12:48:11Z"
+      },
+      {
+        "databaseId": 3230263148,
+        "author": {
+          "login": "xroblot",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-09-16T14:22:40Z"
+      },
+      {
+        "databaseId": 3230292809,
+        "author": {
+          "login": "xroblot",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-09-16T14:28:53Z"
+      },
+      {
+        "databaseId": 3230300834,
+        "author": {
+          "login": "xroblot",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-09-16T14:30:44Z"
+      },
+      {
+        "databaseId": 3230307184,
+        "author": {
+          "login": "riccardobrasca",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-09-16T14:32:10Z"
+      },
+      {
+        "databaseId": 3230446260,
+        "author": {
+          "login": "xroblot",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-09-16T15:02:47Z"
+      },
+      {
+        "databaseId": 3230493742,
+        "author": {
+          "login": "riccardobrasca",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-09-16T15:14:05Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5au_6O",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/NumberTheory/NumberField/Units/Basic.lean",
+        "line": 105,
+        "originalLine": 105,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+
+codex
+There were review threads on this PR, so I’m reading those locations from `pr.json` as part of the evidence. I also hit an environment detail: `rg` is unavailable here, so I’m falling back to `grep`/`sed` rather than assuming more tooling.
+exec
+/bin/bash -lc "sed -n '420,620p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "grep -n 'reviewThreads\\|reviews\\|requestedReviewers' pr.json | head -n 40" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "sed -n '620,860p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+ succeeded in 696ms:
+          "nodes": [
+            {
+              "databaseId": 2352384905,
+              "author": {
+                "login": "riccardobrasca",
+                "isBot": false
+              },
+              "body": "Can you add the `inj` version?",
+              "createdAt": "2025-09-16T12:42:48Z",
+              "updatedAt": "2025-09-16T12:48:11Z",
+              "path": "Mathlib/NumberTheory/NumberField/Units/Basic.lean",
+              "line": 105,
+              "originalLine": 105,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5avBa_",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+        "line": null,
+        "originalLine": 186,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2352393402,
+              "author": {
+                "login": "riccardobrasca",
+                "isBot": false
+              },
+              "body": "Do we really want this as a separate definition? What about an `abbrev` or `notation`? The same for `ringOfIntegersComplexConj` above. I am just worried that all these definitions will at some point create annoying barriers to `simp` or whatever.",
+              "createdAt": "2025-09-16T12:45:58Z",
+              "updatedAt": "2025-09-16T12:48:11Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": null,
+              "originalLine": 186,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2352689295,
+              "author": {
+                "login": "xroblot",
+                "isBot": false
+              },
+              "body": "I think it is worth keeping these since a lot a the basic theory of CM-field revolves around making the complex conjugation acts as an isomorphism on various things  and this is easier than to use `complexConj` directly. I do not mind using `abbrev` instead of `def`. I think the definitions of `ringOfIntegersComplexConj` and `unitsComplexConj` are a bit too complicated to be an only notations though",
+              "createdAt": "2025-09-16T14:22:40Z",
+              "updatedAt": "2025-09-16T14:22:41Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": null,
+              "originalLine": 186,
+              "replyTo": {
+                "databaseId": 2352393402
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5avCLk",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+        "line": 203,
+        "originalLine": 199,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2352397594,
+              "author": {
+                "login": "riccardobrasca",
+                "isBot": false
+              },
+              "body": "Is this theorem the best way of stating in mathlib \"the conjugate of a root of unit is its inverse\"? If it is it deserves a docstring, if there is another way we should mention the other declaration.",
+              "createdAt": "2025-09-16T12:47:26Z",
+              "updatedAt": "2025-09-16T12:48:11Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": 203,
+              "originalLine": 199,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2352709658,
+              "author": {
+                "login": "xroblot",
+                "isBot": false
+              },
+              "body": "I can add another spelling that may be more familiar: \n```lean\n/--\nThe image of a root of unity by the complex conjugation is its inverse.\n-/\ntheorem complexConj_of_mem_torsion {ζ : (𝓞 K)ˣ} (hζ : ζ ∈ torsion K) :\n    complexConj F K ζ = ζ⁻¹ := by\n  simpa using congr_arg ((↑) : (𝓞 K)ˣ → K) <| unitsComplexConj_torsion F ⟨ζ, hζ⟩\n```",
+              "createdAt": "2025-09-16T14:28:53Z",
+              "updatedAt": "2025-09-16T14:28:53Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": 203,
+              "originalLine": 199,
+              "replyTo": {
+                "databaseId": 2352397594
+              }
+            },
+            {
+              "databaseId": 2352719469,
+              "author": {
+                "login": "riccardobrasca",
+                "isBot": false
+              },
+              "body": "I think mentionning [Complex.conj_rootsOfUnity](https://leanprover-community.github.io/mathlib4_docs/Mathlib/RingTheory/RootsOfUnity/Complex.html#Complex.conj_rootsOfUnity) is enough.",
+              "createdAt": "2025-09-16T14:32:09Z",
+              "updatedAt": "2025-09-16T14:32:10Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": 203,
+              "originalLine": 199,
+              "replyTo": {
+                "databaseId": 2352397594
+              }
+            },
+            {
+              "databaseId": 2352814470,
+              "author": {
+                "login": "xroblot",
+                "isBot": false
+              },
+              "body": "Ok. I changed to docstring. ",
+              "createdAt": "2025-09-16T15:02:46Z",
+              "updatedAt": "2025-09-16T15:02:47Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": 203,
+              "originalLine": 199,
+              "replyTo": {
+                "databaseId": 2352397594
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5avCW2",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+        "line": null,
+        "originalLine": 212,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2352398615,
+              "author": {
+                "login": "riccardobrasca",
+                "isBot": false
+              },
+              "body": "Again I am not sure if we want a separate definition.",
+              "createdAt": "2025-09-16T12:47:49Z",
+              "updatedAt": "2025-09-16T12:48:11Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": null,
+              "originalLine": 212,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2352715148,
+              "author": {
+                "login": "xroblot",
+                "isBot": false
+              },
+              "body": "In a forthcomming PR, I plan to compute the index of this subgroup so it is convenient to give it a name. I can turn it into an `abbrev` though if you like that better. ",
+              "createdAt": "2025-09-16T14:30:42Z",
+              "updatedAt": "2025-09-16T14:30:44Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": null,
+              "originalLine": 212,
+              "replyTo": {
+                "databaseId": 2352398615
+              }
+            },
+            {
+              "databaseId": 2352846530,
+              "author": {
+                "login": "riccardobrasca",
+                "isBot": false
+              },
+              "body": "OK, no problem.",
+              "createdAt": "2025-09-16T15:14:05Z",
+              "updatedAt": "2025-09-16T15:14:06Z",
+              "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+              "line": null,
+              "originalLine": 212,
+              "replyTo": {
+                "databaseId": 2352398615
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "CrossReferencedEvent",
+
+ succeeded in 649ms:
+335:  "reviews": {
+409:  "reviewThreads": {
+770:  "reviewThreadsEnriched": [
+
+ succeeded in 705ms:
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-06-18T15:02:50Z",
+        "actor": {
+          "login": "xroblot"
+        },
+        "source": {
+          "number": 23674,
+          "title": "feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/23674"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-06-18T15:03:49Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "large-import"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-06-18T15:11:04Z",
+        "actor": {
+          "login": "xroblot"
+        },
+        "source": {
+          "number": 26108,
+          "title": "[Merged by Bors] - feat(NumberField/IsCM): compute the index of the subgroup of real units",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/26108"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-06-18T15:11:19Z",
+        "actor": {
+          "login": "xroblot"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-07-04T14:37:28Z",
+        "actor": {
+          "login": "mathlib4-dependent-issues-bot"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-07-04T15:48:26Z",
+        "actor": {
+          "login": "mathlib4-dependent-issues-bot"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-07-06T10:33:03Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-08-04T10:12:38Z",
+        "actor": {
+          "login": "grunweg"
+        },
+        "label": {
+          "name": "t-number-theory"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-08-09T21:36:05Z",
+        "actor": {
+          "login": "mathlib4-dependent-issues-bot"
+        },
+        "label": {
+          "name": "blocked-by-other-PR"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-08-10T00:13:21Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-08-10T00:13:32Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "large-import"
+        }
+      },
+      {
+        "__typename": "AssignedEvent",
+        "createdAt": "2025-08-17T01:01:19Z",
+        "actor": {
+          "login": "leanprover-community-bot-assistant"
+        },
+        "assignee": {
+          "login": "tb65536"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-09-16T20:21:30Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-09-16T20:37:23Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+        "previousTitle": "feat(NumberField/IsCM): first results about the action of `complexConjugation` on units"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-09-16T20:37:23Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5au_6O",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/NumberTheory/NumberField/Units/Basic.lean",
+      "line": 105,
+      "originalLine": 105,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2352384905,
+            "author": {
+              "login": "riccardobrasca"
+            },
+            "body": "Can you add the `inj` version?",
+            "createdAt": "2025-09-16T12:42:48Z",
+            "updatedAt": "2025-09-16T12:48:11Z",
+            "path": "Mathlib/NumberTheory/NumberField/Units/Basic.lean",
+            "line": 105,
+            "originalLine": 105,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2352384905,
+        "author": {
+          "login": "riccardobrasca"
+        },
+        "body": "Can you add the `inj` version?",
+        "createdAt": "2025-09-16T12:42:48Z",
+        "updatedAt": "2025-09-16T12:48:11Z",
+        "path": "Mathlib/NumberTheory/NumberField/Units/Basic.lean",
+        "line": 105,
+        "originalLine": 105,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2352384905,
+          "author": {
+            "login": "riccardobrasca"
+          },
+          "body": "Can you add the `inj` version?",
+          "createdAt": "2025-09-16T12:42:48Z",
+          "updatedAt": "2025-09-16T12:48:11Z",
+          "path": "Mathlib/NumberTheory/NumberField/Units/Basic.lean",
+          "line": 105,
+          "originalLine": 105,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5avBa_",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+      "line": null,
+      "originalLine": 186,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2352393402,
+            "author": {
+              "login": "riccardobrasca"
+            },
+            "body": "Do we really want this as a separate definition? What about an `abbrev` or `notation`? The same for `ringOfIntegersComplexConj` above. I am just worried that all these definitions will at some point create annoying barriers to `simp` or whatever.",
+            "createdAt": "2025-09-16T12:45:58Z",
+            "updatedAt": "2025-09-16T12:48:11Z",
+            "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+            "line": null,
+            "originalLine": 186,
+            "replyTo": null
+          },
+          {
+            "databaseId": 2352689295,
+            "author": {
+              "login": "xroblot"
+            },
+            "body": "I think it is worth keeping these since a lot a the basic theory of CM-field revolves around making the complex conjugation acts as an isomorphism on various things  and this is easier than to use `complexConj` directly. I do not mind using `abbrev` instead of `def`. I think the definitions of `ringOfIntegersComplexConj` and `unitsComplexConj` are a bit too complicated to be an only notations though",
+            "createdAt": "2025-09-16T14:22:40Z",
+            "updatedAt": "2025-09-16T14:22:41Z",
+            "path": "Mathlib/NumberTheory/NumberField/CMField.lean",
+            "line": null,
+            "originalLine": 186,
+            "replyTo": {
+
+codex
+I’ve narrowed this to an abstraction/style judgment rather than a semantic bug hunt: the proofs look mathematically coherent from the diff, so the remaining question is whether the new names are acceptable source-facing bridges or redundant wrappers around the existing CM-extension API.
+exec
+/bin/bash -lc "sed -n '1,240p' Mathlib/NumberTheory/NumberField/CMField.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+ exited 2 in 401ms:
+sed: can't read Mathlib/NumberTheory/NumberField/CMField.lean: No such file or directory
+
+exec
+/bin/bash -lc "sed -n '240,420p' Mathlib/NumberTheory/NumberField/CMField.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "grep -n 'namespace IsCMField\\|def realUnits\\|abbrev realUnits\\|alias complexConj' -n Mathlib/NumberTheory/NumberField/CMField.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+ exited 2 in 645ms:
+grep: Mathlib/NumberTheory/NumberField/CMField.lean: No such file or directory
+
+ exited 2 in 946ms:
+sed: can't read Mathlib/NumberTheory/NumberField/CMField.lean: No such file or directory
+
+codex
+The workspace only contains the review artifacts, not the checked-out source tree, so I’m staying strictly on `pr.diff` and `pr.json` from here. I’m adding line numbers to the diff now so the final decision can point to the exact patch locations if needed.
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '1,240p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "grep -n 'CMExtension.realUnits\\|IsCMField.realUnits\\|unitsComplexConj_eq_self_iff\\|ringOfIntegersComplexConj_eq_self_iff\\|complexConj_eq_self_iff' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+ succeeded in 506ms:
+98:+theorem complexConj_eq_self_iff (x : K) :
+109:+theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
+111:+  rw [← RingOfIntegers.eq_iff, coe_ringOfIntegersComplexConj, complexConj_eq_self_iff,
+153:+fixed by the complex conjugation, see `unitsComplexConj_eq_self_iff`.
+157:+theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
+159:+  rw [← Units.val_inj, coe_unitsComplexConj, ringOfIntegersComplexConj_eq_self_iff, realUnits,
+192:+theorem complexConj_eq_self_iff (x : K) :
+194:+  CMExtension.complexConj_eq_self_iff _ x
+199:+theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
+201:+  CMExtension.ringOfIntegersComplexConj_eq_self_iff _ x
+206:+see `IsCMField.unitsComplexConj_eq_self_iff`.
+208:+def realUnits : Subgroup (𝓞 K)ˣ := CMExtension.realUnits (maximalRealSubfield K) K
+210:+theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
+212:+  CMExtension.unitsComplexConj_eq_self_iff (maximalRealSubfield K) u
+
+ succeeded in 849ms:
+     1	diff --git a/Mathlib/GroupTheory/GroupAction/FixedPoints.lean b/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
+     2	index 2c4ddd9e44397a..8609e83a1c3677 100644
+     3	--- a/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
+     4	+++ b/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
+     5	@@ -77,14 +77,23 @@ theorem minimalPeriod_eq_one_iff_fixedBy {a : α} {g : G} :
+     6	     Function.minimalPeriod (fun x => g • x) a = 1 ↔ a ∈ fixedBy α g :=
+     7	   Function.minimalPeriod_eq_one_iff_isFixedPt
+     8	 
+     9	+@[to_additive]
+    10	+theorem mem_fixedBy_zpow {g : G} {a : α} (h : a ∈ fixedBy α g) (j : ℤ) :
+    11	+    a ∈ fixedBy α (g ^ j) := by
+    12	+  rw [mem_fixedBy, zpow_smul_eq_iff_minimalPeriod_dvd, minimalPeriod_eq_one_iff_fixedBy.mpr h,
+    13	+    Int.natCast_one]
+    14	+  exact one_dvd j
+    15	+
+    16	+@[to_additive]
+    17	+theorem mem_fixedBy_zpowers_iff_mem_fixedBy {g : G} {a : α} :
+    18	+    (∀ j : ℤ, a ∈ fixedBy α (g ^ j)) ↔ a ∈ fixedBy α g :=
+    19	+  ⟨fun h ↦ by simpa using h 1, fun h j ↦ mem_fixedBy_zpow h j⟩
+    20	+
+    21	 variable (α) in
+    22	 @[to_additive]
+    23	 theorem fixedBy_subset_fixedBy_zpow (g : G) (j : ℤ) :
+    24	-    fixedBy α g ⊆ fixedBy α (g ^ j) := by
+    25	-  intro a a_in_fixedBy
+    26	-  rw [mem_fixedBy, zpow_smul_eq_iff_minimalPeriod_dvd,
+    27	-    minimalPeriod_eq_one_iff_fixedBy.mpr a_in_fixedBy, Int.natCast_one]
+    28	-  exact one_dvd j
+    29	+    fixedBy α g ⊆ fixedBy α (g ^ j) :=
+    30	+  fun _ h ↦ mem_fixedBy_zpow h j
+    31	 
+    32	 variable (M α) in
+    33	 @[to_additive (attr := simp)]
+    34	diff --git a/Mathlib/NumberTheory/NumberField/CMField.lean b/Mathlib/NumberTheory/NumberField/CMField.lean
+    35	index 5dea39ba72cae5..fe5e0b372b1209 100644
+    36	--- a/Mathlib/NumberTheory/NumberField/CMField.lean
+    37	+++ b/Mathlib/NumberTheory/NumberField/CMField.lean
+    38	@@ -5,6 +5,7 @@ Authors: Xavier Roblot
+    39	 -/
+    40	 import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+    41	 import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
+    42	+import Mathlib.RingTheory.RootsOfUnity.Complex
+    43	 
+    44	 /-!
+    45	 # CM-extension of number fields
+    46	@@ -83,13 +84,25 @@ theorem isConj_eq_isConj {φ ψ : K →+* ℂ} {σ τ : K ≃ₐ[F] K} (hφ : Is
+    47	     ((isConj_ne_one_iff hφ).mpr <| IsTotallyComplex.complexEmbedding_not_isReal φ)
+    48	     ((isConj_ne_one_iff hψ).mpr <| IsTotallyComplex.complexEmbedding_not_isReal ψ)
+    49	 
+    50	-variable (K) in
+    51	+variable (K)
+    52	 /--
+    53	 The complex conjugation of a `CM`-extension.
+    54	 -/
+    55	 noncomputable def complexConj : K ≃ₐ[F] K :=
+    56	   (exists_isConj F (Classical.choice (inferInstance : Nonempty _))).choose
+    57	 
+    58	+/--
+    59	+A variant of the complex conjugation defined as an `AlgEquiv` on the ring of integers.
+    60	+-/
+    61	+noncomputable abbrev ringOfIntegersComplexConj : (𝓞 K) ≃ₐ[𝓞 F] (𝓞 K) :=
+    62	+  RingOfIntegers.mapAlgEquiv (complexConj F K)
+    63	+
+    64	+variable {K}
+    65	+
+    66	+@[simp]
+    67	+theorem coe_ringOfIntegersComplexConj (x : 𝓞 K) :
+    68	+    (ringOfIntegersComplexConj F K x : K) = complexConj F K (x : K) := rfl
+    69	+
+    70	 /--
+    71	 The complex conjugation is the conjugation of any complex embedding of a `CM`-extension.
+    72	 -/
+    73	@@ -117,6 +130,11 @@ theorem complexConj_apply_apply (x : K) :
+    74	   let φ : K →+* ℂ := Classical.choice (inferInstance : Nonempty _)
+    75	   exact isConj_apply_apply (isConj_complexConj F φ) x
+    76	 
+    77	+@[simp]
+    78	+theorem ringOfIntegersComplexConj_apply_apply (x : 𝓞 K) :
+    79	+    ringOfIntegersComplexConj F K (ringOfIntegersComplexConj F K x) = x := by
+    80	+  simp [RingOfIntegers.ext_iff]
+    81	+
+    82	 variable (K) in
+    83	 /--
+    84	 The complex conjugation is an automorphism of degree `2`.
+    85	@@ -130,11 +148,83 @@ variable (K) in
+    86	 The complex conjugation generates the Galois group of `K/F`.
+    87	 -/
+    88	 theorem zpowers_complexConj_eq_top :
+    89	-    Subgroup.zpowers (complexConj F K) = ⊤ := by
+    90	+    Subgroup.zpowers (complexConj F K : K ≃ₐ[F] K) = ⊤ := by
+    91	   refine Subgroup.eq_top_of_card_eq _ ?_
+    92	   rw [Nat.card_zpowers, orderOf_complexConj, IsGalois.card_aut_eq_finrank,
+    93	     IsQuadraticExtension.finrank_eq_two]
+    94	 
+    95	+/--
+    96	+An element of `K` is fixed by the complex conjugation iff it comes from `F`.
+    97	+-/
+    98	+theorem complexConj_eq_self_iff (x : K) :
+    99	+    complexConj F K x = x ↔ x ∈ (algebraMap F K).range := by
+   100	+  convert (IntermediateField.mem_fixedField_iff (⊤ : Subgroup (K ≃ₐ[F] K)) x).symm using 1
+   101	+  · rw [← zpowers_complexConj_eq_top, Subgroup.forall_mem_zpowers]
+   102	+    exact (MulAction.mem_fixedBy_zpowers_iff_mem_fixedBy
+   103	+      (g := (complexConj F K : K ≃ₐ[F] K)) (a := x)).symm
+   104	+  · rw [IsGalois.fixedField_top, IntermediateField.mem_bot, RingHom.mem_range, Set.mem_range]
+   105	+
+   106	+/--
+   107	+An element of `𝓞 K` is fixed by the complex conjugation iff it comes from `𝓞 F`.
+   108	+-/
+   109	+theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
+   110	+    ringOfIntegersComplexConj F K x = x ↔ x ∈ (algebraMap (𝓞 F) (𝓞 K)).range := by
+   111	+  rw [← RingOfIntegers.eq_iff, coe_ringOfIntegersComplexConj, complexConj_eq_self_iff,
+   112	+    RingOfIntegers.coe_eq_algebraMap, RingHom.mem_range, RingHom.mem_range]
+   113	+  refine ⟨fun ⟨a, ha⟩ ↦ ⟨⟨a, ?_⟩, RingOfIntegers.eq_iff.mp ha⟩, ?_⟩
+   114	+  · exact (isIntegral_algebraMap_iff
+   115	+      (FaithfulSMul.algebraMap_injective F K)).mp (ha ▸ RingOfIntegers.isIntegral_coe x)
+   116	+  · rintro ⟨a, rfl⟩
+   117	+    exact ⟨a, rfl⟩
+   118	+noncomputable section units
+   119	+
+   120	+open NumberField.Units
+   121	+
+   122	+/--
+   123	+The complex conjugation as a `RingEquiv` on the group of units.
+   124	+-/
+   125	+abbrev unitsComplexConj : (𝓞 K)ˣ ≃* (𝓞 K)ˣ :=
+   126	+  Units.mapEquiv (ringOfIntegersComplexConj F K).toMulEquiv
+   127	+
+   128	+@[simp]
+   129	+theorem coe_unitsComplexConj (x : (𝓞 K)ˣ) :
+   130	+    (unitsComplexConj F x : 𝓞 K) = ringOfIntegersComplexConj F K (x : 𝓞 K) := rfl
+   131	+
+   132	+theorem unitsComplexEmbedding_complexConj (φ : K →+* ℂ) (u : (𝓞 K)ˣ) :
+   133	+    Units.complexEmbedding φ (unitsComplexConj F u) = (Units.map (starRingEnd ℂ))
+   134	+      (Units.complexEmbedding φ u) := by
+   135	+  simp [Units.ext_iff]
+   136	+
+   137	+/--
+   138	+The image of a root of unity by the complex conjugation is its inverse.
+   139	+This is the version of `Complex.conj_rootsOfUnity` for CM-fields.
+   140	+-/
+   141	+@[simp]
+   142	+theorem unitsComplexConj_torsion (ζ : torsion K) :
+   143	+    unitsComplexConj F (ζ : (𝓞 K)ˣ) = ζ⁻¹ := by
+   144	+  let φ : K →+* ℂ := Classical.choice (inferInstance : Nonempty _)
+   145	+  rw [← (Units.complexEmbedding_injective φ).eq_iff, unitsComplexEmbedding_complexConj,
+   146	+    Units.ext_iff, Units.coe_map, MonoidHom.coe_coe, Subgroup.coe_inv, MonoidHom.map_inv,
+   147	+    Complex.conj_rootsOfUnity (n := torsionOrder K)]
+   148	+  exact map_complexEmbedding_torsion K  _ ▸ Subgroup.apply_coe_mem_map _ (torsion K) ζ
+   149	+
+   150	+variable (K) in
+   151	+/--
+   152	+The subgroup of `(𝓞 K)ˣ` generated by the units coming from `F`. These units are exactly the units
+   153	+fixed by the complex conjugation, see `unitsComplexConj_eq_self_iff`.
+   154	+-/
+   155	+abbrev realUnits : Subgroup (𝓞 K)ˣ := (Units.map (algebraMap (𝓞 F) (𝓞 K)).toMonoidHom).range
+   156	+
+   157	+theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
+   158	+    unitsComplexConj F u = u ↔ u ∈ realUnits F K := by
+   159	+  rw [← Units.val_inj, coe_unitsComplexConj, ringOfIntegersComplexConj_eq_self_iff, realUnits,
+   160	+    RingHom.mem_range, RingHom.toMonoidHom_eq_coe, MonoidHom.mem_range]
+   161	+  refine ⟨fun ⟨x, hx⟩ ↦ ⟨((hx ▸ u.isUnit).of_map).unit, by simpa [Units.ext_iff] using hx⟩, ?_⟩
+   162	+  rintro ⟨x, rfl⟩
+   163	+  exact ⟨x, rfl⟩
+   164	+
+   165	+end units
+   166	+
+   167	 theorem eq_maximalRealSubfield (E : Subfield K) [IsTotallyReal E] [IsQuadraticExtension E K] :
+   168	     E = maximalRealSubfield K := by
+   169	   refine le_antisymm (IsTotallyReal.le_maximalRealSubfield E) ?_
+   170	@@ -244,6 +334,14 @@ noncomputable instance starRing : StarRing K where
+   171	   star_mul _ _ := by rw [map_mul, mul_comm]
+   172	   star_add _ _ := by rw [map_add]
+   173	 
+   174	+noncomputable instance ringOfIntegersStarRing : StarRing (𝓞 K) where
+   175	+  star := CMExtension.ringOfIntegersComplexConj (maximalRealSubfield K) K
+   176	+  star_involutive := fun _ ↦ CMExtension.ringOfIntegersComplexConj_apply_apply _ _
+   177	+  star_mul := fun _ _ ↦ by rw [map_mul, mul_comm]
+   178	+  star_add := fun _ _ ↦ by rw [map_add]
+   179	+
+   180	+alias complexConj := star
+   181	+
+   182	 theorem card_infinitePlace_eq_card_infinitePlace :
+   183	     Fintype.card (InfinitePlace (maximalRealSubfield K)) = Fintype.card (InfinitePlace K) :=
+   184	   CMExtension.card_infinitePlace_eq_card_infinitePlace _ _
+   185	@@ -252,6 +350,31 @@ theorem units_rank_eq_units_rank :
+   186	     Units.rank (maximalRealSubfield K) = Units.rank K :=
+   187	   CMExtension.units_rank_eq_units_rank _ _
+   188	 
+   189	+/--
+   190	+An element of `K` is fixed by the complex conjugation iff it comes from its maximal real subfield.
+   191	+-/
+   192	+theorem complexConj_eq_self_iff (x : K) :
+   193	+    complexConj x = x ↔ x ∈ (algebraMap (maximalRealSubfield K) K).range :=
+   194	+  CMExtension.complexConj_eq_self_iff _ x
+   195	+
+   196	+/--
+   197	+An element of `𝓞 K` is fixed by the complex conjugation iff it comes from its maximal real subfield.
+   198	+-/
+   199	+theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
+   200	+    complexConj x = x ↔ x ∈ (algebraMap (𝓞 (maximalRealSubfield K)) (𝓞 K)).range :=
+   201	+  CMExtension.ringOfIntegersComplexConj_eq_self_iff _ x
+   202	+
+   203	+/--
+   204	+The subgroup of `(𝓞 K)ˣ` generated by the units coming from its maximal real subfield. These
+   205	+units are exactly the units fixed by the complex conjugation,
+   206	+see `IsCMField.unitsComplexConj_eq_self_iff`.
+   207	+-/
+   208	+def realUnits : Subgroup (𝓞 K)ˣ := CMExtension.realUnits (maximalRealSubfield K) K
+   209	+
+   210	+theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
+   211	+    complexConj u = u ↔ u ∈ realUnits K :=
+   212	+  CMExtension.unitsComplexConj_eq_self_iff (maximalRealSubfield K) u
+   213	+
+   214	 end IsCMField
+   215	 
+   216	 end maximalRealSubfield
+   217	diff --git a/Mathlib/NumberTheory/NumberField/Units/Basic.lean b/Mathlib/NumberTheory/NumberField/Units/Basic.lean
+   218	index e8781c813601fb..883c7e0d2997d0 100644
+   219	--- a/Mathlib/NumberTheory/NumberField/Units/Basic.lean
+   220	+++ b/Mathlib/NumberTheory/NumberField/Units/Basic.lean
+   221	@@ -3,9 +3,10 @@ Copyright (c) 2023 Xavier Roblot. All rights reserved.
+   222	 Released under Apache 2.0 license as described in the file LICENSE.
+   223	 Authors: Xavier Roblot
+   224	 -/
+   225	+import Mathlib.GroupTheory.Torsion
+   226	 import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+   227	 import Mathlib.RingTheory.LocalRing.RingHom.Basic
+   228	-import Mathlib.GroupTheory.Torsion
+   229	+import Mathlib.RingTheory.RootsOfUnity.Complex
+   230	 
+   231	 /-!
+   232	 # Units of a number field
+   233	@@ -89,8 +90,31 @@ theorem coe_ne_zero (x : (𝓞 K)ˣ) : (x : K) ≠ 0 :=
+   234	 
+   235	 end coe
+   236	 
+   237	+variable {K}
+   238	+
+   239	+/--
+   240	+The group homomorphism `(𝓞 K)ˣ →* ℂˣ` induced by a complex embedding of `K`.
+
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '240,320p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_26107
+ succeeded in 1001ms:
+   240	+The group homomorphism `(𝓞 K)ˣ →* ℂˣ` induced by a complex embedding of `K`.
+   241	+-/
+   242	+protected def complexEmbedding (φ : K →+* ℂ) : (𝓞 K)ˣ →* ℂˣ :=
+   243	+  (map φ).comp (map (algebraMap (𝓞 K) K).toMonoidHom)
+   244	+
+   245	+@[simp]
+   246	+protected theorem complexEmbedding_apply (φ : K →+* ℂ) (u : (𝓞 K)ˣ) :
+   247	+    Units.complexEmbedding φ u = φ u := rfl
+   248	+
+   249	+protected theorem complexEmbedding_injective (φ : K →+* ℂ) :
+   250	+    Function.Injective (Units.complexEmbedding φ) :=
+   251	+  (map_injective φ.injective).comp (map_injective RingOfIntegers.coe_injective)
+   252	+
+   253	+@[simp]
+   254	+protected theorem complexEmbedding_inj (φ : K →+* ℂ) (u v : (𝓞 K)ˣ) :
+   255	+    Units.complexEmbedding φ u = Units.complexEmbedding φ v ↔ u = v :=
+   256	+  (Units.complexEmbedding_injective φ).eq_iff
+   257	+
+   258	 open NumberField.InfinitePlace
+   259	 
+   260	+variable (K)
+   261	+
+   262	 @[simp]
+   263	 protected theorem norm [NumberField K] (x : (𝓞 K)ˣ) :
+   264	     |Algebra.norm ℚ (x : K)| = 1 := by
+   265	@@ -173,6 +197,21 @@ theorem rootsOfUnity_eq_torsion [NumberField K] :
+   266	     exact ⟨torsionOrder K, torsionOrder_pos K, h⟩
+   267	   · exact Subtype.ext_iff.mp (@pow_card_eq_one (torsion K) _ _ ⟨ζ, h⟩)
+   268	 
+   269	+/--
+   270	+The image of `torsion K` by a complex embedding is the group of complex roots of unity of
+   271	+order `torsionOrder K`.
+   272	+-/
+   273	+theorem map_complexEmbedding_torsion [NumberField K] (φ : K →+* ℂ) :
+   274	+    (torsion K).map (Units.complexEmbedding φ) = rootsOfUnity (torsionOrder K) ℂ := by
+   275	+  apply Subgroup.eq_of_le_of_card_ge
+   276	+  · rw [← rootsOfUnity_eq_torsion]
+   277	+    exact map_rootsOfUnity _ (torsionOrder K)
+   278	+  · let e := ((torsion K).equivMapOfInjective (Units.complexEmbedding φ)
+   279	+      (Units.complexEmbedding_injective φ)).symm.toEquiv
+   280	+    rw [Nat.card_eq_fintype_card, Complex.card_rootsOfUnity, Nat.card_congr e, torsionOrder,
+   281	+      Nat.card_eq_fintype_card]
+   282	+
+   283	+
+   284	 theorem even_torsionOrder [NumberField K] :
+   285	     Even (torsionOrder K) := by
+   286	   suffices orderOf (⟨-1, neg_one_mem_torsion⟩ : torsion K) = 2 by
+
+codex
+APPROVED
+tokens used
+54,217

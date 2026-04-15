@@ -1,0 +1,152 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 14840,
+    "title": "[Merged by Bors] - feat: the `minImports` linter"
+  },
+  "generated_review": "REVISE: `Mathlib.Tactic.Linter.MinImports` keeps its accumulated state in the process-global `minImportsRef`, but that ref is not scoped to the current file or elaboration snapshot and is only cleared by an explicit `#reset_min_imports`, so in normal incremental/LSP re-elaboration it can retain stale imports from an earlier pass or another file and report incorrect growth/unneeded/missing-import diagnostics; the end-of-file reporting path then further relies on `IO.FS.readFile (← getFileName)` and raw string matching, which inspects on-disk text rather than the current elaborated buffer and makes those diagnostics even less reliable.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1685741941,
+      "author": "kim-em",
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "original_line": 66,
+      "body": "Could this commented out code be either removed or explained in comments before merging?"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 1685749941,
+      "author": "adomani",
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "original_line": 66,
+      "body": "I am planning to improve this message: besides warning on each import-bumping declaration, I am also going to make the command tag redundant/missing imports when it parses `eoi`.  This commented out code was simply a debugging message that I have not yet rewritten."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 0,
+      "database_id": 1685770475,
+      "author": "adomani",
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "original_line": 66,
+      "body": "I just pushed a version where the command emits a report upon reaching `eoi` or `#exit`."
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 1,
+      "database_id": 1685742587,
+      "author": "kim-em",
+      "path": "Mathlib/Tactic/MinImports.lean",
+      "line": null,
+      "original_line": 141,
+      "body": "Is this functionality not already provided in the `import-graph` repo?\r\n\r\nIf so, please use, if not, ideally eventually this material could move there, but no hurry."
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 1,
+      "database_id": 1685749453,
+      "author": "adomani",
+      "path": "Mathlib/Tactic/MinImports.lean",
+      "line": null,
+      "original_line": 141,
+      "body": "The closest that I could find in `ImportGraph` is `Lean.Environment.findRedundantImports`, which is the function that I am using in `env.findRedundantImports`.  This is indeed really close: it determines precisely the imports that I want to exclude!  I could not find the command that I defined, since `ImportGraph` proceeds to define some `down`/`upstream` of, containing all imports above or below and, for `#min_imports`, the commands are already mixed up with the `Expr` information with all the declarations in the environment.\r\n\r\nI am happy to move this and most of the new `#min_imports` functionality to `ImportGraph`, but I would rather do that later, after testing it in mathlib: I imagine that quite a few improvements will be necessary and doing it within mathlib should have a quicker turnaround and involve fewer inter-repo messing around."
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 2,
+      "database_id": 1686085881,
+      "author": "jcommelin",
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "original_line": 17,
+      "body": "This sentence has a grammar mistake around \"that it better suited\", but I'm not sure in which way to fix it."
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 2,
+      "database_id": 1686116091,
+      "author": "adomani",
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "original_line": 17,
+      "body": "Corrected the mistake and explained a little better."
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 3,
+      "database_id": 1686090978,
+      "author": "jcommelin",
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "original_line": 115,
+      "body": "Will `set_option linter.minImports true` always cause the next command to get a warning?\r\nShould there be a command that sets `minImportsRef` to whatever is currently needed, without getting a warning from *this* linter. (It will be caught during PR review by the linter that flags commands.)"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 3,
+      "database_id": 1686121555,
+      "author": "adomani",
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "original_line": 115,
+      "body": "This is a little tricky: the linter knows what are the imports-so-far, only if it has been diligently increasing its \"import counter\" with every command that it saw.  A switch like the one that you are suggesting would mean that the linter should have updated its counter also when the linter was \"off\".\r\n\r\nI think that this feature is not for this linter in its current form.  If you want to know about whether a specific command increases imports, then you activate the linter at the start of the file and see if this command gets flagged.  If you want to know the imports of just the current command, then you can use `#min_imports in`.  Does that make sense?"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 3,
+      "database_id": 1686128395,
+      "author": "adomani",
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "original_line": 115,
+      "body": "What I have not yet decided, is whether the linter should consider `set_option`s as something that increase imports.  In some sense, it currently does and does not: it notices that a `set_option` is a command and adds `Lean.Parser.Command` to the imports, but it does not scan the state for what option it is, so it does not find the file where the option is defined."
+    },
+    {
+      "comment_index": 10,
+      "thread_index": 3,
+      "database_id": 1686138721,
+      "author": "adomani",
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "original_line": 115,
+      "body": "Re-reading your comment, it could also be interpreted as: can we make sure that the first command after `set_option linter.minImports true` is *never* flagged and considered like a \"reference\" command.  This could be done: for instance the `minImportsRef` could be an `Option NameSet`, starting with `none` and, when it changes from `none` to `some ...`, the linter says nothing, but a change from `some ...` to `some (something else)` makes the linter speak."
+    },
+    {
+      "comment_index": 11,
+      "thread_index": 4,
+      "database_id": 1687251154,
+      "author": "kim-em",
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "original_line": 77,
+      "body": "These should all be `\"`, not backticks."
+    },
+    {
+      "comment_index": 12,
+      "thread_index": 5,
+      "database_id": 1687251934,
+      "author": "kim-em",
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "original_line": 96,
+      "body": "Stray inscrutable comment here?"
+    }
+  ]
+}

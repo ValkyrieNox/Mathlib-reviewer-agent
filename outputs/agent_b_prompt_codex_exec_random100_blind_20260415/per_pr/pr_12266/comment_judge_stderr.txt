@@ -1,0 +1,789 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12266
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d915f-cb1e-7b01-a9d2-48c317d0a92c
+--------
+user
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 12266,
+    "title": "[Merged by Bors] - feat(Topology/PartitionOfUnity): add variations of partition of unity for locally compact T2 space"
+  },
+  "generated_review": "REVISE: This change is operating at the right bridge/view layer overall, reusing `PartialRefinement`, `BumpCovering`, and `PartitionOfUnity` rather than inventing a new owner abstraction, but the public surface still needs cleanup: the docstring on `BumpCovering.exists_isSubordinate_hasCompactSupport_of_locallyFinite_t2space` is mathematically incorrect for the theorem it documents (it says “normal”/“closed” although the statement assumes `LocallyCompactSpace` + `T2Space` and `IsCompact s`), and the new declarations/proofs visibly leave many ASCII lambdas `fun ... =>` instead of the required `fun ... ↦` form.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1676804102,
+      "author": "eric-wieser",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 708,
+      "body": "Can you extract this to a standalone `unitInterval.prod_mem` theorem in the other file?"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 1676821853,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 708,
+      "body": "sure, done."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 1,
+      "database_id": 1676847296,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 14,
+      "body": "This is a lot of new imports. Please move the new contents to a new file. \r\n\r\nAlso, pleasure use `#min_imports` at the bottom of the file to minimize imports."
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 1,
+      "database_id": 1739902029,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 14,
+      "body": "I reduced the imports with `#min_imports`. Should I still move the new contents to a new file?"
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 2,
+      "database_id": 1676847856,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 478,
+      "body": "please indent proofs 2 spaces. Also use dot-notation here \r\n```suggestion\r\n  obtain ⟨U, V, hUV⟩ := normal_separation hs.isClosed_compl ht\r\n```"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 2,
+      "database_id": 1676848785,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 478,
+      "body": "Also break up `hUV` in more hypotheses (and please do these things throughout your other proofs as well)."
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 3,
+      "database_id": 1676848701,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 475,
+      "body": "Can you (first) prove a lemma for the complement of `s` (i.e. assume `s` is closed, disjoint with `t` and conclude that `tsupport f` is disjoint from `s`). All other Urysohn's lemmas are formulated that way."
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 3,
+      "database_id": 1741821690,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 475,
+      "body": "sorry, I noticed that this lemma with `NormalSpace` replaced by `T2Space` and `LocallyCompactSpace` is essentially proven above as `exists_continuous_one_zero_of_isCompact` under `RegularSpace` and `LocallyCompactSpace`, so I removed it."
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 4,
+      "database_id": 1676849211,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "```suggestion\r\nlemma exists_forall_tsupport_iUnion_one_iUnion_of_isOpen_isClosed [T4Space X]\r\n```"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 4,
+      "database_id": 1676849811,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "More importantly: how does this relate to the results about partitions of unity, e.g. `exists_isSubordinate_of_locallyFinite` in `Topology.PartitionOfUnity`? That seems more general."
+    },
+    {
+      "comment_index": 10,
+      "thread_index": 4,
+      "database_id": 1728112629,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "thank you for your review!\r\nsorry that it took me a while and that the intention of this PR wasn't unclear. Here I wanted to remove `T4Space` (`NormalSpace`) using #12459. `exists_isSubordinate_of_locallyFinite` in `Topology.PartitionOfUnity` depends on `NormapSpace`, so I cannot do it usisng partition of unity. Does this make sense? If so, I continue editing this PR."
+    },
+    {
+      "comment_index": 11,
+      "thread_index": 4,
+      "database_id": 1732524599,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "Ah, if you weaken the assumptions here to `T2Space` then that is valuable."
+    },
+    {
+      "comment_index": 12,
+      "thread_index": 4,
+      "database_id": 1744839036,
+      "author": "urkud",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "While the proof of `BumpCovering.exists_isSubordinate_of_locallyFinite_of_prop` needs `NormalSpace X` to get a subcovering with some properties, you can use the rest of the results (e.g., `BumpCovering.toPartitionOfUnity`) to simplify your proof. BTW, is `[R1Space X]` enough or you need `[T2Space X]`?"
+    },
+    {
+      "comment_index": 13,
+      "thread_index": 4,
+      "database_id": 1744840706,
+      "author": "urkud",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "Also, please reformulate the result as existence of a `PartitionOfUnity` subordinate to your covering. This will work much better with the rest of the library."
+    },
+    {
+      "comment_index": 14,
+      "thread_index": 4,
+      "database_id": 1754111680,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "@urkud I tried to use `PartitionOfUnity` (in the file `PartitionOfUnity.lean`), but even the trivial case gets very long, I am sure this is not what you intended but I don't know how to do it. Could you help? Do you mean to prove basic lemmas using `R1Space` `LocallyCompactSpace` instead of `NormalSpace` `ParacompactSpace`?"
+    },
+    {
+      "comment_index": 15,
+      "thread_index": 4,
+      "database_id": 1769197598,
+      "author": "urkud",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 500,
+      "body": "I'm going to have a look tomorrow."
+    },
+    {
+      "comment_index": 16,
+      "thread_index": 5,
+      "database_id": 1676849323,
+      "author": "fpvandoorn",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 498,
+      "body": "```suggestion\r\nfamily of open sets `{s i}_i` such that `t ⊆ ⋃ i, s i`, there is a family of continuous function\r\n```"
+    },
+    {
+      "comment_index": 17,
+      "thread_index": 6,
+      "database_id": 1803863160,
+      "author": "urkud",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 317,
+      "body": "This shouldn't be a `simp` lemma: `DFunLike.coe` is the simp normal form, not `toFun`."
+    },
+    {
+      "comment_index": 18,
+      "thread_index": 6,
+      "database_id": 1803928827,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 317,
+      "body": "sorry, I removed `simp`"
+    },
+    {
+      "comment_index": 19,
+      "thread_index": 6,
+      "database_id": 1805127687,
+      "author": "eric-wieser",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 317,
+      "body": "This lemma should be stated in the other direction as `toFun_eq_coe`, and tagged `@[simp]`."
+    },
+    {
+      "comment_index": 20,
+      "thread_index": 6,
+      "database_id": 1805249729,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 317,
+      "body": "ah I see! done"
+    },
+    {
+      "comment_index": 21,
+      "thread_index": 7,
+      "database_id": 1803867115,
+      "author": "urkud",
+      "path": "Mathlib/Topology/UnitInterval.lean",
+      "line": null,
+      "original_line": 223,
+      "body": "Could you please cherry-pick changes to this file to a new PR? Then we can already merge this part (with the only change: make this lemma protected)."
+    },
+    {
+      "comment_index": 22,
+      "thread_index": 7,
+      "database_id": 1803930288,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/UnitInterval.lean",
+      "line": null,
+      "original_line": 223,
+      "body": "sure. done #17844"
+    },
+    {
+      "comment_index": 23,
+      "thread_index": 8,
+      "database_id": 1805920668,
+      "author": "urkud",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "Is it just [exists_open_between_and_isCompact_closure](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/Separation.html#exists_open_between_and_isCompact_closure)?"
+    },
+    {
+      "comment_index": 24,
+      "thread_index": 8,
+      "database_id": 1806557698,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "oh yes, I didn't notice that.\r\n\r\nWhat do you think of the sketch of a proof of a shrinking lemma below? I would have to use an induction over a finite set, for which I would have to find the right APIs..."
+    },
+    {
+      "comment_index": 25,
+      "thread_index": 8,
+      "database_id": 1807376752,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "done with the shrinking lemma."
+    },
+    {
+      "comment_index": 26,
+      "thread_index": 8,
+      "database_id": 1807731828,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "@fpvandoorn I tried to make `PartitionOfFunction` through `BumpCovering`. The current problem is that [BumpCovering.exists_isSubordinate_of_locallyFinite_of_prop](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/PartitionOfUnity.html#BumpCovering.exists_isSubordinate_of_locallyFinite_of_prop) depends on `NormalSpace X` through [exists_subset_iUnion_closure_subset](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/ShrinkingLemma.html#exists_subset_iUnion_closure_subset). While I could write a variation of [ShrinkingLemma.PartialRefinement.exists_gt](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Topology/ShrinkingLemma.html#ShrinkingLemma.PartialRefinement.exists_gt), I don't know how to assure that the maximal element has relatively compact open covers, except duplicating all the API's with that condition. How should I proceed?"
+    },
+    {
+      "comment_index": 27,
+      "thread_index": 8,
+      "database_id": 1826843316,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 252,
+      "body": "@urkud @fpvandoorn I think I'm done with `PartitionOfUnity`."
+    },
+    {
+      "comment_index": 28,
+      "thread_index": 9,
+      "database_id": 1830673800,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 318,
+      "body": "```suggestion\r\n@[simp] lemma toFun_eq_coe : f.toFun i = f := rfl\r\n```"
+    },
+    {
+      "comment_index": 29,
+      "thread_index": 10,
+      "database_id": 1830710604,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 643,
+      "body": "Can you explain this example witha docqtring?"
+    },
+    {
+      "comment_index": 30,
+      "thread_index": 10,
+      "database_id": 1831802106,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 643,
+      "body": "I made it a theorem and added a docstring, although I am not sure where this should be and whether it follows the naming convention correctly.\r\n\r\nActually this is the theorem I wanted to add. Then it is required to formulate it as a theorem on `PartitionOfUnity`, so I did it, but API of `PartitionOfUnity` is not directly usable in my case #12290 https://github.com/yoh-tanimoto/mathlib4/blob/yoh/yoh/RMK/linearRMK.lean"
+    },
+    {
+      "comment_index": 31,
+      "thread_index": 11,
+      "database_id": 1830711277,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 62,
+      "body": "```suggestion\r\n  p_refined {i} (hi : i ∈ carrier) : p (toFun i)\r\n```"
+    },
+    {
+      "comment_index": 32,
+      "thread_index": 12,
+      "database_id": 1830714135,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 150,
+      "body": "```suggestion\r\n  p_refined {i} hi := by\r\n```"
+    },
+    {
+      "comment_index": 33,
+      "thread_index": 13,
+      "database_id": 1830715947,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 265,
+      "body": "```suggestion\r\n/-- In a locally compact Hausdorff space `X`, if `s` is a compact set, `v` is a partial refinement,\r\n```"
+    },
+    {
+      "comment_index": 34,
+      "thread_index": 14,
+      "database_id": 1830717392,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 284,
+      "body": "```suggestion\r\n    have (j) (hj : j ≠ i) : x ∉ v j := by\r\n```"
+    },
+    {
+      "comment_index": 35,
+      "thread_index": 15,
+      "database_id": 1830717856,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 294,
+      "body": "```suggestion\r\n    obtain rfl : j = i := by\r\n```"
+    },
+    {
+      "comment_index": 36,
+      "thread_index": 16,
+      "database_id": 1830718319,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 301,
+      "body": "```suggestion\r\n  refine ⟨⟨update v i vi, insert i v.carrier, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩\r\n```"
+    },
+    {
+      "comment_index": 37,
+      "thread_index": 17,
+      "database_id": 1830718613,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 342,
+      "body": "```suggestion\r\nis contained in the corresponding original open set. -/\r\n```"
+    },
+    {
+      "comment_index": 38,
+      "thread_index": 18,
+      "database_id": 1830718875,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 362,
+      "body": "```suggestion\r\n```"
+    },
+    {
+      "comment_index": 39,
+      "thread_index": 19,
+      "database_id": 1830719074,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 13,
+      "body": "```suggestion\r\n```"
+    },
+    {
+      "comment_index": 40,
+      "thread_index": 20,
+      "database_id": 1830726772,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 682,
+      "body": "The line of sight rule is useful here for clarity, namely keep the main branch of your code unindented\r\n```suggestion\r\n  intro i x\r\n  constructor\r\n  · exact f.nonneg' i x\r\n  by_cases h0 : f i x = 0\r\n  · rw [h0]\r\n    exact zero_le_one\r\n  rw [← Finset.sum_singleton (f ·  x) i]\r\n  apply le_trans _ (f.sum_le_one' x)\r\n  rw [finsum_eq_sum (f ·  x) (by exact?)]\r\n  simp only [Finite.toFinset_setOf, ne_eq]\r\n  gcongr with z hz\r\n  rw [Finset.eq_of_mem_singleton hz]\r\n  simp only [Finset.mem_filter, Finset.mem_univ, true_and]\r\n  exact h0\r\n```\r\n+a few golfs sprinkled in (untested)"
+    },
+    {
+      "comment_index": 41,
+      "thread_index": 21,
+      "database_id": 1830736297,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 367,
+      "body": "```suggestion\r\n  obtain ⟨g, hgs, hgt, (hicc : 0 ≤ g x ∧ g x ≤ 1)⟩ := exists_continuous_zero_one_of_isCompact hs ht hd\r\n```"
+    },
+    {
+      "comment_index": 42,
+      "thread_index": 22,
+      "database_id": 1830736852,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 383,
+      "body": "```suggestion\r\n    constructor <;> linarith\r\n```"
+    },
+    {
+      "comment_index": 43,
+      "thread_index": 23,
+      "database_id": 1831739502,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 317,
+      "body": "```suggestion\r\n@[simp] lemma toFun_eq_coe : f.toFun = f := rfl\r\n```\r\n(sorry!)"
+    },
+    {
+      "comment_index": 44,
+      "thread_index": 24,
+      "database_id": 1835513816,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 442,
+      "body": "```suggestion\r\n  have hVU' i : V i ⊆ U i := subset_closure.trans (hVU i)\r\n```"
+    },
+    {
+      "comment_index": 45,
+      "thread_index": 25,
+      "database_id": 1835514357,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 292,
+      "body": "```suggestion\r\n      (v.subset_iUnion (Set.mem_of_mem_inter_left hx))\r\n```"
+    },
+    {
+      "comment_index": 46,
+      "thread_index": 26,
+      "database_id": 1835514498,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": 378,
+      "original_line": 381,
+      "body": "```suggestion\r\n```"
+    },
+    {
+      "comment_index": 47,
+      "thread_index": 27,
+      "database_id": 1835514521,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 379,
+      "body": "```suggestion\r\n    exact ⟨(hicc x).2, (hicc x).1⟩\r\n```"
+    },
+    {
+      "comment_index": 48,
+      "thread_index": 28,
+      "database_id": 1835515075,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/UrysohnsLemma.lean",
+      "line": null,
+      "original_line": 378,
+      "body": "```suggestion\r\n    simpa [and_comm] using hicc x\r\n```\r\nhopefully works?"
+    },
+    {
+      "comment_index": 49,
+      "thread_index": 29,
+      "database_id": 1835515412,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 448,
+      "body": "```suggestion\r\n  have hsupp i : support (f i) ⊆ V i := support_subset_iff'.2 (hf0 i)\r\n```"
+    },
+    {
+      "comment_index": 50,
+      "thread_index": 30,
+      "database_id": 1835697270,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 464,
+      "body": "```suggestion\r\n    ∀ i, HasCompactSupport (f i) :=\r\n```"
+    },
+    {
+      "comment_index": 51,
+      "thread_index": 31,
+      "database_id": 1835697482,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 471,
+      "body": "```suggestion\r\n  simpa using\r\n    exists_isSubordinate_of_locallyFinite_of_prop_t2space (fun _ => True)\r\n      (fun _ _ ht hs hd =>\r\n        (exists_continuous_zero_one_of_isCompact' hs ht hd.symm).imp fun _ hf => ⟨trivial, hf⟩)\r\n      hs U ho hf hU\r\n```"
+    },
+    {
+      "comment_index": 52,
+      "thread_index": 32,
+      "database_id": 1835697686,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 630,
+      "body": "For readability, could you avoid starting the return type on the same line as an hypothesis if you are going to break a line in the middle?\r\n```suggestion\r\n    (hU : s ⊆ ⋃ i, U i) :\r\n    ∃ f : PartitionOfUnity ι X s, f.IsSubordinate U ∧ ∀ i, HasCompactSupport (f i) :=\r\n```\r\nSame everywhere else"
+    },
+    {
+      "comment_index": 53,
+      "thread_index": 32,
+      "database_id": 1835772057,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 630,
+      "body": "I see, done"
+    },
+    {
+      "comment_index": 54,
+      "thread_index": 33,
+      "database_id": 1835697897,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 653,
+      "body": "```suggestion\r\n  obtain ⟨f, hfsub, hfcp⟩ := PartitionOfUnity.exists_isSubordinate_of_locallyFinite_t2space htcp s\r\n    hs (locallyFinite_of_finite _) hst\r\n```"
+    },
+    {
+      "comment_index": 55,
+      "thread_index": 34,
+      "database_id": 1835698110,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 676,
+      "body": "```suggestion\r\n  rw [finsum_eq_sum (f · x) (by exact toFinite (support (f · x)))]\r\n```"
+    },
+    {
+      "comment_index": 56,
+      "thread_index": 34,
+      "database_id": 1835772151,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 676,
+      "body": "I had to revert this because it gave an error"
+    },
+    {
+      "comment_index": 57,
+      "thread_index": 35,
+      "database_id": 1835698412,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 50,
+      "body": "Do you think you could split the refactor of adding this `p` argument to a separate PR?"
+    },
+    {
+      "comment_index": 58,
+      "thread_index": 35,
+      "database_id": 1835772187,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 50,
+      "body": "Thanks for your review! Sure, I will do it"
+    },
+    {
+      "comment_index": 59,
+      "thread_index": 35,
+      "database_id": 1835778244,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": null,
+      "original_line": 50,
+      "body": "#18827"
+    },
+    {
+      "comment_index": 60,
+      "thread_index": 36,
+      "database_id": 1838565566,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 306,
+      "body": "Why this change?"
+    },
+    {
+      "comment_index": 61,
+      "thread_index": 36,
+      "database_id": 1842188774,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 306,
+      "body": "If I continued on the same line it would exceed 100 char so I would have to break it. In that case, I thought I was told to start the return type in the new line, or did I understand incorrectly?\r\nhttps://github.com/leanprover-community/mathlib4/pull/12266#discussion_r1835697686"
+    },
+    {
+      "comment_index": 62,
+      "thread_index": 36,
+      "database_id": 1842247813,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 306,
+      "body": "But it doesn't seem like"
+    },
+    {
+      "comment_index": 63,
+      "thread_index": 36,
+      "database_id": 1842250089,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 306,
+      "body": "But it doesn't seem like you are changing anything on this line, so it should not go past the 100 chars?"
+    },
+    {
+      "comment_index": 64,
+      "thread_index": 36,
+      "database_id": 1842260618,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 306,
+      "body": "sorry, I was looking at a wrong line. you are right, I restored the original line break"
+    },
+    {
+      "comment_index": 65,
+      "thread_index": 37,
+      "database_id": 1838565842,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 379,
+      "body": "Similarly here"
+    },
+    {
+      "comment_index": 66,
+      "thread_index": 37,
+      "database_id": 1842425100,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 379,
+      "body": "restored"
+    },
+    {
+      "comment_index": 67,
+      "thread_index": 38,
+      "database_id": 1838566552,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 669,
+      "body": "```suggestion\r\n  refine ⟨f.nonneg' i x, ?_\r\n```\r\nif you like"
+    },
+    {
+      "comment_index": 68,
+      "thread_index": 39,
+      "database_id": 1838566915,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 670,
+      "body": "Can you avoid `toFun` everywhere?\r\n```suggestion\r\n  by_cases h0 : f i x = 0\r\n```"
+    },
+    {
+      "comment_index": 69,
+      "thread_index": 39,
+      "database_id": 1842191897,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 670,
+      "body": "If I don't put `.toFun`, `rw [h0]` fails. What should I do?\r\n(and why should I avoid `.toFun`?)"
+    },
+    {
+      "comment_index": 70,
+      "thread_index": 39,
+      "database_id": 1842277117,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 670,
+      "body": "I think that's because you are using `.nonneg'` instead of `.nonneg` above"
+    },
+    {
+      "comment_index": 71,
+      "thread_index": 39,
+      "database_id": 1842419295,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 670,
+      "body": "I tried to avoid `toFun` as much as possible"
+    },
+    {
+      "comment_index": 72,
+      "thread_index": 40,
+      "database_id": 1838567723,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": 269,
+      "original_line": 269,
+      "body": "```suggestion\r\n    (hs : IsCompact s) (i : ι) (hi : i ∉ v) :\r\n```"
+    },
+    {
+      "comment_index": 73,
+      "thread_index": 40,
+      "database_id": 1842197209,
+      "author": "yoh-tanimoto",
+      "path": "Mathlib/Topology/ShrinkingLemma.lean",
+      "line": 269,
+      "original_line": 269,
+      "body": "this gives an error \"failed to synthesize Membership ι (PartialRefinement u s fun w ↦ IsCompact (closure w))\", I revert it."
+    },
+    {
+      "comment_index": 74,
+      "thread_index": 41,
+      "database_id": 1843663463,
+      "author": "YaelDillies",
+      "path": "Mathlib/Topology/PartitionOfUnity.lean",
+      "line": null,
+      "original_line": 639,
+      "body": "```suggestion\r\n/-- A variation of **Urysohn's lemma**.\r\n\r\nIn a locally compact T2 space `X`, for a compact set `t` and a\r\n```\r\nand rewrap below"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+{"comment_results":[{"comment_index":0,"verdict":"no_match","reason":"Original asks to extract a standalone `unitInterval.prod_mem` theorem in another file; generated review does not mention this refactor."},{"comment_index":1,"verdict":"no_match","reason":"This is an author acknowledgment/resolution, not a concern captured by the generated review."},{"comment_index":2,"verdict":"no_match","reason":"Original requests moving contents to a new file and minimizing imports; generated review discusses docstring accuracy and lambda notation only."},{"comment_index":3,"verdict":"no_match","reason":"This is follow-up discussion about imports/file split, not covered by the generated review."},{"comment_index":4,"verdict":"no_match","reason":"Original is about proof indentation and dot-notation style; generated review does not address these issues."},{"comment_index":5,"verdict":"no_match","reason":"Original asks to split `hUV` into more hypotheses and improve proof structure; generated review does not cover that."},{"comment_index":6,"verdict":"no_match","reason":"Original requests reformulating a lemma about complements and `tsupport`; generated review does not mention this."},{"comment_index":7,"verdict":"no_match","reason":"This is an author response about removing a lemma, not a concern matched by the generated review."},{"comment_index":8,"verdict":"no_match","reason":"Original suggests a lemma name/signature change; generated review does not address it."},{"comment_index":9,"verdict":"no_match","reason":"Original asks how the result relates to partition-of-unity results; generated review does not raise that relationship/generalization concern."},{"comment_index":10,"verdict":"no_match","reason":"This is explanatory follow-up about assumptions and existing APIs, not covered by the generated review."},{"comment_index":11,"verdict":"no_match","reason":"This is approval of weakened assumptions, not a concern captured by the generated review."},{"comment_index":12,"verdict":"no_match","reason":"Original suggests reusing `BumpCovering.toPartitionOfUnity` and questions `R1Space` vs `T2Space`; generated review does not mention either point."},{"comment_index":13,"verdict":"no_match","reason":"Original asks to reformulate the result as existence of a `PartitionOfUnity`; generated review does not cover that API-design request."},{"comment_index":14,"verdict":"no_match","reason":"This is follow-up discussion about using `PartitionOfUnity`, not matched by the generated review."},{"comment_index":15,"verdict":"no_match","reason":"This is not a review concern."},{"comment_index":16,"verdict":"no_match","reason":"Original is a docstring wording tweak for a family of open sets; generated review does not address this text."},{"comment_index":17,"verdict":"no_match","reason":"Original says a lemma should not be a `simp` lemma because `DFunLike.coe` is the normal form; generated review does not mention this."},{"comment_index":18,"verdict":"no_match","reason":"This is an author response about removing `simp`, not a concern matched by the generated review."},{"comment_index":19,"verdict":"no_match","reason":"Original wants the lemma stated in the other direction and tagged `@[simp]`; generated review does not address it."},{"comment_index":20,"verdict":"no_match","reason":"This is an author acknowledgment, not a distinct concern covered by the generated review."},{"comment_index":21,"verdict":"no_match","reason":"Original asks to split `UnitInterval.lean` changes into a separate PR; generated review does not mention PR scoping."},{"comment_index":22,"verdict":"no_match","reason":"This is a resolution note, not a concern captured by the generated review."},{"comment_index":23,"verdict":"no_match","reason":"Original asks whether a result is just an existing theorem; generated review does not mention redundancy with existing lemmas."},{"comment_index":24,"verdict":"no_match","reason":"This is discussion about noticing an existing theorem and sketching a proof, not covered by the generated review."},{"comment_index":25,"verdict":"no_match","reason":"This is a progress update, not a concern matched by the generated review."},{"comment_index":26,"verdict":"no_match","reason":"Original discusses technical obstacles around `BumpCovering` and shrinking lemmas; generated review does not address those."},{"comment_index":27,"verdict":"no_match","reason":"This is a progress update, not a concern captured by the generated review."},{"comment_index":28,"verdict":"no_match","reason":"Original suggests a specific `@[simp]` lemma statement; generated review does not mention it."},{"comment_index":29,"verdict":"partial_overlap","reason":"Original asks for a docstring explaining an example/theorem; generated review also flags a docstring problem, but on correctness of the theorem documentation rather than this specific explanatory request."},{"comment_index":30,"verdict":"no_match","reason":"This is follow-up discussion about making something a theorem and adding a docstring, not the concern expressed in the generated review."},{"comment_index":31,"verdict":"no_match","reason":"Original is a small theorem statement/style suggestion, not about the incorrect docstring or ASCII lambda issue raised in the generated review."},{"comment_index":32,"verdict":"no_match","reason":"Original is a local syntax simplification suggestion unrelated to the generated review's concerns."},{"comment_index":33,"verdict":"partial_overlap","reason":"Original suggests revised docstring text for a theorem; generated review also raises a docstring issue, but for mathematical correctness rather than this exact wording change."},{"comment_index":34,"verdict":"no_match","reason":"Original is a local proof-style suggestion, not covered by the generated review."},{"comment_index":35,"verdict":"no_match","reason":"Original is a local proof simplification suggestion, not matched by the generated review."},{"comment_index":36,"verdict":"no_match","reason":"Original is a term-construction refactor suggestion, not covered by the generated review."},{"comment_index":37,"verdict":"partial_overlap","reason":"Original tweaks docstring wording; generated review also identifies a docstring problem, but not this exact wording issue."},{"comment_index":38,"verdict":"no_match","reason":"Original appears to be a deletion/empty suggestion; generated review does not map to it."},{"comment_index":39,"verdict":"no_match","reason":"Original appears to be a deletion/empty suggestion; generated review does not map to it."},{"comment_index":40,"verdict":"no_match","reason":"Original requests line-of-sight proof layout and some golfing; generated review does not address this style issue."},{"comment_index":41,"verdict":"no_match","reason":"Original suggests a more concise `obtain` statement; generated review does not cover it."},{"comment_index":42,"verdict":"no_match","reason":"Original suggests `constructor <;> linarith`; generated review does not address this proof simplification."},{"comment_index":43,"verdict":"no_match","reason":"Original suggests a corrected `@[simp] lemma toFun_eq_coe`; generated review does not mention this declaration."},{"comment_index":44,"verdict":"no_match","reason":"Original suggests a helper lemma via `subset_closure.trans`; generated review does not cover it."},{"comment_index":45,"verdict":"no_match","reason":"Original suggests a more direct expression in a proof; generated review does not address it."},{"comment_index":46,"verdict":"no_match","reason":"Original appears to be an empty/deletion suggestion; generated review does not map to it."},{"comment_index":47,"verdict":"no_match","reason":"Original suggests a concise exact term; generated review does not cover it."},{"comment_index":48,"verdict":"no_match","reason":"Original suggests `simpa [and_comm]`; generated review does not address this proof detail."},{"comment_index":49,"verdict":"no_match","reason":"Original suggests using `support_subset_iff'`; generated review does not cover it."},{"comment_index":50,"verdict":"no_match","reason":"Original is a minor statement formatting suggestion, not covered by the generated review."},{"comment_index":51,"verdict":"no_match","reason":"Original suggests a shorter proof using an existing theorem; generated review does not mention this."},{"comment_index":52,"verdict":"no_match","reason":"Original asks for a readability line-break convention in theorem statements; generated review instead complains about ASCII lambdas and a docstring."},{"comment_index":53,"verdict":"no_match","reason":"This is an acknowledgment of a formatting fix, not a concern captured by the generated review."},{"comment_index":54,"verdict":"no_match","reason":"Original suggests a cleaner `obtain` line using an existing theorem; generated review does not address it."},{"comment_index":55,"verdict":"no_match","reason":"Original suggests a particular `rw` form for `finsum_eq_sum`; generated review does not cover it."},{"comment_index":56,"verdict":"no_match","reason":"This is discussion of a failed suggestion, not a concern matched by the generated review."},{"comment_index":57,"verdict":"no_match","reason":"Original asks to split a refactor into a separate PR; generated review does not mention PR decomposition."},{"comment_index":58,"verdict":"no_match","reason":"This is an acknowledgment, not a concern captured by the generated review."},{"comment_index":59,"verdict":"no_match","reason":"This is just a PR reference, not a concern."},{"comment_index":60,"verdict":"no_match","reason":"Original asks why a change was made; generated review does not discuss that specific change."},{"comment_index":61,"verdict":"no_match","reason":"This is follow-up explanation about line breaking, not matched by the generated review."},{"comment_index":62,"verdict":"no_match","reason":"This is partial follow-up discussion about an unnecessary line change, not covered by the generated review."},{"comment_index":63,"verdict":"no_match","reason":"Original questions an unnecessary line break change; generated review does not address it."},{"comment_index":64,"verdict":"no_match","reason":"This is an author response about restoring formatting, not a concern matched by the generated review."},{"comment_index":65,"verdict":"no_match","reason":"Original says the same unnecessary formatting issue appears elsewhere; generated review does not cover it."},{"comment_index":66,"verdict":"no_match","reason":"This is an acknowledgment of restoring formatting, not a concern captured by the generated review."},{"comment_index":67,"verdict":"no_match","reason":"Original is a local proof-shape suggestion, not covered by the generated review."},{"comment_index":68,"verdict":"partial_overlap","reason":"Original asks to avoid `toFun` everywhere as a style/API-normal-form issue; generated review likewise raises a notation/style cleanup concern, but specifically about ASCII `fun ... =>` versus `fun ... ↦`, so the overlap is limited."},{"comment_index":69,"verdict":"no_match","reason":"This is follow-up discussion about why avoiding `toFun` failed, not the same concern as the generated review."},{"comment_index":70,"verdict":"no_match","reason":"This is further discussion of `.nonneg'` vs `.nonneg`, not covered by the generated review."},{"comment_index":71,"verdict":"partial_overlap","reason":"This notes an attempt to avoid `toFun`, which is another notation cleanup issue; the generated review is also about notation cleanup, but on lambdas specifically, so it only partially overlaps."},{"comment_index":72,"verdict":"no_match","reason":"Original is a theorem argument binder suggestion, not about the generated review's docstring or lambda concern."},{"comment_index":73,"verdict":"no_match","reason":"This is an explanation for reverting a suggestion, not a concern captured by the generated review."},{"comment_index":74,"verdict":"same_issue","reason":"Original asks for a docstring rewrite for this partition-of-unity/Urysohn variation; generated review flags that the theorem's docstring is incorrect and needs cleanup, which is the same underlying documentation issue."}],"judgment_summary":"The generated review has very narrow recall. It clearly covers the docstring problem for the new partition-of-unity/Urysohn variation theorem, giving a strong match for comment 74 and weaker partial overlap with a few other docstring-related comments. It only weakly overlaps with a couple of notation-cleanup comments, and it misses the large majority of the original review concerns about refactors, API design, proof structure, imports, theorem statements, and PR scoping."}
+tokens used
+28,317

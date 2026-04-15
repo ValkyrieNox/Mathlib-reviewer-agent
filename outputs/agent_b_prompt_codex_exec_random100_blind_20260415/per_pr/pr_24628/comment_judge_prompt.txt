@@ -1,0 +1,122 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 24628,
+    "title": "feat(Topology/UniformSpace/Ultra): completion is ultra uniformity iff base is"
+  },
+  "generated_review": "REVISE: `Mathlib/Topology/UniformSpace/Ultra/Basic.lean` introduces both `IsTransitiveRel.mem_filter_prod_trans` and `IsTransitiveRel.mem_filter_prod_comm` with the same assumptions and the same conclusion `s ∈ f ×ˢ h`; the second one is not a commutativity lemma at all, so this leaves a redundant and misleading public API around the transitivity abstraction. Please keep one canonical lemma here (likely the `...trans` statement, possibly backed by `Eventually.trans_prod`) and remove or genuinely repurpose the duplicate before approval.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2075922070,
+      "author": "D-Thomine",
+      "path": "Mathlib/Topology/UniformSpace/Defs.lean",
+      "line": null,
+      "original_line": 271,
+      "body": "Thank for your PR! I'll start with some golf. Using `Prod.map_comp_swap`, this proof can be shortened to:\r\n\r\n  `rw [IsSymmetricRel, ← image_swap_eq_preimage_swap, ← image_comp, ← Prod.map_comp_swap, image_comp, image_swap_eq_preimage_swap, ht]`"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 2075923524,
+      "author": "D-Thomine",
+      "path": "Mathlib/Topology/UniformSpace/Defs.lean",
+      "line": null,
+      "original_line": 281,
+      "body": "Please put `hs` on the line before. There is also some opportunity for golfing here:\r\n\r\n`nth_rw 1 [← hs, ← image_subset_iff, image_swap_prod]`"
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 2,
+      "database_id": 2075931855,
+      "author": "D-Thomine",
+      "path": "Mathlib/Topology/UniformSpace/Defs.lean",
+      "line": null,
+      "original_line": 263,
+      "body": "This is just `preimage_univ`. I'd have put `isSymmetricRel_idRel` and `isSymmetricRel_univ` slightly before in the file, and not in the middle of constructions (intersection, preimages...)."
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 3,
+      "database_id": 2075939119,
+      "author": "D-Thomine",
+      "path": "Mathlib/Topology/UniformSpace/Ultra/Completion.lean",
+      "line": 74,
+      "original_line": 76,
+      "body": "Don't you need to update the TODO in UniformSpace.Ultra.Basic ?"
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 4,
+      "database_id": 2075952942,
+      "author": "D-Thomine",
+      "path": "Mathlib/Topology/UniformSpace/Ultra/Basic.lean",
+      "line": null,
+      "original_line": 119,
+      "body": "I'd suggest `[g.Nebot]` or `[NeBot g]` instead of `(hg : g.NeBot)`.\r\n\r\nI don't like the name of this lemma; what does `comm` means here?"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 5,
+      "database_id": 2075960525,
+      "author": "D-Thomine",
+      "path": "Mathlib/Topology/UniformSpace/Ultra/Basic.lean",
+      "line": null,
+      "original_line": 163,
+      "body": "Please put ` {x : X} {s : Set X} :` on the line before (there a few other statements you can change in this way in this file or in UniformSpace.Ultra.Completion)."
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 6,
+      "database_id": 2076155296,
+      "author": "ADedecker",
+      "path": "Mathlib/Topology/UniformSpace/Ultra/Basic.lean",
+      "line": null,
+      "original_line": 131,
+      "body": "What do you think of the following?\r\n```suggestion\r\nlemma Filter.Eventually.trans_prod {X Y Z : Type*} {f : Filter X} {g : Filter Y} {h : Filter Z}\r\n    [NeBot g] {p : X → Y → Prop} {q : Y → Z → Prop} {r : X → Z → Prop}\r\n    (hp : ∀ᶠ xy in f ×ˢ g, p xy.1 xy.2) (hq : ∀ᶠ yz in g ×ˢ h, q yz.1 yz.2)\r\n    (hpqr : ∀ x y z, p x y → q y z → r x z) :\r\n    ∀ᶠ xz in f ×ˢ h, r xz.1 xz.2 := by\r\n  replace hp := hp.curry\r\n  replace hq := eventually_swap_iff.mp hq |>.curry\r\n-- Note: the assumptions are slightly too strong, we can replace them by what `hp` and `hq`\r\n-- are at this point if needed\r\n  refine eventually_prod_iff.mpr ⟨_, hp, _, hq, fun {x} hx {z} hz ↦ ?_⟩\r\n  rcases (hx.and hz).exists with ⟨y, hpy, hqy⟩\r\n  exact hpqr x y z hpy hqy\r\n\r\nlemma IsTransitiveRel.mem_filter_prod_trans {s : Set (X × X)} {f g h : Filter X}\r\n    [g.NeBot] (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :\r\n    s ∈ f ×ˢ h :=\r\n  Eventually.trans_prod (by simpa using hfg) (by simpa using hgh) hs\r\n```\r\n(The first lemma should be earlier)\r\nIf you find the first lemma overkill, you can also do the proof directly:\r\n```suggestion\r\nlemma IsTransitiveRel.mem_filter_prod_trans' {s : Set (X × X)} {f g h : Filter X}\r\n    [g.NeBot] (hs : IsTransitiveRel s) (hfg : s ∈ f ×ˢ g) (hgh : s ∈ g ×ˢ h) :\r\n    s ∈ f ×ˢ h := by\r\n  replace hfg : ∀ᶠ x in f, ∀ᶠ y in g, (x, y) ∈ s := .curry hfg\r\n  replace hgh : ∀ᶠ z in h, ∀ᶠ y in g, (y, z) ∈ s := .curry <| eventually_swap_iff.mp hgh\r\n  refine eventually_prod_iff.mpr ⟨_, hfg, _, hgh, fun {x} hx {z} hz ↦ ?_⟩\r\n  rcases (hx.and hz).exists with ⟨y, hfgy, hghy⟩\r\n  exact hs hfgy hghy\r\n```"
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 7,
+      "database_id": 2076157414,
+      "author": "ADedecker",
+      "path": "Mathlib/Topology/UniformSpace/Ultra/Completion.lean",
+      "line": null,
+      "original_line": 28,
+      "body": "```suggestion\r\n  rw [← hf.comap_uniformSpace]\r\n  exact .comap h _\r\n```\r\n(this requires importing the `Constructions` file)"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 8,
+      "database_id": 2086077173,
+      "author": "ADedecker",
+      "path": "Mathlib/Topology/UniformSpace/Defs.lean",
+      "line": null,
+      "original_line": 297,
+      "body": "In the same spirit as what Damien suggested, you can do:\r\n```suggestion\r\n  nth_rw 1 [← hs.eq, ← mem_map, show Prod.swap = fun p ↦ (p.2, p.1) from rfl, ← prod_comm]\r\n```\r\n(Arguably the `show` should be a lemma, and both [Filter.prod_comm](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Filter/Prod.html#Filter.prod_comm) and [Filter.map_swap_eq_comap_swap](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Filter/Map.html#Filter.map_swap_eq_comap_swap) should have their statement updated slightly)"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 8,
+      "database_id": 2086084052,
+      "author": "ADedecker",
+      "path": "Mathlib/Topology/UniformSpace/Defs.lean",
+      "line": null,
+      "original_line": 297,
+      "body": "(And then I'm not sure how useful the purely set-theoretic lemma is useful)"
+    }
+  ]
+}

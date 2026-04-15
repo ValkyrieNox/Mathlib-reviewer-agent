@@ -1,0 +1,32 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 9806,
+    "title": "[Merged by Bors] - chore: Move lemmas about `Int.natAbs` and `zpowersHom`"
+  },
+  "generated_review": "REVISE: In `Mathlib/Data/Int/Cast/Lemmas.lean`, the moved `zmultiplesHom`/`zpowersHom` API has been placed under `variable (α) [Group α] [AddGroup α]` (and similarly `CommGroup`/`AddCommGroup`), which strengthens the public assumptions relative to the original declarations `zmultiplesHom [AddGroup A]`, `zpowersHom [Group G]`, `zmultiplesAddHom [AddCommGroup A]`, and `zpowersMulHom [CommGroup G]`; this is not a semantics-preserving “move earlier for free”, because additive-only users now need an unrelated multiplicative structure and multiplicative-only users now need an unrelated additive structure, so these definitions and their companion lemmas should be split back into separate additive and multiplicative sections/type variables to preserve the original generality and canonical API.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1459031231,
+      "author": "Ruben-VandeVelde",
+      "path": "Mathlib/Data/Int/Order/Basic.lean",
+      "line": null,
+      "original_line": 586,
+      "body": "I know you're just moving this, but no they don't in lean 4. Maybe just drop the comment?"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "pr_id": 20546,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 58.673,
+  "decision": "APPROVED",
+  "decision_reason": null,
+  "format_ok": true,
+  "historical_thread_count": 5,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_20000_to_20999/pr_20546.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20546.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20546.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/evaluation.json",
+  "last_message": "APPROVED",
+  "stdout_tail": "APPROVED\n",
+  "stderr_tail": " \n @[simp]\n@@ -549,7 +549,7 @@ alias map_nat_cast := map_natCast\n \n @[simp]\n protected theorem map_ofNat (n : ℕ) [n.AtLeastTwo] :\n-    (ofNat(n) : R[X]).map f = OfNat.ofNat n :=\n+    (ofNat(n) : R[X]).map f = ofNat(n) :=\n   show (n : R[X]).map f = n by rw [Polynomial.map_natCast]\n \n --TODO rename to `map_dvd_map`\ndiff --git a/Mathlib/Algebra/Star/Basic.lean b/Mathlib/Algebra/Star/Basic.lean\nindex 929ae83b99d4a2..26ed998ae78693 100644\n--- a/Mathlib/Algebra/Star/Basic.lean\n+++ b/Mathlib/Algebra/Star/Basic.lean\n@@ -289,7 +289,7 @@ theorem star_natCast [NonAssocSemiring R] [StarRing R] (n : ℕ) : star (n : R)\n \n @[simp]\n theorem star_ofNat [NonAssocSemiring R] [StarRing R] (n : ℕ) [n.AtLeastTwo] :\n-    star (ofNat(n) : R) = OfNat.ofNat n :=\n+    star (ofNat(n) : R) = ofNat(n) :=\n   star_natCast _\n \n section\ndiff --git a/Mathlib/Analysis/Normed/Group/Basic.lean b/Mathlib/Analysis/Normed/Group/Basic.lean\nindex 493bd417df0343..79417c8b0f215a 100644\n--- a/Mathlib/Analysis/Normed/Group/Basic.lean\n+++ b/Mathlib/Analysis/Normed/Group/Basic.lean\n@@ -1240,10 +1240,10 @@ theorem le_norm_self (r : ℝ) : r ≤ ‖r‖ :=\n @[deprecated (since := \"2024-04-05\")] alias nnnorm_coe_nat := nnnorm_natCast\n \n @[simp 1100] lemma norm_ofNat (n : ℕ) [n.AtLeastTwo] :\n-    ‖(ofNat(n) : ℝ)‖ = OfNat.ofNat n := norm_natCast n\n+    ‖(ofNat(n) : ℝ)‖ = ofNat(n) := norm_natCast n\n \n @[simp 1100] lemma nnnorm_ofNat (n : ℕ) [n.AtLeastTwo] :\n-    ‖(ofNat(n) : ℝ)‖₊ = OfNat.ofNat n := nnnorm_natCast n\n+    ‖(ofNat(n) : ℝ)‖₊ = ofNat(n) := nnnorm_natCast n\n \n lemma norm_two : ‖(2 : ℝ)‖ = 2 := abs_of_pos zero_lt_two\n lemma nnnorm_two : ‖(2 : ℝ)‖₊ = 2 := NNReal.eq <| by simp\ndiff --git a/Mathlib/Data/Matrix/Kronecker.lean b/Mathlib/Data/Matrix/Kronecker.lean\nindex 0d5b9fc77bc99d..525e8243ba1903 100644\n--- a/Mathlib/Data/Matrix/Kronecker.lean\n+++ b/Mathlib/Data/Matrix/Kronecker.lean\n@@ -314,13 +314,13 @@ theorem natCast_kronecker [NonAssocSemiring α] [DecidableEq l] (a : ℕ) (B : M\n \n theorem kronecker_ofNat [Semiring α] [DecidableEq n] (A : Matrix l m α) (b : ℕ) [b.AtLeastTwo] :\n     A ⊗ₖ (ofNat(b) : Matrix n n α) =\n-      blockDiagonal fun _ => A <• (OfNat.ofNat b : α) :=\n+      blockDiagonal fun _ => A <• (ofNat(b) : α) :=\n   kronecker_diagonal _ _\n \n theorem ofNat_kronecker [Semiring α] [DecidableEq l] (a : ℕ) [a.AtLeastTwo] (B : Matrix m n α) :\n     (ofNat(a) : Matrix l l α) ⊗ₖ B =\n       Matrix.reindex (.prodComm _ _) (.prodComm _ _)\n-        (blockDiagonal fun _ => (OfNat.ofNat a : α) • B) :=\n+        (blockDiagonal fun _ => (ofNat(a) : α) • B) :=\n   diagonal_kronecker _ _\n \n theorem one_kronecker_one [MulZeroOneClass α] [DecidableEq m] [DecidableEq n] :\ndiff --git a/Mathlib/Data/Matrix/Notation.lean b/Mathlib/Data/Matrix/Notation.lean\nindex e29b479e133047..a4a408c1a9a648 100644\n--- a/Mathlib/Data/Matrix/Notation.lean\n+++ b/Mathlib/Data/Matrix/Notation.lean\n@@ -420,12 +420,12 @@ theorem natCast_fin_three (n : ℕ) :\n \n theorem ofNat_fin_two (n : ℕ) [n.AtLeastTwo] :\n     (ofNat(n) : Matrix (Fin 2) (Fin 2) α) =\n-      !![OfNat.ofNat n, 0; 0, OfNat.ofNat n] :=\n+      !![ofNat(n), 0; 0, ofNat(n)] :=\n   natCast_fin_two _\n \n theorem ofNat_fin_three (n : ℕ) [n.AtLeastTwo] :\n     (ofNat(n) : Matrix (Fin 3) (Fin 3) α) =\n-      !![OfNat.ofNat n, 0, 0; 0, OfNat.ofNat n, 0; 0, 0, OfNat.ofNat n] :=\n+      !![ofNat(n), 0, 0; 0, ofNat(n), 0; 0, 0, ofNat(n)] :=\n   natCast_fin_three _\n \n end AddMonoidWithOne\n\ncodex\nI’ve read the PR metadata and the diff; this is a small statement-only cleanup across 10 files with no review-thread context. I’m checking for the only plausible risk here: places where replacing `OfNat.ofNat n` by `ofNat(n)` might change elaboration, coercions, or simp behavior in theorem statements rather than just notation.\nexec\n/bin/bash -lc \"wc -l pr.diff && sed -n '261,520p' pr.diff\" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546\n succeeded in 0ms:\n227 pr.diff\n\ncodex\nAPPROVED\ntokens used\n17,032\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 14.713,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 5,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "The generated review is a bare approval and does not express any substantive issue, so it fails to match any historical review thread.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The generated review is only an approval and does not capture the thread's specific concern about incorrect or ambiguous use of `ofNat`."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The generated review contains no criticism and does not reflect this thread's request for a corrected typed/nsmul form involving `ofNat(n)`."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "The generated review does not mention the thread's concrete issue about the formula using `ofNat(n)` and scalar multiplication."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "The generated review is a blanket approval and does not capture this thread's specific correction to the expression with `ofNat(n)`."
+      },
+      {
+        "thread_index": 4,
+        "verdict": "no_match",
+        "reason": "The generated review does not address the thread's specific concern about the subtraction case and the needed `ofNat(n) • b` form."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not capture the thread's specific concern about incorrect or ambiguous use of `ofNat`.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review contains no criticism and does not reflect this thread's request for a corrected typed/nsmul form involving `ofNat(n)`.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The generated review does not mention the thread's concrete issue about the formula using `ofNat(n)` and scalar multiplication.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The generated review is a blanket approval and does not capture this thread's specific correction to the expression with `ofNat(n)`.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The generated review does not address the thread's specific concern about the subtraction case and the needed `ofNat(n) • b` form.\"}],\"judgment_summary\":\"The generated review is a bare approval and does not express any substantive issue, so it fails to match any historical review thread.\"}\n",
+    "judge_stderr_tail": "OpenAI Codex v0.120.0 (research preview)\n--------\nworkdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20546\nmodel: gpt-5.4\nprovider: openai\napproval: never\nsandbox: read-only\nreasoning effort: medium\nreasoning summaries: none\nsession id: 019d9153-9eb4-7a33-b812-febd5550c78e\n--------\nuser\n{\n  \"task\": \"Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 20546,\n    \"title\": \"[Merged by Bors] - chore: use ofNat more\"\n  },\n  \"generated_review\": \"APPROVED\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Algebra/AddConstMap/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 129,\n      \"body\": \"```suggestion\\r\\n    f ofNat(n) = f 0 + ofNat(n) := map_nat f n\\r\\n```\\r\\netc. The bare `ofNat` is either `Int.ofNat` or `OfNat.ofNat`, neither of which being what you want.\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Algebra/AddConstMap/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 121,\n      \"body\": \"```suggestion\\r\\n    f (ofNat(n)) = f 0 + (ofNat(n) : ℕ) • b :=\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/Algebra/AddConstMap/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 151,\n      \"body\": \"```suggestion\\r\\n    f (ofNat(n) + x) = f x + ofNat(n) • b :=\"\n    },\n    {\n      \"thread_index\": 3,\n      \"path\": \"Mathlib/Algebra/AddConstMap/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 159,\n      \"body\": \"```suggestion\\r\\n    f (ofNat(n) + x) = f x + ofNat(n) :=\"\n    },\n    {\n      \"thread_index\": 4,\n      \"path\": \"Mathlib/Algebra/AddConstMap/Basic.lean\",\n      \"line\": null,\n      \"original_line\": 184,\n      \"body\": \"```suggestion\\r\\n    f (x - ofNat(n)) = f x - ofNat(n) • b :=\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not capture the thread's specific concern about incorrect or ambiguous use of `ofNat`.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review contains no criticism and does not reflect this thread's request for a corrected typed/nsmul form involving `ofNat(n)`.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The generated review does not mention the thread's concrete issue about the formula using `ofNat(n)` and scalar multiplication.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The generated review is a blanket approval and does not capture this thread's specific correction to the expression with `ofNat(n)`.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The generated review does not address the thread's specific concern about the subtraction case and the needed `ofNat(n) • b` form.\"}],\"judgment_summary\":\"The generated review is a bare approval and does not express any substantive issue, so it fails to match any historical review thread.\"}\ntokens used\n17,167\n"
+  },
+  "source_record": {
+    "index": 75,
+    "pr_id": 20546,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20546.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_20000_to_20999/pr_20546.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20546.diff",
+    "removed_field_counts": {
+      "comments": 4,
+      "reviews": 4,
+      "reviewThreads": 5,
+      "reviewThreadsEnriched": 5,
+      "timelineItems": 4,
+      "reviewRequestHistory": 0
+    }
+  }
+}

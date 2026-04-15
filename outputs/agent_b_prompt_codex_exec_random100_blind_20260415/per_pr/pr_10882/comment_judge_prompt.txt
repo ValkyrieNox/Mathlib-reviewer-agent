@@ -1,0 +1,62 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 10882,
+    "title": "[Merged by Bors] - feat(FieldTheory/PurelyInseparable): some more results for purely inseparable extension"
+  },
+  "generated_review": "REVISE: From the diff alone, the new mathematical statements look plausible, but the patch still violates the requested API/style constraints in two concrete ways: it adds an exact-interface wrapper alias `IsSeparable.finSepDegree_eq` for the existing theorem `finSepDegree_eq_finrank_of_isSeparable` instead of reusing the canonical declaration directly, and the proof of `IntermediateField.sepDegree_adjoin_eq_of_isAlgebraic_of_isPurelyInseparable` leaves named-argument forwarding/elaboration scaffolding such as `restrictScalars_adjoin_of_algEquiv (E := K) ...` in place, which the review policy explicitly forbids.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1507238983,
+      "author": "riccardobrasca",
+      "path": "Mathlib/FieldTheory/PurelyInseparable.lean",
+      "line": 382,
+      "original_line": 365,
+      "body": "Do you assume somewhere that `p` is prime, right? This should be mentioned in the docstring (where you say \"characteristic\", but in the theorem you use exponential characteristic)."
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 1507278526,
+      "author": "acmepjz",
+      "path": "Mathlib/FieldTheory/PurelyInseparable.lean",
+      "line": 382,
+      "original_line": 365,
+      "body": "I think I should say \"of exponential characteristic\" for accuracy. The `ExpChar` predicate implies that either `p` is one or is a prime. Also, since `E` is a field, its characteristics automatically is a prime (or zero)."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 1,
+      "database_id": 1507241425,
+      "author": "riccardobrasca",
+      "path": "Mathlib/FieldTheory/PurelyInseparable.lean",
+      "line": null,
+      "original_line": 964,
+      "body": "Maybe also `F` can be implicit."
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 2,
+      "database_id": 1507241919,
+      "author": "riccardobrasca",
+      "path": "Mathlib/FieldTheory/PurelyInseparable.lean",
+      "line": null,
+      "original_line": 1011,
+      "body": "Same, `F` could be implicit."
+    }
+  ]
+}

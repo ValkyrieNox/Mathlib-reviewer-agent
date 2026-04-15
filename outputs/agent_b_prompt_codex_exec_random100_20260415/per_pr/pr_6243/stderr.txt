@@ -1,0 +1,881 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6243
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9048-ef87-7271-a440-0f819e96ebf2
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #6243.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR #6243 from the provided artifacts only. I’m reading `pr.json` for context and `pr.diff` for the actual Lean changes, then I’ll decide whether the refinement preserves the intended mathlib-facing API and source semantics.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6243
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6243
+ succeeded in 645ms:
+{
+  "number": 6243,
+  "title": "[Merged by Bors] - feat: port Init.Data.List.Lemmas",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-07-29T20:47:44Z",
+  "updatedAt": "2023-07-30T19:14:46Z",
+  "closedAt": "2023-07-30T19:14:43Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "init.data.list.lemmas",
+  "author": {
+    "login": "Ruben-VandeVelde"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "mathlib-port",
+        "color": "006B75",
+        "description": "This is a port of a theory file from mathlib."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1657245170,
+        "author": {
+          "login": "bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\n  Build succeeded!\n\n  The publicly hosted instance of bors-ng is deprecated and will go away soon.\n\n  If you want to self-host your own instance, [instructions are here][instructions].\n  For more help, visit [the forum].\n\n  If you want to switch to GitHub's built-in merge queue, visit [their help page][gh].\n\n  [instructions]: https://github.com/bors-ng/bors-ng#how-to-set-up-your-own-real-instance\n  [the forum]: https://forum.bors.tech\n  [gh]: https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue\n\n\n\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/5707604149/job/15464443339)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/5707604149/job/15464443254)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/5707604149/job/15464443384)",
+        "createdAt": "2023-07-30T19:14:42Z",
+        "updatedAt": "2023-07-30T19:14:42Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "c37bd080ddac1f47b7afcb588352b322a953e905",
+          "message": "feat: port Init.Data.List.Lemmas",
+          "authoredDate": "2023-07-29T20:42:39Z",
+          "committedDate": "2023-07-29T20:42:39Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 0
+        }
+      },
+      {
+        "commit": {
+          "oid": "d97183966d774baa509b9b98c070222233b8e8a4",
+          "message": "Initial file copy from mathport",
+          "authoredDate": "2023-07-29T20:42:39Z",
+          "committedDate": "2023-07-29T20:42:39Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 455,
+          "deletions": 36,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "a52243442f926154d604988e9c40620d8f168e3f",
+          "message": "automated fixes\n\nMathbin -> Mathlib\nfix certain import statements\nmove \"by\" to end of line\nadd import to Mathlib.lean",
+          "authoredDate": "2023-07-29T20:42:39Z",
+          "committedDate": "2023-07-29T20:42:39Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 7,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "faaf8df1e4cbd5e65e3cb3492b859c1cf670a69a",
+          "message": "Fix",
+          "authoredDate": "2023-07-22T12:57:11Z",
+          "committedDate": "2023-07-29T20:42:48Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 36,
+          "deletions": 376,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1553602566,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-07-30T08:28:30Z"
+      },
+      {
+        "databaseId": 1553670729,
+        "author": {
+          "login": "Ruben-VandeVelde",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-07-30T17:02:53Z"
+      },
+      {
+        "databaseId": 1553676878,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "bors merge",
+        "submittedAt": "2023-07-30T17:53:19Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4ws6z8",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Init/Data/List/Lemmas.lean",
+        "line": 175,
+        "originalLine": 175,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1278530552,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Out of scope, but: why do we have both `congr_arg` and `congrArg`?",
+              "createdAt": "2023-07-30T08:28:30Z",
+              "updatedAt": "2023-07-30T08:28:30Z",
+              "path": "Mathlib/Init/Data/List/Lemmas.lean",
+              "line": 175,
+              "originalLine": 175,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1278592593,
+              "author": {
+                "login": "Ruben-VandeVelde",
+                "isBot": false
+              },
+              "body": "I believe `congrArg` is in lean core, but mathlib added `congr_arg` as an alias that matches the naming convention.",
+              "createdAt": "2023-07-30T17:02:53Z",
+              "updatedAt": "2023-07-30T17:02:53Z",
+              "path": "Mathlib/Init/Data/List/Lemmas.lean",
+              "line": 175,
+              "originalLine": 175,
+              "replyTo": {
+                "databaseId": 1278530552
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2023-07-29T20:47:44Z",
+        "actor": {
+          "login": "Ruben-VandeVelde"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+
+ succeeded in 801ms:
+diff --git a/Mathlib/Data/List/Basic.lean b/Mathlib/Data/List/Basic.lean
+index 04bb2ba78293c3..d38d5d38935d4c 100644
+--- a/Mathlib/Data/List/Basic.lean
++++ b/Mathlib/Data/List/Basic.lean
+@@ -92,10 +92,6 @@ theorem _root_.Decidable.List.eq_or_ne_mem_of_mem [DecidableEq α]
+ 
+ #align list.eq_or_ne_mem_of_mem List.eq_or_ne_mem_of_mem
+ 
+--- porting note: from init.data.list.lemmas
+-alias mem_cons ↔ eq_or_mem_of_mem_cons _
+-#align list.eq_or_mem_of_mem_cons List.eq_or_mem_of_mem_cons
+-
+ #align list.not_mem_append List.not_mem_append
+ 
+ #align list.ne_nil_of_mem List.ne_nil_of_mem
+@@ -221,11 +217,6 @@ theorem length_eq_three {l : List α} : l.length = 3 ↔ ∃ a b c, l = [a, b, c
+   ⟨fun _ => let [a, b, c] := l; ⟨a, b, c, rfl⟩, fun ⟨_, _, _, e⟩ => e ▸ rfl⟩
+ #align list.length_eq_three List.length_eq_three
+ 
+--- Porting note: Lean 3 core library had the name length_le_of_sublist
+--- and data.list.basic the command `alias length_le_of_sublist ← sublist.length_le`,
+--- but Std has the name Sublist.length_le instead.
+-alias Sublist.length_le ← length_le_of_sublist
+-#align list.length_le_of_sublist List.length_le_of_sublist
+ #align list.sublist.length_le List.Sublist.length_le
+ 
+ /-! ### set-theoretic notation of lists -/
+@@ -3321,18 +3312,6 @@ theorem length_lookmap (l : List α) : length (l.lookmap f) = length l := by
+ end Lookmap
+ 
+ /-! ### filter -/
+--- Porting note: These lemmas are from Lean3 core
+-
+-#align list.filter_nil List.filter_nil
+-
+-#align list.filter_cons_of_pos List.filter_cons_of_pos
+-
+-#align list.filter_cons_of_neg List.filter_cons_of_neg
+-
+-#align list.filter_append List.filter_append
+-
+-#align list.filter_sublist List.filter_sublist
+-
+ /-! ### filterMap -/
+ 
+ #align list.filter_map_nil List.filterMap_nil
+diff --git a/Mathlib/Init/Data/List/Lemmas.lean b/Mathlib/Init/Data/List/Lemmas.lean
+index c281e439e9ce44..b230f7729de5af 100644
+--- a/Mathlib/Init/Data/List/Lemmas.lean
++++ b/Mathlib/Init/Data/List/Lemmas.lean
+@@ -1,37 +1,138 @@
+ /-
+-Copyright (c) 2016 Microsoft Corporation. All rights reserved.
++Copyright (c) 2014 Parikshit Khanna. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+-Authors: Leonardo de Moura
++Authors: Parikshit Khanna, Jeremy Avigad, Leonardo de Moura, Floris van Doorn
+ -/
+-import Mathlib.Mathport.Rename
+-import Std.Data.List.Basic
+-import Std.Data.List.Lemmas
+-import Mathlib.Init.Data.Nat.Notation
+-import Mathlib.Init.Data.Nat.Lemmas
+ import Mathlib.Init.Data.List.Basic
++import Mathlib.Init.Function
++import Mathlib.Init.Data.Nat.Lemmas
++
+ /-!
+ Lemmas for `List` not (yet) in `Std`
+ -/
+ 
++#align_import init.data.list.lemmas from "leanprover-community/lean"@"4a03bdeb31b3688c31d02d7ff8e0ff2e5d6174db"
+ 
+-open List Nat
++universe u v w w₁ w₂
++
++variable {α : Type u} {β : Type v} {γ : Type w}
+ 
+ namespace List
+ 
+-#align list.length_map₂ List.length_zipWith
++open Nat
+ 
+-#align list.ball_nil List.forall_mem_nil
+-#align list.ball_cons List.forall_mem_consₓ -- explicit → implicit arguments
++/-! append -/
++
++#align list.nil_append List.nil_append
++#align list.cons_append List.cons_append
++#align list.append_nil List.append_nil
++#align list.append_assoc List.append_assoc
++
++/-! length -/
++
++#align list.length_cons List.length_cons
++#align list.length_append List.length_append
++#align list.length_repeat List.length_replicate
++#align list.length_tail List.length_tail
++#align list.length_drop List.length_drop
++
++/-! map -/
++
++#align list.map_cons List.map_cons
++#align list.map_append List.map_append
++#align list.map_singleton List.map_singleton
++#align list.map_id List.map_id
++#align list.map_map List.map_map
++#align list.length_map List.length_map
++
++/-! bind -/
++
++#align list.nil_bind List.nil_bind
++#align list.cons_bind List.cons_bind
++#align list.append_bind List.append_bind
++
++/-! mem -/
++
++#align list.mem_nil_iff List.mem_nil_iff
++#align list.not_mem_nil List.not_mem_nil
++#align list.mem_cons_self List.mem_cons_self
+ #align list.mem_cons_iff List.mem_cons
+-#align list.sublist.cons2 List.Sublist.cons₂
++
++theorem mem_cons_eq (a y : α) (l : List α) : (a ∈ y :: l) = (a = y ∨ a ∈ l) :=
++  propext List.mem_cons
++#align list.mem_cons_eq List.mem_cons_eq
++
++#align list.mem_cons_of_mem List.mem_cons_of_mem
++
++alias mem_cons ↔ eq_or_mem_of_mem_cons _
++#align list.eq_or_mem_of_mem_cons List.eq_or_mem_of_mem_cons
++
++#align list.mem_append List.mem_append
++#align list.mem_append_eq List.mem_append_eq
++#align list.mem_append_left List.mem_append_left
++#align list.mem_append_right List.mem_append_right
++
++theorem not_bex_nil (p : α → Prop) : ¬∃ x ∈ @nil α, p x := fun ⟨_, hx, _⟩ => List.not_mem_nil _ hx
++#align list.not_bex_nil List.not_bex_nil
++
++#align list.ball_nil List.forall_mem_nil
++
++theorem bex_cons (p : α → Prop) (a : α) (l : List α) : (∃ x ∈ a :: l, p x) ↔ p a ∨ ∃ x ∈ l, p x :=
++  ⟨fun ⟨x, h, px⟩ => by
++    simp only [find?, mem_cons] at h
++    cases' h with h h
++    · cases h; exact Or.inl px;
++    · exact Or.inr ⟨x, h, px⟩,
++  fun o =>
++    o.elim (fun pa => ⟨a, mem_cons_self _ _, pa⟩) fun ⟨x, h, px⟩ => ⟨x, mem_cons_of_mem _ h, px⟩⟩
++#align list.bex_cons List.bex_cons
++
++#align list.ball_cons List.forall_mem_consₓ
++
++/-! list subset -/
++
++#align list.subset List.Subset
++#align list.has_subset List.instHasSubsetList
++#align list.nil_subset List.nil_subset
++#align list.subset.refl List.Subset.refl
++#align list.subset.trans List.Subset.trans
++#align list.subset_cons List.subset_cons
++#align list.subset_of_cons_subset List.subset_of_cons_subset
++#align list.cons_subset_cons List.cons_subset_cons
++#align list.subset_append_left List.subset_append_left
++#align list.subset_append_right List.subset_append_right
++#align list.subset_cons_of_subset List.subset_cons_of_subset
++#align list.eq_nil_of_length_eq_zero List.eq_nil_of_length_eq_zero
++#align list.ne_nil_of_length_eq_succ List.ne_nil_of_length_eq_succ
++#align list.length_map₂ List.length_zipWith
++#align list.length_take List.length_take
++#align list.length_take_le List.length_take_le
++#align list.length_remove_nth List.length_removeNth
++#align list.partition_eq_filter_filter List.partition_eq_filter_filterₓ
++
++/-! sublists -/
++
++#align list.sublist List.Sublist
++
++alias Sublist.length_le ← length_le_of_sublist
++#align list.length_le_of_sublist List.length_le_of_sublist
++
++/-! filter -/
++
++#align list.filter_nil List.filter_nilₓ
++#align list.filter_cons_of_pos List.filter_cons_of_posₓ
++#align list.filter_cons_of_neg List.filter_cons_of_negₓ
++#align list.filter_append List.filter_appendₓ
++#align list.filter_sublist List.filter_sublistₓ
++
++/-! map_accumr -/
++
+ 
+ section MapAccumr
+ 
+ variable {φ : Type w₁} {σ : Type w₂}
+ 
+-/-- Runs a function over a list returning the intermediate results and a
+-final result.
+--/
++/-- Runs a function over a list returning the intermediate results and a final result. -/
+ def mapAccumr (f : α → σ → σ × β) : List α → σ → σ × List β
+   | [], c => (c, [])
+   | y :: yr, c =>
+@@ -42,20 +143,19 @@ def mapAccumr (f : α → σ → σ × β) : List α → σ → σ × List β
+ 
+ /-- Length of the list obtained by `mapAccumr`. -/
+ @[simp]
+-theorem length_mapAccumr : ∀ (f : α → σ → σ × β) (x : List α) (s : σ),
+-    length (mapAccumr f x s).2 = length x
+-  | f, _ :: x, s => congrArg succ (length_mapAccumr f x s)
++theorem length_mapAccumr :
++    ∀ (f : α → σ → σ × β) (x : List α) (s : σ), length (mapAccumr f x s).2 = length x
++  | f, _ :: x, s => congr_arg succ (length_mapAccumr f x s)
+   | _, [], _ => rfl
+ #align list.length_map_accumr List.length_mapAccumr
+ 
+ end MapAccumr
++
+ section MapAccumr₂
+ 
+ variable {φ : Type w₁} {σ : Type w₂}
+ 
+-/-- Runs a function over two lists returning the intermediate results and a
+-final result.
+--/
++/-- Runs a function over two lists returning the intermediate results and a final result. -/
+ def mapAccumr₂ (f : α → β → σ → σ × φ) : List α → List β → σ → σ × List φ
+   | [], _, c => (c, [])
+   | _, [], c => (c, [])
+@@ -72,9 +172,8 @@ theorem length_mapAccumr₂ :
+   | f, _ :: x, _ :: y, c =>
+     calc
+       succ (length (mapAccumr₂ f x y c).2) = succ (min (length x) (length y)) :=
+-        congrArg succ (length_mapAccumr₂ f x y c)
++        congr_arg succ (length_mapAccumr₂ f x y c)
+       _ = min (succ (length x)) (succ (length y)) := Eq.symm (min_succ_succ (length x) (length y))
+-
+   | _, _ :: _, [], _ => rfl
+   | _, [], _ :: _, _ => rfl
+   | _, [], [], _ => rfl
+
+codex
+The PR context is minimal: a merged port of `Init.Data.List.Lemmas`, with one review thread only about naming. I’m continuing through the diff to see whether the port adds genuine content or mostly rehomes aliases and alignments, because that determines whether there is any abstraction or API concern to flag.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6243
+ succeeded in 904ms:
+codex
+The main question now is whether moving several compatibility aliases out of `Mathlib/Data/List/Basic` into `Mathlib/Init/Data/List/Lemmas` creates a real API regression or just cleans up ownership. I’m checking the changed declarations in the diff as a whole, not assuming any extra imports or post-change file state beyond what the artifacts show.
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '1,260p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6243
+ succeeded in 847ms:
+     1	diff --git a/Mathlib/Data/List/Basic.lean b/Mathlib/Data/List/Basic.lean
+     2	index 04bb2ba78293c3..d38d5d38935d4c 100644
+     3	--- a/Mathlib/Data/List/Basic.lean
+     4	+++ b/Mathlib/Data/List/Basic.lean
+     5	@@ -92,10 +92,6 @@ theorem _root_.Decidable.List.eq_or_ne_mem_of_mem [DecidableEq α]
+     6	 
+     7	 #align list.eq_or_ne_mem_of_mem List.eq_or_ne_mem_of_mem
+     8	 
+     9	--- porting note: from init.data.list.lemmas
+    10	-alias mem_cons ↔ eq_or_mem_of_mem_cons _
+    11	-#align list.eq_or_mem_of_mem_cons List.eq_or_mem_of_mem_cons
+    12	-
+    13	 #align list.not_mem_append List.not_mem_append
+    14	 
+    15	 #align list.ne_nil_of_mem List.ne_nil_of_mem
+    16	@@ -221,11 +217,6 @@ theorem length_eq_three {l : List α} : l.length = 3 ↔ ∃ a b c, l = [a, b, c
+    17	   ⟨fun _ => let [a, b, c] := l; ⟨a, b, c, rfl⟩, fun ⟨_, _, _, e⟩ => e ▸ rfl⟩
+    18	 #align list.length_eq_three List.length_eq_three
+    19	 
+    20	--- Porting note: Lean 3 core library had the name length_le_of_sublist
+    21	--- and data.list.basic the command `alias length_le_of_sublist ← sublist.length_le`,
+    22	--- but Std has the name Sublist.length_le instead.
+    23	-alias Sublist.length_le ← length_le_of_sublist
+    24	-#align list.length_le_of_sublist List.length_le_of_sublist
+    25	 #align list.sublist.length_le List.Sublist.length_le
+    26	 
+    27	 /-! ### set-theoretic notation of lists -/
+    28	@@ -3321,18 +3312,6 @@ theorem length_lookmap (l : List α) : length (l.lookmap f) = length l := by
+    29	 end Lookmap
+    30	 
+    31	 /-! ### filter -/
+    32	--- Porting note: These lemmas are from Lean3 core
+    33	-
+    34	-#align list.filter_nil List.filter_nil
+    35	-
+    36	-#align list.filter_cons_of_pos List.filter_cons_of_pos
+    37	-
+    38	-#align list.filter_cons_of_neg List.filter_cons_of_neg
+    39	-
+    40	-#align list.filter_append List.filter_append
+    41	-
+    42	-#align list.filter_sublist List.filter_sublist
+    43	-
+    44	 /-! ### filterMap -/
+    45	 
+    46	 #align list.filter_map_nil List.filterMap_nil
+    47	diff --git a/Mathlib/Init/Data/List/Lemmas.lean b/Mathlib/Init/Data/List/Lemmas.lean
+    48	index c281e439e9ce44..b230f7729de5af 100644
+    49	--- a/Mathlib/Init/Data/List/Lemmas.lean
+    50	+++ b/Mathlib/Init/Data/List/Lemmas.lean
+    51	@@ -1,37 +1,138 @@
+    52	 /-
+    53	-Copyright (c) 2016 Microsoft Corporation. All rights reserved.
+    54	+Copyright (c) 2014 Parikshit Khanna. All rights reserved.
+    55	 Released under Apache 2.0 license as described in the file LICENSE.
+    56	-Authors: Leonardo de Moura
+    57	+Authors: Parikshit Khanna, Jeremy Avigad, Leonardo de Moura, Floris van Doorn
+    58	 -/
+    59	-import Mathlib.Mathport.Rename
+    60	-import Std.Data.List.Basic
+    61	-import Std.Data.List.Lemmas
+    62	-import Mathlib.Init.Data.Nat.Notation
+    63	-import Mathlib.Init.Data.Nat.Lemmas
+    64	 import Mathlib.Init.Data.List.Basic
+    65	+import Mathlib.Init.Function
+    66	+import Mathlib.Init.Data.Nat.Lemmas
+    67	+
+    68	 /-!
+    69	 Lemmas for `List` not (yet) in `Std`
+    70	 -/
+    71	 
+    72	+#align_import init.data.list.lemmas from "leanprover-community/lean"@"4a03bdeb31b3688c31d02d7ff8e0ff2e5d6174db"
+    73	 
+    74	-open List Nat
+    75	+universe u v w w₁ w₂
+    76	+
+    77	+variable {α : Type u} {β : Type v} {γ : Type w}
+    78	 
+    79	 namespace List
+    80	 
+    81	-#align list.length_map₂ List.length_zipWith
+    82	+open Nat
+    83	 
+    84	-#align list.ball_nil List.forall_mem_nil
+    85	-#align list.ball_cons List.forall_mem_consₓ -- explicit → implicit arguments
+    86	+/-! append -/
+    87	+
+    88	+#align list.nil_append List.nil_append
+    89	+#align list.cons_append List.cons_append
+    90	+#align list.append_nil List.append_nil
+    91	+#align list.append_assoc List.append_assoc
+    92	+
+    93	+/-! length -/
+    94	+
+    95	+#align list.length_cons List.length_cons
+    96	+#align list.length_append List.length_append
+    97	+#align list.length_repeat List.length_replicate
+    98	+#align list.length_tail List.length_tail
+    99	+#align list.length_drop List.length_drop
+   100	+
+   101	+/-! map -/
+   102	+
+   103	+#align list.map_cons List.map_cons
+   104	+#align list.map_append List.map_append
+   105	+#align list.map_singleton List.map_singleton
+   106	+#align list.map_id List.map_id
+   107	+#align list.map_map List.map_map
+   108	+#align list.length_map List.length_map
+   109	+
+   110	+/-! bind -/
+   111	+
+   112	+#align list.nil_bind List.nil_bind
+   113	+#align list.cons_bind List.cons_bind
+   114	+#align list.append_bind List.append_bind
+   115	+
+   116	+/-! mem -/
+   117	+
+   118	+#align list.mem_nil_iff List.mem_nil_iff
+   119	+#align list.not_mem_nil List.not_mem_nil
+   120	+#align list.mem_cons_self List.mem_cons_self
+   121	 #align list.mem_cons_iff List.mem_cons
+   122	-#align list.sublist.cons2 List.Sublist.cons₂
+   123	+
+   124	+theorem mem_cons_eq (a y : α) (l : List α) : (a ∈ y :: l) = (a = y ∨ a ∈ l) :=
+   125	+  propext List.mem_cons
+   126	+#align list.mem_cons_eq List.mem_cons_eq
+   127	+
+   128	+#align list.mem_cons_of_mem List.mem_cons_of_mem
+   129	+
+   130	+alias mem_cons ↔ eq_or_mem_of_mem_cons _
+   131	+#align list.eq_or_mem_of_mem_cons List.eq_or_mem_of_mem_cons
+   132	+
+   133	+#align list.mem_append List.mem_append
+   134	+#align list.mem_append_eq List.mem_append_eq
+   135	+#align list.mem_append_left List.mem_append_left
+   136	+#align list.mem_append_right List.mem_append_right
+   137	+
+   138	+theorem not_bex_nil (p : α → Prop) : ¬∃ x ∈ @nil α, p x := fun ⟨_, hx, _⟩ => List.not_mem_nil _ hx
+   139	+#align list.not_bex_nil List.not_bex_nil
+   140	+
+   141	+#align list.ball_nil List.forall_mem_nil
+   142	+
+   143	+theorem bex_cons (p : α → Prop) (a : α) (l : List α) : (∃ x ∈ a :: l, p x) ↔ p a ∨ ∃ x ∈ l, p x :=
+   144	+  ⟨fun ⟨x, h, px⟩ => by
+   145	+    simp only [find?, mem_cons] at h
+   146	+    cases' h with h h
+   147	+    · cases h; exact Or.inl px;
+   148	+    · exact Or.inr ⟨x, h, px⟩,
+   149	+  fun o =>
+   150	+    o.elim (fun pa => ⟨a, mem_cons_self _ _, pa⟩) fun ⟨x, h, px⟩ => ⟨x, mem_cons_of_mem _ h, px⟩⟩
+   151	+#align list.bex_cons List.bex_cons
+   152	+
+   153	+#align list.ball_cons List.forall_mem_consₓ
+   154	+
+   155	+/-! list subset -/
+   156	+
+   157	+#align list.subset List.Subset
+   158	+#align list.has_subset List.instHasSubsetList
+   159	+#align list.nil_subset List.nil_subset
+   160	+#align list.subset.refl List.Subset.refl
+   161	+#align list.subset.trans List.Subset.trans
+   162	+#align list.subset_cons List.subset_cons
+   163	+#align list.subset_of_cons_subset List.subset_of_cons_subset
+   164	+#align list.cons_subset_cons List.cons_subset_cons
+   165	+#align list.subset_append_left List.subset_append_left
+   166	+#align list.subset_append_right List.subset_append_right
+   167	+#align list.subset_cons_of_subset List.subset_cons_of_subset
+   168	+#align list.eq_nil_of_length_eq_zero List.eq_nil_of_length_eq_zero
+   169	+#align list.ne_nil_of_length_eq_succ List.ne_nil_of_length_eq_succ
+   170	+#align list.length_map₂ List.length_zipWith
+   171	+#align list.length_take List.length_take
+   172	+#align list.length_take_le List.length_take_le
+   173	+#align list.length_remove_nth List.length_removeNth
+   174	+#align list.partition_eq_filter_filter List.partition_eq_filter_filterₓ
+   175	+
+   176	+/-! sublists -/
+   177	+
+   178	+#align list.sublist List.Sublist
+   179	+
+   180	+alias Sublist.length_le ← length_le_of_sublist
+   181	+#align list.length_le_of_sublist List.length_le_of_sublist
+   182	+
+   183	+/-! filter -/
+   184	+
+   185	+#align list.filter_nil List.filter_nilₓ
+   186	+#align list.filter_cons_of_pos List.filter_cons_of_posₓ
+   187	+#align list.filter_cons_of_neg List.filter_cons_of_negₓ
+   188	+#align list.filter_append List.filter_appendₓ
+   189	+#align list.filter_sublist List.filter_sublistₓ
+   190	+
+   191	+/-! map_accumr -/
+   192	+
+   193	 
+   194	 section MapAccumr
+   195	 
+   196	 variable {φ : Type w₁} {σ : Type w₂}
+   197	 
+   198	-/-- Runs a function over a list returning the intermediate results and a
+   199	-final result.
+   200	--/
+   201	+/-- Runs a function over a list returning the intermediate results and a final result. -/
+   202	 def mapAccumr (f : α → σ → σ × β) : List α → σ → σ × List β
+   203	   | [], c => (c, [])
+   204	   | y :: yr, c =>
+   205	@@ -42,20 +143,19 @@ def mapAccumr (f : α → σ → σ × β) : List α → σ → σ × List β
+   206	 
+   207	 /-- Length of the list obtained by `mapAccumr`. -/
+   208	 @[simp]
+   209	-theorem length_mapAccumr : ∀ (f : α → σ → σ × β) (x : List α) (s : σ),
+   210	-    length (mapAccumr f x s).2 = length x
+   211	-  | f, _ :: x, s => congrArg succ (length_mapAccumr f x s)
+   212	+theorem length_mapAccumr :
+   213	+    ∀ (f : α → σ → σ × β) (x : List α) (s : σ), length (mapAccumr f x s).2 = length x
+   214	+  | f, _ :: x, s => congr_arg succ (length_mapAccumr f x s)
+   215	   | _, [], _ => rfl
+   216	 #align list.length_map_accumr List.length_mapAccumr
+   217	 
+   218	 end MapAccumr
+   219	+
+   220	 section MapAccumr₂
+   221	 
+   222	 variable {φ : Type w₁} {σ : Type w₂}
+   223	 
+   224	-/-- Runs a function over two lists returning the intermediate results and a
+   225	-final result.
+   226	--/
+   227	+/-- Runs a function over two lists returning the intermediate results and a final result. -/
+   228	 def mapAccumr₂ (f : α → β → σ → σ × φ) : List α → List β → σ → σ × List φ
+   229	   | [], _, c => (c, [])
+   230	   | _, [], c => (c, [])
+   231	@@ -72,9 +172,8 @@ theorem length_mapAccumr₂ :
+   232	   | f, _ :: x, _ :: y, c =>
+   233	     calc
+   234	       succ (length (mapAccumr₂ f x y c).2) = succ (min (length x) (length y)) :=
+   235	-        congrArg succ (length_mapAccumr₂ f x y c)
+   236	+        congr_arg succ (length_mapAccumr₂ f x y c)
+   237	       _ = min (succ (length x)) (succ (length y)) := Eq.symm (min_succ_succ (length x) (length y))
+   238	-
+   239	   | _, _ :: _, [], _ => rfl
+   240	   | _, [], _ :: _, _ => rfl
+   241	   | _, [], [], _ => rfl
+
+codex
+REVISE: The source-facing port is broadly faithful, but it does not yet satisfy the requested final public-form cleanup: `not_bex_nil` and `bex_cons` still use ASCII lambdas (`fun ... =>`) instead of `↦`, and `bex_cons` carries noisy, irrelevant proof scaffolding (`simp only [find?, mem_cons] at h`) rather than a clean direct use of the canonical `List.mem_cons`, so this compatibility layer should be polished before approval.
+tokens used
+17,135

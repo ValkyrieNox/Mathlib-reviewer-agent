@@ -1,0 +1,860 @@
+{
+  "number": 32531,
+  "title": "feat(Combinatorics/SimpleGraph): Konig’s theorem on bipartite graphs",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- Your PR title will become the first line of the commit message.\r\n\r\nThis PR proves König’s theorem for bipartite simple graphs, showing that the size of a maximum matching equals the size of a minimum vertex cover.\r\n\r\nThe proof reduces the general (possibly infinite) bipartite case to the finite case, which is handled using Hall’s marriage theorem. The development is split into:\r\n\r\n* `Combinatorics/SimpleGraph/Konig/Auxiliary`: subgraph and cardinality lemmas, plus the `#M ≤ #C` (“easy”) direction.\r\n* `Combinatorics/SimpleGraph/Konig/KonigFin`: the finite bipartite case via Hall’s theorem.\r\n* `Combinatorics/SimpleGraph/Konig/Konig`: the general case.\r\n\r\nNew declarations include:\r\n* `SimpleGraph.Konig.konig_fin`\r\n* `SimpleGraph.Konig.konig`\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-12-07T02:53:38Z",
+  "updatedAt": "2025-12-20T18:12:45Z",
+  "closedAt": "2025-12-07T19:43:54Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "konig-theorem",
+  "author": {
+    "login": "ksenono"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "new-contributor",
+        "color": "8BBA68",
+        "description": "This PR was made by a contributor with at most 5 merged PRs. Welcome to the community!"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3621528887,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [bcc3f989a7](https://github.com/leanprover-community/mathlib4/pull/32531/commits/4122a14b618f173ee985d00d79f8e9211aeebafd)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Combinatorics.SimpleGraph.VertexCover` (new file)|566|\n| `Mathlib.Combinatorics.SimpleGraph.Konig.Auxillary` (new file)|802|\n| `Mathlib.Combinatorics.SimpleGraph.Konig.KonigFin` (new file)|804|\n| `Mathlib.Combinatorics.SimpleGraph.Konig.Konig` (new file)|805|\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ IsMatching.dart_card_eq_vert_card`\n`+ IsMatching.edge_card_eq_double_vert_card`\n`+ IsMatching.matching_restricted`\n`+ IsMatching.sSup_range_of_chain`\n`+ SimpleGraph.IsMinSizeCover`\n`+ SimpleGraph.IsMinimalCover`\n`+ SimpleGraph.IsVertexCover`\n`+ Subgraph.IsMaxSizeMatching`\n`+ Subgraph.IsMaximalMatching`\n`+ add_lt_add_iff_of_lt_aleph0`\n`+ add_lt_add_of_lt_of_lt`\n`+ card_darts`\n`+ card_ssubset`\n`+ card_ssubset'`\n`+ card_upcast_edgeSet`\n`+ disjoint_iff_disjoint_verts`\n`+ disjoint_inter_union_sdiff`\n`+ exists_maximal_matching`\n`+ finite_min_size_cover_minimal`\n`+ hall_condition`\n`+ hall_wrapper`\n`+ hard_infinite_cover`\n`+ hard_side_finite_graph`\n`+ hard_side_finite_matching`\n`+ isBipartite.subgraph`\n`+ isBipartiteWith_subgraph`\n`+ isMatching.of_connected_pair`\n`+ konig`\n`+ konig_easy_side`\n`+ konig_fin`\n`+ maximal_matching_is_cover`\n`+ min_size_cover_exists`\n`+ minimal_cover_no_isolated`\n`+ mul_left_cancel_of_nat`\n`+ mul_lt_mul_of_nat`\n`+ restricted_max_matching`\n`+ subgraph_upcast`\n`+ top_is_cover`\n`+ upcast_matching`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-12-07T02:54:39Z",
+        "updatedAt": "2025-12-07T17:32:03Z"
+      },
+      {
+        "databaseId": 3656805740,
+        "author": {
+          "login": "vlad902",
+          "isBot": false
+        },
+        "body": "mathlib generally wants maximum generality for the results it includes. I am not familiar with the proof of Konig-Egervary, is the proof of Konig's theorem a component of the weighted-graph version? Is it possible to extend your argument to weighted graphs (e.g. using #30047) and derive this as a corollary instead? Without knowing the specifics of the proofs, I'd argue that is the correct generality.",
+        "createdAt": "2025-12-15T17:27:42Z",
+        "updatedAt": "2025-12-15T17:27:42Z"
+      },
+      {
+        "databaseId": 3678007732,
+        "author": {
+          "login": "ksenono",
+          "isBot": false
+        },
+        "body": "Moved to #33032. ",
+        "createdAt": "2025-12-20T18:12:45Z",
+        "updatedAt": "2025-12-20T18:12:45Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "a306e4f04b2d87ed478029eb96cd5099443377c0",
+          "message": "Konig",
+          "authoredDate": "2025-12-07T02:39:09Z",
+          "committedDate": "2025-12-07T04:53:57Z",
+          "author": {
+            "name": "danils@mit.edu",
+            "email": "danils@mit.edu"
+          },
+          "committer": {
+            "name": "danils@mit.edu",
+            "email": "danils@mit.edu"
+          },
+          "additions": 822,
+          "deletions": 0,
+          "changedFilesIfAvailable": 11
+        }
+      },
+      {
+        "commit": {
+          "oid": "4122a14b618f173ee985d00d79f8e9211aeebafd",
+          "message": "Merge remote-tracking branch 'upstream/master' into konig-theorem",
+          "authoredDate": "2025-12-07T17:30:19Z",
+          "committedDate": "2025-12-07T17:30:19Z",
+          "author": {
+            "name": "danils@mit.edu",
+            "email": "danils@mit.edu"
+          },
+          "committer": {
+            "name": "danils@mit.edu",
+            "email": "danils@mit.edu"
+          },
+          "additions": 481,
+          "deletions": 33,
+          "changedFilesIfAvailable": 20
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3549450061,
+        "author": {
+          "login": "SnirBroshi",
+          "isBot": false
+        },
+        "state": "CHANGES_REQUESTED",
+        "body": "Can you please split this into multiple PRs? I think this adds too much stuff at the same time",
+        "submittedAt": "2025-12-07T17:50:32Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDUaw",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+        "line": 8,
+        "originalLine": 8,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596472567,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "This file can be a standalone PR, and there's already such a PR #30129",
+              "createdAt": "2025-12-07T17:43:25Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+              "line": 8,
+              "originalLine": 8,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDUsA",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+        "line": 6,
+        "originalLine": 6,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596473811,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n```",
+              "createdAt": "2025-12-07T17:45:58Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+              "line": 6,
+              "originalLine": 6,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDUsv",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+        "line": 18,
+        "originalLine": 18,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596473877,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n```",
+              "createdAt": "2025-12-07T17:46:06Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+              "line": 18,
+              "originalLine": 18,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDU7Q",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+        "line": 139,
+        "originalLine": 139,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596475039,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "Operators such as `:` should be placed at the end of the preceding line, see [the style guide](https://leanprover-community.github.io/contribute/style.html)\r\n```suggestion\r\nlemma hard_side_finite_graph\r\n    (hbi : G.IsBipartiteWith s t) (hmin : G.IsMinSizeCover C) :\r\n    ∃ M : Subgraph G, M.IsMatching ∧ #M.edgeSet = #C := by\r\n```",
+              "createdAt": "2025-12-07T17:47:46Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+              "line": 139,
+              "originalLine": 139,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDVA_",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+        "line": 1,
+        "originalLine": 1,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596475447,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "This file should be a module",
+              "createdAt": "2025-12-07T17:48:32Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+              "line": null,
+              "originalLine": null,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDVDP",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Konig.lean",
+        "line": 1,
+        "originalLine": 1,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596475604,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "This file should be a module",
+              "createdAt": "2025-12-07T17:48:48Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Konig.lean",
+              "line": null,
+              "originalLine": null,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDVEW",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Auxillary.lean",
+        "line": 1,
+        "originalLine": 1,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596475694,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "This file should be a module",
+              "createdAt": "2025-12-07T17:49:04Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Auxillary.lean",
+              "line": null,
+              "originalLine": null,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5lDVGh",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+        "line": 1,
+        "originalLine": 1,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2596475848,
+              "author": {
+                "login": "SnirBroshi",
+                "isBot": false
+              },
+              "body": "This file is not a module, and is missing a copyright header",
+              "createdAt": "2025-12-07T17:49:23Z",
+              "updatedAt": "2025-12-07T17:50:32Z",
+              "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+              "line": null,
+              "originalLine": null,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-12-07T02:53:45Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "new-contributor"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-12-07T04:56:51Z",
+        "actor": {
+          "login": "ksenono"
+        },
+        "beforeCommit": {
+          "oid": "b77d5761e1cdf13926c9d726e166817ece205edf"
+        },
+        "afterCommit": {
+          "oid": "a306e4f04b2d87ed478029eb96cd5099443377c0"
+        }
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-12-07T19:43:54Z",
+        "actor": {
+          "login": "ksenono"
+        },
+        "stateReason": "COMPLETED"
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-12-12T15:52:07Z",
+        "actor": {
+          "login": "SnirBroshi"
+        },
+        "source": {
+          "number": 32552,
+          "title": "[Merged by Bors] - feat(SetTheory/Cardinal): helpers for Konig's theorem on bipartite graphs",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/32552"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-12-18T20:20:35Z",
+        "actor": {
+          "login": "vlad902"
+        },
+        "source": {
+          "number": 33032,
+          "title": "feat(Combinatorics/SimpleGraph): Konig’s theorem on bipartite graphs",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/33032"
+        }
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDUaw",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+      "line": 8,
+      "originalLine": 8,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596472567,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "This file can be a standalone PR, and there's already such a PR #30129",
+            "createdAt": "2025-12-07T17:43:25Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+            "line": 8,
+            "originalLine": 8,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596472567,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "This file can be a standalone PR, and there's already such a PR #30129",
+        "createdAt": "2025-12-07T17:43:25Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+        "line": 8,
+        "originalLine": 8,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596472567,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "This file can be a standalone PR, and there's already such a PR #30129",
+          "createdAt": "2025-12-07T17:43:25Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+          "line": 8,
+          "originalLine": 8,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDUsA",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+      "line": 6,
+      "originalLine": 6,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596473811,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "```suggestion\r\n```",
+            "createdAt": "2025-12-07T17:45:58Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+            "line": 6,
+            "originalLine": 6,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596473811,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "```suggestion\r\n```",
+        "createdAt": "2025-12-07T17:45:58Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+        "line": 6,
+        "originalLine": 6,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596473811,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "```suggestion\r\n```",
+          "createdAt": "2025-12-07T17:45:58Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+          "line": 6,
+          "originalLine": 6,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDUsv",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+      "line": 18,
+      "originalLine": 18,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596473877,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "```suggestion\r\n```",
+            "createdAt": "2025-12-07T17:46:06Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+            "line": 18,
+            "originalLine": 18,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596473877,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "```suggestion\r\n```",
+        "createdAt": "2025-12-07T17:46:06Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+        "line": 18,
+        "originalLine": 18,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596473877,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "```suggestion\r\n```",
+          "createdAt": "2025-12-07T17:46:06Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/Matching.lean",
+          "line": 18,
+          "originalLine": 18,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDU7Q",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+      "line": 139,
+      "originalLine": 139,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596475039,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "Operators such as `:` should be placed at the end of the preceding line, see [the style guide](https://leanprover-community.github.io/contribute/style.html)\r\n```suggestion\r\nlemma hard_side_finite_graph\r\n    (hbi : G.IsBipartiteWith s t) (hmin : G.IsMinSizeCover C) :\r\n    ∃ M : Subgraph G, M.IsMatching ∧ #M.edgeSet = #C := by\r\n```",
+            "createdAt": "2025-12-07T17:47:46Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+            "line": 139,
+            "originalLine": 139,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596475039,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "Operators such as `:` should be placed at the end of the preceding line, see [the style guide](https://leanprover-community.github.io/contribute/style.html)\r\n```suggestion\r\nlemma hard_side_finite_graph\r\n    (hbi : G.IsBipartiteWith s t) (hmin : G.IsMinSizeCover C) :\r\n    ∃ M : Subgraph G, M.IsMatching ∧ #M.edgeSet = #C := by\r\n```",
+        "createdAt": "2025-12-07T17:47:46Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+        "line": 139,
+        "originalLine": 139,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596475039,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "Operators such as `:` should be placed at the end of the preceding line, see [the style guide](https://leanprover-community.github.io/contribute/style.html)\r\n```suggestion\r\nlemma hard_side_finite_graph\r\n    (hbi : G.IsBipartiteWith s t) (hmin : G.IsMinSizeCover C) :\r\n    ∃ M : Subgraph G, M.IsMatching ∧ #M.edgeSet = #C := by\r\n```",
+          "createdAt": "2025-12-07T17:47:46Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+          "line": 139,
+          "originalLine": 139,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDVA_",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+      "line": 1,
+      "originalLine": 1,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596475447,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "This file should be a module",
+            "createdAt": "2025-12-07T17:48:32Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+            "line": null,
+            "originalLine": null,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596475447,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "This file should be a module",
+        "createdAt": "2025-12-07T17:48:32Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+        "line": null,
+        "originalLine": null,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596475447,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "This file should be a module",
+          "createdAt": "2025-12-07T17:48:32Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/Konig/KonigFin.lean",
+          "line": null,
+          "originalLine": null,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDVDP",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Konig.lean",
+      "line": 1,
+      "originalLine": 1,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596475604,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "This file should be a module",
+            "createdAt": "2025-12-07T17:48:48Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Konig.lean",
+            "line": null,
+            "originalLine": null,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596475604,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "This file should be a module",
+        "createdAt": "2025-12-07T17:48:48Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Konig.lean",
+        "line": null,
+        "originalLine": null,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596475604,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "This file should be a module",
+          "createdAt": "2025-12-07T17:48:48Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Konig.lean",
+          "line": null,
+          "originalLine": null,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDVEW",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Auxillary.lean",
+      "line": 1,
+      "originalLine": 1,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596475694,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "This file should be a module",
+            "createdAt": "2025-12-07T17:49:04Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Auxillary.lean",
+            "line": null,
+            "originalLine": null,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596475694,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "This file should be a module",
+        "createdAt": "2025-12-07T17:49:04Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Auxillary.lean",
+        "line": null,
+        "originalLine": null,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596475694,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "This file should be a module",
+          "createdAt": "2025-12-07T17:49:04Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/Konig/Auxillary.lean",
+          "line": null,
+          "originalLine": null,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5lDVGh",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+      "line": 1,
+      "originalLine": 1,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2596475848,
+            "author": {
+              "login": "SnirBroshi"
+            },
+            "body": "This file is not a module, and is missing a copyright header",
+            "createdAt": "2025-12-07T17:49:23Z",
+            "updatedAt": "2025-12-07T17:50:32Z",
+            "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+            "line": null,
+            "originalLine": null,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2596475848,
+        "author": {
+          "login": "SnirBroshi"
+        },
+        "body": "This file is not a module, and is missing a copyright header",
+        "createdAt": "2025-12-07T17:49:23Z",
+        "updatedAt": "2025-12-07T17:50:32Z",
+        "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+        "line": null,
+        "originalLine": null,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2596475848,
+          "author": {
+            "login": "SnirBroshi"
+          },
+          "body": "This file is not a module, and is missing a copyright header",
+          "createdAt": "2025-12-07T17:49:23Z",
+          "updatedAt": "2025-12-07T17:50:32Z",
+          "path": "Mathlib/Combinatorics/SimpleGraph/VertexCover.lean",
+          "line": null,
+          "originalLine": null,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 32552,
+      "title": "[Merged by Bors] - feat(SetTheory/Cardinal): helpers for Konig's theorem on bipartite graphs",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/32552",
+      "actor": "SnirBroshi",
+      "createdAt": "2025-12-12T15:52:07Z"
+    },
+    {
+      "type": null,
+      "number": 33032,
+      "title": "feat(Combinatorics/SimpleGraph): Konig’s theorem on bipartite graphs",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/33032",
+      "actor": "vlad902",
+      "createdAt": "2025-12-18T20:20:35Z"
+    }
+  ]
+}

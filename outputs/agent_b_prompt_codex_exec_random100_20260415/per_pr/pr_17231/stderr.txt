@@ -1,0 +1,769 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_17231
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9055-82a3-7c31-828b-5029251cce8e
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #17231.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR #17231 from the provided artifacts only. I’m reading `pr.json` for context and `pr.diff` for the actual Lean changes, then I’ll decide whether the refined API still matches mathlib style and the source-facing mathematics.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_17231
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_17231
+ succeeded in 703ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 79c393e06f29b0..937f28cd54d841 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -325,6 +325,7 @@ import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+ import Mathlib.Algebra.GroupWithZero.Opposite
+ import Mathlib.Algebra.GroupWithZero.Pi
+ import Mathlib.Algebra.GroupWithZero.Pointwise.Set.Basic
++import Mathlib.Algebra.GroupWithZero.Pointwise.Set.Card
+ import Mathlib.Algebra.GroupWithZero.Prod
+ import Mathlib.Algebra.GroupWithZero.Semiconj
+ import Mathlib.Algebra.GroupWithZero.ULift
+diff --git a/Mathlib/Algebra/Group/Pointwise/Set/Card.lean b/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
+index 341ed441df9323..80a073b792385c 100644
+--- a/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
++++ b/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
+@@ -3,60 +3,84 @@ Copyright (c) 2024 Yaël Dillies. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Yaël Dillies
+ -/
+-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
++import Mathlib.Data.Set.Pointwise.Finite
+ import Mathlib.SetTheory.Cardinal.Finite
+ 
+ /-!
+-# Cardinalities of pointwise operations on sets.
++# Cardinalities of pointwise operations on sets
+ -/
+ 
+-namespace Set
+-
+-open Pointwise
+-
+-variable {α β : Type*}
++open scoped Cardinal Pointwise
+ 
+-section MulAction
+-variable [Group α] [MulAction α β]
++namespace Set
++variable {G M α : Type*}
+ 
+-@[to_additive (attr := simp)]
+-lemma card_smul_set (a : α) (s : Set β) : Nat.card ↥(a • s) = Nat.card s :=
+-  Nat.card_image_of_injective (MulAction.injective a) _
++section Mul
++variable [Mul M] {s t : Set M}
+ 
+-end MulAction
++@[to_additive]
++lemma _root_.Cardinal.mk_mul_le : #(s * t) ≤ #s * #t := by
++  rw [← image2_mul]; exact Cardinal.mk_image2_le
+ 
+-section IsCancelMul
+-variable [Mul α] [IsCancelMul α] {s t : Set α}
++variable [IsCancelMul M]
+ 
+ @[to_additive]
+-lemma card_mul_le : Nat.card (s * t) ≤ Nat.card s * Nat.card t := by
+-  classical
++lemma natCard_mul_le : Nat.card (s * t) ≤ Nat.card s * Nat.card t := by
+   obtain h | h := (s * t).infinite_or_finite
+   · simp [Set.Infinite.card_eq_zero h]
+-  obtain ⟨hs, ht⟩ | rfl | rfl := finite_mul.1 h
+-  · lift s to Finset α using hs
+-    lift t to Finset α using ht
+-    rw [← Finset.coe_mul]
+-    simpa [-Finset.coe_mul] using Finset.card_mul_le
+-  all_goals simp
++  simp only [Nat.card, ← Cardinal.toNat_mul]
++  refine Cardinal.toNat_le_toNat Cardinal.mk_mul_le ?_
++  aesop (add simp [Cardinal.mul_lt_aleph0_iff, finite_mul])
++
++@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_mul_le := natCard_mul_le
+ 
+-end IsCancelMul
++end Mul
+ 
+ section InvolutiveInv
+-variable [InvolutiveInv α] {s t : Set α}
++variable [InvolutiveInv G] {s t : Set G}
++
++@[to_additive (attr := simp)]
++lemma _root_.Cardinal.mk_inv (s : Set G) : #↥(s⁻¹) = #s := by
++  rw [← image_inv, Cardinal.mk_image_eq_of_injOn _ _ inv_injective.injOn]
+ 
+ @[to_additive (attr := simp)]
+-lemma card_inv (s : Set α) : Nat.card ↥(s⁻¹) = Nat.card s := by
++lemma natCard_inv (s : Set G) : Nat.card ↥(s⁻¹) = Nat.card s := by
+   rw [← image_inv, Nat.card_image_of_injective inv_injective]
+ 
++@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_inv := natCard_inv
++
+ end InvolutiveInv
+ 
++section DivInvMonoid
++variable [DivInvMonoid M] {s t : Set M}
++
++@[to_additive]
++lemma _root_.Cardinal.mk_div_le : #(s / t) ≤ #s * #t := by
++  rw [← image2_div]; exact Cardinal.mk_image2_le
++
++end DivInvMonoid
++
+ section Group
+-variable [Group α] {s t : Set α}
++variable [Group G] {s t : Set G}
+ 
+ @[to_additive]
+-lemma card_div_le : Nat.card (s / t) ≤ Nat.card s * Nat.card t := by
+-  rw [div_eq_mul_inv, ← card_inv t]; exact card_mul_le
++lemma natCard_div_le : Nat.card (s / t) ≤ Nat.card s * Nat.card t := by
++  rw [div_eq_mul_inv, ← natCard_inv t]; exact natCard_mul_le
++
++@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_div_le := natCard_div_le
++
++variable [MulAction G α]
++
++@[to_additive (attr := simp)]
++lemma _root_.Cardinal.mk_smul_set (a : G) (s : Set α) : #↥(a • s) = #s :=
++  Cardinal.mk_image_eq_of_injOn _ _ (MulAction.injective a).injOn
++
++@[to_additive (attr := simp)]
++lemma natCard_smul_set (a : G) (s : Set α) : Nat.card ↥(a • s) = Nat.card s :=
++  Nat.card_image_of_injective (MulAction.injective a) _
++
++@[to_additive (attr := deprecated (since := "2024-09-30"))]
++alias card_smul_set := Cardinal.mk_smul_set
+ 
+ end Group
+ end Set
+diff --git a/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean b/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean
+new file mode 100644
+index 00000000000000..8466c8876f1c1c
+--- /dev/null
++++ b/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean
+@@ -0,0 +1,27 @@
++/-
++Copyright (c) 2024 Yaël Dillies. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Yaël Dillies
++-/
++import Mathlib.Algebra.Group.Pointwise.Set.Basic
++import Mathlib.Algebra.GroupWithZero.Action.Basic
++import Mathlib.SetTheory.Cardinal.Finite
++
++/-!
++# Cardinality of sets under pointwise group with zero operations
++-/
++
++open scoped Cardinal Pointwise
++
++variable {G G₀ M M₀ : Type*}
++
++namespace Set
++variable [GroupWithZero G₀] [Zero M₀] [MulActionWithZero G₀ M₀] {a : G₀}
++
++lemma _root_.Cardinal.mk_smul_set₀ (ha : a ≠ 0) (s : Set M₀) : #↥(a • s) = #s :=
++  Cardinal.mk_image_eq_of_injOn _ _ (MulAction.injective₀ ha).injOn
++
++lemma natCard_smul_set₀ (ha : a ≠ 0) (s : Set M₀) : Nat.card ↥(a • s) = Nat.card s :=
++  Nat.card_image_of_injective (MulAction.injective₀ ha) _
++
++end Set
+diff --git a/Mathlib/SetTheory/Cardinal/Basic.lean b/Mathlib/SetTheory/Cardinal/Basic.lean
+index 2a607f48382150..0e4685c61c764a 100644
+--- a/Mathlib/SetTheory/Cardinal/Basic.lean
++++ b/Mathlib/SetTheory/Cardinal/Basic.lean
+@@ -1756,9 +1756,17 @@ theorem mk_emptyCollection_iff {α : Type u} {s : Set α} : #s = 0 ↔ s = ∅ :
+ theorem mk_univ {α : Type u} : #(@univ α) = #α :=
+   mk_congr (Equiv.Set.univ α)
+ 
++@[simp] lemma mk_setProd {α β : Type u} (s : Set α) (t : Set β) : #(s ×ˢ t) = #s * #t := by
++  rw [mul_def, mk_congr (Equiv.Set.prod ..)]
++
+ theorem mk_image_le {α β : Type u} {f : α → β} {s : Set α} : #(f '' s) ≤ #s :=
+   mk_le_of_surjective surjective_onto_image
+ 
++lemma mk_image2_le {α β γ : Type u} {f : α → β → γ} {s : Set α} {t : Set β} :
++    #(image2 f s t) ≤ #s * #t := by
++  rw [← image_uncurry_prod, ← mk_setProd]
++  exact mk_image_le
++
+ theorem mk_image_le_lift {α : Type u} {β : Type v} {f : α → β} {s : Set α} :
+     lift.{u} #(f '' s) ≤ lift.{v} #s :=
+   lift_mk_le.{0}.mpr ⟨Embedding.ofSurjective _ surjective_onto_image⟩
+
+ succeeded in 1000ms:
+{
+  "number": 17231,
+  "title": "[Merged by Bors] - feat: more lemmas about the size of pointwise sets",
+  "state": "CLOSED",
+  "body": "Complete the API and follow the convention that `Cardinal.mk` is called `card` and `Nat.card` is called `natCard` in lemma names.\r\n\r\nFrom LeanCamCombi\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n- [x] depends on: #17234\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-09-28T18:44:15Z",
+  "updatedAt": "2024-10-18T16:57:12Z",
+  "closedAt": "2024-10-18T16:57:07Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "set_card_mul_le",
+  "author": {
+    "login": "YaelDillies"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2380862052,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [f02b378ba7](https://github.com/leanprover-community/mathlib4/pull/17231/commits/f02b378ba75fed119c0cbecb2556a66936356b04)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.Algebra.Group.Pointwise.Set.Card | 732 | 715 | -17 (-2.32%) |\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Algebra.Group.Pointwise.Set.Card`|-17|\n| `Mathlib.Algebra.GroupWithZero.Pointwise.Set.Card`|720|\n\n</details>\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ _root_.Cardinal.mk_div_le`\n`+ _root_.Cardinal.mk_inv`\n`+ _root_.Cardinal.mk_mul_le`\n`+ _root_.Cardinal.mk_smul_set`\n`+ _root_.Cardinal.mk_smul_set₀`\n`+ mk_image2_le`\n`+ mk_setProd`\n`+ natCard_div_le`\n`+ natCard_inv`\n`+ natCard_mul_le`\n`+ natCard_smul_set`\n`+ natCard_smul_set₀`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>",
+        "createdAt": "2024-09-28T18:45:01Z",
+        "updatedAt": "2024-10-04T07:35:27Z"
+      },
+      {
+        "databaseId": 2380868703,
+        "author": {
+          "login": "b-mehta",
+          "isBot": false
+        },
+        "body": "Please cut this into multiple PRs; currently this one is doing too much:\r\n\r\n- New API lemmas\r\n- File renames\r\n- New attributes\r\n- Lemma renames\r\n\r\nPlease also follow the mathlib PR commit conventions: https://leanprover-community.github.io/contribute/commit.html",
+        "createdAt": "2024-09-28T19:10:51Z",
+        "updatedAt": "2024-09-28T19:10:51Z"
+      },
+      {
+        "databaseId": 2380874289,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "I've split off #17233 and #17234. I don't think there is much point splitting off much more than that:\r\n* The names that are made free by rename are immediately reused\r\n* The files are deconstructed and reconstructed rather than renamed ",
+        "createdAt": "2024-09-28T19:32:42Z",
+        "updatedAt": "2024-09-28T19:32:42Z"
+      },
+      {
+        "databaseId": 2381010192,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#17234~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2024-09-28T22:20:45Z",
+        "updatedAt": "2024-09-28T22:20:45Z"
+      },
+      {
+        "databaseId": 2381019465,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "> follow the convention that `Cardinal.mk` is called `card`\r\n\r\nIs this actually an established convention?",
+        "createdAt": "2024-09-28T23:10:16Z",
+        "updatedAt": "2024-09-28T23:10:16Z"
+      },
+      {
+        "databaseId": 2381023380,
+        "author": {
+          "login": "b-mehta",
+          "isBot": false
+        },
+        "body": "> > follow the convention that `Cardinal.mk` is called `card`\r\n> \r\n> Is this actually an established convention?\r\n\r\nIt doesn't seem like it - almost all the lemmas about Cardinal.mk are called `mk` rather than `card`.",
+        "createdAt": "2024-09-28T23:32:21Z",
+        "updatedAt": "2024-09-28T23:32:21Z"
+      },
+      {
+        "databaseId": 2381141109,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "body": "I think it would actually be worth renaming `Cardinal.mk` to `Cardinal.card`. We can't just unnamespace `Cardinal.mk` in lemma names because it's obviously ambiguous so we would have to call it `cardinalMk`, and informal mathematics calls it the \"cardinality\" of the type. The fact that it's the constructor is actually quite accessory in the grand scheme of things.",
+        "createdAt": "2024-09-29T07:13:32Z",
+        "updatedAt": "2024-09-29T07:13:32Z"
+      },
+      {
+        "databaseId": 2381442855,
+        "author": {
+          "login": "b-mehta",
+          "isBot": false
+        },
+        "body": "Perhaps, but it's not a change that should be made in this PR, and it's a change that should have some further discussion. Please revert it for this PR and correct the description.",
+        "createdAt": "2024-09-29T17:52:19Z",
+        "updatedAt": "2024-09-29T17:52:19Z"
+      },
+      {
+        "databaseId": 2381622712,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "(which leaves the `card` names available to hold deprecations in the meantime)",
+        "createdAt": "2024-09-29T21:49:21Z",
+        "updatedAt": "2024-09-29T21:49:21Z"
+      },
+      {
+        "databaseId": 2422882669,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/11407421350/job/31743382193)\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/11407421350/job/31743381918)",
+        "createdAt": "2024-10-18T16:57:05Z",
+        "updatedAt": "2024-10-18T16:57:05Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "4dbfe7668297d0402e1a89aa2cf4215ae88201f9",
+          "message": "feat: More lemmas about the size of pointwise sets\nComplete the API, relocate lemmas to `Algebra.Group.Pointwise.Set.Card` and `Algebra.GroupWithZero.Pointwise.Set.Card`, and follow the convention that `Cardinal.mk` is called `card` and `Nat.card` is called `natCard` in lemma names.\n\nFrom LeanCamCombi",
+          "authoredDate": "2024-09-28T18:43:58Z",
+          "committedDate": "2024-10-04T07:34:36Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 81,
+          "deletions": 26,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "b3449717fa3be9467fd3f654d3e53b6aef9e5f40",
+          "message": "rename",
+          "authoredDate": "2024-09-30T07:18:48Z",
+          "committedDate": "2024-10-04T07:34:36Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 16,
+          "deletions": 7,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "afa485130bac589af064825b613c5981627e7541",
+          "message": "rename",
+          "authoredDate": "2024-09-30T11:07:05Z",
+          "committedDate": "2024-10-04T07:34:36Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 10,
+          "deletions": 9,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f85eea14f1ef87ffc82f660ed7459c5b065134eb",
+          "message": "more rename",
+          "authoredDate": "2024-09-30T11:22:43Z",
+          "committedDate": "2024-10-04T07:34:36Z",
+          "author": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "committer": {
+            "name": "Yaël Dillies",
+            "email": "yael.dillies@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ca29041e086abac83570b6a3a929ea6dcdac6972",
+          "message": "generalise",
+
+codex
+The diff is small enough to inspect line-by-line. I’ve identified one potentially breaking rename path and I’m checking whether it is isolated or part of a broader consistent API move.
+exec
+/bin/bash -lc "nl -ba pr.diff | sed -n '1,220p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_17231
+exec
+/bin/bash -lc 'rg -n "card_smul_set|natCard_smul_set|mk_smul_set|card_mul_le|natCard_mul_le|mk_mul_le" pr.diff pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_17231
+ succeeded in 1044ms:
+     1	diff --git a/Mathlib.lean b/Mathlib.lean
+     2	index 79c393e06f29b0..937f28cd54d841 100644
+     3	--- a/Mathlib.lean
+     4	+++ b/Mathlib.lean
+     5	@@ -325,6 +325,7 @@ import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+     6	 import Mathlib.Algebra.GroupWithZero.Opposite
+     7	 import Mathlib.Algebra.GroupWithZero.Pi
+     8	 import Mathlib.Algebra.GroupWithZero.Pointwise.Set.Basic
+     9	+import Mathlib.Algebra.GroupWithZero.Pointwise.Set.Card
+    10	 import Mathlib.Algebra.GroupWithZero.Prod
+    11	 import Mathlib.Algebra.GroupWithZero.Semiconj
+    12	 import Mathlib.Algebra.GroupWithZero.ULift
+    13	diff --git a/Mathlib/Algebra/Group/Pointwise/Set/Card.lean b/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
+    14	index 341ed441df9323..80a073b792385c 100644
+    15	--- a/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
+    16	+++ b/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
+    17	@@ -3,60 +3,84 @@ Copyright (c) 2024 Yaël Dillies. All rights reserved.
+    18	 Released under Apache 2.0 license as described in the file LICENSE.
+    19	 Authors: Yaël Dillies
+    20	 -/
+    21	-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
+    22	+import Mathlib.Data.Set.Pointwise.Finite
+    23	 import Mathlib.SetTheory.Cardinal.Finite
+    24	 
+    25	 /-!
+    26	-# Cardinalities of pointwise operations on sets.
+    27	+# Cardinalities of pointwise operations on sets
+    28	 -/
+    29	 
+    30	-namespace Set
+    31	-
+    32	-open Pointwise
+    33	-
+    34	-variable {α β : Type*}
+    35	+open scoped Cardinal Pointwise
+    36	 
+    37	-section MulAction
+    38	-variable [Group α] [MulAction α β]
+    39	+namespace Set
+    40	+variable {G M α : Type*}
+    41	 
+    42	-@[to_additive (attr := simp)]
+    43	-lemma card_smul_set (a : α) (s : Set β) : Nat.card ↥(a • s) = Nat.card s :=
+    44	-  Nat.card_image_of_injective (MulAction.injective a) _
+    45	+section Mul
+    46	+variable [Mul M] {s t : Set M}
+    47	 
+    48	-end MulAction
+    49	+@[to_additive]
+    50	+lemma _root_.Cardinal.mk_mul_le : #(s * t) ≤ #s * #t := by
+    51	+  rw [← image2_mul]; exact Cardinal.mk_image2_le
+    52	 
+    53	-section IsCancelMul
+    54	-variable [Mul α] [IsCancelMul α] {s t : Set α}
+    55	+variable [IsCancelMul M]
+    56	 
+    57	 @[to_additive]
+    58	-lemma card_mul_le : Nat.card (s * t) ≤ Nat.card s * Nat.card t := by
+    59	-  classical
+    60	+lemma natCard_mul_le : Nat.card (s * t) ≤ Nat.card s * Nat.card t := by
+    61	   obtain h | h := (s * t).infinite_or_finite
+    62	   · simp [Set.Infinite.card_eq_zero h]
+    63	-  obtain ⟨hs, ht⟩ | rfl | rfl := finite_mul.1 h
+    64	-  · lift s to Finset α using hs
+    65	-    lift t to Finset α using ht
+    66	-    rw [← Finset.coe_mul]
+    67	-    simpa [-Finset.coe_mul] using Finset.card_mul_le
+    68	-  all_goals simp
+    69	+  simp only [Nat.card, ← Cardinal.toNat_mul]
+    70	+  refine Cardinal.toNat_le_toNat Cardinal.mk_mul_le ?_
+    71	+  aesop (add simp [Cardinal.mul_lt_aleph0_iff, finite_mul])
+    72	+
+    73	+@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_mul_le := natCard_mul_le
+    74	 
+    75	-end IsCancelMul
+    76	+end Mul
+    77	 
+    78	 section InvolutiveInv
+    79	-variable [InvolutiveInv α] {s t : Set α}
+    80	+variable [InvolutiveInv G] {s t : Set G}
+    81	+
+    82	+@[to_additive (attr := simp)]
+    83	+lemma _root_.Cardinal.mk_inv (s : Set G) : #↥(s⁻¹) = #s := by
+    84	+  rw [← image_inv, Cardinal.mk_image_eq_of_injOn _ _ inv_injective.injOn]
+    85	 
+    86	 @[to_additive (attr := simp)]
+    87	-lemma card_inv (s : Set α) : Nat.card ↥(s⁻¹) = Nat.card s := by
+    88	+lemma natCard_inv (s : Set G) : Nat.card ↥(s⁻¹) = Nat.card s := by
+    89	   rw [← image_inv, Nat.card_image_of_injective inv_injective]
+    90	 
+    91	+@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_inv := natCard_inv
+    92	+
+    93	 end InvolutiveInv
+    94	 
+    95	+section DivInvMonoid
+    96	+variable [DivInvMonoid M] {s t : Set M}
+    97	+
+    98	+@[to_additive]
+    99	+lemma _root_.Cardinal.mk_div_le : #(s / t) ≤ #s * #t := by
+   100	+  rw [← image2_div]; exact Cardinal.mk_image2_le
+   101	+
+   102	+end DivInvMonoid
+   103	+
+   104	 section Group
+   105	-variable [Group α] {s t : Set α}
+   106	+variable [Group G] {s t : Set G}
+   107	 
+   108	 @[to_additive]
+   109	-lemma card_div_le : Nat.card (s / t) ≤ Nat.card s * Nat.card t := by
+   110	-  rw [div_eq_mul_inv, ← card_inv t]; exact card_mul_le
+   111	+lemma natCard_div_le : Nat.card (s / t) ≤ Nat.card s * Nat.card t := by
+   112	+  rw [div_eq_mul_inv, ← natCard_inv t]; exact natCard_mul_le
+   113	+
+   114	+@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_div_le := natCard_div_le
+   115	+
+   116	+variable [MulAction G α]
+   117	+
+   118	+@[to_additive (attr := simp)]
+   119	+lemma _root_.Cardinal.mk_smul_set (a : G) (s : Set α) : #↥(a • s) = #s :=
+   120	+  Cardinal.mk_image_eq_of_injOn _ _ (MulAction.injective a).injOn
+   121	+
+   122	+@[to_additive (attr := simp)]
+   123	+lemma natCard_smul_set (a : G) (s : Set α) : Nat.card ↥(a • s) = Nat.card s :=
+   124	+  Nat.card_image_of_injective (MulAction.injective a) _
+   125	+
+   126	+@[to_additive (attr := deprecated (since := "2024-09-30"))]
+   127	+alias card_smul_set := Cardinal.mk_smul_set
+   128	 
+   129	 end Group
+   130	 end Set
+   131	diff --git a/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean b/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean
+   132	new file mode 100644
+   133	index 00000000000000..8466c8876f1c1c
+   134	--- /dev/null
+   135	+++ b/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean
+   136	@@ -0,0 +1,27 @@
+   137	+/-
+   138	+Copyright (c) 2024 Yaël Dillies. All rights reserved.
+   139	+Released under Apache 2.0 license as described in the file LICENSE.
+   140	+Authors: Yaël Dillies
+   141	+-/
+   142	+import Mathlib.Algebra.Group.Pointwise.Set.Basic
+   143	+import Mathlib.Algebra.GroupWithZero.Action.Basic
+   144	+import Mathlib.SetTheory.Cardinal.Finite
+   145	+
+   146	+/-!
+   147	+# Cardinality of sets under pointwise group with zero operations
+   148	+-/
+   149	+
+   150	+open scoped Cardinal Pointwise
+   151	+
+   152	+variable {G G₀ M M₀ : Type*}
+   153	+
+   154	+namespace Set
+   155	+variable [GroupWithZero G₀] [Zero M₀] [MulActionWithZero G₀ M₀] {a : G₀}
+   156	+
+   157	+lemma _root_.Cardinal.mk_smul_set₀ (ha : a ≠ 0) (s : Set M₀) : #↥(a • s) = #s :=
+   158	+  Cardinal.mk_image_eq_of_injOn _ _ (MulAction.injective₀ ha).injOn
+   159	+
+   160	+lemma natCard_smul_set₀ (ha : a ≠ 0) (s : Set M₀) : Nat.card ↥(a • s) = Nat.card s :=
+   161	+  Nat.card_image_of_injective (MulAction.injective₀ ha) _
+   162	+
+   163	+end Set
+   164	diff --git a/Mathlib/SetTheory/Cardinal/Basic.lean b/Mathlib/SetTheory/Cardinal/Basic.lean
+   165	index 2a607f48382150..0e4685c61c764a 100644
+   166	--- a/Mathlib/SetTheory/Cardinal/Basic.lean
+   167	+++ b/Mathlib/SetTheory/Cardinal/Basic.lean
+   168	@@ -1756,9 +1756,17 @@ theorem mk_emptyCollection_iff {α : Type u} {s : Set α} : #s = 0 ↔ s = ∅ :
+   169	 theorem mk_univ {α : Type u} : #(@univ α) = #α :=
+   170	   mk_congr (Equiv.Set.univ α)
+   171	 
+   172	+@[simp] lemma mk_setProd {α β : Type u} (s : Set α) (t : Set β) : #(s ×ˢ t) = #s * #t := by
+   173	+  rw [mul_def, mk_congr (Equiv.Set.prod ..)]
+   174	+
+   175	 theorem mk_image_le {α β : Type u} {f : α → β} {s : Set α} : #(f '' s) ≤ #s :=
+   176	   mk_le_of_surjective surjective_onto_image
+   177	 
+   178	+lemma mk_image2_le {α β γ : Type u} {f : α → β → γ} {s : Set α} {t : Set β} :
+   179	+    #(image2 f s t) ≤ #s * #t := by
+   180	+  rw [← image_uncurry_prod, ← mk_setProd]
+   181	+  exact mk_image_le
+   182	+
+   183	 theorem mk_image_le_lift {α : Type u} {β : Type v} {f : α → β} {s : Set α} :
+   184	     lift.{u} #(f '' s) ≤ lift.{v} #s :=
+   185	   lift_mk_le.{0}.mpr ⟨Embedding.ofSurjective _ surjective_onto_image⟩
+
+ exited 127 in 906ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+REVISE: In the `source-facing` finite-cardinality layer, `Mathlib/Algebra/Group/Pointwise/Set/Card.lean` still misroutes the deprecated alias `card_smul_set`: unlike `card_mul_le`, `card_inv`, and `card_div_le`, it is aliased to `_root_.Cardinal.mk_smul_set` rather than to `natCard_smul_set`, so the old theorem name changes meaning from a `Nat.card` equality to a `Cardinal.mk` equality and is not backward-compatible for downstream users; this also contradicts the review context in `pr.json`, where the `Cardinal.mk`/`card` renaming experiment was explicitly asked to be reverted.
+tokens used
+27,260

@@ -1,0 +1,1320 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9069-9421-7603-968b-c7518707757b
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #6729.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, with the diff as primary evidence and the PR metadata only for context. After that I’ll decide whether the Lean changes look semantically and stylistically acceptable under the stated mathlib review policy.
+exec
+/bin/bash -lc "sed -n '1,240p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+ succeeded in 848ms:
+{
+  "number": 6729,
+  "title": "[Merged by Bors] - feat(Data/Sum/Basic): Add `LiftRel` lemmas.",
+  "state": "CLOSED",
+  "body": "Add lemmas that allow `IsLeft`/`IsRight` conclusions from `LiftRel` and allow for apply functions.\r\n\r\nThis is necessary because `cases` cannot run on statements like `LiftRel r s (f t) y`.\r\n\r\n---\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-08-22T14:20:01Z",
+  "updatedAt": "2023-12-17T17:54:58Z",
+  "closedAt": "2023-12-17T17:54:53Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "LiftRel_lemmas",
+  "author": {
+    "login": "linesthatinterlace"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1858943641,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "body": "Finally found time to clean this PR up and fix the merge conflict.",
+        "createdAt": "2023-12-16T22:25:44Z",
+        "updatedAt": "2023-12-16T22:25:44Z"
+      },
+      {
+        "databaseId": 1859177488,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by YaelDillies.",
+        "createdAt": "2023-12-17T13:46:14Z",
+        "updatedAt": "2023-12-17T13:46:14Z"
+      },
+      {
+        "databaseId": 1859236120,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/7239825119/job/19722138320)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/7239825119/job/19722138365)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/7239825119/job/19722138275)",
+        "createdAt": "2023-12-17T17:54:52Z",
+        "updatedAt": "2023-12-17T17:54:52Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "62094657c9f7a3fa8938168b68359f0c277fbd1a",
+          "message": "Add LiftRel lemmas",
+          "authoredDate": "2023-08-22T12:06:21Z",
+          "committedDate": "2023-12-16T21:48:03Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 67,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "42276971130fcc7199ad77ad2363f0d3da8d3524",
+          "message": "Fix style issue",
+          "authoredDate": "2023-08-22T12:32:45Z",
+          "committedDate": "2023-12-16T21:48:03Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d3bbe53010ced920e12c8271ccfe76ba56114885",
+          "message": "Addressed further review comments",
+          "authoredDate": "2023-08-28T00:11:46Z",
+          "committedDate": "2023-12-16T21:53:02Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3bfca205cd4174f7e9f4a2b66c9f941cfb8c217f",
+          "message": "Add mk_iff and remove equivalent lemma",
+          "authoredDate": "2023-08-28T00:54:04Z",
+          "committedDate": "2023-12-16T21:53:36Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "c023bf89222c77986539d9b518c44b3583ce9440",
+          "message": "Make minor corrections",
+          "authoredDate": "2023-08-28T00:54:41Z",
+          "committedDate": "2023-12-16T21:55:59Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 13,
+          "deletions": 26,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e0501e3bbb6d0a2ecefeeb6807f2feed5803a8d5",
+          "message": "Add additional lemmas",
+          "authoredDate": "2023-08-28T00:54:53Z",
+          "committedDate": "2023-12-16T21:55:59Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 26,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d8447319b8afa85398bac7afd2c26e73fce5bec1",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: Yaël Dillies <yael.dillies@gmail.com>",
+          "authoredDate": "2023-08-28T14:14:32Z",
+          "committedDate": "2023-12-16T21:55:59Z",
+          "author": {
+            "name": "lines",
+            "email": "34025592+linesthatinterlace@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "df4a03c1c3d73b315cfadb75ac82ac6c6d9465e5",
+          "message": "Removed Equiv lemmas.",
+          "authoredDate": "2023-08-28T14:15:24Z",
+          "committedDate": "2023-12-16T21:55:59Z",
+          "author": {
+            "name": "lines",
+            "email": "34025592+linesthatinterlace@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 15,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ca65b1b9820fbe4a4a5f4d6c5d78d970682bfd08",
+          "message": "Address style issues",
+          "authoredDate": "2023-12-16T22:24:27Z",
+          "committedDate": "2023-12-16T22:24:27Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 22,
+          "deletions": 17,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ca10ce46bc2d158601700c216e11eb2b7edbd9ca",
+          "message": "Add missing tab grr",
+
+ succeeded in 1102ms:
+diff --git a/Mathlib/Data/Sum/Basic.lean b/Mathlib/Data/Sum/Basic.lean
+index 5d3ce32aa1a4b6..77b16d5e073b84 100644
+--- a/Mathlib/Data/Sum/Basic.lean
++++ b/Mathlib/Data/Sum/Basic.lean
+@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Mario Carneiro, Yury G. Kudryashov
+ -/
+ import Mathlib.Logic.Function.Basic
++import Mathlib.Tactic.MkIffOfInductiveProp
+ 
+ #align_import data.sum.basic from "leanprover-community/mathlib"@"bd9851ca476957ea4549eb19b40e7b5ade9428cc"
+ 
+@@ -188,7 +189,9 @@ theorem swap_rightInverse : Function.RightInverse (@swap α β) swap :=
+ #align sum.get_left_swap Sum.getLeft?_swap
+ #align sum.get_right_swap Sum.getRight?_swap
+ 
+-section LiftRel
++mk_iff_of_inductive_prop Sum.LiftRel Sum.liftRel_iff
++
++namespace LiftRel
+ 
+ #align sum.lift_rel Sum.LiftRel
+ #align sum.lift_rel_inl_inl Sum.liftRel_inl_inl
+@@ -201,6 +204,36 @@ section LiftRel
+ #align sum.lift_rel.swap Sum.LiftRel.swap
+ #align sum.lift_rel_swap_iff Sum.liftRel_swap_iff
+ 
++variable {r : α → γ → Prop} {s : β → δ → Prop} {x : Sum α β} {y : Sum γ δ}
++  {a : α} {b : β} {c : γ} {d : δ}
++
++theorem isLeft_congr (h : LiftRel r s x y) : x.isLeft ↔ y.isLeft := by cases h <;> rfl
++theorem isRight_congr (h : LiftRel r s x y) : x.isRight ↔ y.isRight := by cases h <;> rfl
++
++theorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl
++theorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl
++theorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl
++theorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl
++
++theorem exists_of_isLeft_left (h₁ : LiftRel r s x y) (h₂ : x.isLeft) :
++    ∃ a c, r a c ∧ x = inl a ∧ y = inl c := by
++  rcases isLeft_iff.mp h₂ with ⟨_, rfl⟩
++  simp only [liftRel_iff, false_and, and_false, exists_false, or_false] at h₁
++  exact h₁
++
++theorem exists_of_isLeft_right (h₁ : LiftRel r s x y) (h₂ : y.isLeft) :
++    ∃ a c, r a c ∧ x = inl a ∧ y = inl c := exists_of_isLeft_left h₁ ((isLeft_congr h₁).mpr h₂)
++
++theorem exists_of_isRight_left (h₁ : LiftRel r s x y) (h₂ : x.isRight) :
++    ∃ b d, s b d ∧ x = inr b ∧ y = inr d := by
++  rcases isRight_iff.mp h₂ with ⟨_, rfl⟩
++  simp only [liftRel_iff, false_and, and_false, exists_false, false_or] at h₁
++  exact h₁
++
++theorem exists_of_isRight_right (h₁ : LiftRel r s x y) (h₂ : y.isRight) :
++    ∃ b d, s b d ∧ x = inr b ∧ y = inr d :=
++  exists_of_isRight_left h₁ ((isRight_congr h₁).mpr h₂)
++
+ end LiftRel
+ 
+ section Lex
+
+codex
+I have the main code change: a new `mk_iff_of_inductive_prop`-generated characterization for `Sum.LiftRel` plus a `namespace LiftRel` block of shape-preservation lemmas. I’m checking the rest of `pr.json` for review context, especially whether any reviewer concerns point at API shape rather than proof details.
+exec
+/bin/bash -lc "rg -n 'review|reviews|bodyText|state|authorAssociation|files|comments|threads' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+exec
+/bin/bash -lc "sed -n '241,520p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+ exited 127 in 752ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 550ms:
+ succeeded in 656ms:
+          "authoredDate": "2023-12-16T22:27:15Z",
+          "committedDate": "2023-12-16T22:27:15Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "03c85ca6db3ee80ee55c1b6c298632ff599117f6",
+          "message": "Improvements after review",
+          "authoredDate": "2023-12-17T10:28:42Z",
+          "committedDate": "2023-12-17T10:28:42Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "additions": 17,
+          "deletions": 50,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "67a50fd5c9a8d834298f2ef7618a9a510331c808",
+          "message": "Remove spaces before semicolons\n\nCo-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
+          "authoredDate": "2023-12-17T10:30:40Z",
+          "committedDate": "2023-12-17T10:30:40Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "34025592+linesthatinterlace@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 4,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "fba77ad337146d562ba377111088edbb1c93ca13",
+          "message": "Update Mathlib/Data/Sum/Basic.lean\n\nCo-authored-by: Yaël Dillies <yael.dillies@gmail.com>",
+          "authoredDate": "2023-12-17T11:13:08Z",
+          "committedDate": "2023-12-17T11:13:08Z",
+          "author": {
+            "name": "Wrenna Robson",
+            "email": "wren.robson@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 0,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1590504760,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:48:04Z"
+      },
+      {
+        "databaseId": 1590505079,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:48:36Z"
+      },
+      {
+        "databaseId": 1590506063,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:50:10Z"
+      },
+      {
+        "databaseId": 1590506639,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:50:59Z"
+      },
+      {
+        "databaseId": 1590506949,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:51:27Z"
+      },
+      {
+        "databaseId": 1590508395,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:53:53Z"
+      },
+      {
+        "databaseId": 1590508577,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:54:11Z"
+      },
+      {
+        "databaseId": 1590510974,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-22T23:58:03Z"
+      },
+      {
+        "databaseId": 1590512766,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-23T00:00:52Z"
+      },
+      {
+        "databaseId": 1590514753,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-23T00:04:09Z"
+      },
+      {
+        "databaseId": 1590518281,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-23T00:09:47Z"
+      },
+      {
+        "databaseId": 1590518567,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-23T00:10:14Z"
+      },
+      {
+        "databaseId": 1590520341,
+        "author": {
+          "login": "alexjbest",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-23T00:13:12Z"
+      },
+      {
+        "databaseId": 1590577990,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-23T01:42:46Z"
+      },
+      {
+        "databaseId": 1598030092,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-28T10:42:56Z"
+      },
+      {
+        "databaseId": 1598103890,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-28T11:27:29Z"
+      },
+      {
+        "databaseId": 1598257923,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-28T13:17:22Z"
+      },
+      {
+        "databaseId": 1598388266,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-28T14:13:40Z"
+      },
+      {
+        "databaseId": 1598392785,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-08-28T14:15:56Z"
+      },
+      {
+        "databaseId": 1618702872,
+        "author": {
+          "login": "urkud",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-09-10T00:00:08Z"
+      },
+      {
+        "databaseId": 1618702883,
+        "author": {
+          "login": "urkud",
+
+codex
+The remaining metadata shows a long review history but no textual review bodies in the summary JSON, so the actionable evidence is still the final diff itself. I’m checking the rest of the review states to see whether the final shape was approved after comments or left with any unresolved request-changes signal.
+exec
+/bin/bash -lc "sed -n '521,760p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+exec
+/bin/bash -lc "grep -n '\"state\":' pr.json | sed -n '1,120p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+ succeeded in 599ms:
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-09-10T00:00:20Z"
+      },
+      {
+        "databaseId": 1627084439,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-09-14T14:47:46Z"
+      },
+      {
+        "databaseId": 1785407284,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T09:34:21Z"
+      },
+      {
+        "databaseId": 1785411649,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T09:56:44Z"
+      },
+      {
+        "databaseId": 1785411925,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T09:58:25Z"
+      },
+      {
+        "databaseId": 1785412105,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T09:59:34Z"
+      },
+      {
+        "databaseId": 1785412232,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:00:35Z"
+      },
+      {
+        "databaseId": 1785412796,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:04:27Z"
+      },
+      {
+        "databaseId": 1785414473,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:15:59Z"
+      },
+      {
+        "databaseId": 1785415000,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:19:37Z"
+      },
+      {
+        "databaseId": 1785416116,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:27:24Z"
+      },
+      {
+        "databaseId": 1785416234,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:28:03Z"
+      },
+      {
+        "databaseId": 1785416386,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:29:09Z"
+      },
+      {
+        "databaseId": 1785416424,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:29:24Z"
+      },
+      {
+        "databaseId": 1785416470,
+        "author": {
+          "login": "linesthatinterlace",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:29:36Z"
+      },
+      {
+        "databaseId": 1785419653,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2023-12-17T10:53:58Z"
+      },
+      {
+        "databaseId": 1785445669,
+        "author": {
+          "login": "YaelDillies",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "It's now very clean!\r\n\r\nmaintainer merge",
+        "submittedAt": "2023-12-17T13:46:05Z"
+      },
+      {
+        "databaseId": 1785472433,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "bors merge",
+        "submittedAt": "2023-12-17T16:38:45Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c4xmOrO",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Sum/Basic.lean",
+        "line": null,
+        "originalLine": 468,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1302304509,
+              "author": {
+                "login": "alexjbest",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n    (∃ b, x = inr b ∧ ∃ d, y = inr d ∧ s b d) := by\r\n```",
+              "createdAt": "2023-08-22T23:48:04Z",
+              "updatedAt": "2023-08-22T23:48:04Z",
+              "path": "Mathlib/Data/Sum/Basic.lean",
+              "line": null,
+              "originalLine": 468,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4xmOtb",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Data/Sum/Basic.lean",
+        "line": null,
+        "originalLine": 475,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1302304723,
+              "author": {
+                "login": "alexjbest",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n  refine' ⟨(fun H ↦ _), (fun H ↦ _)⟩\r\n  · rcases H with (hac | hbd)\r\n    · exact Or.inl ⟨_, rfl, _, rfl, hac⟩\r\n    · exact Or.inr ⟨_, rfl, _, rfl, hbd⟩\r\n  · rcases H with (⟨_, rfl, _, rfl, hac⟩ | ⟨_, rfl, _, rfl, hbd⟩)\r\n    · exact liftRel_inl_inl.mpr hac\r\n    · exact liftRel_inr_inr.mpr hbd\r\n```",
+              "createdAt": "2023-08-22T23:48:36Z",
+              "updatedAt": "2023-08-22T23:48:36Z",
+              "path": "Mathlib/Data/Sum/Basic.lean",
+              "line": null,
+              "originalLine": 475,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c4xmO0I",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Logic/Equiv/Basic.lean",
+        "line": null,
+
+ succeeded in 599ms:
+4:  "state": "CLOSED",
+323:        "state": "COMMENTED",
+333:        "state": "COMMENTED",
+343:        "state": "COMMENTED",
+353:        "state": "COMMENTED",
+363:        "state": "COMMENTED",
+373:        "state": "COMMENTED",
+383:        "state": "COMMENTED",
+393:        "state": "COMMENTED",
+403:        "state": "COMMENTED",
+413:        "state": "COMMENTED",
+423:        "state": "COMMENTED",
+433:        "state": "COMMENTED",
+443:        "state": "COMMENTED",
+453:        "state": "COMMENTED",
+463:        "state": "COMMENTED",
+473:        "state": "COMMENTED",
+483:        "state": "COMMENTED",
+493:        "state": "COMMENTED",
+503:        "state": "COMMENTED",
+513:        "state": "COMMENTED",
+523:        "state": "COMMENTED",
+533:        "state": "COMMENTED",
+543:        "state": "COMMENTED",
+553:        "state": "COMMENTED",
+563:        "state": "COMMENTED",
+573:        "state": "COMMENTED",
+583:        "state": "COMMENTED",
+593:        "state": "COMMENTED",
+603:        "state": "COMMENTED",
+613:        "state": "COMMENTED",
+623:        "state": "COMMENTED",
+633:        "state": "COMMENTED",
+643:        "state": "COMMENTED",
+653:        "state": "COMMENTED",
+663:        "state": "COMMENTED",
+673:        "state": "COMMENTED",
+683:        "state": "APPROVED",
+693:        "state": "APPROVED",
+
+codex
+The code itself is small enough to review directly, but there is one style point I want to sanity-check from the metadata: whether earlier review discussion focused on theorem shape versus import burden. I’m searching the saved PR JSON for `mk_iff`, `LiftRel`, and `MkIffOfInductiveProp` mentions.
+exec
+/bin/bash -lc "grep -n 'mk_iff\\|LiftRel\\|MkIffOfInductiveProp\\|liftRel_iff' pr.json | sed -n '1,160p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+exec
+/bin/bash -lc "grep -n 'Mathlib/Data/Sum/Basic.lean' pr.json | sed -n '1,200p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_6729
+ succeeded in 800ms:
+297:          "message": "Update Mathlib/Data/Sum/Basic.lean\n\nCo-authored-by: Yaël Dillies <yael.dillies@gmail.com>",
+705:        "path": "Mathlib/Data/Sum/Basic.lean",
+720:              "path": "Mathlib/Data/Sum/Basic.lean",
+732:        "path": "Mathlib/Data/Sum/Basic.lean",
+747:              "path": "Mathlib/Data/Sum/Basic.lean",
+786:        "path": "Mathlib/Data/Sum/Basic.lean",
+801:              "path": "Mathlib/Data/Sum/Basic.lean",
+813:        "path": "Mathlib/Data/Sum/Basic.lean",
+828:              "path": "Mathlib/Data/Sum/Basic.lean",
+842:              "path": "Mathlib/Data/Sum/Basic.lean",
+858:              "path": "Mathlib/Data/Sum/Basic.lean",
+874:              "path": "Mathlib/Data/Sum/Basic.lean",
+890:              "path": "Mathlib/Data/Sum/Basic.lean",
+906:              "path": "Mathlib/Data/Sum/Basic.lean",
+922:              "path": "Mathlib/Data/Sum/Basic.lean",
+938:              "path": "Mathlib/Data/Sum/Basic.lean",
+952:        "path": "Mathlib/Data/Sum/Basic.lean",
+967:              "path": "Mathlib/Data/Sum/Basic.lean",
+981:              "path": "Mathlib/Data/Sum/Basic.lean",
+997:              "path": "Mathlib/Data/Sum/Basic.lean",
+1013:              "path": "Mathlib/Data/Sum/Basic.lean",
+1113:        "path": "Mathlib/Data/Sum/Basic.lean",
+1128:              "path": "Mathlib/Data/Sum/Basic.lean",
+1140:        "path": "Mathlib/Data/Sum/Basic.lean",
+1155:              "path": "Mathlib/Data/Sum/Basic.lean",
+1169:              "path": "Mathlib/Data/Sum/Basic.lean",
+1183:        "path": "Mathlib/Data/Sum/Basic.lean",
+1198:              "path": "Mathlib/Data/Sum/Basic.lean",
+1210:        "path": "Mathlib/Data/Sum/Basic.lean",
+1225:              "path": "Mathlib/Data/Sum/Basic.lean",
+1239:              "path": "Mathlib/Data/Sum/Basic.lean",
+1255:              "path": "Mathlib/Data/Sum/Basic.lean",
+1271:              "path": "Mathlib/Data/Sum/Basic.lean",
+1287:              "path": "Mathlib/Data/Sum/Basic.lean",
+1301:        "path": "Mathlib/Data/Sum/Basic.lean",
+1316:              "path": "Mathlib/Data/Sum/Basic.lean",
+1328:        "path": "Mathlib/Data/Sum/Basic.lean",
+1343:              "path": "Mathlib/Data/Sum/Basic.lean",
+1355:        "path": "Mathlib/Data/Sum/Basic.lean",
+1370:              "path": "Mathlib/Data/Sum/Basic.lean",
+1384:              "path": "Mathlib/Data/Sum/Basic.lean",
+1400:              "path": "Mathlib/Data/Sum/Basic.lean",
+1416:              "path": "Mathlib/Data/Sum/Basic.lean",
+1430:        "path": "Mathlib/Data/Sum/Basic.lean",
+1445:              "path": "Mathlib/Data/Sum/Basic.lean",
+1457:        "path": "Mathlib/Data/Sum/Basic.lean",
+1472:              "path": "Mathlib/Data/Sum/Basic.lean",
+1484:        "path": "Mathlib/Data/Sum/Basic.lean",
+1499:              "path": "Mathlib/Data/Sum/Basic.lean",
+1513:              "path": "Mathlib/Data/Sum/Basic.lean",
+1529:              "path": "Mathlib/Data/Sum/Basic.lean",
+1545:              "path": "Mathlib/Data/Sum/Basic.lean",
+1561:              "path": "Mathlib/Data/Sum/Basic.lean",
+1575:        "path": "Mathlib/Data/Sum/Basic.lean",
+1590:              "path": "Mathlib/Data/Sum/Basic.lean",
+1602:        "path": "Mathlib/Data/Sum/Basic.lean",
+1617:              "path": "Mathlib/Data/Sum/Basic.lean",
+1629:        "path": "Mathlib/Data/Sum/Basic.lean",
+1644:              "path": "Mathlib/Data/Sum/Basic.lean",
+1656:        "path": "Mathlib/Data/Sum/Basic.lean",
+1671:              "path": "Mathlib/Data/Sum/Basic.lean",
+1683:        "path": "Mathlib/Data/Sum/Basic.lean",
+1698:              "path": "Mathlib/Data/Sum/Basic.lean",
+1931:      "path": "Mathlib/Data/Sum/Basic.lean",
+1946:            "path": "Mathlib/Data/Sum/Basic.lean",
+1962:        "path": "Mathlib/Data/Sum/Basic.lean",
+1978:          "path": "Mathlib/Data/Sum/Basic.lean",
+1989:      "path": "Mathlib/Data/Sum/Basic.lean",
+2004:            "path": "Mathlib/Data/Sum/Basic.lean",
+2020:        "path": "Mathlib/Data/Sum/Basic.lean",
+2036:          "path": "Mathlib/Data/Sum/Basic.lean",
+2105:      "path": "Mathlib/Data/Sum/Basic.lean",
+2120:            "path": "Mathlib/Data/Sum/Basic.lean",
+2136:        "path": "Mathlib/Data/Sum/Basic.lean",
+2152:          "path": "Mathlib/Data/Sum/Basic.lean",
+2163:      "path": "Mathlib/Data/Sum/Basic.lean",
+2178:            "path": "Mathlib/Data/Sum/Basic.lean",
+2192:            "path": "Mathlib/Data/Sum/Basic.lean",
+2208:            "path": "Mathlib/Data/Sum/Basic.lean",
+2224:            "path": "Mathlib/Data/Sum/Basic.lean",
+2240:            "path": "Mathlib/Data/Sum/Basic.lean",
+2256:            "path": "Mathlib/Data/Sum/Basic.lean",
+2272:            "path": "Mathlib/Data/Sum/Basic.lean",
+2288:            "path": "Mathlib/Data/Sum/Basic.lean",
+2306:        "path": "Mathlib/Data/Sum/Basic.lean",
+2320:            "path": "Mathlib/Data/Sum/Basic.lean",
+2337:            "path": "Mathlib/Data/Sum/Basic.lean",
+2354:            "path": "Mathlib/Data/Sum/Basic.lean",
+2371:            "path": "Mathlib/Data/Sum/Basic.lean",
+2388:            "path": "Mathlib/Data/Sum/Basic.lean",
+2405:            "path": "Mathlib/Data/Sum/Basic.lean",
+2422:            "path": "Mathlib/Data/Sum/Basic.lean",
+2442:          "path": "Mathlib/Data/Sum/Basic.lean",
+2456:          "path": "Mathlib/Data/Sum/Basic.lean",
+2472:          "path": "Mathlib/Data/Sum/Basic.lean",
+2488:          "path": "Mathlib/Data/Sum/Basic.lean",
+2504:          "path": "Mathlib/Data/Sum/Basic.lean",
+2520:          "path": "Mathlib/Data/Sum/Basic.lean",
+2536:          "path": "Mathlib/Data/Sum/Basic.lean",
+2552:          "path": "Mathlib/Data/Sum/Basic.lean",
+2565:      "path": "Mathlib/Data/Sum/Basic.lean",
+2580:            "path": "Mathlib/Data/Sum/Basic.lean",
+2594:            "path": "Mathlib/Data/Sum/Basic.lean",
+2610:            "path": "Mathlib/Data/Sum/Basic.lean",
+2626:            "path": "Mathlib/Data/Sum/Basic.lean",
+2644:        "path": "Mathlib/Data/Sum/Basic.lean",
+2658:            "path": "Mathlib/Data/Sum/Basic.lean",
+2675:            "path": "Mathlib/Data/Sum/Basic.lean",
+2692:            "path": "Mathlib/Data/Sum/Basic.lean",
+2712:          "path": "Mathlib/Data/Sum/Basic.lean",
+2726:          "path": "Mathlib/Data/Sum/Basic.lean",
+2742:          "path": "Mathlib/Data/Sum/Basic.lean",
+2758:          "path": "Mathlib/Data/Sum/Basic.lean",
+2986:      "path": "Mathlib/Data/Sum/Basic.lean",
+3001:            "path": "Mathlib/Data/Sum/Basic.lean",
+3017:        "path": "Mathlib/Data/Sum/Basic.lean",
+3033:          "path": "Mathlib/Data/Sum/Basic.lean",
+3044:      "path": "Mathlib/Data/Sum/Basic.lean",
+3059:            "path": "Mathlib/Data/Sum/Basic.lean",
+3073:            "path": "Mathlib/Data/Sum/Basic.lean",
+3091:        "path": "Mathlib/Data/Sum/Basic.lean",
+3105:            "path": "Mathlib/Data/Sum/Basic.lean",
+3125:          "path": "Mathlib/Data/Sum/Basic.lean",
+3139:          "path": "Mathlib/Data/Sum/Basic.lean",
+3152:      "path": "Mathlib/Data/Sum/Basic.lean",
+3167:            "path": "Mathlib/Data/Sum/Basic.lean",
+3183:        "path": "Mathlib/Data/Sum/Basic.lean",
+3199:          "path": "Mathlib/Data/Sum/Basic.lean",
+3210:      "path": "Mathlib/Data/Sum/Basic.lean",
+3225:            "path": "Mathlib/Data/Sum/Basic.lean",
+3239:            "path": "Mathlib/Data/Sum/Basic.lean",
+3255:            "path": "Mathlib/Data/Sum/Basic.lean",
+3271:            "path": "Mathlib/Data/Sum/Basic.lean",
+3287:            "path": "Mathlib/Data/Sum/Basic.lean",
+3305:        "path": "Mathlib/Data/Sum/Basic.lean",
+3319:            "path": "Mathlib/Data/Sum/Basic.lean",
+3336:            "path": "Mathlib/Data/Sum/Basic.lean",
+3353:            "path": "Mathlib/Data/Sum/Basic.lean",
+3370:            "path": "Mathlib/Data/Sum/Basic.lean",
+3390:          "path": "Mathlib/Data/Sum/Basic.lean",
+3404:          "path": "Mathlib/Data/Sum/Basic.lean",
+3420:          "path": "Mathlib/Data/Sum/Basic.lean",
+3436:          "path": "Mathlib/Data/Sum/Basic.lean",
+3452:          "path": "Mathlib/Data/Sum/Basic.lean",
+3465:      "path": "Mathlib/Data/Sum/Basic.lean",
+3480:            "path": "Mathlib/Data/Sum/Basic.lean",
+3496:        "path": "Mathlib/Data/Sum/Basic.lean",
+3512:          "path": "Mathlib/Data/Sum/Basic.lean",
+3523:      "path": "Mathlib/Data/Sum/Basic.lean",
+3538:            "path": "Mathlib/Data/Sum/Basic.lean",
+3554:        "path": "Mathlib/Data/Sum/Basic.lean",
+3570:          "path": "Mathlib/Data/Sum/Basic.lean",
+3581:      "path": "Mathlib/Data/Sum/Basic.lean",
+3596:            "path": "Mathlib/Data/Sum/Basic.lean",
+3610:            "path": "Mathlib/Data/Sum/Basic.lean",
+3626:            "path": "Mathlib/Data/Sum/Basic.lean",
+3642:            "path": "Mathlib/Data/Sum/Basic.lean",
+3660:        "path": "Mathlib/Data/Sum/Basic.lean",
+3674:            "path": "Mathlib/Data/Sum/Basic.lean",
+3691:            "path": "Mathlib/Data/Sum/Basic.lean",
+3708:            "path": "Mathlib/Data/Sum/Basic.lean",
+3728:          "path": "Mathlib/Data/Sum/Basic.lean",
+3742:          "path": "Mathlib/Data/Sum/Basic.lean",
+3758:          "path": "Mathlib/Data/Sum/Basic.lean",
+3774:          "path": "Mathlib/Data/Sum/Basic.lean",
+3787:      "path": "Mathlib/Data/Sum/Basic.lean",
+3802:            "path": "Mathlib/Data/Sum/Basic.lean",
+3818:        "path": "Mathlib/Data/Sum/Basic.lean",
+3834:          "path": "Mathlib/Data/Sum/Basic.lean",
+3845:      "path": "Mathlib/Data/Sum/Basic.lean",
+3860:            "path": "Mathlib/Data/Sum/Basic.lean",
+3876:        "path": "Mathlib/Data/Sum/Basic.lean",
+3892:          "path": "Mathlib/Data/Sum/Basic.lean",
+3903:      "path": "Mathlib/Data/Sum/Basic.lean",
+3918:            "path": "Mathlib/Data/Sum/Basic.lean",
+3932:            "path": "Mathlib/Data/Sum/Basic.lean",
+3948:            "path": "Mathlib/Data/Sum/Basic.lean",
+3964:            "path": "Mathlib/Data/Sum/Basic.lean",
+3980:            "path": "Mathlib/Data/Sum/Basic.lean",
+3998:        "path": "Mathlib/Data/Sum/Basic.lean",
+4012:            "path": "Mathlib/Data/Sum/Basic.lean",
+4029:            "path": "Mathlib/Data/Sum/Basic.lean",
+4046:            "path": "Mathlib/Data/Sum/Basic.lean",
+4063:            "path": "Mathlib/Data/Sum/Basic.lean",
+4083:          "path": "Mathlib/Data/Sum/Basic.lean",
+4097:          "path": "Mathlib/Data/Sum/Basic.lean",
+4113:          "path": "Mathlib/Data/Sum/Basic.lean",
+4129:          "path": "Mathlib/Data/Sum/Basic.lean",
+4145:          "path": "Mathlib/Data/Sum/Basic.lean",
+4158:      "path": "Mathlib/Data/Sum/Basic.lean",
+4173:            "path": "Mathlib/Data/Sum/Basic.lean",
+4189:        "path": "Mathlib/Data/Sum/Basic.lean",
+4205:          "path": "Mathlib/Data/Sum/Basic.lean",
+4216:      "path": "Mathlib/Data/Sum/Basic.lean",
+4231:            "path": "Mathlib/Data/Sum/Basic.lean",
+4247:        "path": "Mathlib/Data/Sum/Basic.lean",
+4263:          "path": "Mathlib/Data/Sum/Basic.lean",
+4274:      "path": "Mathlib/Data/Sum/Basic.lean",
+4289:            "path": "Mathlib/Data/Sum/Basic.lean",
+4305:        "path": "Mathlib/Data/Sum/Basic.lean",
+
+ succeeded in 903ms:
+3:  "title": "[Merged by Bors] - feat(Data/Sum/Basic): Add `LiftRel` lemmas.",
+5:  "body": "Add lemmas that allow `IsLeft`/`IsRight` conclusions from `LiftRel` and allow for apply functions.\r\n\r\nThis is necessary because `cases` cannot run on statements like `LiftRel r s (f t) y`.\r\n\r\n---\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+12:  "headRefName": "LiftRel_lemmas",
+69:          "message": "Add LiftRel lemmas",
+126:          "message": "Add mk_iff and remove equivalent lemma",
+964:              "body": "This is very close to the lemma `LiftRel_iff` autogenerated by doing\n`import Mathlib.Tactic.MkIffOfInductiveProp` and adding `@[mk_iff]` to `inductive LiftRel`. Have you considered using that either instead of this or to prove this more easily",
+1039:              "body": "```suggestion\r\n  (∀ x, LiftRel r s x (e x)) ↔ ∀ y, LiftRel r s (e.symm y) y := by\r\n```",
+1222:              "body": "```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.isLeft = y.isLeft := by\r\n```\r\nbut also ugh that would be nicer as\r\n```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.IsLeft ↔ y.IsLeft := by\r\n```",
+1313:              "body": "```suggestion\r\ntheorem LiftRell.isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft :=\r\n```",
+1340:              "body": "```suggestion\r\ntheorem LiftRel.isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft :=\r\n```\r\netc",
+1442:              "body": "```suggestion\r\ntheorem LiftRel.exists_of_isLeft_right (h₁ : LiftRel r s x y) (h₂ : y.isLeft) :\r\n```",
+1469:              "body": "```suggestion\r\ntheorem LiftRel.exists_of_isRight_left (h₁ : LiftRel r s x y) (h₂ : x.isRight) :\r\n```",
+1496:              "body": "Do you actually need these in practice? because you can just eliminate the existential and then this is just `LiftRel.inl` and `LiftRel.inr` again.",
+1587:              "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\n```\n",
+1614:              "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\n```\n",
+1641:              "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\n```\n",
+1668:              "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\n```\n",
+1695:              "body": "Mathport completely broke this by adding `#align`s everywhere but in Lean 3 I used to group similar one-line lemmas visually. I still think it's worth doing.\r\n```suggestion\r\ntheorem isLeft_congr (h : LiftRel r s x y) : x.isLeft ↔ y.isLeft := by cases h <;> rfl\r\ntheorem isRight_congr (h : LiftRel r s x y) : x.isRight ↔ y.isRight := by cases h <;> rfl\r\n\r\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\r\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\r\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\r\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\r\n```",
+1913:        "currentTitle": "[Merged by Bors] - feat(Data/Sum/Basic): Add `LiftRel` lemmas.",
+1914:        "previousTitle": "feat(Data/Sum/Basic): Add `LiftRel` lemmas."
+2577:            "body": "This is very close to the lemma `LiftRel_iff` autogenerated by doing\n`import Mathlib.Tactic.MkIffOfInductiveProp` and adding `@[mk_iff]` to `inductive LiftRel`. Have you considered using that either instead of this or to prove this more easily",
+2641:        "body": "This is very close to the lemma `LiftRel_iff` autogenerated by doing\n`import Mathlib.Tactic.MkIffOfInductiveProp` and adding `@[mk_iff]` to `inductive LiftRel`. Have you considered using that either instead of this or to prove this more easily",
+2709:          "body": "This is very close to the lemma `LiftRel_iff` autogenerated by doing\n`import Mathlib.Tactic.MkIffOfInductiveProp` and adding `@[mk_iff]` to `inductive LiftRel`. Have you considered using that either instead of this or to prove this more easily",
+2783:            "body": "```suggestion\r\n  (∀ x, LiftRel r s x (e x)) ↔ ∀ y, LiftRel r s (e.symm y) y := by\r\n```",
+2799:        "body": "```suggestion\r\n  (∀ x, LiftRel r s x (e x)) ↔ ∀ y, LiftRel r s (e.symm y) y := by\r\n```",
+2815:          "body": "```suggestion\r\n  (∀ x, LiftRel r s x (e x)) ↔ ∀ y, LiftRel r s (e.symm y) y := by\r\n```",
+3222:            "body": "```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.isLeft = y.isLeft := by\r\n```\r\nbut also ugh that would be nicer as\r\n```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.IsLeft ↔ y.IsLeft := by\r\n```",
+3302:        "body": "```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.isLeft = y.isLeft := by\r\n```\r\nbut also ugh that would be nicer as\r\n```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.IsLeft ↔ y.IsLeft := by\r\n```",
+3387:          "body": "```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.isLeft = y.isLeft := by\r\n```\r\nbut also ugh that would be nicer as\r\n```suggestion\r\ntheorem LiftRel.isLeft_congr (h : LiftRel r s x y) : x.IsLeft ↔ y.IsLeft := by\r\n```",
+3477:            "body": "```suggestion\r\ntheorem LiftRell.isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft :=\r\n```",
+3493:        "body": "```suggestion\r\ntheorem LiftRell.isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft :=\r\n```",
+3509:          "body": "```suggestion\r\ntheorem LiftRell.isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft :=\r\n```",
+3535:            "body": "```suggestion\r\ntheorem LiftRel.isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft :=\r\n```\r\netc",
+3551:        "body": "```suggestion\r\ntheorem LiftRel.isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft :=\r\n```\r\netc",
+3567:          "body": "```suggestion\r\ntheorem LiftRel.isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft :=\r\n```\r\netc",
+3799:            "body": "```suggestion\r\ntheorem LiftRel.exists_of_isLeft_right (h₁ : LiftRel r s x y) (h₂ : y.isLeft) :\r\n```",
+3815:        "body": "```suggestion\r\ntheorem LiftRel.exists_of_isLeft_right (h₁ : LiftRel r s x y) (h₂ : y.isLeft) :\r\n```",
+3831:          "body": "```suggestion\r\ntheorem LiftRel.exists_of_isLeft_right (h₁ : LiftRel r s x y) (h₂ : y.isLeft) :\r\n```",
+3857:            "body": "```suggestion\r\ntheorem LiftRel.exists_of_isRight_left (h₁ : LiftRel r s x y) (h₂ : x.isRight) :\r\n```",
+3873:        "body": "```suggestion\r\ntheorem LiftRel.exists_of_isRight_left (h₁ : LiftRel r s x y) (h₂ : x.isRight) :\r\n```",
+3889:          "body": "```suggestion\r\ntheorem LiftRel.exists_of_isRight_left (h₁ : LiftRel r s x y) (h₂ : x.isRight) :\r\n```",
+3915:            "body": "Do you actually need these in practice? because you can just eliminate the existential and then this is just `LiftRel.inl` and `LiftRel.inr` again.",
+3995:        "body": "Do you actually need these in practice? because you can just eliminate the existential and then this is just `LiftRel.inl` and `LiftRel.inr` again.",
+4080:          "body": "Do you actually need these in practice? because you can just eliminate the existential and then this is just `LiftRel.inl` and `LiftRel.inr` again.",
+4170:            "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\n```\n",
+4186:        "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\n```\n",
+4202:          "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\n```\n",
+4228:            "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\n```\n",
+4244:        "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\n```\n",
+4260:          "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\n```\n",
+4286:            "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\n```\n",
+4302:        "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\n```\n",
+4318:          "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\n```\n",
+4344:            "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\n```\n",
+4360:        "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\n```\n",
+4376:          "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\n```\n",
+4402:            "body": "Mathport completely broke this by adding `#align`s everywhere but in Lean 3 I used to group similar one-line lemmas visually. I still think it's worth doing.\r\n```suggestion\r\ntheorem isLeft_congr (h : LiftRel r s x y) : x.isLeft ↔ y.isLeft := by cases h <;> rfl\r\ntheorem isRight_congr (h : LiftRel r s x y) : x.isRight ↔ y.isRight := by cases h <;> rfl\r\n\r\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\r\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\r\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\r\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\r\n```",
+4418:        "body": "Mathport completely broke this by adding `#align`s everywhere but in Lean 3 I used to group similar one-line lemmas visually. I still think it's worth doing.\r\n```suggestion\r\ntheorem isLeft_congr (h : LiftRel r s x y) : x.isLeft ↔ y.isLeft := by cases h <;> rfl\r\ntheorem isRight_congr (h : LiftRel r s x y) : x.isRight ↔ y.isRight := by cases h <;> rfl\r\n\r\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\r\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\r\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\r\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\r\n```",
+4434:          "body": "Mathport completely broke this by adding `#align`s everywhere but in Lean 3 I used to group similar one-line lemmas visually. I still think it's worth doing.\r\n```suggestion\r\ntheorem isLeft_congr (h : LiftRel r s x y) : x.isLeft ↔ y.isLeft := by cases h <;> rfl\r\ntheorem isRight_congr (h : LiftRel r s x y) : x.isRight ↔ y.isRight := by cases h <;> rfl\r\n\r\ntheorem isLeft_left (h : LiftRel r s x (inl c)) : x.isLeft := by cases h; rfl\r\ntheorem isLeft_right (h : LiftRel r s (inl a) y) : y.isLeft := by cases h; rfl\r\ntheorem isRight_left (h : LiftRel r s x (inr d)) : x.isRight := by cases h; rfl\r\ntheorem isRight_right (h : LiftRel r s (inr b) y) : y.isRight := by cases h; rfl\r\n```",
+
+codex
+APPROVED
+tokens used
+37,696

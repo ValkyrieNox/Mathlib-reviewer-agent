@@ -1,0 +1,1180 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9141-ec1d-73c1-9e73-5c08bd88aca2
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #21367.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reading `pr.json` and `pr.diff` first, then I’ll base the review strictly on those artifacts and return a single approval or revise decision.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+ succeeded in 5903ms:
+  170 pr.json
+  646 pr.diff
+  816 total
+
+ succeeded in 5803ms:
+{
+  "number": 21367,
+  "title": "[Merged by Bors] - chore: tidy various files",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-02-03T10:36:31Z",
+  "updatedAt": "2025-02-03T16:47:30Z",
+  "closedAt": "2025-02-03T16:47:26Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "various-tidy",
+  "author": {
+    "login": "Ruben-VandeVelde"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "maintainer-merge",
+        "color": "6BEB7E",
+        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "1daa78eb366196a9b5b718c2a0df66ee1bf03fec",
+          "message": "chore: tidy various files",
+          "authoredDate": "2025-01-21T14:40:28Z",
+          "committedDate": "2025-02-03T08:55:06Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 90,
+          "deletions": 111,
+          "changedFilesIfAvailable": 29
+        }
+      },
+      {
+        "commit": {
+          "oid": "f12904da94f8fbf0f10d69bf512d7fbc5b122e1d",
+          "message": "review",
+          "authoredDate": "2025-02-03T13:58:26Z",
+          "committedDate": "2025-02-03T13:58:26Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 2,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "620c08650321b805cb86b62296c96bc7f80827c7",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: Bhavik Mehta <bhavikmehta8@gmail.com>\nCo-authored-by: grunweg <rothgami@math.hu-berlin.de>",
+          "authoredDate": "2025-02-03T13:59:11Z",
+          "committedDate": "2025-02-03T13:59:11Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "8e17cfe47221b6ad59622c54df2771db63bbb5ff",
+          "message": "Update Mathlib/Algebra/Order/GroupWithZero/Bounds.lean\n\nCo-authored-by: Bhavik Mehta <bhavikmehta8@gmail.com>",
+          "authoredDate": "2025-02-03T14:34:19Z",
+          "committedDate": "2025-02-03T14:34:19Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "400643ba0180db6e14ffbb6db4da3c5d2d4fb0b5",
+          "message": "Merge remote-tracking branch 'origin/master' into various-tidy",
+          "authoredDate": "2025-02-03T15:01:49Z",
+          "committedDate": "2025-02-03T15:01:49Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 1978,
+          "deletions": 1509,
+          "changedFilesIfAvailable": 83
+        }
+      },
+      {
+        "commit": {
+          "oid": "c0476ba4236a202977ff91c0755aea8886a364c9",
+          "message": "Merge remote-tracking branch 'origin/various-tidy' into various-tidy",
+          "authoredDate": "2025-02-03T15:02:13Z",
+          "committedDate": "2025-02-03T15:02:13Z",
+          "author": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Ruben Van de Velde",
+            "email": "65514131+Ruben-VandeVelde@users.noreply.github.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 3
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": []
+}
+
+ succeeded in 5901ms:
+diff --git a/Mathlib/Algebra/Algebra/Basic.lean b/Mathlib/Algebra/Algebra/Basic.lean
+index 12e4743eb11b9e..d4c16489c62cf8 100644
+--- a/Mathlib/Algebra/Algebra/Basic.lean
++++ b/Mathlib/Algebra/Algebra/Basic.lean
+@@ -395,9 +395,8 @@ theorem NoZeroSMulDivisors.trans_faithfulSMul (R A M : Type*) [CommRing R] [Ring
+     [NoZeroSMulDivisors A M] : NoZeroSMulDivisors R M where
+   eq_zero_or_eq_zero_of_smul_eq_zero hx := by
+     rw [← algebraMap_smul (A := A)] at hx
+-    obtain (hc|hx) := eq_zero_or_eq_zero_of_smul_eq_zero hx
+-    · exact Or.inl <| (map_eq_zero_iff _ <| FaithfulSMul.algebraMap_injective R A).mp hc
+-    · exact Or.inr hx
++    simpa only [map_eq_zero_iff _ <| FaithfulSMul.algebraMap_injective R A] using
++      eq_zero_or_eq_zero_of_smul_eq_zero hx
+ 
+ @[deprecated (since := "2025-01-31")]
+ alias NoZeroSMulDivisors.of_algebraMap_injective' := NoZeroSMulDivisors.trans_faithfulSMul
+diff --git a/Mathlib/Algebra/CharP/LinearMaps.lean b/Mathlib/Algebra/CharP/LinearMaps.lean
+index 93009eaa7324fe..744919935cef12 100644
+--- a/Mathlib/Algebra/CharP/LinearMaps.lean
++++ b/Mathlib/Algebra/CharP/LinearMaps.lean
+@@ -40,13 +40,10 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+ theorem charP_end {p : ℕ} [hchar : CharP R p]
+     (htorsion : ∃ x : M, Ideal.torsionOf R M x = ⊥) : CharP (M →ₗ[R] M) p where
+   cast_eq_zero_iff' n := by
+-    have hreduction : ∃ x : M, ∀ r : R, r • x = 0 → r = 0 :=
+-      Exists.casesOn htorsion fun x hx ↦
+-        Exists.intro x fun r a ↦ (hx ▸ Ideal.mem_torsionOf_iff x r).mpr a
+     have exact : (n : M →ₗ[R] M) = (n : R) • 1 := by
+       simp only [Nat.cast_smul_eq_nsmul, nsmul_eq_mul, mul_one]
+     rw [exact, LinearMap.ext_iff, ← hchar.1]
+-    exact ⟨fun h ↦ Exists.casesOn hreduction fun x hx ↦ hx n (h x),
++    exact ⟨fun h ↦ htorsion.casesOn fun x hx ↦ by simpa [← Ideal.mem_torsionOf_iff, hx] using h x,
+       fun h ↦ (congrArg (fun t ↦ ∀ x, t • x = 0) h).mpr fun x ↦ zero_smul R x⟩
+ 
+ end Module
+diff --git a/Mathlib/Algebra/Group/Subgroup/Basic.lean b/Mathlib/Algebra/Group/Subgroup/Basic.lean
+index 24c0f1946cbfad..86fccdf74e237b 100644
+--- a/Mathlib/Algebra/Group/Subgroup/Basic.lean
++++ b/Mathlib/Algebra/Group/Subgroup/Basic.lean
+@@ -851,7 +851,7 @@ instance normal_inf_normal (H K : Subgroup G) [hH : H.Normal] [hK : K.Normal] :
+ 
+ @[to_additive]
+ theorem normal_iInf_normal {ι : Type*} {a : ι → Subgroup G}
+-    (norm : ∀ i : ι , (a i).Normal) : (iInf a).Normal := by
++    (norm : ∀ i : ι, (a i).Normal) : (iInf a).Normal := by
+   constructor
+   intro g g_in_iInf h
+   rw [Subgroup.mem_iInf] at g_in_iInf ⊢
+diff --git a/Mathlib/Algebra/Module/CharacterModule.lean b/Mathlib/Algebra/Module/CharacterModule.lean
+index b4146d2497f6a6..ea00edf9b07353 100644
+--- a/Mathlib/Algebra/Module/CharacterModule.lean
++++ b/Mathlib/Algebra/Module/CharacterModule.lean
+@@ -236,8 +236,8 @@ lemma surjective_of_dual_injective (f : A →ₗ[R] A') (hf : Function.Injective
+   obtain ⟨b, rfl⟩ := QuotientAddGroup.mk'_surjective _ a
+   suffices eq : dual (Submodule.mkQ _) c = 0 from congr($eq b)
+   refine hf ?_
+-  rw [← LinearMap.comp_apply, ← dual_comp, LinearMap.range_mkQ_comp, dual_zero]
+-  rfl
++  rw [← LinearMap.comp_apply, ← dual_comp, LinearMap.range_mkQ_comp, dual_zero,
++    LinearMap.zero_apply, dual_apply, AddMonoidHom.zero_comp]
+ 
+ lemma dual_injective_iff_surjective {f : A →ₗ[R] A'} :
+     Function.Injective (dual f) ↔ Function.Surjective f :=
+diff --git a/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean b/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean
+index 39413e7dcbea8d..218fb19a9985b7 100644
+--- a/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean
++++ b/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean
+@@ -328,9 +328,8 @@ lemma isNontrivial_iff_ne_trivial [DecidablePred fun x : R ↦ x = 0] [NoZeroDiv
+     [Nontrivial S] (v : AbsoluteValue R S) :
+     v.IsNontrivial ↔ v ≠ .trivial := by
+   refine ⟨fun ⟨x, hx₀, hx₁⟩ h ↦ hx₁ <| h.symm ▸ trivial_apply hx₀, fun H ↦ ?_⟩
++  simp only [IsNontrivial]
+   contrapose! H
+-  simp only [IsNontrivial] at H
+-  push_neg at H
+   ext1 x
+   rcases eq_or_ne x 0 with rfl | hx
+   · simp
+diff --git a/Mathlib/Algebra/Order/GroupWithZero/Bounds.lean b/Mathlib/Algebra/Order/GroupWithZero/Bounds.lean
+index a697535c762927..ebe1f4440187ce 100644
+--- a/Mathlib/Algebra/Order/GroupWithZero/Bounds.lean
++++ b/Mathlib/Algebra/Order/GroupWithZero/Bounds.lean
+@@ -18,14 +18,13 @@ open Set
+ lemma BddAbove.range_comp_of_nonneg {α β γ : Type*} [Nonempty α] [Preorder β] [Zero β] [Preorder γ]
+     {f : α → β} {g : β → γ} (hf : BddAbove (range f)) (hf0 : 0 ≤ f)
+     (hg : MonotoneOn g {x : β | 0 ≤ x}) : BddAbove (range (fun x => g (f x))) := by
+-  have hg' : BddAbove (g '' (range f)) := by
+-    apply hg.map_bddAbove (by rintro x ⟨a, rfl⟩; exact hf0 a)
+-    · obtain ⟨b, hb⟩ := hf
+-      use b, hb
+-      simp only [mem_upperBounds, mem_range, forall_exists_index, forall_apply_eq_imp_iff] at hb
+-      exact le_trans (hf0 Classical.ofNonempty) (hb Classical.ofNonempty)
+-  change BddAbove (range (g ∘ f))
+-  simpa only [Set.range_comp] using hg'
++  suffices hg' : BddAbove (g '' range f) by
++    rwa [← Function.comp_def, Set.range_comp]
++  apply hg.map_bddAbove (by rintro x ⟨a, rfl⟩; exact hf0 a)
++  obtain ⟨b, hb⟩ := hf
++  use b, hb
++  simp only [mem_upperBounds, mem_range, forall_exists_index, forall_apply_eq_imp_iff] at hb
++  exact le_trans (hf0 Classical.ofNonempty) (hb Classical.ofNonempty)
+ 
+ /-- If `u v : α → β` are nonnegative and bounded above, then `u * v` is bounded above. -/
+ theorem bddAbove_range_mul {α β : Type*} [Nonempty α] {u v : α → β} [Preorder β] [Zero β] [Mul β]
+diff --git a/Mathlib/Algebra/Order/GroupWithZero/Unbundled.lean b/Mathlib/Algebra/Order/GroupWithZero/Unbundled.lean
+index f538946d0fc944..8330f67d0078d1 100644
+--- a/Mathlib/Algebra/Order/GroupWithZero/Unbundled.lean
++++ b/Mathlib/Algebra/Order/GroupWithZero/Unbundled.lean
+@@ -950,7 +950,7 @@ lemma Monotone.mul [PosMulMono M₀] [MulPosMono M₀] (hf : Monotone f) (hg : M
+     (hf₀ : ∀ x, 0 ≤ f x) (hg₀ : ∀ x, 0 ≤ g x) : Monotone (f * g) :=
+   fun _ _ h ↦ mul_le_mul (hf h) (hg h) (hg₀ _) (hf₀ _)
+ 
+-lemma MonotoneOn.mul [PosMulMono M₀] [MulPosMono M₀] {s : Set α } (hf : MonotoneOn f s)
++lemma MonotoneOn.mul [PosMulMono M₀] [MulPosMono M₀] {s : Set α} (hf : MonotoneOn f s)
+     (hg : MonotoneOn g s) (hf₀ : ∀ x ∈ s, 0 ≤ f x) (hg₀ : ∀ x ∈ s, 0 ≤ g x) :
+     MonotoneOn (f * g) s :=
+   fun _ ha _ hb h ↦ mul_le_mul (hf ha hb h) (hg ha hb h) (hg₀ _ ha) (hf₀ _ hb)
+diff --git a/Mathlib/Algebra/Polynomial/Div.lean b/Mathlib/Algebra/Polynomial/Div.lean
+index 1047af9fab54a3..430e2e91cbe675 100644
+--- a/Mathlib/Algebra/Polynomial/Div.lean
++++ b/Mathlib/Algebra/Polynomial/Div.lean
+@@ -397,7 +397,7 @@ theorem modByMonic_eq_zero_iff_dvd (hq : Monic q) : p %ₘ q = 0 ↔ q ∣ p :=
+     exact not_lt_of_ge (Nat.le_add_right _ _) (WithBot.coe_lt_coe.1 this)⟩
+ 
+ 
+-/-- See `Polynomial.mul_left_modByMonic` for the other multiplication order. That version, unlike
++/-- See `Polynomial.mul_self_modByMonic` for the other multiplication order. That version, unlike
+ this one, requires commutativity. -/
+ @[simp]
+ lemma self_mul_modByMonic (hq : q.Monic) : (q * p) %ₘ q = 0 := by
+@@ -476,7 +476,7 @@ section multiplicity
+ 
+ /-- An algorithm for deciding polynomial divisibility.
+ The algorithm is "compute `p %ₘ q` and compare to `0`".
+-See `polynomial.modByMonic` for the algorithm that computes `%ₘ`.
++See `Polynomial.modByMonic` for the algorithm that computes `%ₘ`.
+ -/
+ def decidableDvdMonic [DecidableEq R] (p : R[X]) (hq : Monic q) : Decidable (q ∣ p) :=
+   decidable_of_iff (p %ₘ q = 0) (modByMonic_eq_zero_iff_dvd hq)
+@@ -652,7 +652,7 @@ theorem eval_divByMonic_pow_rootMultiplicity_ne_zero {p : R[X]} (a : R) (hp : p
+       (monic_X_sub_C _) hp).not_pow_dvd_of_multiplicity_lt
+       (Nat.lt_succ_self _) (dvd_of_mul_right_eq _ this)
+ 
+-/-- See `Polynomial.mul_right_modByMonic` for the other multiplication order. This version, unlike
++/-- See `Polynomial.self_mul_modByMonic` for the other multiplication order. This version, unlike
+ that one, requires commutativity. -/
+ @[simp]
+ lemma mul_self_modByMonic (hq : q.Monic) : (p * q) %ₘ q = 0 := by
+diff --git a/Mathlib/Algebra/Ring/Parity.lean b/Mathlib/Algebra/Ring/Parity.lean
+index f5b3128adee627..b6889e52834068 100644
+--- a/Mathlib/Algebra/Ring/Parity.lean
++++ b/Mathlib/Algebra/Ring/Parity.lean
+@@ -20,11 +20,11 @@ As opposed to `Even`, `Odd` does not have a multiplicative counterpart.
+ 
+ Try to generalize `Even` lemmas further. For example, there are still a few lemmas whose `Semiring`
+ assumptions I (DT) am not convinced are necessary. If that turns out to be true, they could be moved
+-to `Algebra.Group.Even`.
++to `Mathlib.Algebra.Group.Even`.
+ 
+ ## See also
+ 
+-`Algebra.Group.Even` for the definition of even elements.
++`Mathlib.Algebra.Group.Even` for the definition of even elements.
+ -/
+ 
+ assert_not_exists DenselyOrdered OrderedRing
+diff --git a/Mathlib/Algebra/Ring/Subsemiring/Basic.lean b/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
+index c1789b31e7cc86..64b6695b7b5367 100644
+--- a/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
++++ b/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
+@@ -812,7 +812,7 @@ theorem ofLeftInverseS_symm_apply {g : S → R} {f : R →+* S} (h : Function.Le
+   rfl
+ 
+ /-- Given an equivalence `e : R ≃+* S` of semirings and a subsemiring `s` of `R`,
+-`subsemiring_map e s` is the induced equivalence between `s` and `s.map e` -/
++`subsemiringMap e s` is the induced equivalence between `s` and `s.map e` -/
+ def subsemiringMap (e : R ≃+* S) (s : Subsemiring R) : s ≃+* s.map (e : R →+* S) :=
+   { e.toAddEquiv.addSubmonoidMap s.toAddSubmonoid, e.toMulEquiv.submonoidMap s.toSubmonoid with }
+ 
+@@ -899,7 +899,6 @@ instance mulActionWithZero [Zero α] [MulActionWithZero R' α] (S : Subsemiring
+     MulActionWithZero S α :=
+   MulActionWithZero.compHom _ S.subtype.toMonoidWithZeroHom
+ 
+--- Porting note: instance named explicitly for use in `RingTheory/Subring/Basic`
+ /-- The action by a subsemiring is the action by the underlying semiring. -/
+ instance module [AddCommMonoid α] [Module R' α] (S : Subsemiring R') : Module S α :=
+   -- Porting note: copying over the `smul` field causes a timeout
+diff --git a/Mathlib/Analysis/MeanInequalities.lean b/Mathlib/Analysis/MeanInequalities.lean
+index 09b5b24238fb40..a4062257ae2d47 100644
+--- a/Mathlib/Analysis/MeanInequalities.lean
++++ b/Mathlib/Analysis/MeanInequalities.lean
+@@ -14,7 +14,8 @@ import Mathlib.Data.Real.ConjExponents
+ 
+ In this file we prove several inequalities for finite sums, including AM-GM inequality,
+ HM-GM inequality, Young's inequality, Hölder inequality, and Minkowski inequality. Versions for
+-integrals of some of these inequalities are available in `MeasureTheory.Integral.MeanInequalities`.
++integrals of some of these inequalities are available in
++`Mathlib.MeasureTheory.Integral.MeanInequalities`.
+ 
+ ## Main theorems
+ 
+diff --git a/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean b/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean
+index 1e9791803def93..f66f37fbb5a9c2 100644
+--- a/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean
++++ b/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean
+@@ -199,8 +199,7 @@ theorem isBigO_cpow_rpow (hl : IsBoundedUnder (· ≤ ·) l fun x => |(g x).im|)
+     _ =Θ[l] (show α → ℝ from fun x => abs (f x) ^ (g x).re / (1 : ℝ)) :=
+       ((isTheta_refl _ _).div (isTheta_exp_arg_mul_im hl))
+     _ =ᶠ[l] (show α → ℝ from fun x => abs (f x) ^ (g x).re) := by
+-      simp only [ofReal_one, div_one]
+-      rfl
++      simp only [ofReal_one, div_one, EventuallyEq.rfl]
+ 
+ theorem isTheta_cpow_rpow (hl_im : IsBoundedUnder (· ≤ ·) l fun x => |(g x).im|)
+     (hl : ∀ᶠ x in l, f x = 0 → re (g x) = 0 → g x = 0) :
+@@ -212,8 +211,7 @@ theorem isTheta_cpow_rpow (hl_im : IsBoundedUnder (· ≤ ·) l fun x => |(g x).
+     _ =Θ[l] fun x => abs (f x) ^ (g x).re / (1 : ℝ) :=
+       (isTheta_refl _ _).div (isTheta_exp_arg_mul_im hl_im)
+     _ =ᶠ[l] (fun x => abs (f x) ^ (g x).re) := by
+-      simp only [ofReal_one, div_one]
+-      rfl
++      simp only [ofReal_one, div_one, EventuallyEq.rfl]
+ 
+ theorem isTheta_cpow_const_rpow {b : ℂ} (hl : b.re = 0 → b ≠ 0 → ∀ᶠ x in l, f x ≠ 0) :
+     (fun x => f x ^ b) =Θ[l] fun x => abs (f x) ^ b.re :=
+diff --git a/Mathlib/CategoryTheory/Shift/Opposite.lean b/Mathlib/CategoryTheory/Shift/Opposite.lean
+index 683367784e9b6c..90eaa8c7887fad 100644
+--- a/Mathlib/CategoryTheory/Shift/Opposite.lean
++++ b/Mathlib/CategoryTheory/Shift/Opposite.lean
+@@ -26,14 +26,14 @@ by `A`, we define a `CommShift` structure by `A` on `OppositeShift.functor A F`.
+ way, we can make this an instance and reserve `F.op` for the `CommShift` instance by
+ the modified shift in the case of (pre)triangulated categories.
+ 
+-Similarly,if `τ` is a natural transformation between functors `F,G : C ⥤ D`, we define
++Similarly, if `τ` is a natural transformation between functors `F,G : C ⥤ D`, we define
+ a type synonym for `τ.op` called
+ `OppositeShift.natTrans A τ : OppositeShift.functor A F ⟶ OppositeShift.functor A G`.
+ When `τ` has a `CommShift` structure by `A` (i.e. is compatible with `CommShift` structures
+ on `F` and `G`), we define a `CommShift` structure by `A` on `OppositeShift.natTrans A τ`.
+ 
+ Finally, if we have an adjunction `F ⊣ G` (with `G : D ⥤ C`), we define a type synonym
+-`OppositeShift.adjunction A adj :  OppositeShift.functor A G ⊣ OppositeShift.functor A F`
++`OppositeShift.adjunction A adj : OppositeShift.functor A G ⊣ OppositeShift.functor A F`
+ for `adj.op`, and we show that, if `adj` compatible with `CommShift` structures
+ on `F` and `G`, then `OppositeShift.adjunction A adj` is also compatible with the pulled back
+ `CommShift` structures.
+diff --git a/Mathlib/CategoryTheory/Shift/Pullback.lean b/Mathlib/CategoryTheory/Shift/Pullback.lean
+index 914f3a24544d6a..1a9572903fb98f 100644
+--- a/Mathlib/CategoryTheory/Shift/Pullback.lean
++++ b/Mathlib/CategoryTheory/Shift/Pullback.lean
+@@ -16,7 +16,7 @@ If `F : C ⥤ D` is a functor between categories equipped with shifts by `B`, we
+ a type synonym `PullbackShift.functor F φ` for `F`. When `F` has a `CommShift` structure
+ by `B`, we define a pulled back `CommShift` structure by `A` on `PullbackShift.functor F φ`.
+ 
+-Similarly,if `τ` is a natural transformation between functors `F,G : C ⥤ D`, we define
++Similarly, if `τ` is a natural transformation between functors `F,G : C ⥤ D`, we define
+ a type synonym
+ `PullbackShift.natTrans τ φ : PullbackShift.functor F φ ⟶ PullbackShift.functor G φ`.
+ When `τ` has a `CommShift` structure by `B` (i.e. is compatible with `CommShift` structures
+@@ -24,7 +24,7 @@ on `F` and `G`), we define a pulled back `CommShift` structure by `A` on
+
+codex
+I’ve started pulling the PR metadata and diff. Next I’m checking the changed declarations and whether the rewrite preserves the source-facing API rather than introducing a wrapper layer.
+codex
+I’ve got the PR metadata. The diff is a multi-file tidy PR, so I’m reading the rest of `pr.diff` to isolate any change that might alter theorem statements or proof obligations rather than just formatting and docstrings.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+exec
+/bin/bash -lc "sed -n '521,760p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+ succeeded in 3303ms:
+ `PullbackShift.natTrans τ φ`.
+ 
+ Finally, if we have an adjunction `F ⊣ G` (with `G : D ⥤ C`), we define a type synonym
+-`PullbackShift.adjunction adj φ :  PullbackShift.functor F φ ⊣ PullbackShift.functor G φ`
++`PullbackShift.adjunction adj φ : PullbackShift.functor F φ ⊣ PullbackShift.functor G φ`
+ and we show that, if `adj` compatible with `CommShift` structures
+ on `F` and `G`, then `PullbackShift.adjunction adj φ` iis also compatible with the pulled back
+ `CommShift` structures.
+@@ -113,7 +113,7 @@ lemma pullbackShiftFunctorAdd'_inv_app :
+         (pullbackShiftIso C φ a₃ b₃ h₃).inv.app X := by
+   subst h₁ h₂ h
+   obtain rfl : b₃ = φ a₁ + φ a₂ := by rw [h₃, φ.map_add]
+-  simp
++  simp only [Functor.comp_obj, NatTrans.naturality_assoc]
+   erw [Functor.map_id, id_comp, id_comp, shiftFunctorAdd'_eq_shiftFunctorAdd,
+     shiftFunctorAdd'_eq_shiftFunctorAdd]
+   change _ ≫ _ = _
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Clique.lean b/Mathlib/Combinatorics/SimpleGraph/Clique.lean
+index 433d517a5cba77..b429fc0d4e6fdb 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Clique.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Clique.lean
+@@ -685,7 +685,7 @@ instance [DecidableEq α] [DecidableRel G.Adj] {s : Finset α} : Decidable (G.Is
+ /-- If `s` is an independent set, its complement meets every edge of `G`. -/
+ lemma IsIndepSet.nonempty_mem_compl_mem_edge
+     [Fintype α] [DecidableEq α] {s : Finset α} (indA : G.IsIndepSet s) {e} (he : e ∈ G.edgeSet) :
+-  { b ∈ sᶜ | b ∈ e }.Nonempty := by
++    { b ∈ sᶜ | b ∈ e }.Nonempty := by
+   obtain ⟨v , w⟩ := e
+   by_contra c
+   rw [IsIndepSet] at indA
+@@ -800,7 +800,7 @@ noncomputable def indepNum (G : SimpleGraph α) : ℕ := sSup {n | ∃ s, G.IsNI
+ 
+ theorem IsIndepSet.card_le_indepNum
+     [Fintype α] {t : Finset α} (tc : G.IsIndepSet t) : #t ≤ G.indepNum := by
+-  rw[← isClique_compl] at tc
++  rw [← isClique_compl] at tc
+   simp_rw [indepNum, ← isNClique_compl]
+   exact tc.card_le_cliqueNum
+ 
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Path.lean b/Mathlib/Combinatorics/SimpleGraph/Path.lean
+index d016e6d94ad996..a8747f5def9c04 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Path.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Path.lean
+@@ -312,8 +312,8 @@ lemma IsCycle.getVert_injOn {p : G.Walk u u} (hpc : p.IsCycle) :
+     (p.not_nil_of_tail_not_nil (not_nil_of_isCycle_cons hpc)), Set.mem_setOf] at hn hm
+   have := ((Walk.cons_isCycle_iff _ _).mp hpc).1.getVert_injOn
+       (by omega : n - 1 ≤ p.tail.length) (by omega : m - 1 ≤ p.tail.length)
+-      (by simp_all [SimpleGraph.Walk.getVert_tail, show n - 1 + 1 = n from by omega,
+-          show m - 1 + 1 = m from by omega])
++      (by simp_all [SimpleGraph.Walk.getVert_tail, show n - 1 + 1 = n by omega,
++          show m - 1 + 1 = m by omega])
+   omega
+ 
+ lemma IsCycle.getVert_injOn' {p : G.Walk u u} (hpc : p.IsCycle) :
+@@ -324,8 +324,8 @@ lemma IsCycle.getVert_injOn' {p : G.Walk u u} (hpc : p.IsCycle) :
+   have : p.length - n = p.length - m := Walk.length_reverse _ ▸ hpc.reverse.getVert_injOn
+     (by simp only [Walk.length_reverse, Set.mem_setOf_eq]; omega)
+     (by simp only [Walk.length_reverse, Set.mem_setOf_eq]; omega)
+-    (by simp [Walk.getVert_reverse, show p.length - (p.length - n) = n from by omega, hnm,
+-      show p.length - (p.length - m) = m from by omega])
++    (by simp [Walk.getVert_reverse, show p.length - (p.length - n) = n by omega, hnm,
++      show p.length - (p.length - m) = m by omega])
+   omega
+ 
+ lemma IsCycle.snd_ne_penultimate {p : G.Walk u u} (hp : p.IsCycle) : p.snd ≠ p.penultimate := by
+@@ -337,12 +337,10 @@ lemma IsCycle.snd_ne_penultimate {p : G.Walk u u} (hp : p.IsCycle) : p.snd ≠ p
+ lemma IsCycle.getVert_endpoint_iff {i : ℕ} {p : G.Walk u u} (hpc : p.IsCycle) (hl : i ≤ p.length) :
+     p.getVert i = u ↔ i = 0 ∨ i = p.length := by
+   refine ⟨?_, by aesop⟩
+-  intro h
+-  by_cases hi : i = 0
+-  · left; exact hi
+-  · right
+-    exact hpc.getVert_injOn (by simp only [Set.mem_setOf_eq]; omega)
+-      (by simp only [Set.mem_setOf_eq]; omega) (h.symm ▸ (Walk.getVert_length p).symm)
++  rw [or_iff_not_imp_left]
++  intro h hi
++  exact hpc.getVert_injOn (by simp only [Set.mem_setOf_eq]; omega)
++    (by simp only [Set.mem_setOf_eq]; omega) (h.symm ▸ (Walk.getVert_length p).symm)
+ 
+ lemma IsCycle.getVert_sub_one_neq_getVert_add_one {i : ℕ} {p : G.Walk u u} (hpc : p.IsCycle)
+     (h : i ≤ p.length) : p.getVert (i - 1) ≠ p.getVert (i + 1) := by
+diff --git a/Mathlib/Data/DFinsupp/Small.lean b/Mathlib/Data/DFinsupp/Small.lean
+index 04278d86c6531d..a0779ecf449e75 100644
+--- a/Mathlib/Data/DFinsupp/Small.lean
++++ b/Mathlib/Data/DFinsupp/Small.lean
+@@ -21,8 +21,7 @@ variable {ι : Type u} {π : ι → Type v} [∀ i, Zero (π i)]
+ section Small
+ 
+ instance DFinsupp.small [Small.{w} ι] [∀ (i : ι), Small.{w} (π i)] :
+-    Small.{w} (DFinsupp π) := small_of_injective (f := fun x j ↦ x j) (fun f f' eq ↦ by
+-      ext j
+-      exact congr_fun eq j)
++    Small.{w} (DFinsupp π) :=
++  small_of_injective (f := fun x j ↦ x j) (fun f f' eq ↦ by ext j; exact congr_fun eq j)
+ 
+ end Small
+diff --git a/Mathlib/Data/ENNReal/Operations.lean b/Mathlib/Data/ENNReal/Operations.lean
+index 835dd0a62d9f31..621606be58e0e7 100644
+--- a/Mathlib/Data/ENNReal/Operations.lean
++++ b/Mathlib/Data/ENNReal/Operations.lean
+@@ -14,9 +14,10 @@ import Mathlib.Data.NNReal.Basic
+ In this file we prove elementary properties of algebraic operations on `ℝ≥0∞`, including addition,
+ multiplication, natural powers and truncated subtraction, as well as how these interact with the
+ order structure on `ℝ≥0∞`. Notably excluded from this list are inversion and division, the
+-definitions and properties of which can be found in `Data.ENNReal.Inv`.
++definitions and properties of which can be found in `Mathlib.Data.ENNReal.Inv`.
+ 
+-Note: the definitions of the operations included in this file can be found in `Data.ENNReal.Basic`.
++Note: the definitions of the operations included in this file can be found in
++`Mathlib.Data.ENNReal.Basic`.
+ -/
+ 
+ open Set NNReal ENNReal
+diff --git a/Mathlib/Data/List/ReduceOption.lean b/Mathlib/Data/List/ReduceOption.lean
+index 4e1c64731f5ace..63f75871fb36c5 100644
+--- a/Mathlib/Data/List/ReduceOption.lean
++++ b/Mathlib/Data/List/ReduceOption.lean
+@@ -43,8 +43,7 @@ theorem reduceOption_append (l l' : List (Option α)) :
+ @[simp]
+ theorem reduceOption_replicate_none {n : ℕ} : (replicate n (@none α)).reduceOption = [] := by
+   dsimp [reduceOption]
+-  rw [filterMap_replicate_of_none]
+-  rfl
++  rw [filterMap_replicate_of_none (id_def _)]
+ 
+ theorem reduceOption_eq_nil_iff (l : List (Option α)) :
+     l.reduceOption = [] ↔ ∃ n, l = replicate n none := by
+@@ -77,12 +76,7 @@ theorem reduceOption_eq_append_iff (l : List (Option α)) (l'₁ l'₂ : List α
+     l.reduceOption = l'₁ ++ l'₂ ↔
+       ∃ l₁ l₂, l = l₁ ++ l₂ ∧ l₁.reduceOption = l'₁ ∧ l₂.reduceOption = l'₂ := by
+   dsimp [reduceOption]
+-  constructor
+-  · intro h
+-    rw [filterMap_eq_append_iff] at h
+-    trivial
+-  · intro ⟨_, _, h, hl₁, hl₂⟩
+-    rw [h, filterMap_append, hl₁, hl₂]
++  exact filterMap_eq_append_iff
+ 
+ theorem reduceOption_eq_concat_iff (l : List (Option α)) (l' : List α) (a : α) :
+     l.reduceOption = l'.concat a ↔
+@@ -96,8 +90,7 @@ theorem reduceOption_eq_concat_iff (l : List (Option α)) (l' : List α) (a : α
+     obtain ⟨m, n, hl₂⟩ := hl₂
+     use l₁ ++ replicate m none, replicate n none
+     simp_rw [h, reduceOption_append, reduceOption_replicate_none, append_assoc, append_nil, hl₁,
+-      hl₂]
+-    trivial
++      hl₂, and_self]
+   · intro ⟨_, _, h, hl₁, hl₂⟩
+     rw [h, reduceOption_append, reduceOption_cons_of_some, hl₁, hl₂]
+ 
+diff --git a/Mathlib/Data/Multiset/Basic.lean b/Mathlib/Data/Multiset/Basic.lean
+index d3c3bf82924e02..b9c45b65d4de3a 100644
+--- a/Mathlib/Data/Multiset/Basic.lean
++++ b/Mathlib/Data/Multiset/Basic.lean
+@@ -1963,9 +1963,9 @@ lemma count_sub (a : α) (s t : Multiset α) : count a (s - t) = count a s - cou
+ /-- This is a special case of `tsub_le_iff_right`, which should be used instead of this.
+ This is needed to prove `OrderedSub (Multiset α)`. -/
+ protected lemma sub_le_iff_le_add : s - t ≤ u ↔ s ≤ u + t := by
+-  revert s
+-  exact @(Multiset.induction_on t (by simp [Multiset.sub_zero]) fun a t IH s => by
+-      simp [IH, erase_le_iff_le_cons])
++  induction t using Multiset.induction_on generalizing s with
++  | empty => simp [Multiset.sub_zero]
++  | cons a s IH => simp [IH, erase_le_iff_le_cons]
+ 
+ /-- This is a special case of `tsub_le_iff_left`, which should be used instead of this. -/
+ protected lemma sub_le_iff_le_add' : s - t ≤ u ↔ s ≤ t + u := by
+diff --git a/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean b/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean
+index b7716cd8544784..0852aad6f9be59 100644
+--- a/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean
++++ b/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean
+@@ -110,13 +110,11 @@ theorem toSubalgebra_iSup_of_directed (dir : Directed (· ≤ ·) t) :
+ instance finiteDimensional_iSup_of_finite [h : Finite ι] [∀ i, FiniteDimensional K (t i)] :
+     FiniteDimensional K (⨆ i, t i : IntermediateField K L) := by
+   rw [← iSup_univ]
+-  refine Set.Finite.induction_on
+-    (motive := fun s _ => FiniteDimensional K (⨆ i ∈ s, t i : IntermediateField K L))
+-    _ Set.finite_univ ?_ ?_
+-  all_goals dsimp
+-  · rw [iSup_emptyset]
++  induction Set.univ, Set.finite_univ (α := ι) using Set.Finite.induction_on with
++  | empty =>
++    rw [iSup_emptyset]
+     exact (botEquiv K L).symm.toLinearEquiv.finiteDimensional
+-  · intro _ s _ _ hs
++  | insert s hs =>
+     rw [iSup_insert]
+     exact IntermediateField.finiteDimensional_sup _ _
+ 
+diff --git a/Mathlib/LinearAlgebra/Basis/Exact.lean b/Mathlib/LinearAlgebra/Basis/Exact.lean
+index 88e09f3929bbd7..896513a905aca5 100644
+--- a/Mathlib/LinearAlgebra/Basis/Exact.lean
++++ b/Mathlib/LinearAlgebra/Basis/Exact.lean
+@@ -57,7 +57,7 @@ private lemma top_le_span_of_aux (v : κ ⊕ σ → M)
+     replace hs := DFunLike.congr_fun hs (s m)
+     simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.id_coe, id_eq] at hs
+     simp [hs]
+-  have : m ∈ Submodule.span R (Set.range v) := hsp trivial
++  have : m ∈ Submodule.span R (Set.range v) := hsp Submodule.mem_top
+   obtain ⟨c, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp this
+   simp only [LinearMap.mem_ker, Finsupp.sum, map_sum, map_smul,
+     Finset.sum_sum_eq_sum_toLeft_add_sum_toRight, map_add, hslzero, smul_zero,
+diff --git a/Mathlib/MeasureTheory/Function/LpSeminorm/Basic.lean b/Mathlib/MeasureTheory/Function/LpSeminorm/Basic.lean
+index dcb4374b447f53..99a81102f651b2 100644
+--- a/Mathlib/MeasureTheory/Function/LpSeminorm/Basic.lean
++++ b/Mathlib/MeasureTheory/Function/LpSeminorm/Basic.lean
+@@ -592,11 +592,9 @@ lemma eLpNorm_indicator_eq_eLpNorm_restrict (hs : MeasurableSet s) :
+   rw [← lintegral_indicator hs]
+   congr
+   simp_rw [enorm_indicator_eq_indicator_enorm]
+-  have h_zero : (fun x => x ^ p.toReal) (0 : ℝ≥0∞) = 0 := by
+-    simp [ENNReal.toReal_pos hp_zero hp_top]
+-  -- Porting note: The implicit argument should be specified because the elaborator can't deal with
+-  --               `∘` well.
+-  exact (Set.indicator_comp_of_zero (g := fun x : ℝ≥0∞ => x ^ p.toReal) h_zero).symm
++  rw [eq_comm, ← Function.comp_def (fun x : ℝ≥0∞ => x ^ p.toReal), Set.indicator_comp_of_zero,
++    Function.comp_def]
++  simp [ENNReal.toReal_pos hp_zero hp_top]
+ 
+ @[deprecated (since := "2025-01-07")]
+ alias eLpNorm_indicator_eq_restrict := eLpNorm_indicator_eq_eLpNorm_restrict
+@@ -611,7 +609,7 @@ lemma eLpNorm_restrict_le (f : α → F) (p : ℝ≥0∞) (μ : Measure α) (s :
+ 
+ lemma eLpNorm_indicator_le (f : α → E) : eLpNorm (s.indicator f) p μ ≤ eLpNorm f p μ := by
+   refine eLpNorm_mono_ae <| .of_forall fun x ↦ ?_
+-  suffices ‖s.indicator f x‖₊ ≤ ‖f x‖₊ by exact NNReal.coe_mono this
++  suffices ‖s.indicator f x‖₊ ≤ ‖f x‖₊ from NNReal.coe_mono this
+   rw [nnnorm_indicator_eq_indicator_nnnorm]
+   exact s.indicator_le_self _ x
+ 
+diff --git a/Mathlib/NumberTheory/Cyclotomic/Basic.lean b/Mathlib/NumberTheory/Cyclotomic/Basic.lean
+index 21891b2e19a601..4f5d86bc154e46 100644
+--- a/Mathlib/NumberTheory/Cyclotomic/Basic.lean
++++ b/Mathlib/NumberTheory/Cyclotomic/Basic.lean
+@@ -299,19 +299,18 @@ theorem finite_of_singleton [IsDomain B] [h : IsCyclotomicExtension {n} A B] :
+ /-- If `S` is finite and `IsCyclotomicExtension S A B`, then `B` is a finite `A`-algebra. -/
+ protected theorem finite [IsDomain B] [h₁ : Finite S] [h₂ : IsCyclotomicExtension S A B] :
+     Module.Finite A B := by
+-  cases' nonempty_fintype S with h
+-  revert h₂ A B
+-  refine Set.Finite.induction_on _ h₁ (fun A B => ?_) @fun n S _ _ H A B => ?_
+-  · intro _ _ _ _ _
++  rw [finite_coe_iff] at h₁
++  induction S, h₁ using Set.Finite.induction_on generalizing h₂ A B with
++  | empty =>
+     refine Module.finite_def.2 ⟨({1} : Finset B), ?_⟩
+     simp [← top_toSubmodule, ← empty, toSubmodule_bot, Submodule.one_eq_span]
+-  · intro _ _ _ _ h
++  | @insert n S _ _ H =>
+     haveI : IsCyclotomicExtension S A (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1}) :=
+       union_left _ (insert n S) _ _ (subset_insert n S)
+     haveI := H A (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1})
+     have : Module.Finite (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1}) B := by
+-      rw [← union_singleton] at h
+-      letI := @union_right S {n} A B _ _ _ h
++      rw [← union_singleton] at h₂
++      let _ := union_right S {n} A B
+       exact finite_of_singleton n _ _
+
+ succeeded in 3302ms:
+     exact Module.Finite.trans (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1}) _
+ 
+diff --git a/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean b/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean
+index 45e9ac50e0e503..12909e94394959 100644
+--- a/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean
++++ b/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean
+@@ -343,19 +343,23 @@ instance : Coe (FiniteAdeleRing R K) (K_hat R K) where
+ theorem coe_one : (1 : FiniteAdeleRing R K) = (1 : K_hat R K) := rfl
+ 
+ @[simp, norm_cast]
+-theorem coe_zero: (0 : FiniteAdeleRing R K) = (0 : K_hat R K) := rfl
++theorem coe_zero : (0 : FiniteAdeleRing R K) = (0 : K_hat R K) := rfl
+ 
+ @[simp, norm_cast]
+-theorem coe_add (x y : FiniteAdeleRing R K) : (x + y : FiniteAdeleRing R K) =
+-  (x : K_hat R K) + (y : K_hat R K) := rfl
++theorem coe_add (x y : FiniteAdeleRing R K) :
++    (x + y : FiniteAdeleRing R K) = (x : K_hat R K) + (y : K_hat R K) :=
++  rfl
+ 
+ @[simp, norm_cast]
+-theorem coe_mul (x y : FiniteAdeleRing R K) : (x * y : FiniteAdeleRing R K) =
+-  (x : K_hat R K) * (y : K_hat R K) := rfl
++theorem coe_mul (x y : FiniteAdeleRing R K) :
++    (x * y : FiniteAdeleRing R K) = (x : K_hat R K) * (y : K_hat R K) :=
++  rfl
+ 
+ @[simp, norm_cast]
+-theorem coe_algebraMap (x : K) : (((algebraMap K (FiniteAdeleRing R K)) x) : K_hat R K) =
+-      (algebraMap K (ProdAdicCompletions R K)) x := rfl
++theorem coe_algebraMap (x : K) :
++    (((algebraMap K (FiniteAdeleRing R K)) x) : K_hat R K) =
++      (algebraMap K (ProdAdicCompletions R K)) x :=
++  rfl
+ 
+ @[ext]
+ lemma ext {a₁ a₂ : FiniteAdeleRing R K} (h : (a₁ : K_hat R K) = a₂) : a₁ = a₂ :=
+diff --git a/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean b/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean
+index 795f0f357875de..47ceb0a6bf6bfb 100644
+--- a/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean
++++ b/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean
+@@ -42,14 +42,14 @@ instance (P : ProfiniteGrp) : SmallCategory (OpenNormalSubgroup P) :=
+ 
+ /-- The functor from `OpenNormalSubgroup P` to `FiniteGrp` sending `U` to `P ⧸ U`,
+ where `P : ProfiniteGrp`. -/
+-def toFiniteQuotientFunctor (P : ProfiniteGrp) : OpenNormalSubgroup P ⥤ FiniteGrp := {
+-    obj := fun H => FiniteGrp.of (P ⧸ H.toSubgroup)
+-    map := fun fHK => FiniteGrp.ofHom (QuotientGroup.map _ _ (.id _) (leOfHom fHK))
+-    map_id _ := ConcreteCategory.ext <| QuotientGroup.map_id _
+-    map_comp f g := ConcreteCategory.ext <| (QuotientGroup.map_comp_map
+-      _ _ _ (.id _) (.id _) (leOfHom f) (leOfHom g)).symm }
+-
+-/--The `MonoidHom` from a profinite group `P` to  the projective limit of its quotients by
++def toFiniteQuotientFunctor (P : ProfiniteGrp) : OpenNormalSubgroup P ⥤ FiniteGrp where
++  obj := fun H => FiniteGrp.of (P ⧸ H.toSubgroup)
++  map := fun fHK => FiniteGrp.ofHom (QuotientGroup.map _ _ (.id _) (leOfHom fHK))
++  map_id _ := ConcreteCategory.ext <| QuotientGroup.map_id _
++  map_comp f g := ConcreteCategory.ext <| (QuotientGroup.map_comp_map
++    _ _ _ (.id _) (.id _) (leOfHom f) (leOfHom g)).symm
++
++/-- The `MonoidHom` from a profinite group `P` to the projective limit of its quotients by
+ open normal subgroups ordered by inclusion.-/
+ def toLimit_fun (P : ProfiniteGrp.{u}) : P →*
+     limit (toFiniteQuotientFunctor P ⋙ forget₂ FiniteGrp ProfiniteGrp) where
+@@ -124,10 +124,9 @@ theorem toLimit_injective (P : ProfiniteGrp.{u}) : Function.Injective (toLimit P
+ its quotients by open normal subgroups -/
+ noncomputable def continuousMulEquivLimittoFiniteQuotientFunctor (P : ProfiniteGrp.{u}) :
+     P ≃ₜ* (limit (toFiniteQuotientFunctor P ⋙ forget₂ FiniteGrp ProfiniteGrp)) := {
+-  (Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective _
+-  ⟨toLimit_injective P, toLimit_surjective P⟩)
+-    P.toLimit.hom.continuous_toFun)
+-  with
++  (Continuous.homeoOfEquivCompactToT2
++    (f := Equiv.ofBijective _ ⟨toLimit_injective P, toLimit_surjective P⟩)
++    P.toLimit.hom.continuous_toFun) with
+   map_mul' := (toLimit P).hom.map_mul' }
+ 
+ instance isIso_toLimit (P : ProfiniteGrp.{u}) : IsIso (toLimit P) := by
+diff --git a/Mathlib/Topology/Algebra/LinearTopology.lean b/Mathlib/Topology/Algebra/LinearTopology.lean
+index b89ad49aba8593..4c30c6e05f89ec 100644
+--- a/Mathlib/Topology/Algebra/LinearTopology.lean
++++ b/Mathlib/Topology/Algebra/LinearTopology.lean
+@@ -28,7 +28,7 @@ hence our definition agrees with [N. Bourbaki, *Algebra II*, chapter 4, §2, n°
+ * `IsLinearTopology R M`: the topology on `M` is `R`-linear, meaning that there exists a basis
+ of neighborhoods of 0 consisting of `R`-submodules. Note that we don't impose that the topology
+ is invariant by translation, so you'll often want to add `ContinuousConstVAdd M M` to get
+-something meaningless. To express that the topology of a ring `R` is linear, use
++something meaningful. To express that the topology of a ring `R` is linear, use
+ `[IsLinearTopology R R] [IsLinearTopology Rᵐᵒᵖ R]`.
+ * `IsLinearTopology.mk_of_hasBasis`: a convenient constructor for `IsLinearTopology`.
+ See also `IsLinearTopology.mk_of_hasBasis'`.
+@@ -134,7 +134,7 @@ variable (R) in
+ /-- To show that `M` is linearly-topologized as an `R`-module, it suffices to show
+ that it has a basis of neighborhoods of zero made of `R`-submodules.
+ 
+-Note: for technical reasons detailed in the module docstring, Lean sometimes struggle to find the
++Note: for technical reasons detailed in the module docstring, Lean sometimes struggles to find the
+ right `SMulMemClass` instance. See `IsLinearTopology.mk_of_hasBasis'` for a more
+ explicit variant. -/
+ lemma mk_of_hasBasis {ι : Sort*} {S : Type*} [SetLike S M]
+diff --git a/Mathlib/Topology/Algebra/Module/ModuleTopology.lean b/Mathlib/Topology/Algebra/Module/ModuleTopology.lean
+index d93e0243f2c58f..f0e637c7c1fdf7 100644
+--- a/Mathlib/Topology/Algebra/Module/ModuleTopology.lean
++++ b/Mathlib/Topology/Algebra/Module/ModuleTopology.lean
+@@ -448,7 +448,7 @@ instance instProd : IsModuleTopology R (M × N) := by
+   let i₂ : N →ₗ[R] P := LinearMap.inr R M N
+   rw [show (i : M × N → P) =
+        (fun abcd ↦ abcd.1 + abcd.2 : P × P → P) ∘
+-       (fun ab ↦ (i₁ ab.1,i₂ ab.2)) by
++       (fun ab ↦ (i₁ ab.1, i₂ ab.2)) by
+        ext ⟨a, b⟩ <;> aesop]
+   -- and these maps are all continuous, hence `i` is too
+   fun_prop
+diff --git a/Mathlib/Topology/PartialHomeomorph.lean b/Mathlib/Topology/PartialHomeomorph.lean
+index c0004b4df3cbab..956f5b021f4413 100644
+--- a/Mathlib/Topology/PartialHomeomorph.lean
++++ b/Mathlib/Topology/PartialHomeomorph.lean
+@@ -1363,7 +1363,7 @@ noncomputable def lift_openEmbedding (e : PartialHomeomorph X Z) (hf : IsOpenEmb
+         rw [← hx'x, hf.toPartialHomeomorph_left_inv]; exact hx
+       have : ContinuousOn (hf.toPartialHomeomorph).symm (f '' univ) :=
+         (hf.toPartialHomeomorph).continuousOn_invFun
+-      apply this.mono; gcongr; exact fun ⦃a⦄ a ↦ trivial
++      exact this.mono <| image_mono <| subset_univ _
+     exact ContinuousOn.congr this heq
+   continuousOn_invFun := hf.continuous.comp_continuousOn e.continuousOn_invFun
+ 
+
+codex
+I’ve narrowed the substantive parts to a handful of proof rewrites. One change stands out as potentially semantic rather than stylistic, so I’m checking that specific local-instance rewrite closely in the diff before deciding.
+exec
+/bin/bash -lc "rg -n '"'^diff --git|''^@@'"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+ exited 127 in 3400ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+`rg` isn’t available in this environment, so I’m falling back to `grep` to enumerate the touched hunks and make sure I haven’t missed a proof-level change.
+exec
+/bin/bash -lc "grep -n '"'^diff --git'"\\|"'^@@'"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+exec
+/bin/bash -lc "sed -n '280,330p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+ succeeded in 2300ms:
+--- a/Mathlib/Combinatorics/SimpleGraph/Clique.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Clique.lean
+@@ -685,7 +685,7 @@ instance [DecidableEq α] [DecidableRel G.Adj] {s : Finset α} : Decidable (G.Is
+ /-- If `s` is an independent set, its complement meets every edge of `G`. -/
+ lemma IsIndepSet.nonempty_mem_compl_mem_edge
+     [Fintype α] [DecidableEq α] {s : Finset α} (indA : G.IsIndepSet s) {e} (he : e ∈ G.edgeSet) :
+-  { b ∈ sᶜ | b ∈ e }.Nonempty := by
++    { b ∈ sᶜ | b ∈ e }.Nonempty := by
+   obtain ⟨v , w⟩ := e
+   by_contra c
+   rw [IsIndepSet] at indA
+@@ -800,7 +800,7 @@ noncomputable def indepNum (G : SimpleGraph α) : ℕ := sSup {n | ∃ s, G.IsNI
+ 
+ theorem IsIndepSet.card_le_indepNum
+     [Fintype α] {t : Finset α} (tc : G.IsIndepSet t) : #t ≤ G.indepNum := by
+-  rw[← isClique_compl] at tc
++  rw [← isClique_compl] at tc
+   simp_rw [indepNum, ← isNClique_compl]
+   exact tc.card_le_cliqueNum
+ 
+diff --git a/Mathlib/Combinatorics/SimpleGraph/Path.lean b/Mathlib/Combinatorics/SimpleGraph/Path.lean
+index d016e6d94ad996..a8747f5def9c04 100644
+--- a/Mathlib/Combinatorics/SimpleGraph/Path.lean
++++ b/Mathlib/Combinatorics/SimpleGraph/Path.lean
+@@ -312,8 +312,8 @@ lemma IsCycle.getVert_injOn {p : G.Walk u u} (hpc : p.IsCycle) :
+     (p.not_nil_of_tail_not_nil (not_nil_of_isCycle_cons hpc)), Set.mem_setOf] at hn hm
+   have := ((Walk.cons_isCycle_iff _ _).mp hpc).1.getVert_injOn
+       (by omega : n - 1 ≤ p.tail.length) (by omega : m - 1 ≤ p.tail.length)
+-      (by simp_all [SimpleGraph.Walk.getVert_tail, show n - 1 + 1 = n from by omega,
+-          show m - 1 + 1 = m from by omega])
++      (by simp_all [SimpleGraph.Walk.getVert_tail, show n - 1 + 1 = n by omega,
++          show m - 1 + 1 = m by omega])
+   omega
+ 
+ lemma IsCycle.getVert_injOn' {p : G.Walk u u} (hpc : p.IsCycle) :
+@@ -324,8 +324,8 @@ lemma IsCycle.getVert_injOn' {p : G.Walk u u} (hpc : p.IsCycle) :
+   have : p.length - n = p.length - m := Walk.length_reverse _ ▸ hpc.reverse.getVert_injOn
+     (by simp only [Walk.length_reverse, Set.mem_setOf_eq]; omega)
+     (by simp only [Walk.length_reverse, Set.mem_setOf_eq]; omega)
+-    (by simp [Walk.getVert_reverse, show p.length - (p.length - n) = n from by omega, hnm,
+-      show p.length - (p.length - m) = m from by omega])
++    (by simp [Walk.getVert_reverse, show p.length - (p.length - n) = n by omega, hnm,
++      show p.length - (p.length - m) = m by omega])
+   omega
+ 
+ lemma IsCycle.snd_ne_penultimate {p : G.Walk u u} (hp : p.IsCycle) : p.snd ≠ p.penultimate := by
+@@ -337,12 +337,10 @@ lemma IsCycle.snd_ne_penultimate {p : G.Walk u u} (hp : p.IsCycle) : p.snd ≠ p
+ lemma IsCycle.getVert_endpoint_iff {i : ℕ} {p : G.Walk u u} (hpc : p.IsCycle) (hl : i ≤ p.length) :
+     p.getVert i = u ↔ i = 0 ∨ i = p.length := by
+   refine ⟨?_, by aesop⟩
+-  intro h
+
+ succeeded in 3201ms:
+1:diff --git a/Mathlib/Algebra/Algebra/Basic.lean b/Mathlib/Algebra/Algebra/Basic.lean
+5:@@ -395,9 +395,8 @@ theorem NoZeroSMulDivisors.trans_faithfulSMul (R A M : Type*) [CommRing R] [Ring
+17:diff --git a/Mathlib/Algebra/CharP/LinearMaps.lean b/Mathlib/Algebra/CharP/LinearMaps.lean
+21:@@ -40,13 +40,10 @@ variable {R M : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
+36:diff --git a/Mathlib/Algebra/Group/Subgroup/Basic.lean b/Mathlib/Algebra/Group/Subgroup/Basic.lean
+40:@@ -851,7 +851,7 @@ instance normal_inf_normal (H K : Subgroup G) [hH : H.Normal] [hK : K.Normal] :
+49:diff --git a/Mathlib/Algebra/Module/CharacterModule.lean b/Mathlib/Algebra/Module/CharacterModule.lean
+53:@@ -236,8 +236,8 @@ lemma surjective_of_dual_injective (f : A →ₗ[R] A') (hf : Function.Injective
+64:diff --git a/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean b/Mathlib/Algebra/Order/AbsoluteValue/Basic.lean
+68:@@ -328,9 +328,8 @@ lemma isNontrivial_iff_ne_trivial [DecidablePred fun x : R ↦ x = 0] [NoZeroDiv
+79:diff --git a/Mathlib/Algebra/Order/GroupWithZero/Bounds.lean b/Mathlib/Algebra/Order/GroupWithZero/Bounds.lean
+83:@@ -18,14 +18,13 @@ open Set
+105:diff --git a/Mathlib/Algebra/Order/GroupWithZero/Unbundled.lean b/Mathlib/Algebra/Order/GroupWithZero/Unbundled.lean
+109:@@ -950,7 +950,7 @@ lemma Monotone.mul [PosMulMono M₀] [MulPosMono M₀] (hf : Monotone f) (hg : M
+118:diff --git a/Mathlib/Algebra/Polynomial/Div.lean b/Mathlib/Algebra/Polynomial/Div.lean
+122:@@ -397,7 +397,7 @@ theorem modByMonic_eq_zero_iff_dvd (hq : Monic q) : p %ₘ q = 0 ↔ q ∣ p :=
+131:@@ -476,7 +476,7 @@ section multiplicity
+140:@@ -652,7 +652,7 @@ theorem eval_divByMonic_pow_rootMultiplicity_ne_zero {p : R[X]} (a : R) (hp : p
+149:diff --git a/Mathlib/Algebra/Ring/Parity.lean b/Mathlib/Algebra/Ring/Parity.lean
+153:@@ -20,11 +20,11 @@ As opposed to `Even`, `Odd` does not have a multiplicative counterpart.
+167:diff --git a/Mathlib/Algebra/Ring/Subsemiring/Basic.lean b/Mathlib/Algebra/Ring/Subsemiring/Basic.lean
+171:@@ -812,7 +812,7 @@ theorem ofLeftInverseS_symm_apply {g : S → R} {f : R →+* S} (h : Function.Le
+180:@@ -899,7 +899,6 @@ instance mulActionWithZero [Zero α] [MulActionWithZero R' α] (S : Subsemiring
+188:diff --git a/Mathlib/Analysis/MeanInequalities.lean b/Mathlib/Analysis/MeanInequalities.lean
+192:@@ -14,7 +14,8 @@ import Mathlib.Data.Real.ConjExponents
+202:diff --git a/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean b/Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean
+206:@@ -199,8 +199,7 @@ theorem isBigO_cpow_rpow (hl : IsBoundedUnder (· ≤ ·) l fun x => |(g x).im|)
+216:@@ -212,8 +211,7 @@ theorem isTheta_cpow_rpow (hl_im : IsBoundedUnder (· ≤ ·) l fun x => |(g x).
+226:diff --git a/Mathlib/CategoryTheory/Shift/Opposite.lean b/Mathlib/CategoryTheory/Shift/Opposite.lean
+230:@@ -26,14 +26,14 @@ by `A`, we define a `CommShift` structure by `A` on `OppositeShift.functor A F`.
+247:diff --git a/Mathlib/CategoryTheory/Shift/Pullback.lean b/Mathlib/CategoryTheory/Shift/Pullback.lean
+251:@@ -16,7 +16,7 @@ If `F : C ⥤ D` is a functor between categories equipped with shifts by `B`, we
+260:@@ -24,7 +24,7 @@ on `F` and `G`), we define a pulled back `CommShift` structure by `A` on
+269:@@ -113,7 +113,7 @@ lemma pullbackShiftFunctorAdd'_inv_app :
+278:diff --git a/Mathlib/Combinatorics/SimpleGraph/Clique.lean b/Mathlib/Combinatorics/SimpleGraph/Clique.lean
+282:@@ -685,7 +685,7 @@ instance [DecidableEq α] [DecidableRel G.Adj] {s : Finset α} : Decidable (G.Is
+291:@@ -800,7 +800,7 @@ noncomputable def indepNum (G : SimpleGraph α) : ℕ := sSup {n | ∃ s, G.IsNI
+300:diff --git a/Mathlib/Combinatorics/SimpleGraph/Path.lean b/Mathlib/Combinatorics/SimpleGraph/Path.lean
+304:@@ -312,8 +312,8 @@ lemma IsCycle.getVert_injOn {p : G.Walk u u} (hpc : p.IsCycle) :
+315:@@ -324,8 +324,8 @@ lemma IsCycle.getVert_injOn' {p : G.Walk u u} (hpc : p.IsCycle) :
+326:@@ -337,12 +337,10 @@ lemma IsCycle.snd_ne_penultimate {p : G.Walk u u} (hp : p.IsCycle) : p.snd ≠ p
+343:diff --git a/Mathlib/Data/DFinsupp/Small.lean b/Mathlib/Data/DFinsupp/Small.lean
+347:@@ -21,8 +21,7 @@ variable {ι : Type u} {π : ι → Type v} [∀ i, Zero (π i)]
+358:diff --git a/Mathlib/Data/ENNReal/Operations.lean b/Mathlib/Data/ENNReal/Operations.lean
+362:@@ -14,9 +14,10 @@ import Mathlib.Data.NNReal.Basic
+375:diff --git a/Mathlib/Data/List/ReduceOption.lean b/Mathlib/Data/List/ReduceOption.lean
+379:@@ -43,8 +43,7 @@ theorem reduceOption_append (l l' : List (Option α)) :
+389:@@ -77,12 +76,7 @@ theorem reduceOption_eq_append_iff (l : List (Option α)) (l'₁ l'₂ : List α
+403:@@ -96,8 +90,7 @@ theorem reduceOption_eq_concat_iff (l : List (Option α)) (l' : List α) (a : α
+413:diff --git a/Mathlib/Data/Multiset/Basic.lean b/Mathlib/Data/Multiset/Basic.lean
+417:@@ -1963,9 +1963,9 @@ lemma count_sub (a : α) (s t : Multiset α) : count a (s - t) = count a s - cou
+430:diff --git a/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean b/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean
+434:@@ -110,13 +110,11 @@ theorem toSubalgebra_iSup_of_directed (dir : Directed (· ≤ ·) t) :
+452:diff --git a/Mathlib/LinearAlgebra/Basis/Exact.lean b/Mathlib/LinearAlgebra/Basis/Exact.lean
+456:@@ -57,7 +57,7 @@ private lemma top_le_span_of_aux (v : κ ⊕ σ → M)
+465:diff --git a/Mathlib/MeasureTheory/Function/LpSeminorm/Basic.lean b/Mathlib/MeasureTheory/Function/LpSeminorm/Basic.lean
+469:@@ -592,11 +592,9 @@ lemma eLpNorm_indicator_eq_eLpNorm_restrict (hs : MeasurableSet s) :
+484:@@ -611,7 +609,7 @@ lemma eLpNorm_restrict_le (f : α → F) (p : ℝ≥0∞) (μ : Measure α) (s :
+493:diff --git a/Mathlib/NumberTheory/Cyclotomic/Basic.lean b/Mathlib/NumberTheory/Cyclotomic/Basic.lean
+497:@@ -299,19 +299,18 @@ theorem finite_of_singleton [IsDomain B] [h : IsCyclotomicExtension {n} A B] :
+523:diff --git a/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean b/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean
+527:@@ -343,19 +343,23 @@ instance : Coe (FiniteAdeleRing R K) (K_hat R K) where
+558:diff --git a/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean b/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean
+562:@@ -42,14 +42,14 @@ instance (P : ProfiniteGrp) : SmallCategory (OpenNormalSubgroup P) :=
+585:@@ -124,10 +124,9 @@ theorem toLimit_injective (P : ProfiniteGrp.{u}) : Function.Injective (toLimit P
+599:diff --git a/Mathlib/Topology/Algebra/LinearTopology.lean b/Mathlib/Topology/Algebra/LinearTopology.lean
+603:@@ -28,7 +28,7 @@ hence our definition agrees with [N. Bourbaki, *Algebra II*, chapter 4, §2, n°
+612:@@ -134,7 +134,7 @@ variable (R) in
+621:diff --git a/Mathlib/Topology/Algebra/Module/ModuleTopology.lean b/Mathlib/Topology/Algebra/Module/ModuleTopology.lean
+625:@@ -448,7 +448,7 @@ instance instProd : IsModuleTopology R (M × N) := by
+634:diff --git a/Mathlib/Topology/PartialHomeomorph.lean b/Mathlib/Topology/PartialHomeomorph.lean
+638:@@ -1363,7 +1363,7 @@ noncomputable def lift_openEmbedding (e : PartialHomeomorph X Z) (hf : IsOpenEmb
+
+exec
+/bin/bash -lc "sed -n '493,523p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_21367
+ succeeded in 3599ms:
+diff --git a/Mathlib/NumberTheory/Cyclotomic/Basic.lean b/Mathlib/NumberTheory/Cyclotomic/Basic.lean
+index 21891b2e19a601..4f5d86bc154e46 100644
+--- a/Mathlib/NumberTheory/Cyclotomic/Basic.lean
++++ b/Mathlib/NumberTheory/Cyclotomic/Basic.lean
+@@ -299,19 +299,18 @@ theorem finite_of_singleton [IsDomain B] [h : IsCyclotomicExtension {n} A B] :
+ /-- If `S` is finite and `IsCyclotomicExtension S A B`, then `B` is a finite `A`-algebra. -/
+ protected theorem finite [IsDomain B] [h₁ : Finite S] [h₂ : IsCyclotomicExtension S A B] :
+     Module.Finite A B := by
+-  cases' nonempty_fintype S with h
+-  revert h₂ A B
+-  refine Set.Finite.induction_on _ h₁ (fun A B => ?_) @fun n S _ _ H A B => ?_
+-  · intro _ _ _ _ _
++  rw [finite_coe_iff] at h₁
++  induction S, h₁ using Set.Finite.induction_on generalizing h₂ A B with
++  | empty =>
+     refine Module.finite_def.2 ⟨({1} : Finset B), ?_⟩
+     simp [← top_toSubmodule, ← empty, toSubmodule_bot, Submodule.one_eq_span]
+-  · intro _ _ _ _ h
++  | @insert n S _ _ H =>
+     haveI : IsCyclotomicExtension S A (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1}) :=
+       union_left _ (insert n S) _ _ (subset_insert n S)
+     haveI := H A (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1})
+     have : Module.Finite (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1}) B := by
+-      rw [← union_singleton] at h
+-      letI := @union_right S {n} A B _ _ _ h
++      rw [← union_singleton] at h₂
++      let _ := union_right S {n} A B
+       exact finite_of_singleton n _ _
+     exact Module.Finite.trans (adjoin A {b : B | ∃ n : ℕ+, n ∈ S ∧ b ^ (n : ℕ) = 1}) _
+ 
+diff --git a/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean b/Mathlib/RingTheory/DedekindDomain/FiniteAdeleRing.lean
+
+codex
+REVISE: In `Mathlib/NumberTheory/Cyclotomic/Basic.lean`, the induction rewrite appears to drop a necessary local typeclass instance: the old proof used `letI := @union_right S {n} A B _ _ _ h` before calling `finite_of_singleton`, but the new proof replaces this with `let _ := union_right S {n} A B`, which no longer registers the `IsCyclotomicExtension {n} ... B` witness for typeclass search. That makes this hunk a likely proof break rather than a harmless tidy-up, so the local instance should be restored (or passed explicitly).
+tokens used
+73,488

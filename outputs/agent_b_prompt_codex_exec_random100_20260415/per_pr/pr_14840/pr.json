@@ -1,0 +1,2081 @@
+{
+  "number": 14840,
+  "title": "[Merged by Bors] - feat: the `minImports` linter",
+  "state": "CLOSED",
+  "body": "Introducing the \"linter form\" of `#min_imports in`.  The linter is called `linter.minImports` and flags every command that increases the imports-so-far in the file.  When it reaches the end of the file, it also reports which current imports are unneeded and which imports are missing to minimize the current imports.\r\n\r\nHere is an example.\r\n\r\n```lean\r\nimport Mathlib.Tactic.Linter.MinImports\r\n-- `import Mathlib.Data.Int.Notation` flagged as missing\r\nimport Mathlib.Data.Nat.Notation   -- flagged as unneeded\r\nimport Mathlib.Data.Int.Defs       -- flagged as unneeded\r\n\r\n-- Imports increased to [Lean.Parser.Command]\r\nset_option linter.minImports true\r\n\r\n-- Imports increased to [Mathlib.Tactic.Linter.MinImports]\r\n#reset_min_imports\r\n\r\n-- Imports increased to [Mathlib.Data.Int.Notation, Mathlib.Tactic.Linter.MinImports]\r\n#guard (0 : ℤ) = 0\r\n```\r\n\r\nTest PR at #14839.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-07-17T17:06:13Z",
+  "updatedAt": "2024-07-23T04:42:56Z",
+  "closedAt": "2024-07-23T04:42:53Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "adomani/linter_min_imports",
+  "author": {
+    "login": "adomani"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2233787447,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [18dbedfa2e](https://github.com/leanprover-community/mathlib4/pull/14840/commits/18dbedfa2ede87008104194522116461a6d75069)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Tactic`|1|\n| `Mathlib.Tactic.Linter.MinImports`|2|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ getLinterHash`\n`+ instance : Semiring Nat := inferInstance`\n`+ minImportsLinter`\n`+ previousInstName`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>",
+        "createdAt": "2024-07-17T17:06:53Z",
+        "updatedAt": "2024-07-23T04:15:38Z"
+      },
+      {
+        "databaseId": 2241616065,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "I love the test file!",
+        "createdAt": "2024-07-21T13:42:21Z",
+        "updatedAt": "2024-07-21T13:42:21Z"
+      },
+      {
+        "databaseId": 2243996847,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "I'm happy (excited!) to try this out in production.\r\n\r\nbors d+",
+        "createdAt": "2024-07-22T23:48:46Z",
+        "updatedAt": "2024-07-22T23:48:46Z"
+      },
+      {
+        "databaseId": 2243996889,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: adomani can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-07-22T23:48:49Z",
+        "updatedAt": "2024-07-22T23:48:49Z"
+      },
+      {
+        "databaseId": 2244231885,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2024-07-23T04:32:45Z",
+        "updatedAt": "2024-07-23T04:32:45Z"
+      },
+      {
+        "databaseId": 2244240563,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/10052760293/job/27784462812)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/10052760293/job/27784462543)",
+        "createdAt": "2024-07-23T04:42:53Z",
+        "updatedAt": "2024-07-23T04:42:53Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "6c7aefd988c56611cd3d94f1d85e4402fe59659b",
+          "message": "feat: the `minImports` linter",
+          "authoredDate": "2024-07-17T16:58:20Z",
+          "committedDate": "2024-07-17T16:58:20Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 197,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "09efa8af4d798a2eb7dab6b583d4aabed1b7f3ff",
+          "message": "add import",
+          "authoredDate": "2024-07-17T16:59:15Z",
+          "committedDate": "2024-07-17T16:59:15Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "4f06c6e57dcda55fb1986437bcc8e8163f56a2bf",
+          "message": "move to Linter",
+          "authoredDate": "2024-07-17T17:05:03Z",
+          "committedDate": "2024-07-17T17:05:03Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "29230955f722953addffa23f7bf29c2a792d9649",
+          "message": "use `Linter`",
+          "authoredDate": "2024-07-17T17:12:49Z",
+          "committedDate": "2024-07-17T17:12:49Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7ab73bc4fe11f2fa6b037e69e4bba55d2afca4c2",
+          "message": "deal better with nameless instances",
+          "authoredDate": "2024-07-17T20:19:46Z",
+          "committedDate": "2024-07-17T20:19:46Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9c0122525fd26f44f856a311a78daa0bb78eda90",
+          "message": "Merge branch 'master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-18T07:35:25Z",
+          "committedDate": "2024-07-18T07:35:25Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2868,
+          "deletions": 1650,
+          "changedFilesIfAvailable": 157
+        }
+      },
+      {
+        "commit": {
+          "oid": "5e8496283c340a14887a0347fe96ca4b18e2793d",
+          "message": "docs and close namespace",
+          "authoredDate": "2024-07-18T07:53:11Z",
+          "committedDate": "2024-07-18T07:53:11Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e800789c01ecc1668074d908a89bdfa1d3563d79",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-18T12:33:28Z",
+          "committedDate": "2024-07-18T12:33:28Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1915,
+          "deletions": 1119,
+          "changedFilesIfAvailable": 57
+        }
+      },
+      {
+        "commit": {
+          "oid": "2aa0fef52a1e141496c528351002f5aada96f4bc",
+          "message": "merge into command",
+          "authoredDate": "2024-07-18T12:42:19Z",
+          "committedDate": "2024-07-18T12:42:19Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 60,
+          "deletions": 121,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "c5731c3d08518cbf103495ce9eb4cd61ea2f7a01",
+          "message": "support for nameless instances and test",
+          "authoredDate": "2024-07-18T17:03:07Z",
+          "committedDate": "2024-07-18T17:03:07Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 22,
+          "deletions": 7,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "e0b3ec0b6d170234a3d78aada45c923c4ea657f8",
+          "message": "deal better with nameless instances",
+          "authoredDate": "2024-07-18T19:07:25Z",
+          "committedDate": "2024-07-18T19:07:25Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 80,
+          "deletions": 30,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "dbec9829027345aadb71fce56e42cfd898334405",
+          "message": "Better docs",
+          "authoredDate": "2024-07-18T19:20:23Z",
+          "committedDate": "2024-07-18T19:20:23Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6399ef5a9c6a11dcb1e15fd1efe65b0e43a3e40d",
+          "message": "indentation",
+          "authoredDate": "2024-07-19T03:04:00Z",
+          "committedDate": "2024-07-19T03:04:00Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 5,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "472814bcc5dbdd4603522bdb775064b7b244dcfb",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: grunweg <rothgami@math.hu-berlin.de>",
+          "authoredDate": "2024-07-19T03:04:06Z",
+          "committedDate": "2024-07-19T03:04:06Z",
+          "author": {
+            "name": "damiano",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 7,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "76c62867ce7a8e6e930729ee5c6fa704aacf140f",
+          "message": "Merge branch 'adomani/min_imports_in_nameless_instances' of github.com:leanprover-community/mathlib4 into adomani/min_imports_in_nameless_instances",
+          "authoredDate": "2024-07-19T03:05:35Z",
+          "committedDate": "2024-07-19T03:05:35Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 5,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "c3597ca3bbeedcab73fc2b4e715c5a03b9bcf3eb",
+          "message": "explain precedence of `getId` and `elabCommand`",
+          "authoredDate": "2024-07-19T03:12:25Z",
+          "committedDate": "2024-07-19T03:12:25Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f4872b3e56ea98abb7799715ab55cf829dc7ed3f",
+          "message": "add attribute test",
+          "authoredDate": "2024-07-19T03:19:43Z",
+          "committedDate": "2024-07-19T03:19:43Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 5,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d9e0541f92c178a0706b76df364ef6dd05d17838",
+          "message": "Merge branch 'adomani/min_imports_in_nameless_instances' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-19T03:22:46Z",
+          "committedDate": "2024-07-19T03:22:46Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 364,
+          "deletions": 117,
+          "changedFilesIfAvailable": 38
+        }
+      },
+      {
+        "commit": {
+          "oid": "fc6440b25ba87b56b2f2347114ddd3c6fc93c90e",
+          "message": "undefault id, return `.missing` otherwise, docs",
+          "authoredDate": "2024-07-19T03:58:16Z",
+          "committedDate": "2024-07-19T03:58:16Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 11,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "da99a34bb7251457ae3b12a0f2ab8d36ecd5742d",
+          "message": "add id",
+          "authoredDate": "2024-07-19T04:15:56Z",
+          "committedDate": "2024-07-19T04:15:56Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "1791823deb676c9f8507e72a42fdbf8c872e5db2",
+          "message": "use realizeConst",
+          "authoredDate": "2024-07-19T04:23:10Z",
+          "committedDate": "2024-07-19T04:23:10Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "86a2b0f4accf88b115685f4c8f2563463c81b40c",
+          "message": "deal with protected and test",
+          "authoredDate": "2024-07-19T12:18:59Z",
+          "committedDate": "2024-07-19T12:18:59Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 1,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "0c10d024ff3e53f2ce9356a1a94f1a074cd6401d",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-19T12:22:49Z",
+          "committedDate": "2024-07-19T12:22:49Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3239,
+          "deletions": 1246,
+          "changedFilesIfAvailable": 145
+        }
+      },
+      {
+        "commit": {
+          "oid": "c72cee224fefe41a1d89be0cbdf93cc3fe8ea148",
+          "message": "space again",
+          "authoredDate": "2024-07-19T16:18:14Z",
+          "committedDate": "2024-07-19T16:18:14Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e808bc765e85cec7685e86fefb71c0abf0ee52b3",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-19T16:30:04Z",
+          "committedDate": "2024-07-19T16:30:04Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 468,
+          "deletions": 143302,
+          "changedFilesIfAvailable": 3544
+        }
+      },
+      {
+        "commit": {
+          "oid": "0bee650b02f4a52ed67d6034a367cab665dbc5ce",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-20T12:08:36Z",
+          "committedDate": "2024-07-20T12:08:36Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2753,
+          "deletions": 2189,
+          "changedFilesIfAvailable": 374
+        }
+      },
+      {
+        "commit": {
+          "oid": "e6c11d4c3f598cb20a6066616a49652f6f18b560",
+          "message": "add previousName, tests",
+          "authoredDate": "2024-07-20T16:17:29Z",
+          "committedDate": "2024-07-20T16:17:29Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 37,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "150c33df94309b2c63534ceada5e41b28debface",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-20T16:20:54Z",
+          "committedDate": "2024-07-20T16:20:54Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 233,
+          "deletions": 29,
+          "changedFilesIfAvailable": 15
+        }
+      },
+      {
+        "commit": {
+          "oid": "44e375d25ab7fb49fd9d28359f30e46f1bd47a87",
+          "message": "remove dbg",
+          "authoredDate": "2024-07-20T16:24:47Z",
+          "committedDate": "2024-07-20T16:24:47Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e99f0bf48e9483e25e2875809d1a541bbcc724f9",
+          "message": "long line",
+          "authoredDate": "2024-07-20T16:32:20Z",
+          "committedDate": "2024-07-20T16:32:20Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "af70377b2dbdd0cdeb25c6ae5a25ecf12ac78b30",
+          "message": "Merge remote-tracking branch 'origin/master' into adomani/linter_min_imports",
+          "authoredDate": "2024-07-21T13:51:01Z",
+          "committedDate": "2024-07-21T13:51:01Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2156,
+          "deletions": 455,
+          "changedFilesIfAvailable": 121
+        }
+      },
+      {
+        "commit": {
+          "oid": "55babe9b957379c0fbed503fb6f22660c91a9a99",
+          "message": "report final import summary, test",
+          "authoredDate": "2024-07-21T15:57:50Z",
+          "committedDate": "2024-07-21T15:57:50Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 61,
+          "deletions": 11,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "ded6bf4f7d86529ae99e7a7597f9c5d122ad112c",
+          "message": "clarify docs",
+          "authoredDate": "2024-07-22T07:46:38Z",
+          "committedDate": "2024-07-22T07:46:38Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "48ce0b4e4054c98e3ac73cb77952b50533b403d4",
+          "message": "remove comment and use `'` instead of `` ` ``",
+          "authoredDate": "2024-07-23T04:07:45Z",
+          "committedDate": "2024-07-23T04:07:45Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "18dbedfa2ede87008104194522116461a6d75069",
+          "message": "unlint `set_option linter.minImports true`",
+          "authoredDate": "2024-07-23T04:13:58Z",
+          "committedDate": "2024-07-23T04:13:58Z",
+          "author": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "committer": {
+            "name": "adomani",
+            "email": "adomani@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2190335599,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-21T13:38:18Z"
+      },
+      {
+        "databaseId": 2190336185,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-21T13:41:14Z"
+      },
+      {
+        "databaseId": 2190342826,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-21T14:15:56Z"
+      },
+      {
+        "databaseId": 2190343319,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-21T14:18:33Z"
+      },
+      {
+        "databaseId": 2190363444,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-21T16:08:57Z"
+      },
+      {
+        "databaseId": 2190816636,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T07:28:34Z"
+      },
+      {
+        "databaseId": 2190865086,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T07:49:16Z"
+      },
+      {
+        "databaseId": 2190873882,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T07:53:04Z"
+      },
+      {
+        "databaseId": 2190885099,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T07:56:23Z"
+      },
+      {
+        "databaseId": 2190901755,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T08:04:32Z"
+      },
+      {
+        "databaseId": 2192719245,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T23:46:28Z"
+      },
+      {
+        "databaseId": 2192720788,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-07-22T23:47:46Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5ANw4y",
+        "isResolved": false,
+        "isOutdated": true,
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 66,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1685741941,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Could this commented out code be either removed or explained in comments before merging?",
+              "createdAt": "2024-07-21T13:38:18Z",
+              "updatedAt": "2024-07-21T13:38:18Z",
+              "path": "Mathlib/Tactic/Linter/MinImports.lean",
+              "line": null,
+              "originalLine": 66,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1685749941,
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "I am planning to improve this message: besides warning on each import-bumping declaration, I am also going to make the command tag redundant/missing imports when it parses `eoi`.  This commented out code was simply a debugging message that I have not yet rewritten.",
+              "createdAt": "2024-07-21T14:18:33Z",
+              "updatedAt": "2024-07-21T14:18:33Z",
+              "path": "Mathlib/Tactic/Linter/MinImports.lean",
+              "line": null,
+              "originalLine": 66,
+              "replyTo": {
+                "databaseId": 1685741941
+              }
+            },
+            {
+              "databaseId": 1685770475,
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "I just pushed a version where the command emits a report upon reaching `eoi` or `#exit`.",
+              "createdAt": "2024-07-21T16:08:57Z",
+              "updatedAt": "2024-07-21T16:08:57Z",
+              "path": "Mathlib/Tactic/Linter/MinImports.lean",
+              "line": null,
+              "originalLine": 66,
+              "replyTo": {
+                "databaseId": 1685741941
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5ANxAh",
+        "isResolved": false,
+        "isOutdated": true,
+        "path": "Mathlib/Tactic/MinImports.lean",
+        "line": null,
+        "originalLine": 141,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1685742587,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Is this functionality not already provided in the `import-graph` repo?\r\n\r\nIf so, please use, if not, ideally eventually this material could move there, but no hurry.",
+              "createdAt": "2024-07-21T13:41:14Z",
+              "updatedAt": "2024-07-21T13:41:15Z",
+              "path": "Mathlib/Tactic/MinImports.lean",
+              "line": null,
+              "originalLine": 141,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1685749453,
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "The closest that I could find in `ImportGraph` is `Lean.Environment.findRedundantImports`, which is the function that I am using in `env.findRedundantImports`.  This is indeed really close: it determines precisely the imports that I want to exclude!  I could not find the command that I defined, since `ImportGraph` proceeds to define some `down`/`upstream` of, containing all imports above or below and, for `#min_imports`, the commands are already mixed up with the `Expr` information with all the declarations in the environment.\r\n\r\nI am happy to move this and most of the new `#min_imports` functionality to `ImportGraph`, but I would rather do that later, after testing it in mathlib: I imagine that quite a few improvements will be necessary and doing it within mathlib should have a quicker turnaround and involve fewer inter-repo messing around.",
+              "createdAt": "2024-07-21T14:15:56Z",
+              "updatedAt": "2024-07-21T14:15:56Z",
+              "path": "Mathlib/Tactic/MinImports.lean",
+              "line": null,
+              "originalLine": 141,
+              "replyTo": {
+                "databaseId": 1685742587
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5AOslF",
+        "isResolved": false,
+        "isOutdated": true,
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 17,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1686085881,
+              "author": {
+                "login": "jcommelin",
+                "isBot": false
+              },
+              "body": "This sentence has a grammar mistake around \"that it better suited\", but I'm not sure in which way to fix it.",
+              "createdAt": "2024-07-22T07:24:15Z",
+              "updatedAt": "2024-07-22T07:28:34Z",
+              "path": "Mathlib/Tactic/Linter/MinImports.lean",
+              "line": null,
+              "originalLine": 17,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1686116091,
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "Corrected the mistake and explained a little better.",
+              "createdAt": "2024-07-22T07:49:16Z",
+              "updatedAt": "2024-07-22T07:49:16Z",
+              "path": "Mathlib/Tactic/Linter/MinImports.lean",
+              "line": null,
+              "originalLine": 17,
+              "replyTo": {
+                "databaseId": 1686085881
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5AOtZc",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "test/MinImports.lean",
+        "line": 109,
+        "originalLine": 115,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1686090978,
+              "author": {
+                "login": "jcommelin",
+                "isBot": false
+              },
+              "body": "Will `set_option linter.minImports true` always cause the next command to get a warning?\r\nShould there be a command that sets `minImportsRef` to whatever is currently needed, without getting a warning from *this* linter. (It will be caught during PR review by the linter that flags commands.)",
+              "createdAt": "2024-07-22T07:28:29Z",
+              "updatedAt": "2024-07-22T07:28:34Z",
+              "path": "test/MinImports.lean",
+              "line": 109,
+              "originalLine": 115,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1686121555,
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "This is a little tricky: the linter knows what are the imports-so-far, only if it has been diligently increasing its \"import counter\" with every command that it saw.  A switch like the one that you are suggesting would mean that the linter should have updated its counter also when the linter was \"off\".\r\n\r\nI think that this feature is not for this linter in its current form.  If you want to know about whether a specific command increases imports, then you activate the linter at the start of the file and see if this command gets flagged.  If you want to know the imports of just the current command, then you can use `#min_imports in`.  Does that make sense?",
+              "createdAt": "2024-07-22T07:53:04Z",
+              "updatedAt": "2024-07-22T07:53:34Z",
+              "path": "test/MinImports.lean",
+              "line": 109,
+              "originalLine": 115,
+              "replyTo": {
+                "databaseId": 1686090978
+              }
+            },
+            {
+              "databaseId": 1686128395,
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "What I have not yet decided, is whether the linter should consider `set_option`s as something that increase imports.  In some sense, it currently does and does not: it notices that a `set_option` is a command and adds `Lean.Parser.Command` to the imports, but it does not scan the state for what option it is, so it does not find the file where the option is defined.",
+              "createdAt": "2024-07-22T07:56:23Z",
+              "updatedAt": "2024-07-22T07:56:47Z",
+              "path": "test/MinImports.lean",
+              "line": 109,
+              "originalLine": 115,
+              "replyTo": {
+                "databaseId": 1686090978
+              }
+            },
+            {
+              "databaseId": 1686138721,
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "Re-reading your comment, it could also be interpreted as: can we make sure that the first command after `set_option linter.minImports true` is *never* flagged and considered like a \"reference\" command.  This could be done: for instance the `minImportsRef` could be an `Option NameSet`, starting with `none` and, when it changes from `none` to `some ...`, the linter says nothing, but a change from `some ...` to `some (something else)` makes the linter speak.",
+              "createdAt": "2024-07-22T08:04:32Z",
+              "updatedAt": "2024-07-22T08:04:32Z",
+              "path": "test/MinImports.lean",
+              "line": 109,
+              "originalLine": 115,
+              "replyTo": {
+                "databaseId": 1686090978
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5ARlTI",
+        "isResolved": false,
+        "isOutdated": true,
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 77,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1687251154,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "These should all be `\"`, not backticks.",
+              "createdAt": "2024-07-22T23:46:27Z",
+              "updatedAt": "2024-07-22T23:46:28Z",
+              "path": "Mathlib/Tactic/Linter/MinImports.lean",
+              "line": null,
+              "originalLine": 77,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5ARlbO",
+        "isResolved": false,
+        "isOutdated": true,
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 96,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1687251934,
+              "author": {
+                "login": "kim-em",
+                "isBot": false
+              },
+              "body": "Stray inscrutable comment here?",
+              "createdAt": "2024-07-22T23:47:46Z",
+              "updatedAt": "2024-07-22T23:47:46Z",
+              "path": "Mathlib/Tactic/Linter/MinImports.lean",
+              "line": null,
+              "originalLine": 96,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-07-18T09:42:55Z",
+        "actor": null,
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2024-07-18T12:57:59Z",
+        "actor": null,
+        "label": {
+          "name": "merge-conflict"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-07-19T09:30:14Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "source": {
+          "number": 14899,
+          "title": "[Merged by Bors] - chore: reduce imports in Mathlib.RingTheory.Polynomial.Basic",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/14899"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-07-19T10:01:29Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "source": {
+          "number": 14900,
+          "title": "[Merged by Bors] - chore: reduce imports in Mathlib.Algebra.Group.Int",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/14900"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-07-19T15:40:19Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "source": {
+          "number": 14917,
+          "title": "[Merged by Bors] - chore: reduce imports in Mathlib.CategoryTheory.Category.Grpd",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/14917"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-07-19T16:59:48Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "source": {
+          "number": 14919,
+          "title": "[Merged by Bors] - chore: reduce imports in several files",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/14919"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-07-20T16:30:23Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "source": {
+          "number": 14480,
+          "title": "feat: the minImports linter",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/14480"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-07-20T16:30:59Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "source": {
+          "number": 14956,
+          "title": "[Merged by Bors] - chore: remove unnecessary imports",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/14956"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-07-21T13:42:29Z",
+        "actor": {
+          "login": "kim-em"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2024-07-21T15:59:08Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2024-07-21T16:09:17Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "currentTitle": "feat: the `minImports` linter",
+        "previousTitle": "feat: just the `minImports` linter"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-07-22T23:48:59Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2024-07-23T04:42:53Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat: the `minImports` linter",
+        "previousTitle": "feat: the `minImports` linter"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2024-07-23T04:42:53Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-08-01T17:34:04Z",
+        "actor": {
+          "login": "adomani"
+        },
+        "source": {
+          "number": 15355,
+          "title": "feat: MiM PR report",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/15355"
+        }
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5ANw4y",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "originalLine": 66,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1685741941,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "Could this commented out code be either removed or explained in comments before merging?",
+            "createdAt": "2024-07-21T13:38:18Z",
+            "updatedAt": "2024-07-21T13:38:18Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 66,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1685749941,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "I am planning to improve this message: besides warning on each import-bumping declaration, I am also going to make the command tag redundant/missing imports when it parses `eoi`.  This commented out code was simply a debugging message that I have not yet rewritten.",
+            "createdAt": "2024-07-21T14:18:33Z",
+            "updatedAt": "2024-07-21T14:18:33Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 66,
+            "replyTo": {
+              "databaseId": 1685741941
+            }
+          },
+          {
+            "databaseId": 1685770475,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "I just pushed a version where the command emits a report upon reaching `eoi` or `#exit`.",
+            "createdAt": "2024-07-21T16:08:57Z",
+            "updatedAt": "2024-07-21T16:08:57Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 66,
+            "replyTo": {
+              "databaseId": 1685741941
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1685741941,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Could this commented out code be either removed or explained in comments before merging?",
+        "createdAt": "2024-07-21T13:38:18Z",
+        "updatedAt": "2024-07-21T13:38:18Z",
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 66,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1685749941,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "I am planning to improve this message: besides warning on each import-bumping declaration, I am also going to make the command tag redundant/missing imports when it parses `eoi`.  This commented out code was simply a debugging message that I have not yet rewritten.",
+            "createdAt": "2024-07-21T14:18:33Z",
+            "updatedAt": "2024-07-21T14:18:33Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 66,
+            "replyTo": {
+              "databaseId": 1685741941
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1685770475,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "I just pushed a version where the command emits a report upon reaching `eoi` or `#exit`.",
+            "createdAt": "2024-07-21T16:08:57Z",
+            "updatedAt": "2024-07-21T16:08:57Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 66,
+            "replyTo": {
+              "databaseId": 1685741941
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1685741941,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+          "body": "Could this commented out code be either removed or explained in comments before merging?",
+          "createdAt": "2024-07-21T13:38:18Z",
+          "updatedAt": "2024-07-21T13:38:18Z",
+          "path": "Mathlib/Tactic/Linter/MinImports.lean",
+          "line": null,
+          "originalLine": 66,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1685749941,
+          "author": {
+            "login": "adomani",
+            "isBot": false
+          },
+          "body": "I am planning to improve this message: besides warning on each import-bumping declaration, I am also going to make the command tag redundant/missing imports when it parses `eoi`.  This commented out code was simply a debugging message that I have not yet rewritten.",
+          "createdAt": "2024-07-21T14:18:33Z",
+          "updatedAt": "2024-07-21T14:18:33Z",
+          "path": "Mathlib/Tactic/Linter/MinImports.lean",
+          "line": null,
+          "originalLine": 66,
+          "replyTo": {
+            "databaseId": 1685741941
+          }
+        },
+        {
+          "databaseId": 1685770475,
+          "author": {
+            "login": "adomani",
+            "isBot": false
+          },
+          "body": "I just pushed a version where the command emits a report upon reaching `eoi` or `#exit`.",
+          "createdAt": "2024-07-21T16:08:57Z",
+          "updatedAt": "2024-07-21T16:08:57Z",
+          "path": "Mathlib/Tactic/Linter/MinImports.lean",
+          "line": null,
+          "originalLine": 66,
+          "replyTo": {
+            "databaseId": 1685741941
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5ANxAh",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "Mathlib/Tactic/MinImports.lean",
+      "line": null,
+      "originalLine": 141,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1685742587,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "Is this functionality not already provided in the `import-graph` repo?\r\n\r\nIf so, please use, if not, ideally eventually this material could move there, but no hurry.",
+            "createdAt": "2024-07-21T13:41:14Z",
+            "updatedAt": "2024-07-21T13:41:15Z",
+            "path": "Mathlib/Tactic/MinImports.lean",
+            "line": null,
+            "originalLine": 141,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1685749453,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "The closest that I could find in `ImportGraph` is `Lean.Environment.findRedundantImports`, which is the function that I am using in `env.findRedundantImports`.  This is indeed really close: it determines precisely the imports that I want to exclude!  I could not find the command that I defined, since `ImportGraph` proceeds to define some `down`/`upstream` of, containing all imports above or below and, for `#min_imports`, the commands are already mixed up with the `Expr` information with all the declarations in the environment.\r\n\r\nI am happy to move this and most of the new `#min_imports` functionality to `ImportGraph`, but I would rather do that later, after testing it in mathlib: I imagine that quite a few improvements will be necessary and doing it within mathlib should have a quicker turnaround and involve fewer inter-repo messing around.",
+            "createdAt": "2024-07-21T14:15:56Z",
+            "updatedAt": "2024-07-21T14:15:56Z",
+            "path": "Mathlib/Tactic/MinImports.lean",
+            "line": null,
+            "originalLine": 141,
+            "replyTo": {
+              "databaseId": 1685742587
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1685742587,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Is this functionality not already provided in the `import-graph` repo?\r\n\r\nIf so, please use, if not, ideally eventually this material could move there, but no hurry.",
+        "createdAt": "2024-07-21T13:41:14Z",
+        "updatedAt": "2024-07-21T13:41:15Z",
+        "path": "Mathlib/Tactic/MinImports.lean",
+        "line": null,
+        "originalLine": 141,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1685749453,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "The closest that I could find in `ImportGraph` is `Lean.Environment.findRedundantImports`, which is the function that I am using in `env.findRedundantImports`.  This is indeed really close: it determines precisely the imports that I want to exclude!  I could not find the command that I defined, since `ImportGraph` proceeds to define some `down`/`upstream` of, containing all imports above or below and, for `#min_imports`, the commands are already mixed up with the `Expr` information with all the declarations in the environment.\r\n\r\nI am happy to move this and most of the new `#min_imports` functionality to `ImportGraph`, but I would rather do that later, after testing it in mathlib: I imagine that quite a few improvements will be necessary and doing it within mathlib should have a quicker turnaround and involve fewer inter-repo messing around.",
+            "createdAt": "2024-07-21T14:15:56Z",
+            "updatedAt": "2024-07-21T14:15:56Z",
+            "path": "Mathlib/Tactic/MinImports.lean",
+            "line": null,
+            "originalLine": 141,
+            "replyTo": {
+              "databaseId": 1685742587
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1685742587,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+          "body": "Is this functionality not already provided in the `import-graph` repo?\r\n\r\nIf so, please use, if not, ideally eventually this material could move there, but no hurry.",
+          "createdAt": "2024-07-21T13:41:14Z",
+          "updatedAt": "2024-07-21T13:41:15Z",
+          "path": "Mathlib/Tactic/MinImports.lean",
+          "line": null,
+          "originalLine": 141,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1685749453,
+          "author": {
+            "login": "adomani",
+            "isBot": false
+          },
+          "body": "The closest that I could find in `ImportGraph` is `Lean.Environment.findRedundantImports`, which is the function that I am using in `env.findRedundantImports`.  This is indeed really close: it determines precisely the imports that I want to exclude!  I could not find the command that I defined, since `ImportGraph` proceeds to define some `down`/`upstream` of, containing all imports above or below and, for `#min_imports`, the commands are already mixed up with the `Expr` information with all the declarations in the environment.\r\n\r\nI am happy to move this and most of the new `#min_imports` functionality to `ImportGraph`, but I would rather do that later, after testing it in mathlib: I imagine that quite a few improvements will be necessary and doing it within mathlib should have a quicker turnaround and involve fewer inter-repo messing around.",
+          "createdAt": "2024-07-21T14:15:56Z",
+          "updatedAt": "2024-07-21T14:15:56Z",
+          "path": "Mathlib/Tactic/MinImports.lean",
+          "line": null,
+          "originalLine": 141,
+          "replyTo": {
+            "databaseId": 1685742587
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5AOslF",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "originalLine": 17,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1686085881,
+            "author": {
+              "login": "jcommelin",
+              "isBot": false
+            },
+            "body": "This sentence has a grammar mistake around \"that it better suited\", but I'm not sure in which way to fix it.",
+            "createdAt": "2024-07-22T07:24:15Z",
+            "updatedAt": "2024-07-22T07:28:34Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 17,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1686116091,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "Corrected the mistake and explained a little better.",
+            "createdAt": "2024-07-22T07:49:16Z",
+            "updatedAt": "2024-07-22T07:49:16Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 17,
+            "replyTo": {
+              "databaseId": 1686085881
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1686085881,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "body": "This sentence has a grammar mistake around \"that it better suited\", but I'm not sure in which way to fix it.",
+        "createdAt": "2024-07-22T07:24:15Z",
+        "updatedAt": "2024-07-22T07:28:34Z",
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 17,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1686116091,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "Corrected the mistake and explained a little better.",
+            "createdAt": "2024-07-22T07:49:16Z",
+            "updatedAt": "2024-07-22T07:49:16Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 17,
+            "replyTo": {
+              "databaseId": 1686085881
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1686085881,
+          "author": {
+            "login": "jcommelin",
+            "isBot": false
+          },
+          "body": "This sentence has a grammar mistake around \"that it better suited\", but I'm not sure in which way to fix it.",
+          "createdAt": "2024-07-22T07:24:15Z",
+          "updatedAt": "2024-07-22T07:28:34Z",
+          "path": "Mathlib/Tactic/Linter/MinImports.lean",
+          "line": null,
+          "originalLine": 17,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1686116091,
+          "author": {
+            "login": "adomani",
+            "isBot": false
+          },
+          "body": "Corrected the mistake and explained a little better.",
+          "createdAt": "2024-07-22T07:49:16Z",
+          "updatedAt": "2024-07-22T07:49:16Z",
+          "path": "Mathlib/Tactic/Linter/MinImports.lean",
+          "line": null,
+          "originalLine": 17,
+          "replyTo": {
+            "databaseId": 1686085881
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5AOtZc",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "test/MinImports.lean",
+      "line": 109,
+      "originalLine": 115,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1686090978,
+            "author": {
+              "login": "jcommelin",
+              "isBot": false
+            },
+            "body": "Will `set_option linter.minImports true` always cause the next command to get a warning?\r\nShould there be a command that sets `minImportsRef` to whatever is currently needed, without getting a warning from *this* linter. (It will be caught during PR review by the linter that flags commands.)",
+            "createdAt": "2024-07-22T07:28:29Z",
+            "updatedAt": "2024-07-22T07:28:34Z",
+            "path": "test/MinImports.lean",
+            "line": 109,
+            "originalLine": 115,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1686121555,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "This is a little tricky: the linter knows what are the imports-so-far, only if it has been diligently increasing its \"import counter\" with every command that it saw.  A switch like the one that you are suggesting would mean that the linter should have updated its counter also when the linter was \"off\".\r\n\r\nI think that this feature is not for this linter in its current form.  If you want to know about whether a specific command increases imports, then you activate the linter at the start of the file and see if this command gets flagged.  If you want to know the imports of just the current command, then you can use `#min_imports in`.  Does that make sense?",
+            "createdAt": "2024-07-22T07:53:04Z",
+            "updatedAt": "2024-07-22T07:53:34Z",
+            "path": "test/MinImports.lean",
+            "line": 109,
+            "originalLine": 115,
+            "replyTo": {
+              "databaseId": 1686090978
+            }
+          },
+          {
+            "databaseId": 1686128395,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "What I have not yet decided, is whether the linter should consider `set_option`s as something that increase imports.  In some sense, it currently does and does not: it notices that a `set_option` is a command and adds `Lean.Parser.Command` to the imports, but it does not scan the state for what option it is, so it does not find the file where the option is defined.",
+            "createdAt": "2024-07-22T07:56:23Z",
+            "updatedAt": "2024-07-22T07:56:47Z",
+            "path": "test/MinImports.lean",
+            "line": 109,
+            "originalLine": 115,
+            "replyTo": {
+              "databaseId": 1686090978
+            }
+          },
+          {
+            "databaseId": 1686138721,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "Re-reading your comment, it could also be interpreted as: can we make sure that the first command after `set_option linter.minImports true` is *never* flagged and considered like a \"reference\" command.  This could be done: for instance the `minImportsRef` could be an `Option NameSet`, starting with `none` and, when it changes from `none` to `some ...`, the linter says nothing, but a change from `some ...` to `some (something else)` makes the linter speak.",
+            "createdAt": "2024-07-22T08:04:32Z",
+            "updatedAt": "2024-07-22T08:04:32Z",
+            "path": "test/MinImports.lean",
+            "line": 109,
+            "originalLine": 115,
+            "replyTo": {
+              "databaseId": 1686090978
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1686090978,
+        "author": {
+          "login": "jcommelin",
+          "isBot": false
+        },
+        "body": "Will `set_option linter.minImports true` always cause the next command to get a warning?\r\nShould there be a command that sets `minImportsRef` to whatever is currently needed, without getting a warning from *this* linter. (It will be caught during PR review by the linter that flags commands.)",
+        "createdAt": "2024-07-22T07:28:29Z",
+        "updatedAt": "2024-07-22T07:28:34Z",
+        "path": "test/MinImports.lean",
+        "line": 109,
+        "originalLine": 115,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1686121555,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "This is a little tricky: the linter knows what are the imports-so-far, only if it has been diligently increasing its \"import counter\" with every command that it saw.  A switch like the one that you are suggesting would mean that the linter should have updated its counter also when the linter was \"off\".\r\n\r\nI think that this feature is not for this linter in its current form.  If you want to know about whether a specific command increases imports, then you activate the linter at the start of the file and see if this command gets flagged.  If you want to know the imports of just the current command, then you can use `#min_imports in`.  Does that make sense?",
+            "createdAt": "2024-07-22T07:53:04Z",
+            "updatedAt": "2024-07-22T07:53:34Z",
+            "path": "test/MinImports.lean",
+            "line": 109,
+            "originalLine": 115,
+            "replyTo": {
+              "databaseId": 1686090978
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1686128395,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "What I have not yet decided, is whether the linter should consider `set_option`s as something that increase imports.  In some sense, it currently does and does not: it notices that a `set_option` is a command and adds `Lean.Parser.Command` to the imports, but it does not scan the state for what option it is, so it does not find the file where the option is defined.",
+            "createdAt": "2024-07-22T07:56:23Z",
+            "updatedAt": "2024-07-22T07:56:47Z",
+            "path": "test/MinImports.lean",
+            "line": 109,
+            "originalLine": 115,
+            "replyTo": {
+              "databaseId": 1686090978
+            },
+            "replies": []
+          },
+          {
+            "databaseId": 1686138721,
+            "author": {
+              "login": "adomani",
+              "isBot": false
+            },
+            "body": "Re-reading your comment, it could also be interpreted as: can we make sure that the first command after `set_option linter.minImports true` is *never* flagged and considered like a \"reference\" command.  This could be done: for instance the `minImportsRef` could be an `Option NameSet`, starting with `none` and, when it changes from `none` to `some ...`, the linter says nothing, but a change from `some ...` to `some (something else)` makes the linter speak.",
+            "createdAt": "2024-07-22T08:04:32Z",
+            "updatedAt": "2024-07-22T08:04:32Z",
+            "path": "test/MinImports.lean",
+            "line": 109,
+            "originalLine": 115,
+            "replyTo": {
+              "databaseId": 1686090978
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1686090978,
+          "author": {
+            "login": "jcommelin",
+            "isBot": false
+          },
+          "body": "Will `set_option linter.minImports true` always cause the next command to get a warning?\r\nShould there be a command that sets `minImportsRef` to whatever is currently needed, without getting a warning from *this* linter. (It will be caught during PR review by the linter that flags commands.)",
+          "createdAt": "2024-07-22T07:28:29Z",
+          "updatedAt": "2024-07-22T07:28:34Z",
+          "path": "test/MinImports.lean",
+          "line": 109,
+          "originalLine": 115,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1686121555,
+          "author": {
+            "login": "adomani",
+            "isBot": false
+          },
+          "body": "This is a little tricky: the linter knows what are the imports-so-far, only if it has been diligently increasing its \"import counter\" with every command that it saw.  A switch like the one that you are suggesting would mean that the linter should have updated its counter also when the linter was \"off\".\r\n\r\nI think that this feature is not for this linter in its current form.  If you want to know about whether a specific command increases imports, then you activate the linter at the start of the file and see if this command gets flagged.  If you want to know the imports of just the current command, then you can use `#min_imports in`.  Does that make sense?",
+          "createdAt": "2024-07-22T07:53:04Z",
+          "updatedAt": "2024-07-22T07:53:34Z",
+          "path": "test/MinImports.lean",
+          "line": 109,
+          "originalLine": 115,
+          "replyTo": {
+            "databaseId": 1686090978
+          }
+        },
+        {
+          "databaseId": 1686128395,
+          "author": {
+            "login": "adomani",
+            "isBot": false
+          },
+          "body": "What I have not yet decided, is whether the linter should consider `set_option`s as something that increase imports.  In some sense, it currently does and does not: it notices that a `set_option` is a command and adds `Lean.Parser.Command` to the imports, but it does not scan the state for what option it is, so it does not find the file where the option is defined.",
+          "createdAt": "2024-07-22T07:56:23Z",
+          "updatedAt": "2024-07-22T07:56:47Z",
+          "path": "test/MinImports.lean",
+          "line": 109,
+          "originalLine": 115,
+          "replyTo": {
+            "databaseId": 1686090978
+          }
+        },
+        {
+          "databaseId": 1686138721,
+          "author": {
+            "login": "adomani",
+            "isBot": false
+          },
+          "body": "Re-reading your comment, it could also be interpreted as: can we make sure that the first command after `set_option linter.minImports true` is *never* flagged and considered like a \"reference\" command.  This could be done: for instance the `minImportsRef` could be an `Option NameSet`, starting with `none` and, when it changes from `none` to `some ...`, the linter says nothing, but a change from `some ...` to `some (something else)` makes the linter speak.",
+          "createdAt": "2024-07-22T08:04:32Z",
+          "updatedAt": "2024-07-22T08:04:32Z",
+          "path": "test/MinImports.lean",
+          "line": 109,
+          "originalLine": 115,
+          "replyTo": {
+            "databaseId": 1686090978
+          }
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5ARlTI",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "originalLine": 77,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1687251154,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "These should all be `\"`, not backticks.",
+            "createdAt": "2024-07-22T23:46:27Z",
+            "updatedAt": "2024-07-22T23:46:28Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 77,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1687251154,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "These should all be `\"`, not backticks.",
+        "createdAt": "2024-07-22T23:46:27Z",
+        "updatedAt": "2024-07-22T23:46:28Z",
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 77,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1687251154,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+          "body": "These should all be `\"`, not backticks.",
+          "createdAt": "2024-07-22T23:46:27Z",
+          "updatedAt": "2024-07-22T23:46:28Z",
+          "path": "Mathlib/Tactic/Linter/MinImports.lean",
+          "line": null,
+          "originalLine": 77,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5ARlbO",
+      "isResolved": false,
+      "isOutdated": true,
+      "path": "Mathlib/Tactic/Linter/MinImports.lean",
+      "line": null,
+      "originalLine": 96,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1687251934,
+            "author": {
+              "login": "kim-em",
+              "isBot": false
+            },
+            "body": "Stray inscrutable comment here?",
+            "createdAt": "2024-07-22T23:47:46Z",
+            "updatedAt": "2024-07-22T23:47:46Z",
+            "path": "Mathlib/Tactic/Linter/MinImports.lean",
+            "line": null,
+            "originalLine": 96,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1687251934,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "Stray inscrutable comment here?",
+        "createdAt": "2024-07-22T23:47:46Z",
+        "updatedAt": "2024-07-22T23:47:46Z",
+        "path": "Mathlib/Tactic/Linter/MinImports.lean",
+        "line": null,
+        "originalLine": 96,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1687251934,
+          "author": {
+            "login": "kim-em",
+            "isBot": false
+          },
+          "body": "Stray inscrutable comment here?",
+          "createdAt": "2024-07-22T23:47:46Z",
+          "updatedAt": "2024-07-22T23:47:46Z",
+          "path": "Mathlib/Tactic/Linter/MinImports.lean",
+          "line": null,
+          "originalLine": 96,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 14899,
+      "title": "[Merged by Bors] - chore: reduce imports in Mathlib.RingTheory.Polynomial.Basic",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14899",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T09:30:14Z"
+    },
+    {
+      "type": null,
+      "number": 14900,
+      "title": "[Merged by Bors] - chore: reduce imports in Mathlib.Algebra.Group.Int",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14900",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T10:01:29Z"
+    },
+    {
+      "type": null,
+      "number": 14917,
+      "title": "[Merged by Bors] - chore: reduce imports in Mathlib.CategoryTheory.Category.Grpd",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14917",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T15:40:19Z"
+    },
+    {
+      "type": null,
+      "number": 14919,
+      "title": "[Merged by Bors] - chore: reduce imports in several files",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14919",
+      "actor": "adomani",
+      "createdAt": "2024-07-19T16:59:48Z"
+    },
+    {
+      "type": null,
+      "number": 14480,
+      "title": "feat: the minImports linter",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14480",
+      "actor": "adomani",
+      "createdAt": "2024-07-20T16:30:23Z"
+    },
+    {
+      "type": null,
+      "number": 14956,
+      "title": "[Merged by Bors] - chore: remove unnecessary imports",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/14956",
+      "actor": "adomani",
+      "createdAt": "2024-07-20T16:30:59Z"
+    },
+    {
+      "type": null,
+      "number": 15355,
+      "title": "feat: MiM PR report",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/15355",
+      "actor": "adomani",
+      "createdAt": "2024-08-01T17:34:04Z"
+    }
+  ]
+}

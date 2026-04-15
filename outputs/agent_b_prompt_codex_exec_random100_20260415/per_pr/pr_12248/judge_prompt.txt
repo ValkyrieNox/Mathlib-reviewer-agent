@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 12248,
+    "title": "feat(Algebra/Free): List is FreeMonoid"
+  },
+  "generated_review": "REVISE: This diff is not just a harmless bridge/view: it promotes the concrete model `List α` to a new public multiplicative/additive core by adding a scoped `Monoid (List α)` instance and `mul_def`, even though the PR context itself says mathlib already has a `FreeMonoid` API, so this leaves a duplicate owner abstraction and makes the subjective identification “lists are the free monoid” part of the public notation (`*`, `+`) instead of keeping `FreeMonoid` as the canonical core and exposing `List α` only through a bridge such as an equivalence; `FreeSemigroupWithOneEquiv` is reasonable as a bridge, but the instance is the wrong abstraction layer and should not be added.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/Free.lean",
+      "line": null,
+      "original_line": 908,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    simp?\n```"
+    }
+  ]
+}

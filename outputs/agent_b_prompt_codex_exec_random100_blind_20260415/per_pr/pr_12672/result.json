@@ -1,0 +1,87 @@
+{
+  "pr_id": 12672,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 175.301,
+  "decision": "APPROVED",
+  "decision_reason": null,
+  "format_ok": true,
+  "historical_thread_count": 3,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_12000_to_12999/pr_12672.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_12000_to_12999/pr_12672.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_12000_to_12999/pr_12672.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/evaluation.json",
+  "last_message": "APPROVED",
+  "stdout_tail": "APPROVED\n",
+  "stderr_tail": "Map\n import Mathlib.RingTheory.Coprime.Basic\n+import Mathlib.Tactic.AdaptationNote\n \n #align_import ring_theory.polynomial.scale_roots from \"leanprover-community/mathlib\"@\"40ac1b258344e0c2b4568dc37bfad937ec35a727\"\n \n@@ -230,9 +231,9 @@ lemma add_scaleRoots_of_natDegree_eq (p q : R[X]) (r : R) (h : natDegree p = nat\n       p.scaleRoots r + q.scaleRoots r := by\n   ext n; simp only [coeff_smul, coeff_scaleRoots, coeff_add, smul_eq_mul,\n     mul_comm (r ^ _), ← pow_add, ← h, ← add_mul, add_comm (_ - n)]\n-  -- Adaptation note: v4.7.0-rc1\n-  -- Previously `mul_assoc` was part of the `simp only` above, and this `rw` was not needed.\n-  -- but this now causes a max rec depth error.\n+  #adaptation_note /-- v4.7.0-rc1\n+  Previously `mul_assoc` was part of the `simp only` above, and this `rw` was not needed.\n+  but this now causes a max rec depth error. -/\n   rw [mul_assoc, ← pow_add]\n   cases lt_or_le (natDegree (p + q)) n with\n   | inl hn => simp only [← coeff_add, coeff_eq_zero_of_natDegree_lt hn, zero_mul]\ndiff --git a/Mathlib/SetTheory/Ordinal/Notation.lean b/Mathlib/SetTheory/Ordinal/Notation.lean\nindex 8412c5ed12dbd9..d304471350be05 100644\n--- a/Mathlib/SetTheory/Ordinal/Notation.lean\n+++ b/Mathlib/SetTheory/Ordinal/Notation.lean\n@@ -127,9 +127,8 @@ def ofNat : ℕ → ONote\n   | Nat.succ n => oadd 0 n.succPNat 0\n #align onote.of_nat ONote.ofNat\n \n--- Adaptation note:\n--- During the port we marked these lemmas with `@[eqns]` to emulate the old Lean 3 behaviour.\n--- See https://github.com/leanprover-community/mathlib4/issues/11647\n+-- Porting note (#11467): during the port we marked these lemmas with `@[eqns]`\n+-- to emulate the old Lean 3 behaviour.\n \n @[simp] theorem ofNat_zero : ofNat 0 = 0 :=\n   rfl\ndiff --git a/Mathlib/Topology/List.lean b/Mathlib/Topology/List.lean\nindex a344bc2f6c2c84..1208183ec4a4cd 100644\n--- a/Mathlib/Topology/List.lean\n+++ b/Mathlib/Topology/List.lean\n@@ -6,6 +6,7 @@ Authors: Johannes Hölzl\n import Mathlib.Topology.Constructions\n import Mathlib.Topology.Algebra.Monoid\n import Mathlib.Order.Filter.ListTraverse\n+import Mathlib.Tactic.AdaptationNote\n \n #align_import topology.list from \"leanprover-community/mathlib\"@\"48085f140e684306f9e7da907cd5932056d1aded\"\n \n@@ -57,8 +58,8 @@ theorem nhds_list (as : List α) : 𝓝 as = traverse 𝓝 as := by\n     have : List.Forall₂ (fun a s => IsOpen s ∧ a ∈ s) u v := by\n       refine' List.Forall₂.flip _\n       replace hv := hv.flip\n-      -- Adaptation note: nightly-2024-03-16: simp was\n-      -- simp only [List.forall₂_and_left, flip] at hv ⊢\n+      #adaptation_note /-- nightly-2024-03-16: simp was\n+      simp only [List.forall₂_and_left, flip] at hv ⊢ -/\n       simp only [List.forall₂_and_left, Function.flip_def] at hv ⊢\n       exact ⟨hv.1, hu.flip⟩\n     refine' mem_of_superset _ hvs\ndiff --git a/scripts/noshake.json b/scripts/noshake.json\nindex 7312783c5b8a91..c4f3a8c510324c 100644\n--- a/scripts/noshake.json\n+++ b/scripts/noshake.json\n@@ -315,6 +315,7 @@\n   \"Mathlib.Lean.Meta\": [\"Std.Logic\"],\n   \"Mathlib.Lean.Expr.ExtraRecognizers\": [\"Mathlib.Data.Set.Defs\"],\n   \"Mathlib.Lean.Expr.Basic\": [\"Std.Logic\"],\n+  \"Mathlib.Init.Function\": [\"Mathlib.Tactic.AdaptationNote\"],\n   \"Mathlib.Init.Data.Nat.Lemmas\": [\"Std.Data.Nat.Lemmas\", \"Std.WF\"],\n   \"Mathlib.Init.Data.Nat.GCD\": [\"Std.Data.Nat.Gcd\"],\n   \"Mathlib.Init.Data.List.Basic\": [\"Std.Data.List.Basic\"],\n@@ -338,9 +339,9 @@\n   \"Mathlib.Control.Traversable.Instances\": [\"Mathlib.Control.Applicative\"],\n   \"Mathlib.Control.Monad.Basic\": [\"Mathlib.Init.Control.Lawful\"],\n   \"Mathlib.Control.Basic\": [\"Mathlib.Init.Function\"],\n-  \"Mathlib.Combinatorics.SimpleGraph.Subgraph\": [\"Mathlib.Init.Core\"],\n   \"Mathlib.Combinatorics.SimpleGraph.Triangle.Basic\":\n   [\"Mathlib.Tactic.Positivity.Finset\"],\n+  \"Mathlib.Combinatorics.SimpleGraph.Subgraph\": [\"Mathlib.Init.Core\"],\n   \"Mathlib.Combinatorics.SetFamily.AhlswedeZhang\":\n   [\"Mathlib.Algebra.Order.Field.Basic\"],\n   \"Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits\":\n\ncodex\nAPPROVED\ntokens used\n73,761\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 52.195,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 3,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "`APPROVED` is too generic to capture any of the underlying historical review concerns, so all threads are `no_match`.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The generated review is only an approval and does not capture the thread’s specific issue about `#adaptation_note` causing an error in that location and moving the comment."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The generated review does not express the thread’s concern that these annotations should be porting notes instead of adaptation notes."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "The generated review does not capture the thread’s design discussion about whether `AdaptationNote` should be added to `Tactic.Common`."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not capture the thread’s specific issue about `#adaptation_note` causing an error in that location and moving the comment.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review does not express the thread’s concern that these annotations should be porting notes instead of adaptation notes.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture the thread’s design discussion about whether `AdaptationNote` should be added to `Tactic.Common`.\"}],\"judgment_summary\":\"`APPROVED` is too generic to capture any of the underlying historical review concerns, so all threads are `no_match`.\"}\n",
+    "judge_stderr_tail": "OpenAI Codex v0.120.0 (research preview)\n--------\nworkdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_12672\nmodel: gpt-5.4\nprovider: openai\napproval: never\nsandbox: read-only\nreasoning effort: medium\nreasoning summaries: none\nsession id: 019d9144-c3db-76f3-a2d7-c31af9472114\n--------\nuser\n{\n  \"task\": \"Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 12672,\n    \"title\": \"[Merged by Bors] - chore: use #adaptation_note for labelling adaptation notes\"\n  },\n  \"generated_review\": \"APPROVED\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Algebra/Free.lean\",\n      \"line\": 91,\n      \"original_line\": 91,\n      \"body\": \"Writing #adapation_note here errors, hence I moved this comment before the function.\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Algebra/Homology/Homotopy.lean\",\n      \"line\": 545,\n      \"original_line\": 545,\n      \"body\": \"I think these should rather be porting notes. (Also applies in a few more places.)\\r\\nI could be wrong about these, though!\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/Analysis/Complex/UpperHalfPlane/Basic.lean\",\n      \"line\": 11,\n      \"original_line\": 11,\n      \"body\": \"General question: should AdaptationNote be added to Tactic.Common? (I'm fine with not. The current situation added a little bit of fraction to the conversion, but that was a one-time event.)\\nLet's leave it out for now.\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not capture the thread’s specific issue about `#adaptation_note` causing an error in that location and moving the comment.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review does not express the thread’s concern that these annotations should be porting notes instead of adaptation notes.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture the thread’s design discussion about whether `AdaptationNote` should be added to `Tactic.Common`.\"}],\"judgment_summary\":\"`APPROVED` is too generic to capture any of the underlying historical review concerns, so all threads are `no_match`.\"}\ntokens used\n15,662\n"
+  },
+  "source_record": {
+    "index": 53,
+    "pr_id": 12672,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_12000_to_12999/pr_12672.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_12000_to_12999/pr_12672.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_12000_to_12999/pr_12672.diff",
+    "removed_field_counts": {
+      "comments": 11,
+      "reviews": 2,
+      "reviewThreads": 3,
+      "reviewThreadsEnriched": 3,
+      "timelineItems": 11,
+      "reviewRequestHistory": 0
+    }
+  }
+}

@@ -1,0 +1,1502 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d911d-693f-79a0-9d32-c15bfa96b88c
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #7451.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` first, then I’ll decide strictly from those artifacts and keep the verdict to the required one-line format.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+exec
+/bin/bash -lc "sed -n '1,240p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+ succeeded in 2601ms:
+{
+  "number": 7451,
+  "title": "[Merged by Bors] - chore: remove `Nat.bitwise'`",
+  "state": "CLOSED",
+  "body": "Building upon the proof that `Nat.bitwise` and `Nat.bitwise'` are equal (from #7410), this PR completely removes `bitwise'` and changes all uses to `bitwise` instead.\r\n\r\nIn particular, `land'/lor'/lxor'` are replaced with the `bitwise`-based equivalent operations in core, which have overriden optimized implementations in the compiler.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [x] depends on: #7410\r\n-->\r\n\r\n- [x] depends on: #7410\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2023-10-01T15:08:16Z",
+  "updatedAt": "2023-10-18T18:00:22Z",
+  "closedAt": "2023-10-18T18:00:19Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "remove-bitwise-prime",
+  "author": {
+    "login": "alexkeizer"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "839ecd56c6823b3daf8890a5cf7fa610ad8c05a8",
+          "message": "Rephrase bitwise theorems about lxor'/land'/lor'\nin terms of xor/land/lor from core",
+          "authoredDate": "2023-09-30T20:56:44Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 111,
+          "deletions": 86,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "49a0e9f9a0834cb3af50c2634bd3a4337a6234e0",
+          "message": "Direct proofs of bitwise_swap and bitwise_bit",
+          "authoredDate": "2023-09-30T22:08:10Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 22,
+          "deletions": 15,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "227263c7cfb21362e18553933ffa3e2b51816e02",
+          "message": "Proof of testBit_bitwise",
+          "authoredDate": "2023-09-30T22:24:12Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 6,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "60eb8fd4e539926298c27b457a9d42a28c5f0732",
+          "message": "Remove Nat.lor'/land'/lxor'\nin favor of Nat.lor/land/xor from core",
+          "authoredDate": "2023-09-30T22:45:06Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 70,
+          "deletions": 134,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "bc5c743a8910528dabd217df3e83fa0d9ca3c937",
+          "message": "Fix doc-string of ldiff",
+          "authoredDate": "2023-09-30T22:48:02Z",
+          "committedDate": "2023-10-09T17:09:38Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ba5775e697938cbebf51a768d5c316d558d66aa8",
+          "message": "Remove bitwise', and all theorems referencing it",
+          "authoredDate": "2023-09-30T22:51:31Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 5,
+          "deletions": 81,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "2b54bebb0033b2ab6464715332cc456ba160aa03",
+          "message": "Fix Data.Num.Lemmas",
+          "authoredDate": "2023-09-30T22:58:45Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 23,
+          "deletions": 32,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "664705ab4c47a50e914471c93cb6f79da0ae95b5",
+          "message": "Fix SetTheory.Game.Nim",
+          "authoredDate": "2023-09-30T23:02:07Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 15,
+          "deletions": 15,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4018f3f7895d2f11bfcbf8f6c72ced0aa7a5878f",
+          "message": "Remove unnecessary theorem",
+          "authoredDate": "2023-09-30T23:28:38Z",
+          "committedDate": "2023-10-09T17:10:44Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 0,
+          "deletions": 20,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "249ac978b2d68013269290f543da0b77e5259038",
+          "message": "Drop empty line to trigger a rebuild",
+          "authoredDate": "2023-10-10T08:03:28Z",
+          "committedDate": "2023-10-10T08:03:28Z",
+          "author": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "committer": {
+            "name": "Tobias Grosser",
+            "email": "tobias@grosser.es"
+          },
+          "additions": 0,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "a97f2eaab99c65fc6477736a27c46c6e97e40c5a",
+          "message": "Fix bitwise_succ -> bitwise_of_ne_zero",
+          "authoredDate": "2023-10-10T13:10:18Z",
+          "committedDate": "2023-10-10T13:10:18Z",
+          "author": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "committer": {
+            "name": "Alex Keizer",
+            "email": "alex@keizer.dev"
+          },
+          "additions": 1,
+          "deletions": 1,
+
+ succeeded in 3300ms:
+diff --git a/Mathlib/Data/Bool/Basic.lean b/Mathlib/Data/Bool/Basic.lean
+index 4297e7697358cf..c78e2e8e4808a3 100644
+--- a/Mathlib/Data/Bool/Basic.lean
++++ b/Mathlib/Data/Bool/Basic.lean
+@@ -259,6 +259,8 @@ theorem or_not_self : ∀ x, (x || !x) = true := by decide
+ theorem not_or_self : ∀ x, (!x || x) = true := by decide
+ #align bool.bnot_bor_self Bool.not_or_self
+ 
++theorem bne_eq_xor : bne = xor := by funext a b; revert a b; decide
++
+ theorem xor_comm : ∀ a b, xor a b = xor b a := by decide
+ #align bool.bxor_comm Bool.xor_comm
+ 
+diff --git a/Mathlib/Data/Int/Bitwise.lean b/Mathlib/Data/Int/Bitwise.lean
+index eb082a4ed239d3..5d96822be4b928 100644
+--- a/Mathlib/Data/Int/Bitwise.lean
++++ b/Mathlib/Data/Int/Bitwise.lean
+@@ -22,6 +22,10 @@ import Mathlib.Init.Data.Int.Bitwise
+ 
+ namespace Int
+ 
++-- In the `Int` namespace, `xor` will inconveniently resolve to `Int.xor`.
++/-- `bxor` denotes the `xor` function, i.e. the exclusive-or function, on type `Bool`. -/
++local notation "bxor" => _root_.xor
++
+ /-! ### bitwise ops -/
+ 
+ @[simp]
+@@ -44,8 +48,8 @@ theorem bodd_coe (n : ℕ) : Int.bodd n = Nat.bodd n :=
+ #align int.bodd_coe Int.bodd_coe
+ 
+ @[simp]
+-theorem bodd_subNatNat (m n : ℕ) : bodd (subNatNat m n) = xor m.bodd n.bodd := by
+-  apply subNatNat_elim m n fun m n i => bodd i = xor m.bodd n.bodd <;>
++theorem bodd_subNatNat (m n : ℕ) : bodd (subNatNat m n) = bxor m.bodd n.bodd := by
++  apply subNatNat_elim m n fun m n i => bodd i = bxor m.bodd n.bodd <;>
+   intros i j <;>
+   simp only [Int.bodd, Int.bodd_coe, Nat.bodd_add] <;>
+   cases Nat.bodd i <;> simp
+@@ -72,7 +76,7 @@ theorem bodd_neg (n : ℤ) : bodd (-n) = bodd n := by
+ #align int.bodd_neg Int.bodd_neg
+ 
+ @[simp]
+-theorem bodd_add (m n : ℤ) : bodd (m + n) = xor (bodd m) (bodd n) := by
++theorem bodd_add (m n : ℤ) : bodd (m + n) = bxor (bodd m) (bodd n) := by
+   cases' m with m m <;>
+   cases' n with n n <;>
+   simp only [ofNat_eq_coe, ofNat_add_negSucc, negSucc_add_ofNat,
+@@ -221,13 +225,12 @@ theorem testBit_succ (m b) : ∀ n, testBit (bit b n) (Nat.succ m) = testBit n m
+ theorem bitwise_or : bitwise or = lor := by
+   funext m n
+   cases' m with m m <;> cases' n with n n <;> try {rfl}
+-    <;> simp only [bitwise, natBitwise, Bool.not_false, Bool.or_true, cond_true, lor, Nat.ldiff',
+-      negSucc.injEq, Bool.true_or, Nat.land']
+-  · rw [Nat.bitwise'_swap, Function.swap]
++    <;> simp only [bitwise, natBitwise, Bool.not_false, Bool.or_true, cond_true, lor, Nat.ldiff,
++      negSucc.injEq, Bool.true_or, Nat.land]
++  · rw [Nat.bitwise_swap, Function.swap]
+     congr
+     funext x y
+     cases x <;> cases y <;> rfl
+-    rfl
+   · congr
+     funext x y
+     cases x <;> cases y <;> rfl
+@@ -241,45 +244,43 @@ theorem bitwise_and : bitwise and = land := by
+   funext m n
+   cases' m with m m <;> cases' n with n n <;> try {rfl}
+     <;> simp only [bitwise, natBitwise, Bool.not_false, Bool.or_true,
+-      cond_false, cond_true, lor, Nat.ldiff', Bool.and_true, negSucc.injEq,
+-      Bool.and_false, Nat.land']
+-  · rw [Nat.bitwise'_swap, Function.swap]
++      cond_false, cond_true, lor, Nat.ldiff, Bool.and_true, negSucc.injEq,
++      Bool.and_false, Nat.land]
++  · rw [Nat.bitwise_swap, Function.swap]
+     congr
+     funext x y
+     cases x <;> cases y <;> rfl
+-    rfl
+   · congr
+     funext x y
+     cases x <;> cases y <;> rfl
+ #align int.bitwise_and Int.bitwise_and
+ 
+ --Porting note : Was `bitwise_tac` in mathlib
+-theorem bitwise_diff : (bitwise fun a b => a && not b) = ldiff' := by
++theorem bitwise_diff : (bitwise fun a b => a && not b) = ldiff := by
+   funext m n
+   cases' m with m m <;> cases' n with n n <;> try {rfl}
+     <;> simp only [bitwise, natBitwise, Bool.not_false, Bool.or_true,
+-      cond_false, cond_true, lor, Nat.ldiff', Bool.and_true, negSucc.injEq,
+-      Bool.and_false, Nat.land', Bool.not_true, ldiff', Nat.lor']
++      cond_false, cond_true, lor, Nat.ldiff, Bool.and_true, negSucc.injEq,
++      Bool.and_false, Nat.land, Bool.not_true, ldiff, Nat.lor]
+   · congr
+     funext x y
+     cases x <;> cases y <;> rfl
+   · congr
+     funext x y
+     cases x <;> cases y <;> rfl
+-  · rw [Nat.bitwise'_swap, Function.swap]
++  · rw [Nat.bitwise_swap, Function.swap]
+     congr
+     funext x y
+     cases x <;> cases y <;> rfl
+-    rfl
+ #align int.bitwise_diff Int.bitwise_diff
+ 
+ --Porting note : Was `bitwise_tac` in mathlib
+-theorem bitwise_xor : bitwise xor = lxor' := by
++theorem bitwise_xor : bitwise bxor = xor := by
+   funext m n
+   cases' m with m m <;> cases' n with n n <;> try {rfl}
+-    <;> simp only [bitwise, natBitwise, Bool.not_false, Bool.or_true,
+-      cond_false, cond_true, lor, Nat.ldiff', Bool.and_true, negSucc.injEq, Bool.false_xor,
+-      Bool.true_xor, Bool.and_false, Nat.land', Bool.not_true, ldiff', Nat.lor', lxor', Nat.lxor']
++    <;> simp only [bitwise, natBitwise, Bool.not_false, Bool.or_true, Bool.bne_eq_xor,
++      cond_false, cond_true, lor, Nat.ldiff, Bool.and_true, negSucc.injEq, Bool.false_xor,
++      Bool.true_xor, Bool.and_false, Nat.land, Bool.not_true, ldiff, Nat.lor, xor, Nat.xor]
+   · congr
+     funext x y
+     cases x <;> cases y <;> rfl
+@@ -314,12 +315,12 @@ theorem land_bit (a m b n) : land (bit a m) (bit b n) = bit (a && b) (land m n)
+ #align int.land_bit Int.land_bit
+ 
+ @[simp]
+-theorem ldiff_bit (a m b n) : ldiff' (bit a m) (bit b n) = bit (a && not b) (ldiff' m n) := by
++theorem ldiff_bit (a m b n) : ldiff (bit a m) (bit b n) = bit (a && not b) (ldiff m n) := by
+   rw [← bitwise_diff, bitwise_bit]
+ #align int.ldiff_bit Int.ldiff_bit
+ 
+ @[simp]
+-theorem lxor_bit (a m b n) : lxor' (bit a m) (bit b n) = bit (xor a b) (lxor' m n) := by
++theorem lxor_bit (a m b n) : xor (bit a m) (bit b n) = bit (bxor a b) (xor m n) := by
+   rw [← bitwise_xor, bitwise_bit]
+ #align int.lxor_bit Int.lxor_bit
+ 
+@@ -350,12 +351,12 @@ theorem testBit_land (m n k) : testBit (land m n) k = (testBit m k && testBit n
+ #align int.test_bit_land Int.testBit_land
+ 
+ @[simp]
+-theorem testBit_ldiff (m n k) : testBit (ldiff' m n) k = (testBit m k && not (testBit n k)) := by
++theorem testBit_ldiff (m n k) : testBit (ldiff m n) k = (testBit m k && not (testBit n k)) := by
+   rw [← bitwise_diff, testBit_bitwise]
+ #align int.test_bit_ldiff Int.testBit_ldiff
+ 
+ @[simp]
+-theorem testBit_lxor (m n k) : testBit (lxor' m n) k = xor (testBit m k) (testBit n k) := by
++theorem testBit_lxor (m n k) : testBit (xor m n) k = bxor (testBit m k) (testBit n k) := by
+   rw [← bitwise_xor, testBit_bitwise]
+ #align int.test_bit_lxor Int.testBit_lxor
+ 
+diff --git a/Mathlib/Data/Nat/Bitwise.lean b/Mathlib/Data/Nat/Bitwise.lean
+index 005228c5e37e97..c9fbed40fbe613 100644
+--- a/Mathlib/Data/Nat/Bitwise.lean
++++ b/Mathlib/Data/Nat/Bitwise.lean
+@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
+ 
+ In the first half of this file, we provide theorems for reasoning about natural numbers from their
+ bitwise properties. In the second half of this file, we show properties of the bitwise operations
+-`lor'`, `land'` and `lxor'`, which are defined in core.
++`lor`, `land` and `xor`, which are defined in core.
+ 
+ ## Main results
+ * `eq_of_testBit_eq`: two natural numbers are equal if they have equal bits at every position.
+@@ -48,16 +48,10 @@ set_option linter.deprecated false
+ section
+ variable {f : Bool → Bool → Bool}
+ 
+-lemma bitwise'_bit' {f : Bool → Bool → Bool} (a : Bool) (m : Nat) (b : Bool) (n : Nat)
+-    (ham : m = 0 → a = true) (hbn : n = 0 → b = true) :
+-    bitwise' f (bit a m) (bit b n) = bit (f a b) (bitwise' f m n) := by
+-  rw [bitwise', binaryRec_eq', binaryRec_eq']
+-  · apply Or.inr hbn
+-  · apply Or.inr ham
+-
+ @[simp]
+ lemma bitwise_zero_left (m : Nat) : bitwise f 0 m = if f false true then m else 0 :=
+   rfl
++#align nat.bitwise_zero_left Nat.bitwise_zero_left
+ 
+ @[simp]
+ lemma bitwise_zero_right (n : Nat) : bitwise f n 0 = if f true false then n else 0 := by
+@@ -65,81 +59,106 @@ lemma bitwise_zero_right (n : Nat) : bitwise f n 0 = if f true false then n else
+   simp only [ite_self, decide_False, Nat.zero_div, ite_true, ite_eq_right_iff]
+   rintro ⟨⟩
+   split_ifs <;> rfl
+-
+-@[simp]
+-theorem bitwise'_zero_right (m : Nat) :
+-    bitwise' f m 0 = bif f true false then m else 0 := by
+-  unfold bitwise' binaryRec
+-  simp only [Bool.cond_eq_ite, eq_mpr_eq_cast, cast_eq, dite_eq_ite]
+-  split_ifs with hx <;> simp only [bit_decomp, binaryRec_zero, hx]
++#align nat.bitwise_zero_right Nat.bitwise_zero_right
+ 
+ lemma bitwise_zero : bitwise f 0 0 = 0 := by
+   simp only [bitwise_zero_right, ite_self]
++#align nat.bitwise_zero Nat.bitwise_zero
+ 
+ @[simp]
+ lemma bitwise_of_ne_zero {n m : Nat} (hn : n ≠ 0) (hm : m ≠ 0) :
+     bitwise f n m = bit (f (bodd n) (bodd m)) (bitwise f (n / 2) (m / 2)) := by
+-  conv_lhs => { unfold bitwise }
++  conv_lhs => unfold bitwise
+   have mod_two_iff_bod x : (x % 2 = 1 : Bool) = bodd x := by
+     simp [mod_two_of_bodd, cond]; cases bodd x <;> rfl
+   simp only [hn, hm, mod_two_iff_bod, ite_false, bit, bit1, bit0, Bool.cond_eq_ite]
+   split_ifs <;> rfl
+ 
+-@[simp]
+-lemma bitwise'_of_ne_zero {n m : Nat} (hn : n ≠ 0) (hm : m ≠ 0) :
+-    bitwise' f n m = bit (f (bodd n) (bodd m)) (bitwise' f (n / 2) (m / 2)) := by
+-  conv_lhs => { rw [←bit_decomp n, ←bit_decomp m] }
+-  rw [bitwise'_bit', bit, div2_val, div2_val]
+-  case ham =>
+-    obtain ⟨⟩ | n := n
+-    · contradiction
+-    · simp only [div2_succ, cond, bodd_succ, Bool.not_not]
+-      cases bodd n <;> simp
+-  case hbn =>
+-    obtain ⟨⟩ | m := m
+-    · contradiction
+-    · simp only [div2_succ, cond, bodd_succ, Bool.not_not]
+-      cases bodd m <;> simp
+-
+-lemma bitwise'_eq_bitwise (f) : bitwise' f = bitwise f := by
+-  funext x y
+-  induction' x using Nat.strongInductionOn with x ih generalizing y
+-  cases' x with x <;> cases' y with y
+-  · simp only [bitwise_zero, bitwise'_zero]
+-  · simp only [bitwise_zero_left, bitwise'_zero_left, Bool.cond_eq_ite]
+-  · simp only [bitwise_zero_right, bitwise'_zero_right, Bool.cond_eq_ite]
+-  · specialize ih ((x+1) / 2) (div_lt_self' ..)
+-    simp only [ne_eq, succ_ne_zero, not_false_eq_true, bitwise'_of_ne_zero, ih, bitwise_of_ne_zero]
+-
+-theorem lor'_eq_lor : lor' = lor :=
+-  bitwise'_eq_bitwise _
+-
+-theorem land'_eq_land : land' = land :=
+-  bitwise'_eq_bitwise _
+-
+-theorem xor'_eq_xor : lxor' = xor := by
+-  unfold lxor' xor
+-  have : _root_.xor = bne := by
+-    funext x y; cases x <;> cases y <;> rfl
+-  rw [this]
+-  exact bitwise'_eq_bitwise _
++theorem binaryRec_of_ne_zero {C : Nat → Sort*} (z : C 0) (f : ∀ b n, C n → C (bit b n)) {n}
++    (h : n ≠ 0) :
++    binaryRec z f n = bit_decomp n ▸ f (bodd n) (div2 n) (binaryRec z f (div2 n)) := by
++  rw [Eq.rec_eq_cast]
++  rw [binaryRec]
++  dsimp only
++  rw [dif_neg h, eq_mpr_eq_cast]
+ 
+ @[simp]
+ lemma bitwise_bit {f : Bool → Bool → Bool} (h : f false false = false := by rfl) (a m b n) :
+     bitwise f (bit a m) (bit b n) = bit (f a b) (bitwise f m n) := by
+-  simp only [←bitwise'_eq_bitwise, bitwise'_bit h]
+
+codex
+I have both reads running; next step is to extract the PR intent from `pr.json` and compare it against the actual Lean-level changes in `pr.diff`.
+codex
+The PR intent is now clear: it removes the prime-suffixed bitwise API and rewires downstream theorems to the core operations. I’m checking the remaining diff for any semantic drift or public-API regression, especially around `xor` name resolution and theorem shape.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+ succeeded in 2801ms:
++  conv_lhs => unfold bitwise
++  simp only [bit, bit1, bit0, Bool.cond_eq_ite]
++  have h1 x :     (x + x) % 2 = 0 := by ring_nf; apply mul_mod_left
++  have h2 x : (x + x + 1) % 2 = 1 := by ring_nf; apply add_mul_mod_self_right
++  have h3 x :     (x + x) / 2 = x := by ring_nf; apply mul_div_left _ zero_lt_two
++  have h4 x : (x + x + 1) / 2 = x := by ring_nf; simp [add_mul_div_right]
++  cases a <;> cases b <;> simp [h1, h2, h3, h4] <;> split_ifs <;> simp_all
++#align nat.bitwise_bit Nat.bitwise_bit
++
++lemma bit_mod_two (a : Bool) (x : ℕ) :
++    bit a x % 2 = if a then 1 else 0 := by
++  simp [bit, bit0, bit1, Bool.cond_eq_ite, ←mul_two]
++  split_ifs <;> simp [Nat.add_mod]
++
++@[simp]
++lemma bit_mod_two_eq_zero_iff (a x) :
++    bit a x % 2 = 0 ↔ !a := by
++  rw [bit_mod_two]; split_ifs <;> simp_all
++
++@[simp]
++lemma bit_mod_two_eq_one_iff (a x) :
++    bit a x % 2 = 1 ↔ a := by
++  rw [bit_mod_two]; split_ifs <;> simp_all
+ 
+ @[simp]
+ theorem lor_bit : ∀ a m b n, lor (bit a m) (bit b n) = bit (a || b) (lor m n) :=
+   bitwise_bit
++#align nat.lor_bit Nat.lor_bit
+ 
+ @[simp]
+ theorem land_bit : ∀ a m b n, land (bit a m) (bit b n) = bit (a && b) (land m n) :=
+   bitwise_bit
++#align nat.land_bit Nat.land_bit
+ 
+ @[simp]
+-theorem lxor_bit : ∀ a m b n, xor (bit a m) (bit b n) = bit (bne a b) (xor m n) :=
++theorem ldiff_bit : ∀ a m b n, ldiff (bit a m) (bit b n) = bit (a && not b) (ldiff m n) :=
+   bitwise_bit
++#align nat.ldiff_bit Nat.ldiff_bit
++
++@[simp]
++theorem xor_bit : ∀ a m b n, xor (bit a m) (bit b n) = bit (bne a b) (xor m n) :=
++  bitwise_bit
++#align nat.lxor_bit Nat.xor_bit
++
++@[simp]
++theorem testBit_bitwise {f : Bool → Bool → Bool} (h : f false false = false) (m n k) :
++    testBit (bitwise f m n) k = f (testBit m k) (testBit n k) := by
++  induction' k with k ih generalizing m n
++  <;> cases' m using bitCasesOn with a m
++  <;> cases' n using bitCasesOn with b n
++  <;> rw [bitwise_bit h]
++  · simp [testBit_zero]
++  · simp [testBit_succ, ih]
++#align nat.test_bit_bitwise Nat.testBit_bitwise
++
++@[simp]
++theorem testBit_lor : ∀ m n k, testBit (lor m n) k = (testBit m k || testBit n k) :=
++  testBit_bitwise rfl
++#align nat.test_bit_lor Nat.testBit_lor
++
++@[simp]
++theorem testBit_land : ∀ m n k, testBit (land m n) k = (testBit m k && testBit n k) :=
++  testBit_bitwise rfl
++#align nat.test_bit_land Nat.testBit_land
++
++@[simp]
++theorem testBit_ldiff : ∀ m n k, testBit (ldiff m n) k = (testBit m k && not (testBit n k)) :=
++  testBit_bitwise rfl
++#align nat.test_bit_ldiff Nat.testBit_ldiff
++
++@[simp]
++theorem testBit_xor : ∀ m n k, testBit (xor m n) k = bne (testBit m k) (testBit n k) :=
++  testBit_bitwise rfl
++#align nat.test_bit_lxor Nat.testBit_xor
+ 
+ end
+ 
+@@ -158,6 +177,39 @@ theorem bit_eq_zero {n : ℕ} {b : Bool} : n.bit b = 0 ↔ n = 0 ∧ b = false :
+   cases b <;> simp [Nat.bit0_eq_zero, Nat.bit1_ne_zero]
+ #align nat.bit_eq_zero Nat.bit_eq_zero
+ 
++theorem bit_ne_zero_iff {n : ℕ} {b : Bool} : n.bit b ≠ 0 ↔ n = 0 → b = true := by
++  simpa only [not_and, Bool.not_eq_false] using (@bit_eq_zero n b).not
++
++/-- An alternative for `bitwise_bit` which replaces the `f false false = false` assumption
++with assumptions that neither `bit a m` nor `bit b n` are `0`
++(albeit, phrased as the implications `m = 0 → a = true` and `n = 0 → b = true`) -/
++lemma bitwise_bit' {f : Bool → Bool → Bool} (a : Bool) (m : Nat) (b : Bool) (n : Nat)
++    (ham : m = 0 → a = true) (hbn : n = 0 → b = true) :
++    bitwise f (bit a m) (bit b n) = bit (f a b) (bitwise f m n) := by
++  conv_lhs => unfold bitwise
++  rw [←bit_ne_zero_iff] at ham hbn
++  simp only [ham, hbn, bit_mod_two_eq_one_iff, Bool.decide_coe, ← div2_val, div2_bit, ne_eq,
++    ite_false]
++  conv_rhs => simp only [bit, bit1, bit0, Bool.cond_eq_ite]
++  split_ifs with hf <;> rfl
++
++lemma bitwise_eq_binaryRec (f : Bool → Bool → Bool) :
++    bitwise f =
++    binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>
++      binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n) := by
++  funext x y
++  induction x using binaryRec' generalizing y with
++  | z => simp only [bitwise_zero_left, binaryRec_zero, Bool.cond_eq_ite]
++  | f xb x hxb ih =>
++    rw [←bit_ne_zero_iff] at hxb
++    simp_rw [binaryRec_of_ne_zero _ _ hxb, bodd_bit, div2_bit, eq_rec_constant]
++    induction y using binaryRec' with
++    | z => simp only [bitwise_zero_right, binaryRec_zero, Bool.cond_eq_ite]
++    | f yb y hyb =>
++      rw [←bit_ne_zero_iff] at hyb
++      simp_rw [binaryRec_of_ne_zero _ _ hyb, bitwise_of_ne_zero hxb hyb, bodd_bit, ←div2_val,
++        div2_bit, eq_rec_constant, ih]
++
+ theorem zero_of_testBit_eq_false {n : ℕ} (h : ∀ i, testBit n i = false) : n = 0 := by
+   induction' n using Nat.binaryRec with b n hn
+   · rfl
+@@ -260,65 +312,68 @@ theorem testBit_two_pow (n m : ℕ) : testBit (2 ^ n) m = (n = m) := by
+     simp [h]
+ #align nat.test_bit_two_pow Nat.testBit_two_pow
+ 
+-theorem bitwise'_swap {f : Bool → Bool → Bool} (h : f false false = false) :
+-    bitwise' (Function.swap f) = Function.swap (bitwise' f) := by
+-  funext m n; revert n
+-  dsimp [Function.swap]
+-  apply binaryRec _ _ m <;> intro n
+-  · rw [bitwise'_zero_left, bitwise'_zero_right, Bool.cond_eq_ite]
+-  · intros a ih m'
+-    apply bitCasesOn m'; intro b n'
+-    rw [bitwise'_bit, bitwise'_bit, ih] <;> exact h
+-#align nat.bitwise_swap Nat.bitwise'_swap
++theorem bitwise_swap {f : Bool → Bool → Bool} :
++    bitwise (Function.swap f) = Function.swap (bitwise f) := by
++  funext m n
++  simp only [Function.swap]
++  induction' m using Nat.strongInductionOn with m ih generalizing n
++  cases' m with m
++  <;> cases' n with n
++  <;> try rw [bitwise_zero_left, bitwise_zero_right]
++  · specialize ih ((m+1) / 2) (div_lt_self' ..)
++    simp [bitwise_of_ne_zero, ih]
++#align nat.bitwise_swap Nat.bitwise_swap
+ 
+ /-- If `f` is a commutative operation on bools such that `f false false = false`, then `bitwise f`
+     is also commutative. -/
+-theorem bitwise'_comm {f : Bool → Bool → Bool} (hf : ∀ b b', f b b' = f b' b)
+-    (hf' : f false false = false) (n m : ℕ) : bitwise' f n m = bitwise' f m n :=
+-  suffices bitwise' f = swap (bitwise' f) by conv_lhs => rw [this]
++theorem bitwise_comm {f : Bool → Bool → Bool} (hf : ∀ b b', f b b' = f b' b) (n m : ℕ) :
++    bitwise f n m = bitwise f m n :=
++  suffices bitwise f = swap (bitwise f) by conv_lhs => rw [this]
+   calc
+-    bitwise' f = bitwise' (swap f) := congr_arg _ <| funext fun _ => funext <| hf _
+-    _ = swap (bitwise' f) := bitwise'_swap hf'
+-#align nat.bitwise_comm Nat.bitwise'_comm
++    bitwise f = bitwise (swap f) := congr_arg _ <| funext fun _ => funext <| hf _
++    _ = swap (bitwise f) := bitwise_swap
++#align nat.bitwise_comm Nat.bitwise_comm
+ 
+-theorem lor'_comm (n m : ℕ) : lor' n m = lor' m n :=
+-  bitwise'_comm Bool.or_comm rfl n m
+-#align nat.lor_comm Nat.lor'_comm
++theorem lor_comm (n m : ℕ) : lor n m = lor m n :=
++  bitwise_comm Bool.or_comm n m
++#align nat.lor_comm Nat.lor_comm
+ 
+-theorem land'_comm (n m : ℕ) : land' n m = land' m n :=
+-  bitwise'_comm Bool.and_comm rfl n m
+-#align nat.land_comm Nat.land'_comm
++theorem land_comm (n m : ℕ) : land n m = land m n :=
++  bitwise_comm Bool.and_comm n m
++#align nat.land_comm Nat.land_comm
+ 
+-theorem lxor'_comm (n m : ℕ) : lxor' n m = lxor' m n :=
+-  bitwise'_comm Bool.xor_comm rfl n m
+-#align nat.lxor_comm Nat.lxor'_comm
++theorem xor_comm (n m : ℕ) : xor n m = xor m n :=
++  bitwise_comm (Bool.bne_eq_xor ▸ Bool.xor_comm) n m
++#align nat.lxor_comm Nat.xor_comm
+ 
+ @[simp]
+-theorem zero_lxor' (n : ℕ) : lxor' 0 n = n := by
+- simp only [Bool.xor_false_left, Nat.bitwise'_zero_left, eq_self_iff_true, Bool.cond_true, lxor']
+-#align nat.zero_lxor Nat.zero_lxor'
++theorem zero_xor (n : ℕ) : xor 0 n = n := by
++ simp only [xor, bitwise_zero_left, ite_true]
++#align nat.zero_lxor Nat.zero_xor
+ 
+ @[simp]
+-theorem lxor'_zero (n : ℕ) : lxor' n 0 = n := by simp [lxor']
+-#align nat.lxor_zero Nat.lxor'_zero
++theorem xor_zero (n : ℕ) : xor n 0 = n := by simp [xor]
++#align nat.lxor_zero Nat.xor_zero
+ 
+ @[simp]
+-theorem zero_land' (n : ℕ) : land' 0 n = 0 := by
+-  simp only [Nat.bitwise'_zero_left, Bool.cond_false, eq_self_iff_true, land', Bool.false_and]
+-#align nat.zero_land Nat.zero_land'
++theorem zero_land (n : ℕ) : land 0 n = 0 := by
++  simp only [land, bitwise_zero_left, ite_false];
++#align nat.zero_land Nat.zero_land
+ 
+ @[simp]
+-theorem land'_zero (n : ℕ) : land' n 0 = 0 := by simp [land']
+-#align nat.land_zero Nat.land'_zero
++theorem land_zero (n : ℕ) : land n 0 = 0 := by
++  simp only [land, bitwise_zero_right, ite_false]
++#align nat.land_zero Nat.land_zero
+ 
+ @[simp]
+-theorem zero_lor' (n : ℕ) : lor' 0 n = n := by --simp [lor']
+-  simp only [Nat.bitwise'_zero_left, Bool.false_or, eq_self_iff_true, Bool.cond_true, Nat.lor']
+-#align nat.zero_lor Nat.zero_lor'
++theorem zero_lor (n : ℕ) : lor 0 n = n := by
++  simp only [lor, bitwise_zero_left, ite_true]
++#align nat.zero_lor Nat.zero_lor
+ 
+ @[simp]
+-theorem lor'_zero (n : ℕ) : lor' n 0 = n := by simp [lor']
+-#align nat.lor_zero Nat.lor'_zero
++theorem lor_zero (n : ℕ) : lor n 0 = n := by
++  simp only [lor, bitwise_zero_right, ite_true]
++#align nat.lor_zero Nat.lor_zero
+ 
+ 
+ /-- Proving associativity of bitwise operations in general essentially boils down to a huge case
+@@ -331,81 +386,81 @@ macro "bitwise_assoc_tac" : tactic => set_option hygiene false in `(tactic| (
+   induction' k using Nat.binaryRec with b'' k hk
+   -- Porting note: was `simp [hn]`
+   -- This is necessary because these are simp lemmas in mathlib
+-  <;> simp [hn, Bool.or_assoc, Bool.and_assoc]))
++  <;> simp [hn, Bool.or_assoc, Bool.and_assoc, Bool.bne_eq_xor]))
+ 
+-theorem lxor'_assoc (n m k : ℕ) : lxor' (lxor' n m) k = lxor' n (lxor' m k) := by bitwise_assoc_tac
+-#align nat.lxor_assoc Nat.lxor'_assoc
++theorem xor_assoc (n m k : ℕ) : xor (xor n m) k = xor n (xor m k) := by bitwise_assoc_tac
++#align nat.lxor_assoc Nat.xor_assoc
+ 
+-theorem land'_assoc (n m k : ℕ) : land' (land' n m) k = land' n (land' m k) := by bitwise_assoc_tac
+-#align nat.land_assoc Nat.land'_assoc
++theorem land_assoc (n m k : ℕ) : land (land n m) k = land n (land m k) := by bitwise_assoc_tac
++#align nat.land_assoc Nat.land_assoc
+ 
+-theorem lor'_assoc (n m k : ℕ) : lor' (lor' n m) k = lor' n (lor' m k) := by bitwise_assoc_tac
+-#align nat.lor_assoc Nat.lor'_assoc
++theorem lor_assoc (n m k : ℕ) : lor (lor n m) k = lor n (lor m k) := by bitwise_assoc_tac
++#align nat.lor_assoc Nat.lor_assoc
+ 
+ @[simp]
+-theorem lxor'_self (n : ℕ) : lxor' n n = 0 :=
++theorem xor_self (n : ℕ) : xor n n = 0 :=
+   zero_of_testBit_eq_false fun i => by simp
+-#align nat.lxor_self Nat.lxor'_self
++#align nat.lxor_self Nat.xor_self
+ 
+ -- These lemmas match `mul_inv_cancel_right` and `mul_inv_cancel_left`.
+-theorem lxor_cancel_right (n m : ℕ) : lxor' (lxor' m n) n = m := by
+-  rw [lxor'_assoc, lxor'_self, lxor'_zero]
++theorem lxor_cancel_right (n m : ℕ) : xor (xor m n) n = m := by
+
+exec
+/bin/bash -lc "sed -n '521,780p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+ succeeded in 4000ms:
++  rw [xor_assoc, xor_self, xor_zero]
+ #align nat.lxor_cancel_right Nat.lxor_cancel_right
+ 
+-theorem lxor'_cancel_left (n m : ℕ) : lxor' n (lxor' n m) = m := by
+-  rw [← lxor'_assoc, lxor'_self, zero_lxor']
+-#align nat.lxor_cancel_left Nat.lxor'_cancel_left
++theorem xor_cancel_left (n m : ℕ) : xor n (xor n m) = m := by
++  rw [← xor_assoc, xor_self, zero_xor]
++#align nat.lxor_cancel_left Nat.xor_cancel_left
+ 
+-theorem lxor'_right_injective {n : ℕ} : Function.Injective (lxor' n) := fun m m' h => by
+-  rw [← lxor'_cancel_left n m, ← lxor'_cancel_left n m', h]
+-#align nat.lxor_right_injective Nat.lxor'_right_injective
++theorem xor_right_injective {n : ℕ} : Function.Injective (xor n) := fun m m' h => by
++  rw [← xor_cancel_left n m, ← xor_cancel_left n m', h]
++#align nat.lxor_right_injective Nat.xor_right_injective
+ 
+-theorem lxor'_left_injective {n : ℕ} : Function.Injective fun m => lxor' m n :=
+-  fun m m' (h : lxor' m n = lxor' m' n) => by
++theorem xor_left_injective {n : ℕ} : Function.Injective fun m => xor m n :=
++  fun m m' (h : xor m n = xor m' n) => by
+   rw [← lxor_cancel_right n m, ← lxor_cancel_right n m', h]
+-#align nat.lxor_left_injective Nat.lxor'_left_injective
++#align nat.lxor_left_injective Nat.xor_left_injective
+ 
+ @[simp]
+-theorem lxor'_right_inj {n m m' : ℕ} : lxor' n m = lxor' n m' ↔ m = m' :=
+-  lxor'_right_injective.eq_iff
+-#align nat.lxor_right_inj Nat.lxor'_right_inj
++theorem xor_right_inj {n m m' : ℕ} : xor n m = xor n m' ↔ m = m' :=
++  xor_right_injective.eq_iff
++#align nat.lxor_right_inj Nat.xor_right_inj
+ 
+ @[simp]
+-theorem lxor'_left_inj {n m m' : ℕ} : lxor' m n = lxor' m' n ↔ m = m' :=
+-  lxor'_left_injective.eq_iff
+-#align nat.lxor_left_inj Nat.lxor'_left_inj
++theorem xor_left_inj {n m m' : ℕ} : xor m n = xor m' n ↔ m = m' :=
++  xor_left_injective.eq_iff
++#align nat.lxor_left_inj Nat.xor_left_inj
+ 
+ @[simp]
+-theorem lxor'_eq_zero {n m : ℕ} : lxor' n m = 0 ↔ n = m := by
+-  rw [← lxor'_self n, lxor'_right_inj, eq_comm]
+-#align nat.lxor_eq_zero Nat.lxor'_eq_zero
++theorem xor_eq_zero {n m : ℕ} : xor n m = 0 ↔ n = m := by
++  rw [← xor_self n, xor_right_inj, eq_comm]
++#align nat.lxor_eq_zero Nat.xor_eq_zero
+ 
+-theorem lxor'_ne_zero {n m : ℕ} : lxor' n m ≠ 0 ↔ n ≠ m :=
+-  lxor'_eq_zero.not
+-#align nat.lxor_ne_zero Nat.lxor'_ne_zero
++theorem xor_ne_zero {n m : ℕ} : xor n m ≠ 0 ↔ n ≠ m :=
++  xor_eq_zero.not
++#align nat.lxor_ne_zero Nat.xor_ne_zero
+ 
+-theorem lxor'_trichotomy {a b c : ℕ} (h : a ≠ lxor' b c) :
+-    lxor' b c < a ∨ lxor' a c < b ∨ lxor' a b < c := by
+-  set v := lxor' a (lxor' b c) with hv
++theorem xor_trichotomy {a b c : ℕ} (h : a ≠ xor b c) :
++    xor b c < a ∨ xor a c < b ∨ xor a b < c := by
++  set v := xor a (xor b c) with hv
+   -- The xor of any two of `a`, `b`, `c` is the xor of `v` and the third.
+-  have hab : lxor' a b = lxor' c v := by
++  have hab : xor a b = xor c v := by
+     rw [hv]
+     conv_rhs =>
+-      rw [lxor'_comm]
+-      simp [lxor'_assoc]
+-  have hac : lxor' a c = lxor' b v := by
++      rw [xor_comm]
++      simp [xor_assoc]
++  have hac : xor a c = xor b v := by
+     rw [hv]
+     conv_rhs =>
+       right
+-      rw [← lxor'_comm]
+-    rw [← lxor'_assoc, ← lxor'_assoc, lxor'_self, zero_lxor', lxor'_comm]
+-  have hbc : lxor' b c = lxor' a v := by simp [hv, ← lxor'_assoc]
++      rw [← xor_comm]
++    rw [← xor_assoc, ← xor_assoc, xor_self, zero_xor, xor_comm]
++  have hbc : xor b c = xor a v := by simp [hv, ← xor_assoc]
+   -- If `i` is the position of the most significant bit of `v`, then at least one of `a`, `b`, `c`
+   -- has a one bit at position `i`.
+-  obtain ⟨i, ⟨hi, hi'⟩⟩ := exists_most_significant_bit (lxor'_ne_zero.2 h)
++  obtain ⟨i, ⟨hi, hi'⟩⟩ := exists_most_significant_bit (xor_ne_zero.2 h)
+   have : testBit a i = true ∨ testBit b i = true ∨ testBit c i = true := by
+     contrapose! hi
+-    simp only [Bool.eq_false_eq_not_eq_true, Ne, testBit_lxor'] at hi ⊢
++    simp only [Bool.eq_false_eq_not_eq_true, Ne, testBit_xor, Bool.bne_eq_xor] at hi ⊢
+     rw [hi.1, hi.2.1, hi.2.2, Bool.xor_false, Bool.xor_false]
+   -- If, say, `a` has a one bit at position `i`, then `a xor v` has a zero bit at position `i`, but
+   -- the same bits as `a` in positions greater than `j`, so `a xor v < a`.
+@@ -416,16 +471,16 @@ theorem lxor'_trichotomy {a b c : ℕ} (h : a ≠ lxor' b c) :
+   all_goals
+     exact lt_of_testBit i (by
+       -- Porting note: this was originally `simp [h, hi]`
+-      rw [Nat.testBit_lxor', h, Bool.true_xor,hi]
++      rw [Nat.testBit_xor, h, Bool.bne_eq_xor, Bool.true_xor,hi]
+       rfl
+     ) h fun j hj => by
+       -- Porting note: this was originally `simp [hi' _ hj]`
+-      rw [Nat.testBit_lxor', hi' _ hj, Bool.xor_false_right, eq_self_iff_true]
++      rw [Nat.testBit_xor, hi' _ hj, Bool.bne_eq_xor, Bool.xor_false_right, eq_self_iff_true]
+       trivial
+-#align nat.lxor_trichotomy Nat.lxor'_trichotomy
++#align nat.lxor_trichotomy Nat.xor_trichotomy
+ 
+-theorem lt_lxor'_cases {a b c : ℕ} (h : a < lxor' b c) : lxor' a c < b ∨ lxor' a b < c :=
+-  (or_iff_right fun h' => (h.asymm h').elim).1 <| lxor'_trichotomy h.ne
+-#align nat.lt_lxor_cases Nat.lt_lxor'_cases
++theorem lt_xor_cases {a b c : ℕ} (h : a < xor b c) : xor a c < b ∨ xor a b < c :=
++  (or_iff_right fun h' => (h.asymm h').elim).1 <| xor_trichotomy h.ne
++#align nat.lt_lxor_cases Nat.lt_xor_cases
+ 
+ end Nat
+diff --git a/Mathlib/Data/Num/Lemmas.lean b/Mathlib/Data/Num/Lemmas.lean
+index 8235e3f6b26944..69786e96f5fa53 100644
+--- a/Mathlib/Data/Num/Lemmas.lean
++++ b/Mathlib/Data/Num/Lemmas.lean
+@@ -883,7 +883,7 @@ theorem le_iff_cmp {m n} : m ≤ n ↔ cmp m n ≠ Ordering.gt :=
+   not_congr <| lt_iff_cmp.trans <| by rw [← cmp_swap]; cases cmp m n <;> exact by decide
+ #align num.le_iff_cmp Num.le_iff_cmp
+ 
+-theorem bitwise'_to_nat {f : Num → Num → Num} {g : Bool → Bool → Bool} (p : PosNum → PosNum → Num)
++theorem bitwise_to_nat {f : Num → Num → Num} {g : Bool → Bool → Bool} (p : PosNum → PosNum → Num)
+     (gff : g false false = false) (f00 : f 0 0 = 0)
+     (f0n : ∀ n, f 0 (pos n) = cond (g false true) (pos n) 0)
+     (fn0 : ∀ n, f (pos n) 0 = cond (g true false) (pos n) 0)
+@@ -891,23 +891,15 @@ theorem bitwise'_to_nat {f : Num → Num → Num} {g : Bool → Bool → Bool} (
+     (p1b : ∀ b n, p 1 (PosNum.bit b n) = bit (g true b) (cond (g false true) (pos n) 0))
+     (pb1 : ∀ a m, p (PosNum.bit a m) 1 = bit (g a true) (cond (g true false) (pos m) 0))
+     (pbb : ∀ a b m n, p (PosNum.bit a m) (PosNum.bit b n) = bit (g a b) (p m n)) :
+-    ∀ m n : Num, (f m n : ℕ) = Nat.bitwise' g m n := by
+-  -- Porting note: `change .. with ..` is now `simp only [show .. = .. from rfl]`.
++    ∀ m n : Num, (f m n : ℕ) = Nat.bitwise g m n := by
+   intros m n
+   cases' m with m <;> cases' n with n <;>
+       try simp only [show zero = 0 from rfl, show ((0 : Num) : ℕ) = 0 from rfl]
+-  · rw [f00, Nat.bitwise'_zero]; rfl
+-  · unfold Nat.bitwise'
+-    rw [f0n, Nat.binaryRec_zero]
++  · rw [f00, Nat.bitwise_zero]; rfl
++  · rw [f0n, Nat.bitwise_zero_left]
+     cases g false true <;> rfl
+-  · unfold Nat.bitwise'
+-    generalize h : (pos m : ℕ) = m'
+-    revert h
+-    apply Nat.bitCasesOn m' _
+-    intro b m' h
+-    rw [fn0, Nat.binaryRec_eq, Nat.binaryRec_zero, ← h]
++  · rw [fn0, Nat.bitwise_zero_right]
+     cases g true false <;> rfl
+-    apply Nat.bitwise'_bit_aux gff
+   · rw [fnn]
+     have : ∀ (b) (n : PosNum), (cond b (↑n) 0 : ℕ) = ↑(cond b (pos n) 0 : Num) := by
+       intros b _; cases b <;> rfl
+@@ -919,38 +911,37 @@ theorem bitwise'_to_nat {f : Num → Num → Num} {g : Bool → Bool → Bool} (
+       repeat'
+         rw [show ∀ b n, (pos (PosNum.bit b n) : ℕ) = Nat.bit b ↑n by
+           intros b _; cases b <;> rfl]
+-      rw [Nat.bitwise'_bit]
+-    any_goals assumption
+-    any_goals rw [Nat.bitwise'_zero, p11]; cases g true true <;> rfl
+-    any_goals rw [Nat.bitwise'_zero_left, this, ← bit_to_nat, p1b]
+-    any_goals rw [Nat.bitwise'_zero_right, this, ← bit_to_nat, pb1]
++      rw [Nat.bitwise_bit gff]
++    any_goals rw [Nat.bitwise_zero, p11]; cases g true true <;> rfl
++    any_goals rw [Nat.bitwise_zero_left, ←Bool.cond_eq_ite, this, ← bit_to_nat, p1b]
++    any_goals rw [Nat.bitwise_zero_right, ←Bool.cond_eq_ite, this, ← bit_to_nat, pb1]
+     all_goals
+-      rw [← show ∀ n : PosNum, ↑(p m n) = Nat.bitwise' g ↑m ↑n from IH]
++      rw [← show ∀ n : PosNum, ↑(p m n) = Nat.bitwise g ↑m ↑n from IH]
+       rw [← bit_to_nat, pbb]
+-#align num.bitwise_to_nat Num.bitwise'_to_nat
++#align num.bitwise_to_nat Num.bitwise_to_nat
+ 
+ @[simp, norm_cast]
+-theorem lor'_to_nat : ∀ m n : Num, ↑(m ||| n) = Nat.lor' m n := by
++theorem lor_to_nat : ∀ m n : Num, ↑(m ||| n) = Nat.lor m n := by
+   -- Porting note: A name of an implicit local hypothesis is not available so
+   --               `cases_type*` is used.
+-  apply bitwise'_to_nat fun x y => pos (PosNum.lor x y) <;>
++  apply bitwise_to_nat fun x y => pos (PosNum.lor x y) <;>
+    intros <;> (try cases_type* Bool) <;> rfl
+-#align num.lor_to_nat Num.lor'_to_nat
++#align num.lor_to_nat Num.lor_to_nat
+ 
+ @[simp, norm_cast]
+-theorem land'_to_nat : ∀ m n : Num, ↑(m &&& n) = Nat.land' m n := by
+-  apply bitwise'_to_nat PosNum.land <;> intros <;> (try cases_type* Bool) <;> rfl
+-#align num.land_to_nat Num.land'_to_nat
++theorem land_to_nat : ∀ m n : Num, ↑(m &&& n) = Nat.land m n := by
++  apply bitwise_to_nat PosNum.land <;> intros <;> (try cases_type* Bool) <;> rfl
++#align num.land_to_nat Num.land_to_nat
+ 
+ @[simp, norm_cast]
+-theorem ldiff'_to_nat : ∀ m n : Num, (ldiff m n : ℕ) = Nat.ldiff' m n := by
+-  apply bitwise'_to_nat PosNum.ldiff <;> intros <;> (try cases_type* Bool) <;> rfl
+-#align num.ldiff_to_nat Num.ldiff'_to_nat
++theorem ldiff_to_nat : ∀ m n : Num, (ldiff m n : ℕ) = Nat.ldiff m n := by
++  apply bitwise_to_nat PosNum.ldiff <;> intros <;> (try cases_type* Bool) <;> rfl
++#align num.ldiff_to_nat Num.ldiff_to_nat
+ 
+ @[simp, norm_cast]
+-theorem lxor'_to_nat : ∀ m n : Num, ↑(m ^^^ n) = Nat.lxor' m n := by
+-  apply bitwise'_to_nat PosNum.lxor <;> intros <;> (try cases_type* Bool) <;> rfl
+-#align num.lxor_to_nat Num.lxor'_to_nat
++theorem lxor_to_nat : ∀ m n : Num, ↑(m ^^^ n) = Nat.xor m n := by
++  apply bitwise_to_nat PosNum.lxor <;> intros <;> (try cases_type* Bool) <;> rfl
++#align num.lxor_to_nat Num.lxor_to_nat
+ 
+ @[simp, norm_cast]
+ theorem shiftl_to_nat (m : Num) (n : Nat) : ↑(m <<< n) = (m : ℕ) <<< (n : ℕ) := by
+diff --git a/Mathlib/Init/Data/Int/Bitwise.lean b/Mathlib/Init/Data/Int/Bitwise.lean
+index 8c91008bfdcb5f..e7f0e85ac562a0 100644
+--- a/Mathlib/Init/Data/Int/Bitwise.lean
++++ b/Mathlib/Init/Data/Int/Bitwise.lean
+@@ -47,7 +47,7 @@ def testBit : ℤ → ℕ → Bool
+ 
+ /-- `Int.natBitwise` is an auxiliary definition for `Int.bitwise`. -/
+ def natBitwise (f : Bool → Bool → Bool) (m n : ℕ) : ℤ :=
+-  cond (f false false) -[ Nat.bitwise' (fun x y => not (f x y)) m n +1] (Nat.bitwise' f m n)
++  cond (f false false) -[ Nat.bitwise (fun x y => not (f x y)) m n +1] (Nat.bitwise f m n)
+ #align int.nat_bitwise Int.natBitwise
+ 
+ /-- `Int.bitwise` applies the function `f` to pairs of bits in the same position in
+@@ -67,39 +67,39 @@ def lnot : ℤ → ℤ
+ 
+ /--`lor` takes two integers and returns their bitwise `or`-/
+ def lor : ℤ → ℤ → ℤ
+-  | (m : ℕ), (n : ℕ) => Nat.lor' m n
+-  | (m : ℕ), -[n +1] => -[Nat.ldiff' n m +1]
+-  | -[m +1], (n : ℕ) => -[Nat.ldiff' m n +1]
+-  | -[m +1], -[n +1] => -[Nat.land' m n +1]
++  | (m : ℕ), (n : ℕ) => Nat.lor m n
++  | (m : ℕ), -[n +1] => -[Nat.ldiff n m +1]
++  | -[m +1], (n : ℕ) => -[Nat.ldiff m n +1]
++  | -[m +1], -[n +1] => -[Nat.land m n +1]
+ #align int.lor Int.lor
+ 
+ /--`land` takes two integers and returns their bitwise `and`-/
+ def land : ℤ → ℤ → ℤ
+-  | (m : ℕ), (n : ℕ) => Nat.land' m n
+-  | (m : ℕ), -[n +1] => Nat.ldiff' m n
+-  | -[m +1], (n : ℕ) => Nat.ldiff' n m
+-  | -[m +1], -[n +1] => -[Nat.lor' m n +1]
++  | (m : ℕ), (n : ℕ) => Nat.land m n
++  | (m : ℕ), -[n +1] => Nat.ldiff m n
++  | -[m +1], (n : ℕ) => Nat.ldiff n m
++  | -[m +1], -[n +1] => -[Nat.lor m n +1]
+ #align int.land Int.land
+ 
+--- Porting note: I don't know why `Nat.ldiff'` got the prime, but I'm matching this change here
+-/--`ldiff' a b` performs bitwise set difference. For each corresponding
++-- Porting note: I don't know why `Nat.ldiff` got the prime, but I'm matching this change here
++/--`ldiff a b` performs bitwise set difference. For each corresponding
+   pair of bits taken as booleans, say `aᵢ` and `bᵢ`, it applies the
+   boolean operation `aᵢ ∧ bᵢ` to obtain the `iᵗʰ` bit of the result.-/
+-def ldiff' : ℤ → ℤ → ℤ
+
+exec
+/bin/bash -lc "sed -n '781,1040p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+ succeeded in 4601ms:
+-  | (m : ℕ), (n : ℕ) => Nat.ldiff' m n
+-  | (m : ℕ), -[n +1] => Nat.land' m n
+-  | -[m +1], (n : ℕ) => -[Nat.lor' m n +1]
+-  | -[m +1], -[n +1] => Nat.ldiff' n m
+-#align int.ldiff Int.ldiff'
++def ldiff : ℤ → ℤ → ℤ
++  | (m : ℕ), (n : ℕ) => Nat.ldiff m n
++  | (m : ℕ), -[n +1] => Nat.land m n
++  | -[m +1], (n : ℕ) => -[Nat.lor m n +1]
++  | -[m +1], -[n +1] => Nat.ldiff n m
++#align int.ldiff Int.ldiff
+ 
+ -- Porting note: I don't know why `Nat.xor'` got the prime, but I'm matching this change here
+-/--`lxor'` computes the bitwise `xor` of two natural numbers-/
+-def lxor' : ℤ → ℤ → ℤ
+-  | (m : ℕ), (n : ℕ) => Nat.lxor' m n
+-  | (m : ℕ), -[n +1] => -[Nat.lxor' m n +1]
+-  | -[m +1], (n : ℕ) => -[Nat.lxor' m n +1]
+-  | -[m +1], -[n +1] => Nat.lxor' m n
+-#align int.lxor Int.lxor'
++/--`xor` computes the bitwise `xor` of two natural numbers-/
++def xor : ℤ → ℤ → ℤ
++  | (m : ℕ), (n : ℕ) => Nat.xor m n
++  | (m : ℕ), -[n +1] => -[Nat.xor m n +1]
++  | -[m +1], (n : ℕ) => -[Nat.xor m n +1]
++  | -[m +1], -[n +1] => Nat.xor m n
++#align int.lxor Int.xor
+ 
+ /-- `m <<< n` produces an integer whose binary representation
+   is obtained by left-shifting the binary representation of `m` by `n` places -/
+diff --git a/Mathlib/Init/Data/Nat/Bitwise.lean b/Mathlib/Init/Data/Nat/Bitwise.lean
+index 1229241f65a6a4..94940618a610ff 100644
+--- a/Mathlib/Init/Data/Nat/Bitwise.lean
++++ b/Mathlib/Init/Data/Nat/Bitwise.lean
+@@ -228,7 +228,6 @@ def testBit (m n : ℕ) : Bool :=
+   bodd (m >>> n)
+ #align nat.test_bit Nat.testBit
+ 
+-
+ lemma binaryRec_decreasing (h : n ≠ 0) : div2 n < n := by
+   rw [div2_val]
+   apply (div_lt_iff_lt_mul <| succ_pos 1).2
+@@ -265,37 +264,18 @@ def bits : ℕ → List Bool :=
+   binaryRec [] fun b _ IH => b :: IH
+ #align nat.bits Nat.bits
+ 
+--- Porting note: There is a `Nat.bitwise` in Lean 4 core,
+--- but it is different from the one in mathlib3, so we just port blindly here.
+-/-- `Nat.bitwise'` (different from `Nat.bitwise` in Lean 4 core)
+-  applies the function `f` to pairs of bits in the same position in
+-  the binary representations of its inputs. -/
+-def bitwise' (f : Bool → Bool → Bool) : ℕ → ℕ → ℕ :=
+-  binaryRec (fun n => cond (f false true) n 0) fun a m Ia =>
+-    binaryRec (cond (f true false) (bit a m) 0) fun b n _ => bit (f a b) (Ia n)
+-#align nat.bitwise Nat.bitwise'
+-
+-/--`lor'` takes two natural numbers and returns their bitwise `or`-/
+-def lor' : ℕ → ℕ → ℕ :=
+-  bitwise' or
+-#align nat.lor Nat.lor'
+-
+-/--`land'` takes two naturals numbers and returns their `and`-/
+-def land' : ℕ → ℕ → ℕ :=
+-  bitwise' and
+-#align nat.land Nat.land'
+-
+-/--`ldiff' a b` performs bitwise set difference. For each corresponding
+-  pair of bits taken as booleans, say `aᵢ` and `bᵢ`, it applies the
+-  boolean operation `aᵢ ∧ bᵢ` to obtain the `iᵗʰ` bit of the result.-/
+-def ldiff' : ℕ → ℕ → ℕ :=
+-  bitwise' fun a b => a && not b
+-#align nat.ldiff Nat.ldiff'
++#align nat.bitwise Nat.bitwise
+ 
+-/--`lxor'` computes the bitwise `xor` of two natural numbers-/
+-def lxor' : ℕ → ℕ → ℕ :=
+-  bitwise' bxor
+-#align nat.lxor Nat.lxor'
++#align nat.lor Nat.lor
++#align nat.land Nat.land
++#align nat.lxor Nat.xor
++
++/--`ldiff a b` performs bitwise set difference. For each corresponding
++  pair of bits taken as booleans, say `aᵢ` and `bᵢ`, it applies the
++  boolean operation `aᵢ ∧ ¬bᵢ` to obtain the `iᵗʰ` bit of the result.-/
++def ldiff : ℕ → ℕ → ℕ :=
++  bitwise fun a b => a && not b
++#align nat.ldiff Nat.ldiff
+ 
+ @[simp]
+ theorem binaryRec_zero {C : Nat → Sort u} (z : C 0) (f : ∀ b n, C n → C (bit b n)) :
+@@ -381,109 +361,6 @@ theorem binaryRec_eq {C : Nat → Sort u} {z : C 0} {f : ∀ b n, C n → C (bit
+     rw [bodd_bit, div2_bit]
+     intros; rfl
+ #align nat.binary_rec_eq Nat.binaryRec_eq
+-
+-theorem bitwise'_bit_aux {f : Bool → Bool → Bool} (h : f false false = false) :
+-    (@binaryRec (fun _ => ℕ) (cond (f true false) (bit false 0) 0) fun b n _ =>
+-        bit (f false b) (cond (f false true) n 0)) =
+-      fun n : ℕ => cond (f false true) n 0 := by
+-  funext n
+-  apply bitCasesOn n
+-  intro b n
+-  rw [binaryRec_eq]
+-  · cases b
+-    <;> try rw [h]
+-    <;> induction' fft : f false true
+-    <;> simp [cond]
+-    cases f false true
+-    case h.true.false => simp
+-    case h.true.true => simp
+-  · rw [h, show cond (f false true) 0 0 = 0 by cases f false true <;> rfl,
+-        show cond (f true false) (bit false 0) 0 = 0 by cases f true false <;> rfl]
+-    rfl
+-#align nat.bitwise_bit_aux Nat.bitwise'_bit_aux
+-
+-
+--- Porting Note : This was a @[simp] lemma in mathlib3
+-theorem bitwise'_zero_left (f : Bool → Bool → Bool) (n) :
+-    bitwise' f 0 n = cond (f false true) n 0 := by
+-  unfold bitwise'; rw [binaryRec_zero]
+-#align nat.bitwise_zero_left Nat.bitwise'_zero_left
+-
+-theorem bitwise'_zero (f : Bool → Bool → Bool) : bitwise' f 0 0 = 0 := by
+-  rw [bitwise'_zero_left]
+-  cases f false true <;> rfl
+-#align nat.bitwise_zero Nat.bitwise'_zero
+-
+-@[simp]
+-theorem bitwise'_bit {f : Bool → Bool → Bool} (h : f false false = false) (a m b n) :
+-    bitwise' f (bit a m) (bit b n) = bit (f a b) (bitwise' f m n) := by
+-  unfold bitwise'
+-  rw [binaryRec_eq, binaryRec_eq]
+-  · induction' ftf : f true false
+-    rw [show f a false = false by cases a <;> assumption]
+-    apply @congr_arg _ _ _ 0 (bit false)
+-    swap
+-    rw [show f a false = a by cases a <;> assumption]
+-    apply congr_arg (bit a)
+-    all_goals
+-    { apply bitCasesOn m
+-      intro a m
+-      rw [binaryRec_eq, binaryRec_zero]
+-      · rfl
+-      · rw [← bitwise'_bit_aux h, ftf] }
+-  · exact bitwise'_bit_aux h
+-#align nat.bitwise_bit Nat.bitwise'_bit
+-
+-@[simp]
+-theorem lor'_bit : ∀ a m b n, lor' (bit a m) (bit b n) = bit (a || b) (lor' m n) :=
+-  bitwise'_bit rfl
+-#align nat.lor_bit Nat.lor'_bit
+-
+-@[simp]
+-theorem land'_bit : ∀ a m b n, land' (bit a m) (bit b n) = bit (a && b) (land' m n) :=
+-  bitwise'_bit rfl
+-#align nat.land_bit Nat.land'_bit
+-
+-@[simp]
+-theorem ldiff'_bit : ∀ a m b n, ldiff' (bit a m) (bit b n) = bit (a && not b) (ldiff' m n) :=
+-  bitwise'_bit rfl
+-#align nat.ldiff_bit Nat.ldiff'_bit
+-
+-@[simp]
+-theorem lxor'_bit : ∀ a m b n, lxor' (bit a m) (bit b n) = bit (bxor a b) (lxor' m n) :=
+-  bitwise'_bit rfl
+-#align nat.lxor_bit Nat.lxor'_bit
+-
+-@[simp]
+-theorem testBit_bitwise' {f : Bool → Bool → Bool} (h : f false false = false) (m n k) :
+-    testBit (bitwise' f m n) k = f (testBit m k) (testBit n k) := by
+-  revert m n; induction' k with k IH <;>
+-  intros m n <;>
+-  apply bitCasesOn m <;> intros a m' <;>
+-  apply bitCasesOn n <;> intros b n' <;>
+-  rw [bitwise'_bit h]
+-  · simp [testBit_zero]
+-  · simp [testBit_succ, IH]
+-#align nat.test_bit_bitwise Nat.testBit_bitwise'
+-
+-@[simp]
+-theorem testBit_lor' : ∀ m n k, testBit (lor' m n) k = (testBit m k || testBit n k) :=
+-  testBit_bitwise' rfl
+-#align nat.test_bit_lor Nat.testBit_lor'
+-
+-@[simp]
+-theorem testBit_land' : ∀ m n k, testBit (land' m n) k = (testBit m k && testBit n k) :=
+-  testBit_bitwise' rfl
+-#align nat.test_bit_land Nat.testBit_land'
+-
+-@[simp]
+-theorem testBit_ldiff' : ∀ m n k, testBit (ldiff' m n) k = (testBit m k && not (testBit n k)) :=
+-  testBit_bitwise' rfl
+-#align nat.test_bit_ldiff Nat.testBit_ldiff'
+-
+-@[simp]
+-theorem testBit_lxor' : ∀ m n k, testBit (lxor' m n) k = bxor (testBit m k) (testBit n k) :=
+-  testBit_bitwise' rfl
+-#align nat.test_bit_lxor Nat.testBit_lxor'
++#noalign nat.bitwise_bit_aux
+ 
+ end Nat
+diff --git a/Mathlib/SetTheory/Game/Nim.lean b/Mathlib/SetTheory/Game/Nim.lean
+index fecfccd08b5eab..e7b741e8ba6bd5 100644
+--- a/Mathlib/SetTheory/Game/Nim.lean
++++ b/Mathlib/SetTheory/Game/Nim.lean
+@@ -354,22 +354,22 @@ theorem grundyValue_eq_mex_right :
+ #align pgame.grundy_value_eq_mex_right SetTheory.PGame.grundyValue_eq_mex_right
+ 
+ -- Todo: this actually generalizes to all ordinals, by defining `Ordinal.lxor` as the pairwise
+--- `Nat.lxor'` of base `ω` Cantor normal forms.
++-- `Nat.xor` of base `ω` Cantor normal forms.
+ /-- The Grundy value of the sum of two nim games with natural numbers of piles equals their bitwise
+ xor. -/
+ @[simp]
+ theorem grundyValue_nim_add_nim (n m : ℕ) :
+-    grundyValue (nim.{u} n + nim.{u} m) = Nat.lxor' n m := by
++    grundyValue (nim.{u} n + nim.{u} m) = Nat.xor n m := by
+   -- We do strong induction on both variables.
+   induction' n using Nat.strong_induction_on with n hn generalizing m
+   induction' m using Nat.strong_induction_on with m hm
+   rw [grundyValue_eq_mex_left]
+   refine (Ordinal.mex_le_of_ne.{u, u} fun i => ?_).antisymm
+     (Ordinal.le_mex_of_forall fun ou hu => ?_)
+-  -- The Grundy value `Nat.lxor' n m` can't be reached by left moves.
++  -- The Grundy value `Nat.xor n m` can't be reached by left moves.
+   · apply leftMoves_add_cases i <;>
+-      · -- A left move leaves us with a Grundy value of `Nat.lxor' k m` for `k < n`, or
+-        -- `Nat.lxor' n k` for `k < m`.
++      · -- A left move leaves us with a Grundy value of `Nat.xor k m` for `k < n`, or
++        -- `Nat.xor n k` for `k < m`.
+         refine' fun a => leftMovesNimRecOn a fun ok hk => _
+         obtain ⟨k, rfl⟩ := Ordinal.lt_omega.1 (hk.trans (Ordinal.nat_lt_omega _))
+         simp only [add_moveLeft_inl, add_moveLeft_inr, moveLeft_nim', Equiv.symm_apply_apply]
+@@ -381,29 +381,29 @@ theorem grundyValue_nim_add_nim (n m : ℕ) :
+         refine' fun h => hk.ne _
+         rw [Ordinal.nat_cast_inj] at h
+         first
+-        | rwa [Nat.lxor'_left_inj] at h
+-        | rwa [Nat.lxor'_right_inj] at h
++        | rwa [Nat.xor_left_inj] at h
++        | rwa [Nat.xor_right_inj] at h
+   -- Every other smaller Grundy value can be reached by left moves.
+-  · -- If `u < Nat.lxor' m n`, then either `Nat.lxor' u n < m` or `Nat.lxor' u m < n`.
++  · -- If `u < Nat.xor m n`, then either `Nat.xor u n < m` or `Nat.xor u m < n`.
+     obtain ⟨u, rfl⟩ := Ordinal.lt_omega.1 (hu.trans (Ordinal.nat_lt_omega _))
+     replace hu := Ordinal.nat_cast_lt.1 hu
+-    cases' Nat.lt_lxor'_cases hu with h h
+-    -- In the first case, reducing the `m` pile to `Nat.lxor' u n` gives the desired Grundy value.
++    cases' Nat.lt_xor_cases hu with h h
++    -- In the first case, reducing the `m` pile to `Nat.xor u n` gives the desired Grundy value.
+     · refine' ⟨toLeftMovesAdd (Sum.inl <| toLeftMovesNim ⟨_, Ordinal.nat_cast_lt.2 h⟩), _⟩
+       simp [Nat.lxor_cancel_right, hn _ h]
+-    -- In the second case, reducing the `n` pile to `Nat.lxor' u m` gives the desired Grundy value.
++    -- In the second case, reducing the `n` pile to `Nat.xor u m` gives the desired Grundy value.
+     · refine' ⟨toLeftMovesAdd (Sum.inr <| toLeftMovesNim ⟨_, Ordinal.nat_cast_lt.2 h⟩), _⟩
+-      have : n.lxor' (u.lxor' n) = u; rw [Nat.lxor'_comm u, Nat.lxor'_cancel_left]
++      have : n.xor (u.xor n) = u; rw [Nat.xor_comm u, Nat.xor_cancel_left]
+       simpa [hm _ h] using this
+ #align pgame.grundy_value_nim_add_nim SetTheory.PGame.grundyValue_nim_add_nim
+
+exec
+/bin/bash -lc "sed -n '1041,1260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+ succeeded in 3903ms:
+ 
+-theorem nim_add_nim_equiv {n m : ℕ} : nim n + nim m ≈ nim (Nat.lxor' n m) := by
++theorem nim_add_nim_equiv {n m : ℕ} : nim n + nim m ≈ nim (Nat.xor n m) := by
+   rw [← grundyValue_eq_iff_equiv_nim, grundyValue_nim_add_nim]
+ #align pgame.nim_add_nim_equiv SetTheory.PGame.nim_add_nim_equiv
+ 
+ theorem grundyValue_add (G H : PGame) [G.Impartial] [H.Impartial] {n m : ℕ} (hG : grundyValue G = n)
+-    (hH : grundyValue H = m) : grundyValue (G + H) = Nat.lxor' n m := by
+-  rw [← nim_grundyValue (Nat.lxor' n m), grundyValue_eq_iff_equiv]
++    (hH : grundyValue H = m) : grundyValue (G + H) = Nat.xor n m := by
++  rw [← nim_grundyValue (Nat.xor n m), grundyValue_eq_iff_equiv]
+   refine' Equiv.trans _ nim_add_nim_equiv
+   convert add_congr (equiv_nim_grundyValue G) (equiv_nim_grundyValue H) <;> simp only [hG, hH]
+ #align pgame.grundy_value_add SetTheory.PGame.grundyValue_add
+
+codex
+I’ve read the full diff. Final pass is checking for concrete breakage risks in the renamed API, especially whether any theorem statements changed meaning rather than just targeting the new canonical `Nat.bitwise`/`Nat.xor` surface.
+exec
+/bin/bash -lc "rg '"'^diff --git'"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+ exited 127 in 3303ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "grep '"'^diff --git'"' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_7451
+ succeeded in 2600ms:
+diff --git a/Mathlib/Data/Bool/Basic.lean b/Mathlib/Data/Bool/Basic.lean
+diff --git a/Mathlib/Data/Int/Bitwise.lean b/Mathlib/Data/Int/Bitwise.lean
+diff --git a/Mathlib/Data/Nat/Bitwise.lean b/Mathlib/Data/Nat/Bitwise.lean
+diff --git a/Mathlib/Data/Num/Lemmas.lean b/Mathlib/Data/Num/Lemmas.lean
+diff --git a/Mathlib/Init/Data/Int/Bitwise.lean b/Mathlib/Init/Data/Int/Bitwise.lean
+diff --git a/Mathlib/Init/Data/Nat/Bitwise.lean b/Mathlib/Init/Data/Nat/Bitwise.lean
+diff --git a/Mathlib/SetTheory/Game/Nim.lean b/Mathlib/SetTheory/Game/Nim.lean
+
+codex
+REVISE: As a core/canonical rewrite from the bespoke `bitwise'`/`lor'`/`land'`/`lxor'` layer to the owner `Nat.bitwise`/`Nat.xor` API, the mathematical content looks faithful from the diff, but the final public surface still violates the stated interface/style constraints by introducing multiple new ASCII lambda arrows `fun ... =>` in declarations and proof terms (for example the new `Nat.ldiff` definition, `bitwise_eq_binaryRec`, and the new injectivity lemmas), so those should be rewritten with `↦` before approval.
+tokens used
+88,547

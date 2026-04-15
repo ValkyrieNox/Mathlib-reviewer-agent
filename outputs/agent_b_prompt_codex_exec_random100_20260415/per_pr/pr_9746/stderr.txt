@@ -1,0 +1,1974 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9053-ea0b-7713-99aa-32c002ab34e1
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #9746.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll judge the Lean changes strictly from those artifacts and keep the decision to the required one-line format.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+exec
+/bin/bash -lc "sed -n '1,240p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+ succeeded in 1201ms:
+   876 pr.json
+  1271 pr.diff
+  2147 total
+
+ succeeded in 1346ms:
+diff --git a/Mathlib/Analysis/Fourier/RiemannLebesgueLemma.lean b/Mathlib/Analysis/Fourier/RiemannLebesgueLemma.lean
+index 60b9996e7c838b..484fe3d9a954b6 100644
+--- a/Mathlib/Analysis/Fourier/RiemannLebesgueLemma.lean
++++ b/Mathlib/Analysis/Fourier/RiemannLebesgueLemma.lean
+@@ -23,7 +23,7 @@ spaces `V`: if `f` is a function on `V` (valued in a complete normed space `E`),
+ Fourier transform of `f`, viewed as a function on the dual space of `V`, tends to 0 along the
+ cocompact filter. Here the Fourier transform is defined by
+ 
+-`λ w : V →L[ℝ] ℝ, ∫ (v : V), exp (↑(2 * π * w v) * I) • f x`.
++`fun w : V →L[ℝ] ℝ ↦ ∫ (v : V), exp (↑(2 * π * w v) * I) • f x`.
+ 
+ This is true for arbitrary functions, but is only interesting for `L¹` functions (if `f` is not
+ integrable then the integral is zero for all `w`). This is proved first for continuous
+@@ -260,10 +260,9 @@ via dual space. **Do not use** -- it is only a stepping stone to
+ `tendsto_integral_exp_smul_cocompact` where the inner-product-space structure isn't required. -/
+ theorem tendsto_integral_exp_smul_cocompact_of_inner_product (μ : Measure V) [μ.IsAddHaarMeasure] :
+     Tendsto (fun w : V →L[ℝ] ℝ => ∫ v, e[-w v] • f v ∂μ) (cocompact (V →L[ℝ] ℝ)) (𝓝 0) := by
+-  obtain ⟨C, _, _, hC⟩ := μ.isAddHaarMeasure_eq_smul volume
+-  rw [hC]
+-  simp_rw [integral_smul_measure]
+-  rw [← (smul_zero _ : C.toReal • (0 : E) = 0)]
++  rw [μ.isAddHaarMeasure_eq_smul volume]
++  simp_rw [integral_smul_nnreal_measure]
++  rw [← (smul_zero _ : Measure.addHaarScalarFactor μ volume • (0 : E) = 0)]
+   apply Tendsto.const_smul
+   let A := (InnerProductSpace.toDual ℝ V).symm
+   have : (fun w : V →L[ℝ] ℝ => ∫ v, e[-w v] • f v) = (fun w : V => ∫ v, e[-⟪v, w⟫] • f v) ∘ A := by
+diff --git a/Mathlib/MeasureTheory/Measure/Content.lean b/Mathlib/MeasureTheory/Measure/Content.lean
+index c261ca165a9670..435c5b18afab49 100644
+--- a/Mathlib/MeasureTheory/Measure/Content.lean
++++ b/Mathlib/MeasureTheory/Measure/Content.lean
+@@ -41,7 +41,9 @@ For `μ : Content G`, we define
+ * `μ.outerMeasure` : the outer measure associated to `μ`.
+ * `μ.measure`      : the Borel measure associated to `μ`.
+ 
+-We prove that, on a locally compact space, the measure `μ.measure` is regular.
++These definitions are given for spaces which are either T2, or locally compact and regular (which
++covers possibly non-Hausdorff locally compact groups). The resulting measure `μ.measure` is always
++outer regular by design. When the space is locally compact, `μ.measure` is also regular.
+ 
+ ## References
+ 
+@@ -68,7 +70,8 @@ structure Content (G : Type w) [TopologicalSpace G] where
+   toFun : Compacts G → ℝ≥0
+   mono' : ∀ K₁ K₂ : Compacts G, (K₁ : Set G) ⊆ K₂ → toFun K₁ ≤ toFun K₂
+   sup_disjoint' :
+-    ∀ K₁ K₂ : Compacts G, Disjoint (K₁ : Set G) K₂ → toFun (K₁ ⊔ K₂) = toFun K₁ + toFun K₂
++    ∀ K₁ K₂ : Compacts G, Disjoint (K₁ : Set G) K₂ → IsClosed (K₁ : Set G) → IsClosed (K₂ : Set G)
++      → toFun (K₁ ⊔ K₂) = toFun K₁ + toFun K₂
+   sup_le' : ∀ K₁ K₂ : Compacts G, toFun (K₁ ⊔ K₂) ≤ toFun K₁ + toFun K₂
+ #align measure_theory.content MeasureTheory.Content
+ 
+@@ -96,7 +99,8 @@ theorem mono (K₁ K₂ : Compacts G) (h : (K₁ : Set G) ⊆ K₂) : μ K₁ 
+   simp [apply_eq_coe_toFun, μ.mono' _ _ h]
+ #align measure_theory.content.mono MeasureTheory.Content.mono
+ 
+-theorem sup_disjoint (K₁ K₂ : Compacts G) (h : Disjoint (K₁ : Set G) K₂) :
++theorem sup_disjoint (K₁ K₂ : Compacts G) (h : Disjoint (K₁ : Set G) K₂)
++    (h₁ : IsClosed (K₁ : Set G)) (h₂ : IsClosed (K₂ : Set G)) :
+     μ (K₁ ⊔ K₂) = μ K₁ + μ K₂ := by
+   simp [apply_eq_coe_toFun, μ.sup_disjoint' _ _ h]
+ #align measure_theory.content.sup_disjoint MeasureTheory.Content.sup_disjoint
+@@ -167,7 +171,7 @@ theorem innerContent_exists_compact {U : Opens G} (hU : μ.innerContent U ≠ 
+ #align measure_theory.content.inner_content_exists_compact MeasureTheory.Content.innerContent_exists_compact
+ 
+ /-- The inner content of a supremum of opens is at most the sum of the individual inner contents. -/
+-theorem innerContent_iSup_nat [T2Space G] (U : ℕ → Opens G) :
++theorem innerContent_iSup_nat [T2OrLocallyCompactRegularSpace G] (U : ℕ → Opens G) :
+     μ.innerContent (⨆ i : ℕ, U i) ≤ ∑' i : ℕ, μ.innerContent (U i) := by
+   have h3 : ∀ (t : Finset ℕ) (K : ℕ → Compacts G), μ (t.sup K) ≤ t.sum fun i => μ (K i) := by
+     intro t K
+@@ -196,7 +200,8 @@ theorem innerContent_iSup_nat [T2Space G] (U : ℕ → Opens G) :
+ /-- The inner content of a union of sets is at most the sum of the individual inner contents.
+   This is the "unbundled" version of `innerContent_iSup_nat`.
+   It is required for the API of `inducedOuterMeasure`. -/
+-theorem innerContent_iUnion_nat [T2Space G] ⦃U : ℕ → Set G⦄ (hU : ∀ i : ℕ, IsOpen (U i)) :
++theorem innerContent_iUnion_nat [T2OrLocallyCompactRegularSpace G] ⦃U : ℕ → Set G⦄
++    (hU : ∀ i : ℕ, IsOpen (U i)) :
+     μ.innerContent ⟨⋃ i : ℕ, U i, isOpen_iUnion hU⟩ ≤ ∑' i : ℕ, μ.innerContent ⟨U i, hU i⟩ := by
+   have := μ.innerContent_iSup_nat fun i => ⟨U i, hU i⟩
+   rwa [Opens.iSup_def] at this
+@@ -220,7 +225,8 @@ theorem is_mul_left_invariant_innerContent [Group G] [TopologicalGroup G]
+ #align measure_theory.content.is_add_left_invariant_inner_content MeasureTheory.Content.is_add_left_invariant_innerContent
+ 
+ @[to_additive]
+-theorem innerContent_pos_of_is_mul_left_invariant [T2Space G] [Group G] [TopologicalGroup G]
++theorem innerContent_pos_of_is_mul_left_invariant [T2OrLocallyCompactRegularSpace G] [Group G]
++    [TopologicalGroup G]
+     (h3 : ∀ (g : G) {K : Compacts G}, μ (K.map _ <| continuous_mul_left g) = μ K) (K : Compacts G)
+     (hK : μ K ≠ 0) (U : Opens G) (hU : (U : Set G).Nonempty) : 0 < μ.innerContent U := by
+   have : (interior (U : Set G)).Nonempty
+@@ -249,7 +255,7 @@ protected def outerMeasure : OuterMeasure G :=
+   inducedOuterMeasure (fun U hU => μ.innerContent ⟨U, hU⟩) isOpen_empty μ.innerContent_bot
+ #align measure_theory.content.outer_measure MeasureTheory.Content.outerMeasure
+ 
+-variable [T2Space G]
++variable [T2OrLocallyCompactRegularSpace G]
+ 
+ theorem outerMeasure_opens (U : Opens G) : μ.outerMeasure U = μ.innerContent U :=
+   inducedOuterMeasure_eq' (fun _ => isOpen_iUnion) μ.innerContent_iUnion_nat μ.innerContent_mono U.2
+@@ -358,22 +364,34 @@ theorem borel_le_caratheodory : S ≤ μ.outerMeasure.caratheodory := by
+   rw [ENNReal.iSup_add]
+   refine' iSup_le _
+   rintro ⟨L, hL⟩
++  let L' : Compacts G := ⟨closure L, L.isCompact.closure⟩
++  suffices μ L' + μ.outerMeasure (↑U' \ U) ≤ μ.outerMeasure U' by
++    have A : μ L ≤ μ L' := μ.mono _ _ subset_closure
++    exact (add_le_add_right A _).trans this
+   simp only [subset_inter_iff] at hL
+-  have : ↑U' \ U ⊆ U' \ L := diff_subset_diff_right hL.2
++  have hL'U : (L' : Set G) ⊆ U := IsCompact.closure_subset_of_isOpen L.2 hU hL.2
++  have hL'U' : (L' : Set G) ⊆ (U' : Set G) := IsCompact.closure_subset_of_isOpen L.2 U'.2 hL.1
++  have : ↑U' \ U ⊆ U' \ L' := diff_subset_diff_right hL'U
+   refine' le_trans (add_le_add_left (μ.outerMeasure.mono' this) _) _
+-  rw [μ.outerMeasure_of_isOpen (↑U' \ L) (IsOpen.sdiff U'.2 L.2.isClosed)]
++  rw [μ.outerMeasure_of_isOpen (↑U' \ L') (IsOpen.sdiff U'.2 isClosed_closure)]
+   simp only [innerContent, iSup_subtype']
+   rw [Opens.coe_mk]
+-  haveI : Nonempty { M : Compacts G // (M : Set G) ⊆ ↑U' \ L } := ⟨⟨⊥, empty_subset _⟩⟩
++  haveI : Nonempty { M : Compacts G // (M : Set G) ⊆ ↑U' \ closure L } := ⟨⟨⊥, empty_subset _⟩⟩
+   rw [ENNReal.add_iSup]
+   refine' iSup_le _
+   rintro ⟨M, hM⟩
+-  simp only [subset_diff] at hM
+-  have : (↑(L ⊔ M) : Set G) ⊆ U' := by
+-    simp only [union_subset_iff, Compacts.coe_sup, hM, hL, and_self_iff]
++  let M' : Compacts G := ⟨closure M, M.isCompact.closure⟩
++  suffices μ L' + μ M' ≤ μ.outerMeasure U' by
++    have A : μ M ≤ μ M' := μ.mono _ _ subset_closure
++    exact (add_le_add_left A _).trans this
++  have hM' : (M' : Set G) ⊆ U' \ L' :=
++    IsCompact.closure_subset_of_isOpen M.2 (IsOpen.sdiff U'.2 isClosed_closure) hM
++  have : (↑(L' ⊔ M') : Set G) ⊆ U' := by
++    simp only [Compacts.coe_sup, union_subset_iff, hL'U', true_and]
++    exact hM'.trans (diff_subset _ _ )
+   rw [μ.outerMeasure_of_isOpen (↑U') U'.2]
+   refine' le_trans (ge_of_eq _) (μ.le_innerContent _ _ this)
+-  exact μ.sup_disjoint _ _ hM.2.symm
++  exact μ.sup_disjoint L' M' (subset_diff.1 hM').2.symm isClosed_closure isClosed_closure
+ #align measure_theory.content.borel_le_caratheodory MeasureTheory.Content.borel_le_caratheodory
+ 
+ /-- The measure induced by the outer measure coming from a content, on the Borel sigma-algebra. -/
+@@ -385,19 +403,21 @@ theorem measure_apply {s : Set G} (hs : MeasurableSet s) : μ.measure s = μ.out
+   toMeasure_apply _ _ hs
+ #align measure_theory.content.measure_apply MeasureTheory.Content.measure_apply
+ 
++instance outerRegular : μ.measure.OuterRegular := by
++  refine ⟨fun A hA r (hr : _ < _) ↦ ?_⟩
++  rw [μ.measure_apply hA, outerMeasure_eq_iInf] at hr
++  simp only [iInf_lt_iff] at hr
++  rcases hr with ⟨U, hUo, hAU, hr⟩
++  rw [← μ.outerMeasure_of_isOpen U hUo, ← μ.measure_apply hUo.measurableSet] at hr
++  exact ⟨U, hAU, hUo, hr⟩
++
+ /-- In a locally compact space, any measure constructed from a content is regular. -/
+ instance regular [WeaklyLocallyCompactSpace G] : μ.measure.Regular := by
+-  have : μ.measure.OuterRegular := by
+-    refine' ⟨fun A hA r (hr : _ < _) => _⟩
+-    rw [μ.measure_apply hA, outerMeasure_eq_iInf] at hr
+-    simp only [iInf_lt_iff] at hr
+-    rcases hr with ⟨U, hUo, hAU, hr⟩
+-    rw [← μ.outerMeasure_of_isOpen U hUo, ← μ.measure_apply hUo.measurableSet] at hr
+-    exact ⟨U, hAU, hUo, hr⟩
+   have : IsFiniteMeasureOnCompacts μ.measure := by
+     refine' ⟨fun K hK => _⟩
+-    rw [measure_apply _ hK.measurableSet]
+-    exact μ.outerMeasure_lt_top_of_isCompact hK
++    apply (measure_mono subset_closure).trans_lt _
++    rw [measure_apply _ isClosed_closure.measurableSet]
++    exact μ.outerMeasure_lt_top_of_isCompact hK.closure
+   refine' ⟨fun U hU r hr => _⟩
+   rw [measure_apply _ hU.measurableSet, μ.outerMeasure_of_isOpen U hU] at hr
+   simp only [innerContent, lt_iSup_iff] at hr
+@@ -430,7 +450,7 @@ theorem contentRegular_exists_compact (H : ContentRegular μ) (K : TopologicalSp
+     (ENNReal.lt_add_right (ne_top_of_lt (μ.lt_top K)) (ENNReal.coe_ne_zero.mpr hε)))
+ #align measure_theory.content.content_regular_exists_compact MeasureTheory.Content.contentRegular_exists_compact
+ 
+-variable [MeasurableSpace G] [T2Space G] [BorelSpace G]
++variable [MeasurableSpace G] [T2OrLocallyCompactRegularSpace G] [BorelSpace G]
+ 
+ /-- If `μ` is a regular content, then the measure induced by `μ` will agree with `μ`
+   on compact sets. -/
+@@ -441,16 +461,17 @@ theorem measure_eq_content_of_regular (H : MeasureTheory.Content.ContentRegular
+     intro ε εpos _
+     obtain ⟨K', K'_hyp⟩ := contentRegular_exists_compact μ H K (ne_bot_of_gt εpos)
+     calc
+-      μ.measure ↑K ≤ μ.measure (interior ↑K') := by
+-        rw [μ.measure_apply isOpen_interior.measurableSet,
+-          μ.measure_apply K.isCompact.measurableSet]
+-        exact μ.outerMeasure.mono K'_hyp.left
++      μ.measure ↑K ≤ μ.measure (interior ↑K') := measure_mono K'_hyp.1
+       _ ≤ μ K' := by
+         rw [μ.measure_apply (IsOpen.measurableSet isOpen_interior)]
+         exact μ.outerMeasure_interior_compacts K'
+       _ ≤ μ K + ε := K'_hyp.right
+-  · rw [μ.measure_apply (IsCompact.measurableSet K.isCompact)]
+-    exact μ.le_outerMeasure_compacts K
++  · calc
++    μ K ≤ μ ⟨closure K, K.2.closure⟩ := μ.mono _ _ subset_closure
++    _ ≤ μ.measure (closure K) := by
++      rw [μ.measure_apply (isClosed_closure.measurableSet)]
++      exact μ.le_outerMeasure_compacts _
++    _ = μ.measure K := Measure.OuterRegular.measure_closure_eq_of_isCompact K.2
+ #align measure_theory.content.measure_eq_content_of_regular MeasureTheory.Content.measure_eq_content_of_regular
+ 
+ end RegularContents
+diff --git a/Mathlib/MeasureTheory/Measure/Haar/Basic.lean b/Mathlib/MeasureTheory/Measure/Haar/Basic.lean
+index f112462d31ff1e..d79abddc79123c 100644
+--- a/Mathlib/MeasureTheory/Measure/Haar/Basic.lean
++++ b/Mathlib/MeasureTheory/Measure/Haar/Basic.lean
+@@ -482,9 +482,12 @@ theorem chaar_sup_le {K₀ : PositiveCompacts G} (K₁ K₂ : Compacts G) :
+ #align measure_theory.measure.haar.add_chaar_sup_le MeasureTheory.Measure.haar.addCHaar_sup_le
+ 
+ @[to_additive addCHaar_sup_eq]
+-theorem chaar_sup_eq [T2Space G] {K₀ : PositiveCompacts G} {K₁ K₂ : Compacts G}
+-    (h : Disjoint K₁.1 K₂.1) : chaar K₀ (K₁ ⊔ K₂) = chaar K₀ K₁ + chaar K₀ K₂ := by
+-  rcases isCompact_isCompact_separated K₁.2 K₂.2 h with ⟨U₁, U₂, h1U₁, h1U₂, h2U₁, h2U₂, hU⟩
++theorem chaar_sup_eq {K₀ : PositiveCompacts G}
++    {K₁ K₂ : Compacts G} (h : Disjoint K₁.1 K₂.1) (h₂ : IsClosed K₂.1) :
++    chaar K₀ (K₁ ⊔ K₂) = chaar K₀ K₁ + chaar K₀ K₂ := by
++  have : LocallyCompactSpace G := K₀.locallyCompactSpace_of_group
++  rcases separatedNhds_of_isCompact_isCompact_isClosed K₁.2 K₂.2 h₂ h
++    with ⟨U₁, U₂, h1U₁, h1U₂, h2U₁, h2U₂, hU⟩
+   rcases compact_open_separated_mul_right K₁.2 h1U₁ h2U₁ with ⟨L₁, h1L₁, h2L₁⟩
+   rcases mem_nhds_iff.mp h1L₁ with ⟨V₁, h1V₁, h2V₁, h3V₁⟩
+   replace h2L₁ := Subset.trans (mul_subset_mul_left h1V₁) h2L₁
+@@ -530,8 +533,6 @@ theorem is_left_invariant_chaar {K₀ : PositiveCompacts G} (g : G) (K : Compact
+ #align measure_theory.measure.haar.is_left_invariant_chaar MeasureTheory.Measure.haar.is_left_invariant_chaar
+ #align measure_theory.measure.haar.is_left_invariant_add_chaar MeasureTheory.Measure.haar.is_left_invariant_addCHaar
+ 
+-variable [T2Space G]
+-
+ -- Porting note: Even in `noncomputable section`, a definition with `to_additive` require
+ --               `noncomputable` to generate an additive definition.
+ --               Please refer to leanprover/lean4#2077.
+@@ -541,7 +542,7 @@ variable [T2Space G]
+ noncomputable def haarContent (K₀ : PositiveCompacts G) : Content G where
+   toFun K := ⟨chaar K₀ K, chaar_nonneg _ _⟩
+   mono' K₁ K₂ h := by simp only [← NNReal.coe_le_coe, NNReal.toReal, chaar_mono, h]
+-  sup_disjoint' K₁ K₂ h := by simp only [chaar_sup_eq h]; rfl
++  sup_disjoint' K₁ K₂ h _h₁ h₂ := by simp only [chaar_sup_eq h]; rfl
+   sup_le' K₁ K₂ := by
+     simp only [← NNReal.coe_le_coe, NNReal.coe_add]
+     simp only [NNReal.toReal, chaar_sup_le]
+@@ -575,8 +576,9 @@ theorem is_left_invariant_haarContent {K₀ : PositiveCompacts G} (g : G) (K : C
+ #align measure_theory.measure.haar.is_left_invariant_add_haar_content MeasureTheory.Measure.haar.is_left_invariant_addHaarContent
+ 
+ @[to_additive]
+-theorem haarContent_outerMeasure_self_pos {K₀ : PositiveCompacts G} :
++theorem haarContent_outerMeasure_self_pos (K₀ : PositiveCompacts G) :
+     0 < (haarContent K₀).outerMeasure K₀ := by
++  have : LocallyCompactSpace G := K₀.locallyCompactSpace_of_group
+   refine' zero_lt_one.trans_le _
+   rw [Content.outerMeasure_eq_iInf]
+   refine' le_iInf₂ fun U hU => le_iInf fun hK₀ => le_trans _ <| le_iSup₂ K₀.toCompacts hK₀
+@@ -584,6 +586,11 @@ theorem haarContent_outerMeasure_self_pos {K₀ : PositiveCompacts G} :
+ #align measure_theory.measure.haar.haar_content_outer_measure_self_pos MeasureTheory.Measure.haar.haarContent_outerMeasure_self_pos
+ #align measure_theory.measure.haar.add_haar_content_outer_measure_self_pos MeasureTheory.Measure.haar.addHaarContent_outerMeasure_self_pos
+ 
++@[to_additive]
+
+ succeeded in 1704ms:
+{
+  "number": 9746,
+  "title": "[Merged by Bors] - feat: construct Haar measure in locally compact non-Hausdorff groups",
+  "state": "CLOSED",
+  "body": "The construction we have is given in T2 spaces, but it works in non-Hausdorff spaces modulo a few modifications. \r\n\r\nFor this, we introduce an ad hoc class `T2OrLocallyCompactRegularSpace`, which is just enough to unify the arguments, as a replacement for the class `ClosableCompactSubsetOpenSpace` (which is not strong enough). In the file `Separation.lean`, we move some material that was only available on T2 spaces to this new class.\r\n\r\nThe construction is needed for a forthcoming improvement of uniqueness results for Haar measures, based on https://mathoverflow.net/questions/456670/uniqueness-of-left-invariant-borel-probability-measure-on-compact-groups. \r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-01-14T17:33:54Z",
+  "updatedAt": "2024-01-18T10:31:31Z",
+  "closedAt": "2024-01-18T10:31:28Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "SG_haar_unique2",
+  "author": {
+    "login": "sgouezel"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-measure-probability",
+        "color": "33DBEC",
+        "description": "Measure theory / Probability theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1897963646,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: sgouezel can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-01-18T07:48:39Z",
+        "updatedAt": "2024-01-18T07:48:39Z"
+      },
+      {
+        "databaseId": 1898132141,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2024-01-18T09:43:47Z",
+        "updatedAt": "2024-01-18T09:43:47Z"
+      },
+      {
+        "databaseId": 1898212393,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/7568099381/job/20608591785)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/7568099381/job/20608592362)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/7568099381/job/20608592057)",
+        "createdAt": "2024-01-18T10:31:27Z",
+        "updatedAt": "2024-01-18T10:31:27Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "166c973118b1d5bd227d98d1b219ec4c06195e92",
+          "message": "better typeclass",
+          "authoredDate": "2024-01-13T12:33:13Z",
+          "committedDate": "2024-01-13T12:33:13Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 117,
+          "deletions": 83,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "b77a55df7beb0b61664c6bf9e9a862d154a81100",
+          "message": "Merge remote-tracking branch 'origin/master' into SG_haar_unique2",
+          "authoredDate": "2024-01-13T12:33:37Z",
+          "committedDate": "2024-01-13T12:33:37Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 2186,
+          "deletions": 1107,
+          "changedFilesIfAvailable": 151
+        }
+      },
+      {
+        "commit": {
+          "oid": "9c4402b05aa852b2946d95a9fbf018af10a60499",
+          "message": "cleanup",
+          "authoredDate": "2024-01-13T13:29:59Z",
+          "committedDate": "2024-01-13T13:29:59Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 51,
+          "deletions": 49,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f5baa3f3f40dcbebda2fe7793f2ee94531a5843b",
+          "message": "fix",
+          "authoredDate": "2024-01-13T14:30:57Z",
+          "committedDate": "2024-01-13T14:30:57Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 5,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6c1c4600817d363c605e35f69cb8d624a5b22554",
+          "message": "fix content file",
+          "authoredDate": "2024-01-13T16:06:57Z",
+          "committedDate": "2024-01-13T16:06:57Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 54,
+          "deletions": 28,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "710b43852de56293aca22f6d820b7237c01177f7",
+          "message": "move more material in Separation.lean, progress",
+          "authoredDate": "2024-01-13T17:18:49Z",
+          "committedDate": "2024-01-13T17:18:49Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 75,
+          "deletions": 66,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "60c0711d3f9550c765fbd0442927b187748de735",
+          "message": "fix",
+          "authoredDate": "2024-01-14T09:55:43Z",
+          "committedDate": "2024-01-14T09:55:43Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 49,
+          "deletions": 36,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "9cd845eea22bed0ee5029995239b233270e609d0",
+          "message": "fix",
+          "authoredDate": "2024-01-14T13:22:02Z",
+          "committedDate": "2024-01-14T13:22:02Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 98,
+          "deletions": 84,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "108ea2768474ba68cffdfb1ff85acbd7e82435ec",
+          "message": "fix",
+          "authoredDate": "2024-01-14T13:41:43Z",
+          "committedDate": "2024-01-14T13:41:43Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+
+codex
+I’m pulling the PR metadata and the full diff now. After that I’ll check whether the refinement is a faithful canonicalization or if it accidentally changes the source-facing statement/API shape.
+codex
+I have the main chunk. I’m reading the rest of the diff to see whether the new `T2OrLocallyCompactRegularSpace` abstraction is used as a faithful bridge or whether it leaks extra assumptions or changes the core content API.
+exec
+/bin/bash -lc "sed -n '261,620p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+exec
+/bin/bash -lc "sed -n '620,980p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+ succeeded in 1643ms:
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2024-01-18T10:31:28Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat: construct Haar measure in locally compact non-Hausdorff groups",
+        "previousTitle": "feat: construct Haar measure in locally compact non-Hausdorff groups"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2024-01-18T10:31:28Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c43fhKt",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+      "line": null,
+      "originalLine": 407,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457033212,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time).",
+            "createdAt": "2024-01-18T07:29:48Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+            "line": null,
+            "originalLine": 407,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457033212,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time).",
+        "createdAt": "2024-01-18T07:29:48Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+        "line": null,
+        "originalLine": 407,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457033212,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time).",
+          "createdAt": "2024-01-18T07:29:48Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+          "line": null,
+          "originalLine": 407,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c43fiDT",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+      "line": null,
+      "originalLine": 420,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457038741,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "```suggestion\r\nsecond countable group. -/\r\n```",
+            "createdAt": "2024-01-18T07:36:30Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+            "line": null,
+            "originalLine": 420,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457038741,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "```suggestion\r\nsecond countable group. -/\r\n```",
+        "createdAt": "2024-01-18T07:36:30Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+        "line": null,
+        "originalLine": 420,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457038741,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "```suggestion\r\nsecond countable group. -/\r\n```",
+          "createdAt": "2024-01-18T07:36:30Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+          "line": null,
+          "originalLine": 420,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c43fjBE",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "originalLine": 1711,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457044812,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```",
+            "createdAt": "2024-01-18T07:43:28Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/Topology/Separation.lean",
+            "line": null,
+            "originalLine": 1711,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457044812,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```",
+        "createdAt": "2024-01-18T07:43:28Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/Topology/Separation.lean",
+        "line": null,
+        "originalLine": 1711,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457044812,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```",
+          "createdAt": "2024-01-18T07:43:28Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/Topology/Separation.lean",
+          "line": null,
+          "originalLine": 1711,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c43fjTY",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "originalLine": 1792,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457046584,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?",
+            "createdAt": "2024-01-18T07:45:46Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/Topology/Separation.lean",
+            "line": null,
+            "originalLine": 1792,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457046584,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?",
+        "createdAt": "2024-01-18T07:45:46Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/Topology/Separation.lean",
+        "line": null,
+        "originalLine": 1792,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457046584,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?",
+          "createdAt": "2024-01-18T07:45:46Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/Topology/Separation.lean",
+          "line": null,
+          "originalLine": 1792,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+}
+ succeeded in 2343ms:
++theorem haarContent_outerMeasure_closure_pos (K₀ : PositiveCompacts G) :
++    0 < (haarContent K₀).outerMeasure (closure K₀) :=
++  (haarContent_outerMeasure_self_pos K₀).trans_le (OuterMeasure.mono _ subset_closure)
++
+ end haar
+ 
+ open haar
+@@ -593,7 +600,7 @@ open haar
+ -/
+ 
+ 
+-variable [TopologicalSpace G] [T2Space G] [TopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
++variable [TopologicalSpace G] [TopologicalGroup G] [MeasurableSpace G] [BorelSpace G]
+ 
+ -- Porting note: Even in `noncomputable section`, a definition with `to_additive` require
+ --               `noncomputable` to generate an additive definition.
+@@ -604,14 +611,16 @@ variable [TopologicalSpace G] [T2Space G] [TopologicalGroup G] [MeasurableSpace
+ "The Haar measure on the locally compact additive group `G`, scaled so that
+ `addHaarMeasure K₀ K₀ = 1`."]
+ noncomputable def haarMeasure (K₀ : PositiveCompacts G) : Measure G :=
+-  ((haarContent K₀).outerMeasure K₀)⁻¹ • (haarContent K₀).measure
++  have : LocallyCompactSpace G := K₀.locallyCompactSpace_of_group
++  ((haarContent K₀).measure K₀)⁻¹ • (haarContent K₀).measure
+ #align measure_theory.measure.haar_measure MeasureTheory.Measure.haarMeasure
+ #align measure_theory.measure.add_haar_measure MeasureTheory.Measure.addHaarMeasure
+ 
+ @[to_additive]
+-theorem haarMeasure_apply {K₀ : PositiveCompacts G} {s : Set G} (hs : MeasurableSet s) :
+-    haarMeasure K₀ s = (haarContent K₀).outerMeasure s / (haarContent K₀).outerMeasure K₀ := by
+-  change ((haarContent K₀).outerMeasure K₀)⁻¹ * (haarContent K₀).measure s = _
++theorem haarMeasure_apply [LocallyCompactSpace G]
++    {K₀ : PositiveCompacts G} {s : Set G} (hs : MeasurableSet s) :
++    haarMeasure K₀ s = (haarContent K₀).outerMeasure s / (haarContent K₀).measure K₀ := by
++  change ((haarContent K₀).measure K₀)⁻¹ * (haarContent K₀).measure s = _
+   simp only [hs, div_eq_mul_inv, mul_comm, Content.measure_apply]
+ #align measure_theory.measure.haar_measure_apply MeasureTheory.Measure.haarMeasure_apply
+ #align measure_theory.measure.add_haar_measure_apply MeasureTheory.Measure.addHaarMeasure_apply
+@@ -619,11 +628,12 @@ theorem haarMeasure_apply {K₀ : PositiveCompacts G} {s : Set G} (hs : Measurab
+ @[to_additive]
+ instance isMulLeftInvariant_haarMeasure (K₀ : PositiveCompacts G) :
+     IsMulLeftInvariant (haarMeasure K₀) := by
++  have : LocallyCompactSpace G := K₀.locallyCompactSpace_of_group
+   rw [← forall_measure_preimage_mul_iff]
+   intro g A hA
+   rw [haarMeasure_apply hA, haarMeasure_apply (measurable_const_mul g hA)]
+   -- Porting note: Here was `congr 1`, but `to_additive` failed to generate a theorem.
+-  refine congr_arg (fun x : ℝ≥0∞ => x / (haarContent K₀).outerMeasure K₀) ?_
++  refine congr_arg (fun x : ℝ≥0∞ => x / (haarContent K₀).measure K₀) ?_
+   apply Content.is_mul_left_invariant_outerMeasure
+   apply is_left_invariant_haarContent
+ #align measure_theory.measure.is_mul_left_invariant_haar_measure MeasureTheory.Measure.isMulLeftInvariant_haarMeasure
+@@ -632,9 +642,12 @@ instance isMulLeftInvariant_haarMeasure (K₀ : PositiveCompacts G) :
+ @[to_additive]
+ theorem haarMeasure_self {K₀ : PositiveCompacts G} : haarMeasure K₀ K₀ = 1 := by
+   haveI : LocallyCompactSpace G := K₀.locallyCompactSpace_of_group
+-  rw [haarMeasure_apply K₀.isCompact.measurableSet, ENNReal.div_self]
+-  · rw [← pos_iff_ne_zero]; exact haarContent_outerMeasure_self_pos
+-  · exact (Content.outerMeasure_lt_top_of_isCompact _ K₀.isCompact).ne
++  simp only [haarMeasure, smul_toOuterMeasure, OuterMeasure.coe_smul, Pi.smul_apply,
++    smul_eq_mul]
++  rw [← OuterRegular.measure_closure_eq_of_isCompact K₀.isCompact,
++    Content.measure_apply _ isClosed_closure.measurableSet, ENNReal.inv_mul_cancel]
++  · exact (haarContent_outerMeasure_closure_pos K₀).ne'
++  · exact (Content.outerMeasure_lt_top_of_isCompact _ K₀.isCompact.closure).ne
+ #align measure_theory.measure.haar_measure_self MeasureTheory.Measure.haarMeasure_self
+ #align measure_theory.measure.add_haar_measure_self MeasureTheory.Measure.addHaarMeasure_self
+ 
+@@ -643,11 +656,16 @@ theorem haarMeasure_self {K₀ : PositiveCompacts G} : haarMeasure K₀ K₀ = 1
+ instance regular_haarMeasure {K₀ : PositiveCompacts G} : (haarMeasure K₀).Regular := by
+   haveI : LocallyCompactSpace G := K₀.locallyCompactSpace_of_group
+   apply Regular.smul
+-  rw [ENNReal.inv_ne_top]
+-  exact haarContent_outerMeasure_self_pos.ne'
++  rw [← OuterRegular.measure_closure_eq_of_isCompact K₀.isCompact,
++    Content.measure_apply _ isClosed_closure.measurableSet, ENNReal.inv_ne_top]
++  exact (haarContent_outerMeasure_closure_pos K₀).ne'
+ #align measure_theory.measure.regular_haar_measure MeasureTheory.Measure.regular_haarMeasure
+ #align measure_theory.measure.regular_add_haar_measure MeasureTheory.Measure.regular_addHaarMeasure
+ 
++@[to_additive]
++theorem haarMeasure_closure_self {K₀ : PositiveCompacts G} : haarMeasure K₀ (closure K₀) = 1 := by
++  rw [IsCompact.measure_closure_eq_of_group K₀.isCompact, haarMeasure_self]
++
+ /-- The Haar measure is sigma-finite in a second countable group. -/
+ @[to_additive "The additive Haar measure is sigma-finite in a second countable group."]
+ instance sigmaFinite_haarMeasure [SecondCountableTopology G] {K₀ : PositiveCompacts G} :
+@@ -760,11 +778,14 @@ variable [SecondCountableTopology G]
+   require `μ ≠ 0`).
+   See also `isAddHaarMeasure_eq_smul_of_regular` for a statement not assuming second-countability."]
+ theorem haarMeasure_unique (μ : Measure G) [SigmaFinite μ] [IsMulLeftInvariant μ]
+-    (K₀ : PositiveCompacts G) : μ = μ K₀ • haarMeasure K₀ :=
+-  (measure_eq_div_smul μ (haarMeasure K₀) K₀.isCompact.measurableSet
+-        (measure_pos_of_nonempty_interior _ K₀.interior_nonempty).ne'
+-        K₀.isCompact.measure_lt_top.ne).trans
+-    (by rw [haarMeasure_self, div_one])
++    (K₀ : PositiveCompacts G) : μ = μ K₀ • haarMeasure K₀ := by
++  have : LocallyCompactSpace G := K₀.locallyCompactSpace_of_group
++  have A : Set.Nonempty (interior (closure (K₀ : Set G))) :=
++    K₀.interior_nonempty.mono (interior_mono subset_closure)
++  have := measure_eq_div_smul μ (haarMeasure K₀) (isClosed_closure (s := K₀)).measurableSet
++    (measure_pos_of_nonempty_interior _ A).ne' K₀.isCompact.closure.measure_lt_top.ne
++  rwa [haarMeasure_closure_self, div_one, IsCompact.measure_closure_eq_of_group K₀.isCompact]
++    at this
+ #align measure_theory.measure.haar_measure_unique MeasureTheory.Measure.haarMeasure_unique
+ #align measure_theory.measure.add_haar_measure_unique MeasureTheory.Measure.addHaarMeasure_unique
+ 
+diff --git a/Mathlib/MeasureTheory/Measure/Haar/Disintegration.lean b/Mathlib/MeasureTheory/Measure/Haar/Disintegration.lean
+index c601787eaea0ae..10033d18f95186 100644
+--- a/Mathlib/MeasureTheory/Measure/Haar/Disintegration.lean
++++ b/Mathlib/MeasureTheory/Measure/Haar/Disintegration.lean
+@@ -86,12 +86,18 @@ theorem LinearMap.exists_map_addHaar_eq_smul_addHaar' (h : Function.Surjective L
+       ∃ c₀ : ℝ≥0∞, c₀ ≠ 0 ∧ c₀ ≠ ∞ ∧ μ.map M.symm = c₀ • μS.prod μT := by
+     have : IsAddHaarMeasure (μ.map M.symm) :=
+       M.toContinuousLinearEquiv.symm.isAddHaarMeasure_map μ
+-    exact isAddHaarMeasure_eq_smul _ _
++    refine ⟨addHaarScalarFactor (μ.map M.symm) (μS.prod μT), ?_, ENNReal.coe_ne_top,
++      isAddHaarMeasure_eq_smul _ _⟩
++    simpa only [ne_eq, ENNReal.coe_eq_zero] using
++      (addHaarScalarFactor_pos_of_isOpenPosMeasure (μ.map M.symm) (μS.prod μT)).ne'
+   have J : (μS.prod μT).map P = (μS univ) • μT := map_snd_prod
+   obtain ⟨c₁, c₁_pos, c₁_fin, h₁⟩ : ∃ c₁ : ℝ≥0∞, c₁ ≠ 0 ∧ c₁ ≠ ∞ ∧ μT.map L' = c₁ • ν := by
+     have : IsAddHaarMeasure (μT.map L') :=
+       L'.toContinuousLinearEquiv.isAddHaarMeasure_map μT
+-    exact isAddHaarMeasure_eq_smul _ _
++    refine ⟨addHaarScalarFactor (μT.map L') ν, ?_, ENNReal.coe_ne_top,
++      isAddHaarMeasure_eq_smul _ _⟩
++    simpa only [ne_eq, ENNReal.coe_eq_zero] using
++      (addHaarScalarFactor_pos_of_isOpenPosMeasure (μT.map L') ν).ne'
+   refine ⟨c₀ * c₁, by simp [pos_iff_ne_zero, c₀_pos, c₁_pos], ENNReal.mul_lt_top c₀_fin c₁_fin, ?_⟩
+   simp only [I, h₀, Measure.map_smul, J, smul_smul, h₁]
+   rw [mul_assoc, mul_comm _ c₁, ← mul_assoc]
+diff --git a/Mathlib/MeasureTheory/Measure/Haar/Unique.lean b/Mathlib/MeasureTheory/Measure/Haar/Unique.lean
+index f876a640205d23..c754ecc6014dc8 100644
+--- a/Mathlib/MeasureTheory/Measure/Haar/Unique.lean
++++ b/Mathlib/MeasureTheory/Measure/Haar/Unique.lean
+@@ -20,17 +20,15 @@ statements for left invariant measures (up to scalar multiplication):
+   compact sets.
+ * `isMulLeftInvariant_eq_smul_of_innerRegular`: two left invariant measures which are
+   inner regular coincide up to a scalar.
+-* `isHaarMeasure_eq_smul_of_innerRegular`: two Haar measures which are inner regular coincide up
+-  to a nonzero scalar.
+ * `isMulLeftInvariant_eq_smul_of_regular`: two left invariant measure which are
+   regular coincide up to a scalar.
+-* `isHaarMeasure_eq_smul_of_regular`: two Haar measures which are regular coincide up to a
+-  nonzero scalar.
+ * `isHaarMeasure_eq_smul`: in a second countable space, two Haar measures coincide up to a
+-  nonzero scalar.
++  scalar.
+ * `isMulLeftInvariant_eq_of_isProbabilityMeasure`: two left-invariant probability measures which
+   are inner regular for finite measure sets with respect to compact sets coincide.
+ 
++The scalar factor that appears in these identities is defined as `haarScalarFactor μ' μ`.
++
+ In general, uniqueness statements for Haar measures in the literature make some assumption of
+ regularity, either regularity or inner regularity. We have tried to minimize the assumptions in the
+ theorems above (notably in `integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport`, which doesn't
+@@ -110,7 +108,7 @@ namespace Measure
+ 
+ section Group
+ 
+-variable {G : Type*} [TopologicalSpace G] [LocallyCompactSpace G] [Group G] [TopologicalGroup G]
++variable {G : Type*} [TopologicalSpace G] [Group G] [TopologicalGroup G]
+   [MeasurableSpace G] [BorelSpace G]
+ 
+ /-- In a group with a left invariant measure `μ` and a right invariant measure `ν`, one can express
+@@ -124,6 +122,9 @@ lemma integral_isMulLeftInvariant_isMulRightInvariant_combo
+     {f g : G → ℝ} (hf : Continuous f) (h'f : HasCompactSupport f)
+     (hg : Continuous g) (h'g : HasCompactSupport g) (g_nonneg : 0 ≤ g) {x₀ : G} (g_pos : g x₀ ≠ 0) :
+     ∫ x, f x ∂μ = (∫ y, f y * (∫ z, g (z⁻¹ * y) ∂ν)⁻¹ ∂ν) * ∫ x, g x ∂μ := by
++  -- The group has to be locally compact, otherwise all integrals vanish and the result is trivial.
++  rcases h'f.eq_zero_or_locallyCompactSpace_of_group hf with Hf|Hf
++  · simp [Hf]
+   let D : G → ℝ := fun (x : G) ↦ ∫ y, g (y⁻¹ * x) ∂ν
+   have D_cont : Continuous D := continuous_integral_apply_inv_mul hg h'g
+   have D_pos : ∀ x, 0 < D x := by
+@@ -208,8 +209,8 @@ lemma integral_isMulLeftInvariant_isMulRightInvariant_combo
+ /-- **Uniqueness of left-invariant measures**: Given two left-invariant measures which are finite on
+ compacts, they coincide in the following sense: they give the same value to the integral of
+ continuous compactly supported functions, up to a multiplicative constant. -/
+-@[to_additive integral_isAddLeftInvariant_eq_smul_of_hasCompactSupport]
+-lemma integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport
++@[to_additive exists_integral_isAddLeftInvariant_eq_smul_of_hasCompactSupport]
++lemma exists_integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport
+     (μ' μ : Measure G) [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasureOnCompacts μ']
+     [IsMulLeftInvariant μ] [IsMulLeftInvariant μ'] [IsOpenPosMeasure μ] :
+     ∃ (c : ℝ≥0), ∀ (f : G → ℝ), Continuous f → HasCompactSupport f →
+@@ -254,20 +255,74 @@ lemma integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport
+   simp only [B, integral_smul_nnreal_measure]
+   rfl
+ 
++open Classical in
++/-- Given two left-invariant measures which are finite on compacts, `haarScalarFactor μ' μ` is a
++scalar such that `∫ f dμ' = (haarScalarFactor μ' μ) ∫ f dμ` for any compactly supported continuous
++function `f`. -/
++@[to_additive "Given two left-invariant measures which are finite on compacts,
++`addHaarScalarFactor μ' μ` is a scalar such that `∫ f dμ' = (addHaarScalarFactor μ' μ) ∫ f dμ` for
++any compactly supported continuous function `f`."]
++noncomputable def haarScalarFactor (μ' μ : Measure G) [IsFiniteMeasureOnCompacts μ]
++    [IsFiniteMeasureOnCompacts μ'] [IsMulLeftInvariant μ] [IsMulLeftInvariant μ']
++    [IsOpenPosMeasure μ] : ℝ≥0 :=
++  if ¬ LocallyCompactSpace G then 1
++  else (exists_integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ' μ).choose
++
++@[to_additive integral_isAddLeftInvariant_eq_smul_of_hasCompactSupport]
++lemma integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport
++    (μ' μ : Measure G) [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasureOnCompacts μ']
++    [IsMulLeftInvariant μ] [IsMulLeftInvariant μ'] [IsOpenPosMeasure μ]
++    {f : G → ℝ} (hf : Continuous f) (h'f : HasCompactSupport f) :
++    ∫ x, f x ∂μ' = ∫ x, f x ∂(haarScalarFactor μ' μ • μ) := by
++  classical
++  rcases h'f.eq_zero_or_locallyCompactSpace_of_group hf with Hf|Hf
++  · simp [Hf]
++  · simp only [haarScalarFactor, Hf, not_true_eq_false, ite_false]
++    exact (exists_integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ' μ).choose_spec
++      f hf h'f
++
++/-- The scalar factor between two left-invariant measures is non-zero when both measures are
++positive on open sets. -/
++@[to_additive]
++lemma haarScalarFactor_pos_of_isOpenPosMeasure (μ' μ : Measure G) [IsFiniteMeasureOnCompacts μ]
++    [IsFiniteMeasureOnCompacts μ'] [IsMulLeftInvariant μ] [IsMulLeftInvariant μ']
++    [IsOpenPosMeasure μ] [IsOpenPosMeasure μ'] : 0 < haarScalarFactor μ' μ := by
++  rw [pos_iff_ne_zero]
++  intro H
++  -- The group has to be locally compact, otherwise the scalar factor is 1 by definition.
++  by_cases hG : LocallyCompactSpace G; swap
++  · simp [haarScalarFactor, hG] at H
++  -- Fix some nonzero continuous function with compact support `g`.
++  obtain ⟨g, g_cont, g_comp, g_nonneg, g_one⟩ :
++      ∃ (g : G → ℝ), Continuous g ∧ HasCompactSupport g ∧ 0 ≤ g ∧ g 1 ≠ 0 := by
++    rcases exists_compact_mem_nhds (1 : G) with ⟨k, hk, k_mem⟩
++    rcases exists_continuous_one_zero_of_isCompact hk isClosed_empty (disjoint_empty k)
++      with ⟨⟨g, g_cont⟩, gk, -, g_comp, hg⟩
++    refine ⟨g, g_cont, g_comp, fun x ↦ (hg x).1, ?_⟩
++    have := gk (mem_of_mem_nhds k_mem)
++    simp only [ContinuousMap.coe_mk, Pi.one_apply] at this
++    simp [this]
++  have int_g_pos : 0 < ∫ x, g x ∂μ' := by
++    apply (integral_pos_iff_support_of_nonneg g_nonneg _).2
++    · exact IsOpen.measure_pos μ' g_cont.isOpen_support ⟨1, g_one⟩
++    · exact g_cont.integrable_of_hasCompactSupport g_comp
++  have := integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ' μ g_cont g_comp
++  simp only [H, zero_smul, integral_zero_measure] at this
++  linarith
++
+ /-- **Uniqueness of left-invariant measures**: Given two left-invariant measures which are finite on
+ compacts and inner regular for finite measure sets with respect to compact sets,
+ they coincide in the following sense: they give the same value to finite measure sets,
+ up to a multiplicative constant. -/
+ @[to_additive]
+-lemma measure_isMulLeftInvariant_eq_smul_of_ne_top
++lemma measure_isMulLeftInvariant_eq_smul_of_ne_top [LocallyCompactSpace G]
+     (μ' μ : Measure G) [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasureOnCompacts μ']
+     [IsMulLeftInvariant μ] [IsMulLeftInvariant μ'] [IsOpenPosMeasure μ]
+-    [InnerRegularCompactLTTop μ] [InnerRegularCompactLTTop μ'] :
+-    ∃ (c : ℝ≥0), ∀ (s : Set G), μ s < ∞ → μ' s < ∞ → μ' s = (c • μ) s := by
++    [InnerRegularCompactLTTop μ] [InnerRegularCompactLTTop μ'] {s : Set G}
++    (hs : μ s ≠ ∞) (h's : μ' s ≠ ∞) : μ' s = haarScalarFactor μ' μ • μ s := by
+   /- We know that the measures integrate in the same way continuous compactly supported functions,
+-  up to a constant `c`. We will use this constant `c`. -/
+-  rcases integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ' μ with ⟨c, hc⟩
+-  refine ⟨c, fun s hs h's ↦ ?_⟩
++  up to the factor `c = haarScalarFactor μ' μ`. -/
++  let c := haarScalarFactor μ' μ
+   /- By regularity, every compact set may be approximated by a continuous compactly supported
+   function. Therefore, the measures coincide on compact sets. -/
+   have A : ∀ k, IsCompact k → μ' k = (c • μ) k := by
+@@ -275,7 +330,7 @@ lemma measure_isMulLeftInvariant_eq_smul_of_ne_top
+     rw [hk.measure_eq_biInf_integral_hasCompactSupport μ',
+         hk.measure_eq_biInf_integral_hasCompactSupport (c • μ)]
+     congr! 7 with f f_cont f_comp _fk _f_nonneg
+-    exact hc f f_cont f_comp
++    exact integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport μ' μ f_cont f_comp
+   /- By regularity, every measurable set of finite measure may be approximated by compact sets.
+   Therefore, the measures coincide on measurable sets of finite measure. -/
+   have B : ∀ s, MeasurableSet s → μ s < ∞ → μ' s < ∞ → μ' s = (c • μ) s := by
+@@ -301,78 +356,50 @@ lemma measure_isMulLeftInvariant_eq_smul_of_ne_top
+     nnreal_smul_coe_apply]
+   apply B
+   · exact (measurableSet_toMeasurable _ _).inter (measurableSet_toMeasurable _ _)
+-  · exact mu_t.le.trans_lt hs
+-  · exact mu'_t.le.trans_lt h's
++  · exact mu_t.le.trans_lt hs.lt_top
++  · exact mu'_t.le.trans_lt h's.lt_top
+ 
+ /-- **Uniqueness of left-invariant measures**: Given two left-invariant measures which are finite
+ on compacts and inner regular, they coincide up to a multiplicative constant. -/
+ @[to_additive isAddLeftInvariant_eq_smul_of_innerRegular]
+-lemma isMulLeftInvariant_eq_smul_of_innerRegular
++lemma isMulLeftInvariant_eq_smul_of_innerRegular [LocallyCompactSpace G]
+     (μ' μ : Measure G) [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasureOnCompacts μ']
+     [IsMulLeftInvariant μ] [IsMulLeftInvariant μ'] [IsOpenPosMeasure μ]
+     [InnerRegular μ] [InnerRegular μ'] :
+-    ∃ (c : ℝ≥0), μ' = c • μ := by
+-  rcases measure_isMulLeftInvariant_eq_smul_of_ne_top μ' μ with ⟨c, hc⟩
+-  refine ⟨c, ?_⟩
++    μ' = haarScalarFactor μ' μ • μ := by
+   ext s hs
+   rw [hs.measure_eq_iSup_isCompact, hs.measure_eq_iSup_isCompact]
+   congr! 4 with K _Ks K_comp
+-  exact hc K K_comp.measure_lt_top K_comp.measure_lt_top
+-
+-/-- **Uniqueness of left-invariant measures**: Two inner regular Haar measures coincide up to a
+-multiplicative constant. -/
+-@[to_additive isAddHaarMeasure_eq_smul_of_innerRegular]
+-lemma isHaarMeasure_eq_smul_of_innerRegular
+-    (μ' μ : Measure G) [IsHaarMeasure μ] [IsHaarMeasure μ'] [InnerRegular μ] [InnerRegular μ'] :
+-    ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ∞ ∧ μ' = c • μ := by
+-  rcases isMulLeftInvariant_eq_smul_of_innerRegular μ' μ with ⟨c, hc⟩
+-  refine ⟨c, ?_, ENNReal.coe_ne_top, hc⟩
+-  intro h
+-  simp only [ENNReal.coe_eq_zero.1 h, zero_smul] at hc
+-  have : 0 < μ' univ := NeZero.pos (μ' univ)
+-  simp [hc] at this
++  exact measure_isMulLeftInvariant_eq_smul_of_ne_top μ' μ K_comp.measure_lt_top.ne
++    K_comp.measure_lt_top.ne
+ 
+ /-- **Uniqueness of left-invariant measures**: Given two left-invariant measures which are finite
+ on compacts and regular, they coincide up to a multiplicative constant. -/
+ @[to_additive isAddLeftInvariant_eq_smul_of_regular]
+-lemma isMulLeftInvariant_eq_smul_of_regular
++lemma isMulLeftInvariant_eq_smul_of_regular [LocallyCompactSpace G]
+     (μ' μ : Measure G) [IsFiniteMeasureOnCompacts μ] [IsFiniteMeasureOnCompacts μ']
+     [IsMulLeftInvariant μ] [IsMulLeftInvariant μ'] [IsOpenPosMeasure μ]
+     [Regular μ] [Regular μ'] :
+-    ∃ (c : ℝ≥0), μ' = c • μ := by
+-  rcases measure_isMulLeftInvariant_eq_smul_of_ne_top μ' μ with ⟨c, hc⟩
+-  refine ⟨c, ?_⟩
+-  have A : ∀ U, IsOpen U → μ' U = (c • μ) U := by
++    μ' = haarScalarFactor μ' μ • μ := by
++  have A : ∀ U, IsOpen U → μ' U = (haarScalarFactor μ' μ • μ) U := by
+     intro U hU
+     rw [hU.measure_eq_iSup_isCompact, hU.measure_eq_iSup_isCompact]
+     congr! 4 with K _KU K_comp
+-    exact hc K K_comp.measure_lt_top K_comp.measure_lt_top
++    exact measure_isMulLeftInvariant_eq_smul_of_ne_top μ' μ K_comp.measure_lt_top.ne
++      K_comp.measure_lt_top.ne
+   ext s _hs
+   rw [s.measure_eq_iInf_isOpen, s.measure_eq_iInf_isOpen]
+   congr! 4 with U _sU U_open
+   exact A U U_open
+ 
+-/-- **Uniqueness of left-invariant measures**: Two regular Haar measures coincide up to a
+-multiplicative constant. -/
+-@[to_additive isAddHaarMeasure_eq_smul_of_regular]
+-lemma isHaarMeasure_eq_smul_of_regular
+-    (μ' μ : Measure G) [IsHaarMeasure μ] [IsHaarMeasure μ'] [Regular μ] [Regular μ'] :
+-    ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ∞ ∧ μ' = c • μ := by
+-  rcases isMulLeftInvariant_eq_smul_of_regular μ' μ with ⟨c, hc⟩
+-  refine ⟨c, ?_, ENNReal.coe_ne_top, hc⟩
+-  intro h
+-  simp only [ENNReal.coe_eq_zero.1 h, zero_smul] at hc
+-  have : 0 < μ' univ := NeZero.pos (μ' univ)
+-  simp [hc] at this
+-
+ /-- **Uniqueness of left-invariant measures**: Two Haar measures coincide up to a multiplicative
+ constant in a second countable group. -/
+ @[to_additive isAddHaarMeasure_eq_smul]
+-lemma isHaarMeasure_eq_smul [SecondCountableTopology G]
++lemma isHaarMeasure_eq_smul [LocallyCompactSpace G] [SecondCountableTopology G]
+
+codex
+The remaining diff shows the API-level changes in `Haar/Basic` and `Haar/Unique`. I still need the `Separation.lean` part, because that’s where the new owner abstraction is introduced and that determines whether the rest is mathematically well-founded.
+exec
+/bin/bash -lc 'rg -n "''^diff --git|''^@@" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+exec
+/bin/bash -lc "sed -n '620,1100p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+ exited 127 in 1146ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 1001ms:
++lemma isHaarMeasure_eq_smul [LocallyCompactSpace G] [SecondCountableTopology G]
+     (μ' μ : Measure G) [IsHaarMeasure μ] [IsHaarMeasure μ'] :
+-    ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ∞ ∧ μ' = c • μ :=
+-  isHaarMeasure_eq_smul_of_regular μ' μ
+-  -- one could use as well `isHaarMeasure_eq_smul_isHaarMeasure_of_innerRegular μ' μ`, as in a
++    μ' = haarScalarFactor μ' μ • μ :=
++  isMulLeftInvariant_eq_smul_of_regular μ' μ
++  -- one could use as well `isMulLeftInvariant_eq_smul_of_innerRegular`, as in a
+   -- second countable topological space all Haar measures are regular and inner regular
+ #align measure_theory.measure.is_haar_measure_eq_smul_is_haar_measure MeasureTheory.Measure.isHaarMeasure_eq_smul
+ #align measure_theory.measure.is_add_haar_measure_eq_smul_is_add_haar_measure MeasureTheory.Measure.isAddHaarMeasure_eq_smul
+@@ -380,26 +407,25 @@ lemma isHaarMeasure_eq_smul [SecondCountableTopology G]
+ /-- **Uniqueness of left-invariant measures**: Given two left-invariant probability measures which
+ are inner regular for finite measure sets with respect to compact sets, they coincide. -/
+ @[to_additive]
+-lemma isMulLeftInvariant_eq_of_isProbabilityMeasure
++lemma haarScalarFactor_eq_one_of_isProbabilityMeasure [LocallyCompactSpace G]
+     (μ' μ : Measure G) [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
+     [InnerRegularCompactLTTop μ] [InnerRegularCompactLTTop μ']
+-    [IsMulLeftInvariant μ] [IsMulLeftInvariant μ'] : μ' = μ := by
+-  rcases isMulLeftInvariant_eq_smul_of_regular μ' μ with ⟨c, hc⟩
+-  have : ((c : ℝ≥0∞) • μ) univ = μ' univ := by rw [hc]; rfl
+-  simp only [smul_toOuterMeasure, OuterMeasure.coe_smul, Pi.smul_apply, measure_univ, smul_eq_mul,
+-    mul_one, ENNReal.coe_eq_one] at this
+-  simp [hc, this]
++    [IsMulLeftInvariant μ] [IsMulLeftInvariant μ'] :
++    haarScalarFactor μ' μ = 1 := by
++  have : μ' univ = (haarScalarFactor μ' μ : ℝ≥0∞) * μ univ :=
++    measure_isMulLeftInvariant_eq_smul_of_ne_top _ _ (by simp) (by simp)
++  simpa [eq_comm] using this
+ 
+ /-- An invariant σ-finite measure is absolutely continuous with respect to a Haar measure in a
+-second countable grop. -/
++second countable group. -/
+ @[to_additive
+ "An invariant measure is absolutely continuous with respect to an additive Haar measure. "]
+-theorem absolutelyContinuous_isHaarMeasure [LocallyCompactSpace G] [T2Space G]
++theorem absolutelyContinuous_isHaarMeasure [LocallyCompactSpace G]
+     [SecondCountableTopology G] (μ ν : Measure G)
+     [SigmaFinite μ] [IsMulLeftInvariant μ] [IsHaarMeasure ν] : μ ≪ ν := by
+   have K : PositiveCompacts G := Classical.arbitrary _
+-  obtain ⟨c, -, -, h⟩ : ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ∞ ∧ haarMeasure K = c • ν :=
+-    isHaarMeasure_eq_smul _ _
++  have h : haarMeasure K = (haarScalarFactor (haarMeasure K) ν : ℝ≥0∞) • ν :=
++    isHaarMeasure_eq_smul (haarMeasure K) ν
+   rw [haarMeasure_unique μ K, h, smul_smul]
+   exact AbsolutelyContinuous.smul (Eq.absolutelyContinuous rfl) _
+ 
+@@ -418,9 +444,8 @@ instance (priority := 100) IsHaarMeasure.isInvInvariant_of_regular
+   -- `c μ`. Applying again inversion, one gets the measure `c^2 μ`. But since inversion is an
+   -- involution, this is also `μ`. Hence, `c^2 = 1`, which implies `c = 1`.
+   constructor
+-  have : IsHaarMeasure μ.inv := (MulEquiv.inv G).isHaarMeasure_map μ continuous_inv continuous_inv
+-  obtain ⟨c, _, _, hc⟩ : ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ∞ ∧ μ.inv = c • μ :=
+-    isHaarMeasure_eq_smul_of_regular _ _
++  let c : ℝ≥0∞ := haarScalarFactor μ.inv μ
++  have hc : μ.inv = c • μ := isMulLeftInvariant_eq_smul_of_regular μ.inv μ
+   have : map Inv.inv (map Inv.inv μ) = c ^ 2 • μ := by
+     rw [← inv_def μ, hc, Measure.map_smul, ← inv_def μ, hc, smul_smul, pow_two]
+   have μeq : μ = c ^ 2 • μ := by
+@@ -446,9 +471,8 @@ instance (priority := 100) IsHaarMeasure.isInvInvariant_of_innerRegular
+   -- `c μ`. Applying again inversion, one gets the measure `c^2 μ`. But since inversion is an
+   -- involution, this is also `μ`. Hence, `c^2 = 1`, which implies `c = 1`.
+   constructor
+-  have : IsHaarMeasure μ.inv := (MulEquiv.inv G).isHaarMeasure_map μ continuous_inv continuous_inv
+-  obtain ⟨c, _, _, hc⟩ : ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ∞ ∧ μ.inv = c • μ :=
+-    isHaarMeasure_eq_smul_of_innerRegular _ _
++  let c : ℝ≥0∞ := haarScalarFactor μ.inv μ
++  have hc : μ.inv = c • μ := isMulLeftInvariant_eq_smul_of_innerRegular μ.inv μ
+   have : map Inv.inv (map Inv.inv μ) = c ^ 2 • μ := by
+     rw [← inv_def μ, hc, Measure.map_smul, ← inv_def μ, hc, smul_smul, pow_two]
+   have μeq : μ = c ^ 2 • μ := by
+@@ -475,7 +499,8 @@ theorem measurePreserving_zpow [CompactSpace G] [RootableBy G ℤ]
+       have : (μ.map f).IsHaarMeasure :=
+         isHaarMeasure_map_of_isFiniteMeasure μ f hf (RootableBy.surjective_pow G ℤ hn)
+       have : InnerRegular (μ.map f) := InnerRegular.map_of_continuous hf
+-      obtain ⟨C, -, -, hC⟩ := isHaarMeasure_eq_smul_of_innerRegular (μ.map f) μ
++      let C : ℝ≥0∞ := haarScalarFactor (μ.map f) μ
++      have hC : μ.map f = C • μ := isMulLeftInvariant_eq_smul_of_innerRegular _ _
+       suffices C = 1 by rwa [this, one_smul] at hC
+       have h_univ : (μ.map f) univ = μ univ := by
+         rw [map_apply_of_aemeasurable hf.measurable.aemeasurable MeasurableSet.univ,
+diff --git a/Mathlib/MeasureTheory/Measure/Regular.lean b/Mathlib/MeasureTheory/Measure/Regular.lean
+index 9b969ee46f5d1d..96d8e09144bdf4 100644
+--- a/Mathlib/MeasureTheory/Measure/Regular.lean
++++ b/Mathlib/MeasureTheory/Measure/Regular.lean
+@@ -320,7 +320,7 @@ class InnerRegularCompactLTTop (μ : Measure α) : Prop where
+ 
+ -- see Note [lower instance priority]
+ /-- A regular measure is weakly regular in a T2 space or in a regular space. -/
+-instance (priority := 100) Regular.weaklyRegular [ClosableCompactSubsetOpenSpace α] [Regular μ] :
++instance (priority := 100) Regular.weaklyRegular [T2OrLocallyCompactRegularSpace α] [Regular μ] :
+     WeaklyRegular μ := by
+   constructor
+   intro U hU r hr
+@@ -438,6 +438,13 @@ lemma of_restrict [OpensMeasurableSpace α] {μ : Measure α} {s : ℕ → Set 
+     _ = μ (⋃ n, A n) + ∑' n, δ n := (congr_arg₂ (· + ·) (measure_iUnion hAd hAm).symm rfl)
+     _ < r := hδε
+ 
++lemma measure_closure_eq_of_isCompact [T2OrLocallyCompactRegularSpace α] [OuterRegular μ]
++    {k : Set α} (hk : IsCompact k) : μ (closure k) = μ k := by
++  apply le_antisymm ?_ (measure_mono subset_closure)
++  simp only [measure_eq_iInf_isOpen k, le_iInf_iff]
++  intro u ku u_open
++  exact measure_mono (hk.closure_subset_of_isOpen u_open ku)
++
+ end OuterRegular
+ 
+ /-- If a measure `μ` admits finite spanning open sets such that the restriction of `μ` to each set
+@@ -665,7 +672,7 @@ instance smul_nnreal [InnerRegular μ] (c : ℝ≥0) : InnerRegular (c • μ) :
+ instance (priority := 100) [InnerRegular μ] : InnerRegularCompactLTTop μ :=
+   ⟨fun _s hs r hr ↦ InnerRegular.innerRegular hs.1 r hr⟩
+ 
+-lemma innerRegularWRT_isClosed_isOpen [ClosableCompactSubsetOpenSpace α] [OpensMeasurableSpace α]
++lemma innerRegularWRT_isClosed_isOpen [T2OrLocallyCompactRegularSpace α] [OpensMeasurableSpace α]
+     [h : InnerRegular μ] : InnerRegularWRT μ IsClosed IsOpen := by
+   intro U hU r hr
+   rcases h.innerRegular hU.measurableSet r hr with ⟨K, KU, K_comp, hK⟩
+@@ -759,12 +766,12 @@ instance (priority := 50) [h : InnerRegularCompactLTTop μ] [IsFiniteMeasure μ]
+   convert h.innerRegular with s
+   simp [measure_ne_top μ s]
+ 
+-instance (priority := 50) [BorelSpace α] [ClosableCompactSubsetOpenSpace α]
++instance (priority := 50) [BorelSpace α] [T2OrLocallyCompactRegularSpace α]
+     [InnerRegularCompactLTTop μ] [IsFiniteMeasure μ] : WeaklyRegular μ := by
+   apply InnerRegularWRT.weaklyRegular_of_finite
+   exact InnerRegular.innerRegularWRT_isClosed_isOpen
+ 
+-instance (priority := 50) [BorelSpace α] [ClosableCompactSubsetOpenSpace α]
++instance (priority := 50) [BorelSpace α] [T2OrLocallyCompactRegularSpace α]
+     [h : InnerRegularCompactLTTop μ] [IsFiniteMeasure μ] : Regular μ := by
+   constructor
+   apply InnerRegularWRT.trans h.innerRegular
+@@ -999,7 +1006,7 @@ protected theorem smul [Regular μ] {x : ℝ≥0∞} (hx : x ≠ ∞) : (x • 
+ instance smul_nnreal [Regular μ] (c : ℝ≥0) : Regular (c • μ) := Regular.smul coe_ne_top
+ 
+ /-- The restriction of a regular measure to a set of finite measure is regular. -/
+-theorem restrict_of_measure_ne_top [ClosableCompactSubsetOpenSpace α] [BorelSpace α] [Regular μ]
++theorem restrict_of_measure_ne_top [T2OrLocallyCompactRegularSpace α] [BorelSpace α] [Regular μ]
+     {A : Set α} (h'A : μ A ≠ ∞) : Regular (μ.restrict A) := by
+   have : WeaklyRegular (μ.restrict A) := WeaklyRegular.restrict_of_measure_ne_top h'A
+   constructor
+diff --git a/Mathlib/Topology/Algebra/Group/Compact.lean b/Mathlib/Topology/Algebra/Group/Compact.lean
+index b12882c3765104..fdcf07932650ea 100644
+--- a/Mathlib/Topology/Algebra/Group/Compact.lean
++++ b/Mathlib/Topology/Algebra/Group/Compact.lean
+@@ -31,26 +31,20 @@ section
+ variable [TopologicalSpace G] [Group G] [TopologicalGroup G]
+ 
+ /-- Every topological group in which there exists a compact set with nonempty interior
+-is weakly locally compact. -/
+-@[to_additive
+-  "Every separated topological additive group
+-  in which there exists a compact set with nonempty interior is weakly locally compact."]
+-theorem TopologicalSpace.PositiveCompacts.weaklyLocallyCompactSpace_of_group
+-    (K : PositiveCompacts G) : WeaklyLocallyCompactSpace G where
+-  exists_compact_mem_nhds x := by
+-    obtain ⟨y, hy⟩ := K.interior_nonempty
+-    refine ⟨(x * y⁻¹) • (K : Set G), K.isCompact.smul _, ?_⟩
+-    rw [mem_interior_iff_mem_nhds] at hy
+-    simpa using smul_mem_nhds (x * y⁻¹) hy
+-
+-/-- Every separated topological group in which there exists a compact set with nonempty interior
+ is locally compact. -/
+ @[to_additive
+-  "Every separated topological additive group
++  "Every topological additive group
+   in which there exists a compact set with nonempty interior is locally compact."]
+-theorem TopologicalSpace.PositiveCompacts.locallyCompactSpace_of_group [T2Space G]
+-    (K : PositiveCompacts G) : LocallyCompactSpace G :=
+-  have := K.weaklyLocallyCompactSpace_of_group; inferInstance
++theorem TopologicalSpace.PositiveCompacts.locallyCompactSpace_of_group
++    (K : PositiveCompacts G) : LocallyCompactSpace G := by
++  have A : WeaklyLocallyCompactSpace G :=
++    { exists_compact_mem_nhds := by
++        intro x
++        obtain ⟨y, hy⟩ := K.interior_nonempty
++        refine ⟨(x * y⁻¹) • (K : Set G), K.isCompact.smul _, ?_⟩
++        rw [mem_interior_iff_mem_nhds] at hy
++        simpa using smul_mem_nhds (x * y⁻¹) hy }
++  infer_instance
+ #align topological_space.positive_compacts.locally_compact_space_of_group TopologicalSpace.PositiveCompacts.locallyCompactSpace_of_group
+ #align topological_space.positive_compacts.locally_compact_space_of_add_group TopologicalSpace.PositiveCompacts.locallyCompactSpace_of_addGroup
+ 
+diff --git a/Mathlib/Topology/Separation.lean b/Mathlib/Topology/Separation.lean
+index 2205f583ee9d69..92b18c28ddfc2f 100644
+--- a/Mathlib/Topology/Separation.lean
++++ b/Mathlib/Topology/Separation.lean
+@@ -59,7 +59,7 @@ This file defines the predicate `SeparatedNhds`, and common separation axioms
+ * `t2_iff_nhds`: A space is T₂ iff the neighbourhoods of distinct points generate the bottom filter.
+ * `t2_iff_isClosed_diagonal`: A space is T₂ iff the `diagonal` of `X` (that is, the set of all
+   points of the form `(a, a) : X × X`) is closed under the product topology.
+-* `finset_disjoint_finset_opens_of_t2`: Any two disjoint finsets are `SeparatedNhds`.
++* `separatedNhds_of_finset_finset`: Any two disjoint finsets are `SeparatedNhds`.
+ * Most topological constructions preserve Hausdorffness;
+   these results are part of the typeclass inference system (e.g. `Embedding.t2Space`)
+ * `Set.EqOn.closure`: If two functions are equal on some set `s`, they are equal on its closure.
+@@ -149,11 +149,11 @@ theorem disjoint_closure_right (h : SeparatedNhds s t) : Disjoint s (closure t)
+   h.symm.disjoint_closure_left.symm
+ #align separated_nhds.disjoint_closure_right SeparatedNhds.disjoint_closure_right
+ 
+-theorem empty_right (s : Set X) : SeparatedNhds s ∅ :=
++@[simp] theorem empty_right (s : Set X) : SeparatedNhds s ∅ :=
+   ⟨_, _, isOpen_univ, isOpen_empty, fun a _ => mem_univ a, Subset.rfl, disjoint_empty _⟩
+ #align separated_nhds.empty_right SeparatedNhds.empty_right
+ 
+-theorem empty_left (s : Set X) : SeparatedNhds ∅ s :=
++@[simp] theorem empty_left (s : Set X) : SeparatedNhds ∅ s :=
+   (empty_right _).symm
+ #align separated_nhds.empty_left SeparatedNhds.empty_left
+ 
+@@ -842,7 +842,7 @@ theorem ConnectedSpace.infinite [ConnectedSpace X] [Nontrivial X] [T1Space X] :
+ #align connected_space.infinite ConnectedSpace.infinite
+ 
+ /-- A non-trivial connected T1 space has no isolated points. -/
+-instance ConnectedSpace.neBot_nhdsWithin_compl_of_nontrivial_of_t1space
++instance (priority := 100) ConnectedSpace.neBot_nhdsWithin_compl_of_nontrivial_of_t1space
+     [ConnectedSpace X] [Nontrivial X] [T1Space X] (x : X) :
+     NeBot (𝓝[≠] x) := by
+   by_contra contra
+@@ -1336,22 +1336,23 @@ theorem Function.LeftInverse.closedEmbedding [T2Space X] {f : X → Y} {g : Y 
+   ⟨h.embedding hf hg, h.closed_range hf hg⟩
+ #align function.left_inverse.closed_embedding Function.LeftInverse.closedEmbedding
+ 
+-theorem isCompact_isCompact_separated [T2Space X] {s t : Set X} (hs : IsCompact s)
++theorem separatedNhds_of_isCompact_isCompact [T2Space X] {s t : Set X} (hs : IsCompact s)
+     (ht : IsCompact t) (hst : Disjoint s t) : SeparatedNhds s t := by
+   simp only [SeparatedNhds, prod_subset_compl_diagonal_iff_disjoint.symm] at hst ⊢
+   exact generalized_tube_lemma hs ht isClosed_diagonal.isOpen_compl hst
+-#align is_compact_is_compact_separated isCompact_isCompact_separated
++#align is_compact_is_compact_separated separatedNhds_of_isCompact_isCompact
+ 
+ section SeparatedFinset
+ 
+-theorem finset_disjoint_finset_opens_of_t2 [T2Space X] (s t : Finset X) (h : Disjoint s t) :
++theorem separatedNhds_of_finset_finset [T2Space X] (s t : Finset X) (h : Disjoint s t) :
+     SeparatedNhds (s : Set X) t :=
+-  isCompact_isCompact_separated s.finite_toSet.isCompact t.finite_toSet.isCompact <| mod_cast h
+-#align finset_disjoint_finset_opens_of_t2 finset_disjoint_finset_opens_of_t2
++  separatedNhds_of_isCompact_isCompact s.finite_toSet.isCompact t.finite_toSet.isCompact
++    <| mod_cast h
++#align finset_disjoint_finset_opens_of_t2 separatedNhds_of_finset_finset
+ 
+ theorem point_disjoint_finset_opens_of_t2 [T2Space X] {x : X} {s : Finset X} (h : x ∉ s) :
+     SeparatedNhds ({x} : Set X) s :=
+-  mod_cast finset_disjoint_finset_opens_of_t2 {x} s (Finset.disjoint_singleton_left.mpr h)
++  mod_cast separatedNhds_of_finset_finset {x} s (Finset.disjoint_singleton_left.mpr h)
+ #align point_disjoint_finset_opens_of_t2 point_disjoint_finset_opens_of_t2
+ 
+ end SeparatedFinset
+@@ -1360,7 +1361,7 @@ end SeparatedFinset
+ theorem IsCompact.isClosed [T2Space X] {s : Set X} (hs : IsCompact s) : IsClosed s :=
+   isOpen_compl_iff.1 <| isOpen_iff_forall_mem_open.mpr fun x hx =>
+     let ⟨u, v, _, vo, su, xv, uv⟩ :=
+-      isCompact_isCompact_separated hs isCompact_singleton (disjoint_singleton_right.2 hx)
++      separatedNhds_of_isCompact_isCompact hs isCompact_singleton (disjoint_singleton_right.2 hx)
+     ⟨v, (uv.mono_left <| show s ≤ u from su).subset_compl_left, vo, by simpa using xv⟩
+ #align is_compact.is_closed IsCompact.isClosed
+ 
+@@ -1399,36 +1400,12 @@ theorem IsCompact.inter [T2Space X] {s t : Set X} (hs : IsCompact s) (ht : IsCom
+   hs.inter_right <| ht.isClosed
+ #align is_compact.inter IsCompact.inter
+ 
+-theorem isCompact_closure_of_subset_compact [T2Space X] {s t : Set X} (ht : IsCompact t)
+-    (h : s ⊆ t) : IsCompact (closure s) :=
+-  ht.of_isClosed_subset isClosed_closure (closure_minimal h ht.isClosed)
+-#align is_compact_closure_of_subset_compact isCompact_closure_of_subset_compact
+-
+-@[simp]
+-theorem exists_compact_superset_iff [T2Space X] {s : Set X} :
+-    (∃ K, IsCompact K ∧ s ⊆ K) ↔ IsCompact (closure s) :=
+-  ⟨fun ⟨_K, hK, hsK⟩ => isCompact_closure_of_subset_compact hK hsK, fun h =>
+-    ⟨closure s, h, subset_closure⟩⟩
+-#align exists_compact_superset_iff exists_compact_superset_iff
+-
+ theorem image_closure_of_isCompact [T2Space Y] {s : Set X} (hs : IsCompact (closure s)) {f : X → Y}
+     (hf : ContinuousOn f (closure s)) : f '' closure s = closure (f '' s) :=
+   Subset.antisymm hf.image_closure <|
+     closure_minimal (image_subset f subset_closure) (hs.image_of_continuousOn hf).isClosed
+ #align image_closure_of_is_compact image_closure_of_isCompact
+ 
+-/-- If a compact set is covered by two open sets, then we can cover it by two compact subsets. -/
+-theorem IsCompact.binary_compact_cover [T2Space X] {K U V : Set X} (hK : IsCompact K)
+-    (hU : IsOpen U) (hV : IsOpen V) (h2K : K ⊆ U ∪ V) :
+-    ∃ K₁ K₂ : Set X, IsCompact K₁ ∧ IsCompact K₂ ∧ K₁ ⊆ U ∧ K₂ ⊆ V ∧ K = K₁ ∪ K₂ := by
+-  obtain ⟨O₁, O₂, h1O₁, h1O₂, h2O₁, h2O₂, hO⟩ :=
+-    isCompact_isCompact_separated (hK.diff hU) (hK.diff hV)
+-      (by rwa [disjoint_iff_inter_eq_empty, diff_inter_diff, diff_eq_empty])
+-  exact
+-    ⟨_, _, hK.diff h1O₁, hK.diff h1O₂, by rwa [diff_subset_comm], by rwa [diff_subset_comm], by
+-      rw [← diff_inter, hO.inter_eq, diff_empty]⟩
+-#align is_compact.binary_compact_cover IsCompact.binary_compact_cover
+-
+ /-- A continuous map from a compact space to a Hausdorff space is a closed map. -/
+ protected theorem Continuous.isClosedMap [CompactSpace X] [T2Space Y] {f : X → Y}
+     (h : Continuous f) : IsClosedMap f := fun _s hs => (hs.isCompact.image h).isClosed
+@@ -1446,37 +1423,6 @@ theorem QuotientMap.of_surjective_continuous [CompactSpace X] [T2Space Y] {f : X
+   hcont.isClosedMap.to_quotientMap hcont hsurj
+ #align quotient_map.of_surjective_continuous QuotientMap.of_surjective_continuous
+ 
+-section
+-
+-open Finset Function
+-
+-/-- For every finite open cover `Uᵢ` of a compact set, there exists a compact cover `Kᵢ ⊆ Uᵢ`. -/
+-theorem IsCompact.finite_compact_cover [T2Space X] {s : Set X} (hs : IsCompact s) {ι} (t : Finset ι)
+-    (U : ι → Set X) (hU : ∀ i ∈ t, IsOpen (U i)) (hsC : s ⊆ ⋃ i ∈ t, U i) :
+-    ∃ K : ι → Set X, (∀ i, IsCompact (K i)) ∧ (∀ i, K i ⊆ U i) ∧ s = ⋃ i ∈ t, K i := by
+-  induction' t using Finset.induction with x t hx ih generalizing U s
+-  · refine' ⟨fun _ => ∅, fun _ => isCompact_empty, fun i => empty_subset _, _⟩
+-    simpa only [subset_empty_iff, Finset.not_mem_empty, iUnion_false, iUnion_empty] using hsC
+-  simp only [Finset.set_biUnion_insert] at hsC
+-  simp only [Finset.forall_mem_insert] at hU
+-  have hU' : ∀ i ∈ t, IsOpen (U i) := fun i hi => hU.2 i hi
+-  rcases hs.binary_compact_cover hU.1 (isOpen_biUnion hU') hsC with
+-    ⟨K₁, K₂, h1K₁, h1K₂, h2K₁, h2K₂, hK⟩
+-  rcases ih h1K₂ U hU' h2K₂ with ⟨K, h1K, h2K, h3K⟩
+-  refine' ⟨update K x K₁, _, _, _⟩
+-  · intro i
+-    rcases eq_or_ne i x with rfl | hi
+-    · simp only [update_same, h1K₁]
+-    · simp only [update_noteq hi, h1K]
+-  · intro i
+-    rcases eq_or_ne i x with rfl | hi
+-    · simp only [update_same, h2K₁]
+-    · simp only [update_noteq hi, h2K]
+-  · simp only [set_biUnion_insert_update _ hx, hK, h3K]
+-#align is_compact.finite_compact_cover IsCompact.finite_compact_cover
+-
+-end
+-
+ instance (priority := 900) [WeaklyLocallyCompactSpace X] [T2Space Y] : LocallyCompactPair X Y where
+   exists_mem_nhds_isCompact_mapsTo := by
+     intro f x s hf hs
+@@ -1484,7 +1430,7 @@ instance (priority := 900) [WeaklyLocallyCompactSpace X] [T2Space Y] : LocallyCo
+     have hc : IsCompact (f '' K \ interior s) := (hKc.image hf).diff isOpen_interior
+     have hd : Disjoint {f x} (f '' K \ interior s) := disjoint_singleton_left.2 fun h ↦
+       h.2 <| mem_interior_iff_mem_nhds.2 hs
+-    rcases isCompact_isCompact_separated isCompact_singleton hc hd
++    rcases separatedNhds_of_isCompact_isCompact isCompact_singleton hc hd
+       with ⟨U, V, Uo, Vo, hxU, hV, hd⟩
+     refine ⟨K \ f ⁻¹' V, diff_mem hKx ?_, hKc.diff <| Vo.preimage hf, fun y hy ↦ ?_⟩
+     · filter_upwards [hf.continuousAt <| Uo.mem_nhds (hxU rfl)] with x hx
+@@ -1492,50 +1438,6 @@ instance (priority := 900) [WeaklyLocallyCompactSpace X] [T2Space Y] : LocallyCo
+     · by_contra hys
+       exact hy.2 (hV ⟨mem_image_of_mem _ hy.1, not_mem_subset interior_subset hys⟩)
+ 
+--- see Note [lower instance priority]
+-/-- A weakly locally compact Hausdorff space is locally compact. -/
+-instance WeaklyLocallyCompactSpace.locallyCompactSpace [WeaklyLocallyCompactSpace X] [T2Space X] :
+-    LocallyCompactSpace X :=
+-  ⟨fun _ _ h =>
+-    let ⟨K, hKx, hKc, hKs⟩ := exists_mem_nhds_isCompact_mapsTo continuous_id h
+-    ⟨K, hKx, hKs, hKc⟩⟩
+-#align locally_compact_of_compact_nhds WeaklyLocallyCompactSpace.locallyCompactSpace
+-
+-@[deprecated WeaklyLocallyCompactSpace.locallyCompactSpace]
+-theorem locally_compact_of_compact [T2Space X] [CompactSpace X] :
+-    LocallyCompactSpace X :=
+-  inferInstance
+-#align locally_compact_of_compact locally_compact_of_compact
+-
+-/-- In a weakly locally compact T₂ space,
+-every compact set has an open neighborhood with compact closure. -/
+-theorem exists_open_superset_and_isCompact_closure [WeaklyLocallyCompactSpace X] [T2Space X]
+-    {K : Set X} (hK : IsCompact K) : ∃ V, IsOpen V ∧ K ⊆ V ∧ IsCompact (closure V) := by
+-  rcases exists_compact_superset hK with ⟨K', hK', hKK'⟩
+-  exact ⟨interior K', isOpen_interior, hKK',
+-    isCompact_closure_of_subset_compact hK' interior_subset⟩
+-#align exists_open_superset_and_is_compact_closure exists_open_superset_and_isCompact_closure
+-
+-/-- In a weakly locally compact T₂ space,
+-every point has an open neighborhood with compact closure. -/
+-theorem exists_open_with_compact_closure [WeaklyLocallyCompactSpace X] [T2Space X] (x : X) :
+-    ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ IsCompact (closure U) := by
+-  simpa only [singleton_subset_iff]
+-    using exists_open_superset_and_isCompact_closure isCompact_singleton
+-#align exists_open_with_compact_closure exists_open_with_compact_closure
+-
+-/-- In a locally compact T₂ space, given a compact set `K` inside an open set `U`, we can find an
+-open set `V` between these sets with compact closure: `K ⊆ V` and the closure of `V` is inside `U`.
+--/
+-theorem exists_open_between_and_isCompact_closure [LocallyCompactSpace X] [T2Space X] {K U : Set X}
+-    (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) :
+-    ∃ V, IsOpen V ∧ K ⊆ V ∧ closure V ⊆ U ∧ IsCompact (closure V) := by
+-  rcases exists_compact_between hK hU hKU with ⟨V, hV, hKV, hVU⟩
+-  exact
+-    ⟨interior V, isOpen_interior, hKV, (closure_minimal interior_subset hV.isClosed).trans hVU,
+-      isCompact_closure_of_subset_compact hV interior_subset⟩
+-#align exists_open_between_and_is_compact_closure exists_open_between_and_isCompact_closure
+-
+ theorem isPreirreducible_iff_subsingleton [T2Space X] {S : Set X} :
+     IsPreirreducible S ↔ S.Subsingleton := by
+   refine' ⟨fun h x hx y hy => _, Set.Subsingleton.isPreirreducible⟩
+@@ -1625,7 +1527,7 @@ theorem RegularSpace.ofExistsMemNhdsIsClosedSubset
+ #align regular_space.of_exists_mem_nhds_is_closed_subset RegularSpace.ofExistsMemNhdsIsClosedSubset
+ 
+ /-- A locally compact T2 space is regular. -/
+-instance [LocallyCompactSpace X] [T2Space X] : RegularSpace X := by
++instance (priority := 100) [LocallyCompactSpace X] [T2Space X] : RegularSpace X := by
+   apply RegularSpace.ofExistsMemNhdsIsClosedSubset (fun x s hx ↦ ?_)
+   rcases local_compact_nhds hx with ⟨k, kx, ks, hk⟩
+   exact ⟨k, kx, hk.isClosed, ks⟩
+@@ -1751,29 +1653,50 @@ instance {ι : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i,
+     RegularSpace (∀ i, X i) :=
+   regularSpace_iInf fun _ => regularSpace_induced _
+ 
++/-- In a regular space, if a compact set and a closed set are disjoint, then they have disjoint
++neighborhoods. -/
++lemma separatedNhds_of_isCompact_isClosed [RegularSpace X] {s t : Set X}
++    (hs : IsCompact s) (ht : IsClosed t) (hst : Disjoint s t) : SeparatedNhds s t := by
++  apply hs.induction_on (p := fun u ↦ SeparatedNhds u t)
++  · simp
++  · intro s u su hu
++    exact hu.mono su Subset.rfl
++  · intro u v hu hv
++    exact hu.union_left hv
++  · intro x hx
++    have : tᶜ ∈ 𝓝 x := ht.isOpen_compl.mem_nhds (disjoint_left.1 hst hx)
++    rcases exists_mem_nhds_isClosed_subset this with ⟨u, u_mem, u_closed, hu⟩
++    refine ⟨interior u, mem_nhdsWithin_of_mem_nhds (interior_mem_nhds.2 u_mem), ?_⟩
++    exact ⟨interior u, uᶜ, isOpen_interior, u_closed.isOpen_compl, Subset.rfl,
++      subset_compl_comm.mp hu, disjoint_compl_right.mono_left (interior_subset)⟩
++
+ end RegularSpace
+ 
+-section ClosableCompactSubsetOpenSpace
++section T2OrLocallyCompactRegularSpace
+ 
+-/-- A class of topological spaces in which, given a compact set included inside an open set, then
+-the closure of the compact set is also included in the open set.
+-Satisfied notably for T2 spaces and regular spaces, and useful when discussing classes of
+-regular measures. Equivalent to regularity among locally compact spaces. -/
+-class ClosableCompactSubsetOpenSpace (X : Type*) [TopologicalSpace X] : Prop :=
+-  closure_subset_of_isOpen : ∀ (K U : Set X), IsCompact K → IsOpen U → K ⊆ U → closure K ⊆ U
++/-- A topological space which is either T2 or locally compact regular. Equivalent to regularity
++among locally compact spaces. These two classes share the properties that are needed to develop a
++lot of measure theory, so it's worth defining a single class to avoid developing things twice. -/
++class T2OrLocallyCompactRegularSpace (X : Type*) [TopologicalSpace X] : Prop :=
++  out : T2Space X ∨ (LocallyCompactSpace X ∧ RegularSpace X)
+ 
+-theorem IsCompact.closure_subset_of_isOpen [ClosableCompactSubsetOpenSpace X]
+-    {s : Set X} (hs : IsCompact s) {u : Set X} (hu : IsOpen u) (h : s ⊆ u) :
+-    closure s ⊆ u :=
+-  ClosableCompactSubsetOpenSpace.closure_subset_of_isOpen s u hs hu h
++instance (priority := 100) [h : T2Space X] : T2OrLocallyCompactRegularSpace X := ⟨Or.inl h⟩
++instance (priority := 100) [h : LocallyCompactSpace X] [h' : RegularSpace X] :
++  T2OrLocallyCompactRegularSpace X := ⟨Or.inr ⟨h, h'⟩⟩
+ 
+-instance (priority := 150) [T2Space X] : ClosableCompactSubsetOpenSpace X :=
+-  ⟨fun K _U K_comp _U_open KU ↦ by rwa [K_comp.isClosed.closure_eq]⟩
++/-- A locally compact space which is T2 or locally comapct regular is regular. Not an instance, as
++one should instead assume `LocallyCompactSpace X` and `RegularSpace X`. -/
++theorem RegularSpace.ofT2SpaceOrRegularSpace
++    [LocallyCompactSpace X] [h : T2OrLocallyCompactRegularSpace X] : RegularSpace X := by
++  rcases h.out with h'|⟨-, h'⟩ <;> infer_instance
+ 
+-/-- In a (possibly non-Hausdorff) regular space, if a compact set `s` is contained in an
++/-- In a space which is T2 or locally compact regular, if a compact set `s` is contained in an
+ open set `u`, then its closure is also contained in `u`. -/
+-instance (priority := 150) [RegularSpace X] : ClosableCompactSubsetOpenSpace X := by
+-  refine ⟨fun s u hs hu h ↦ ?_⟩
++theorem IsCompact.closure_subset_of_isOpen [hX : T2OrLocallyCompactRegularSpace X]
++    {s : Set X} (hs : IsCompact s) {u : Set X} (hu : IsOpen u) (h : s ⊆ u) :
++    closure s ⊆ u := by
++  rcases hX.out with h'|⟨-, h'⟩
++  · rwa [hs.isClosed.closure_eq]
+   obtain ⟨F, sF, F_closed, Fu⟩ : ∃ F, s ⊆ F ∧ IsClosed F ∧ F ⊆ u := by
+     apply hs.induction_on (p := fun t ↦ ∃ F, t ⊆ F ∧ IsClosed F ∧ F ⊆ u)
+     · exact ⟨∅, by simp⟩
+@@ -1786,11 +1709,32 @@ instance (priority := 150) [RegularSpace X] : ClosableCompactSubsetOpenSpace X :
+       exact ⟨F, nhdsWithin_le_nhds F_mem, F, Subset.rfl, F_closed, Fu⟩
+   exact (closure_minimal sF F_closed).trans Fu
+ 
+-/-- In a (possibly non-Hausdorff) locally compact space with the `ClosableCompactSubsetOpenSpace`
+-  property (for instance regular spaces), for every containment `K ⊆ U` of a compact set `K` in an
+-  open set `U`, there is a compact closed neighborhood `L` such that `K ⊆ L ⊆ U`: equivalently,
+-  there is a compact closed set `L` such that `K ⊆ interior L` and `L ⊆ U`. -/
+-theorem exists_compact_closed_between [LocallyCompactSpace X] [ClosableCompactSubsetOpenSpace X]
++theorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]
++    {s t : Set X} (hs : IsCompact s) (ht : IsCompact t) (h't : IsClosed t)
+
+codex
+I’ve reached the abstraction introduction in `Separation.lean`. One more chunk is needed to check the exact bridge lemmas around compact/closed separation and whether anything owner-level was lost when `ClosableCompactSubsetOpenSpace` was replaced.
+exec
+/bin/bash -lc "sed -n '1100,1275p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_9746
+ succeeded in 853ms:
++    {s t : Set X} (hs : IsCompact s) (ht : IsCompact t) (h't : IsClosed t)
++    (hst : Disjoint s t) : SeparatedNhds s t := by
++  rcases hX.out with h'|⟨-, h'⟩
++  · exact separatedNhds_of_isCompact_isCompact hs ht hst
++  · exact separatedNhds_of_isCompact_isClosed hs h't hst
++
++protected theorem IsCompact.closure [hX : T2OrLocallyCompactRegularSpace X]
++    {K : Set X} (hK : IsCompact K) : IsCompact (closure K) := by
++  rcases hX.out with h'|⟨h', -⟩
++  · rwa [hK.isClosed.closure_eq]
++  rcases exists_compact_superset hK with ⟨L, L_comp, hL⟩
++  exact L_comp.of_isClosed_subset isClosed_closure
++    ((hK.closure_subset_of_isOpen isOpen_interior hL).trans interior_subset)
++
++theorem isCompact_closure_of_subset_compact [T2OrLocallyCompactRegularSpace X]
++    {s t : Set X} (ht : IsCompact t)
++    (h : s ⊆ t) : IsCompact (closure s) :=
++  ht.closure.of_isClosed_subset isClosed_closure (closure_mono h)
++#align is_compact_closure_of_subset_compact isCompact_closure_of_subset_compact
++
++/-- In a (possibly non-Hausdorff) locally compact regular space, for every containment `K ⊆ U` of
++  a compact set `K` in an open set `U`, there is a compact closed neighborhood `L`
++  such that `K ⊆ L ⊆ U`: equivalently, there is a compact closed set `L` such
++  that `K ⊆ interior L` and `L ⊆ U`. -/
++theorem exists_compact_closed_between [LocallyCompactSpace X] [RegularSpace X]
+     {K U : Set X} (hK : IsCompact K) (hU : IsOpen U) (h_KU : K ⊆ U) :
+     ∃ L, IsCompact L ∧ IsClosed L ∧ K ⊆ interior L ∧ L ⊆ U := by
+   rcases exists_compact_between hK hU h_KU with ⟨L, L_comp, KL, LU⟩
+@@ -1805,23 +1749,109 @@ theorem exists_compact_closed_between [LocallyCompactSpace X] [ClosableCompactSu
+   · apply M_comp.closure_subset_of_isOpen hU
+     exact ML.trans (interior_subset.trans LU)
+ 
+-/-- A locally compact space with the `ClosableCompactSubsetOpenSpace` is `Regular`. -/
+-instance (priority := 80) [LocallyCompactSpace X] [ClosableCompactSubsetOpenSpace X] :
+-    RegularSpace X := by
+-  apply RegularSpace.ofExistsMemNhdsIsClosedSubset (fun x s hx ↦ ?_)
+-  rcases _root_.mem_nhds_iff.1 hx with ⟨u, us, u_open, xu⟩
+-  rcases exists_compact_closed_between (isCompact_singleton (x := x)) u_open (by simpa using xu)
+-    with ⟨t, -, t_closed, xt, tu⟩
+-  have : interior t ∈ 𝓝 x := isOpen_interior.mem_nhds (by simpa using xt)
+-  exact ⟨t, interior_mem_nhds.mp this, t_closed, tu.trans us⟩
++/-- In a locally compact regular space, given a compact set `K` inside an open set `U`, we can find
++an open set `V` between these sets with compact closure: `K ⊆ V` and the closure of `V` is
++inside `U`. -/
++theorem exists_open_between_and_isCompact_closure [LocallyCompactSpace X] [RegularSpace X]
++    {K U : Set X} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) :
++    ∃ V, IsOpen V ∧ K ⊆ V ∧ closure V ⊆ U ∧ IsCompact (closure V) := by
++  rcases exists_compact_closed_between hK hU hKU with ⟨L, L_compact, L_closed, KL, LU⟩
++  have A : closure (interior L) ⊆ L := by
++    apply (closure_mono interior_subset).trans (le_of_eq L_closed.closure_eq)
++  refine ⟨interior L, isOpen_interior, KL, A.trans LU, ?_⟩
++  exact isCompact_closure_of_subset_compact L_compact interior_subset
++#align exists_open_between_and_is_compact_closure exists_open_between_and_isCompact_closure
+ 
+-protected theorem IsCompact.closure [WeaklyLocallyCompactSpace X] [ClosableCompactSubsetOpenSpace X]
+-    {K : Set X} (hK : IsCompact K) : IsCompact (closure K) := by
+-  rcases exists_compact_superset hK with ⟨L, L_comp, hL⟩
+-  exact L_comp.of_isClosed_subset isClosed_closure
+-    ((hK.closure_subset_of_isOpen isOpen_interior hL).trans interior_subset)
++@[simp]
++theorem exists_compact_superset_iff [T2OrLocallyCompactRegularSpace X] {s : Set X} :
++    (∃ K, IsCompact K ∧ s ⊆ K) ↔ IsCompact (closure s) :=
++  ⟨fun ⟨_K, hK, hsK⟩ => isCompact_closure_of_subset_compact hK hsK, fun h =>
++    ⟨closure s, h, subset_closure⟩⟩
++#align exists_compact_superset_iff exists_compact_superset_iff
++
++/-- In a weakly locally compact space which is either T₂ or locally compact regular,
++every compact set has an open neighborhood with compact closure. -/
++theorem exists_open_superset_and_isCompact_closure
++    [WeaklyLocallyCompactSpace X] [T2OrLocallyCompactRegularSpace X]
++    {K : Set X} (hK : IsCompact K) : ∃ V, IsOpen V ∧ K ⊆ V ∧ IsCompact (closure V) := by
++  rcases exists_compact_superset hK with ⟨K', hK', hKK'⟩
++  exact ⟨interior K', isOpen_interior, hKK',
++    isCompact_closure_of_subset_compact hK' interior_subset⟩
++#align exists_open_superset_and_is_compact_closure exists_open_superset_and_isCompact_closure
++
++/-- In a weakly locally compact which is either T₂ or locally compact regular,
++every point has an open neighborhood with compact closure. -/
++theorem exists_open_with_compact_closure
++    [WeaklyLocallyCompactSpace X] [T2OrLocallyCompactRegularSpace X] (x : X) :
++    ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ IsCompact (closure U) := by
++  simpa only [singleton_subset_iff]
++    using exists_open_superset_and_isCompact_closure isCompact_singleton
++#align exists_open_with_compact_closure exists_open_with_compact_closure
++
++-- see Note [lower instance priority]
++/-- A weakly locally compact Hausdorff space is locally compact. -/
++instance (priority := 80) WeaklyLocallyCompactSpace.locallyCompactSpace
++    [WeaklyLocallyCompactSpace X] [hX : T2OrLocallyCompactRegularSpace X] :
++    LocallyCompactSpace X := by
++  rcases hX.out with h'X|⟨h'X, -⟩
++  · exact ⟨fun _ _ h =>
++      let ⟨K, hKx, hKc, hKs⟩ := exists_mem_nhds_isCompact_mapsTo continuous_id h
++      ⟨K, hKx, hKs, hKc⟩⟩
++  · exact h'X
++#align locally_compact_of_compact_nhds WeaklyLocallyCompactSpace.locallyCompactSpace
++
++@[deprecated WeaklyLocallyCompactSpace.locallyCompactSpace]
++theorem locally_compact_of_compact [T2Space X] [CompactSpace X] :
++    LocallyCompactSpace X :=
++  inferInstance
++#align locally_compact_of_compact locally_compact_of_compact
++
++/-- If a compact set is covered by two open sets, then we can cover it by two compact subsets. -/
++theorem IsCompact.binary_compact_cover [T2OrLocallyCompactRegularSpace X] {K U V : Set X}
++    (hK : IsCompact K) (hU : IsOpen U) (hV : IsOpen V) (h2K : K ⊆ U ∪ V) :
++    ∃ K₁ K₂ : Set X, IsCompact K₁ ∧ IsCompact K₂ ∧ K₁ ⊆ U ∧ K₂ ⊆ V ∧ K = K₁ ∪ K₂ := by
++  have hK' : IsCompact (closure K) := hK.closure
++  have : SeparatedNhds (closure K \ U) (closure K \ V) := by
++    apply separatedNhds_of_isCompact_isCompact_isClosed (hK'.diff hU) (hK'.diff hV)
++      (isClosed_closure.sdiff hV)
++    rw [disjoint_iff_inter_eq_empty, diff_inter_diff, diff_eq_empty]
++    exact hK.closure_subset_of_isOpen (hU.union hV) h2K
++  have : SeparatedNhds (K \ U) (K \ V) :=
++    this.mono (diff_subset_diff_left (subset_closure)) (diff_subset_diff_left (subset_closure))
++  rcases this with ⟨O₁, O₂, h1O₁, h1O₂, h2O₁, h2O₂, hO⟩
++  exact ⟨K \ O₁, K \ O₂, hK.diff h1O₁, hK.diff h1O₂, diff_subset_comm.mp h2O₁,
++    diff_subset_comm.mp h2O₂, by rw [← diff_inter, hO.inter_eq, diff_empty]⟩
++#align is_compact.binary_compact_cover IsCompact.binary_compact_cover
++
++open Finset Function
++
++/-- For every finite open cover `Uᵢ` of a compact set, there exists a compact cover `Kᵢ ⊆ Uᵢ`. -/
++theorem IsCompact.finite_compact_cover [T2OrLocallyCompactRegularSpace X]
++    {s : Set X} (hs : IsCompact s) {ι}
++    (t : Finset ι) (U : ι → Set X) (hU : ∀ i ∈ t, IsOpen (U i)) (hsC : s ⊆ ⋃ i ∈ t, U i) :
++    ∃ K : ι → Set X, (∀ i, IsCompact (K i)) ∧ (∀ i, K i ⊆ U i) ∧ s = ⋃ i ∈ t, K i := by
++  induction' t using Finset.induction with x t hx ih generalizing U s
++  · refine' ⟨fun _ => ∅, fun _ => isCompact_empty, fun i => empty_subset _, _⟩
++    simpa only [subset_empty_iff, Finset.not_mem_empty, iUnion_false, iUnion_empty] using hsC
++  simp only [Finset.set_biUnion_insert] at hsC
++  simp only [Finset.forall_mem_insert] at hU
++  have hU' : ∀ i ∈ t, IsOpen (U i) := fun i hi => hU.2 i hi
++  rcases hs.binary_compact_cover hU.1 (isOpen_biUnion hU') hsC with
++    ⟨K₁, K₂, h1K₁, h1K₂, h2K₁, h2K₂, hK⟩
++  rcases ih h1K₂ U hU' h2K₂ with ⟨K, h1K, h2K, h3K⟩
++  refine' ⟨update K x K₁, _, _, _⟩
++  · intro i
++    rcases eq_or_ne i x with rfl | hi
++    · simp only [update_same, h1K₁]
++    · simp only [update_noteq hi, h1K]
++  · intro i
++    rcases eq_or_ne i x with rfl | hi
++    · simp only [update_same, h2K₁]
++    · simp only [update_noteq hi, h2K]
++  · simp only [set_biUnion_insert_update _ hx, hK, h3K]
++#align is_compact.finite_compact_cover IsCompact.finite_compact_cover
+ 
+-end ClosableCompactSubsetOpenSpace
++end T2OrLocallyCompactRegularSpace
+ 
+ section T3
+ 
+@@ -1982,7 +2012,7 @@ instance (priority := 100) T4Space.t3Space [T4Space X] : T3Space X where
+ 
+ instance (priority := 100) T4Space.of_compactSpace_t2Space [CompactSpace X] [T2Space X] :
+     T4Space X where
+-  normal _s _t hs ht := isCompact_isCompact_separated hs.isCompact ht.isCompact
++  normal _s _t hs ht := separatedNhds_of_isCompact_isCompact hs.isCompact ht.isCompact
+ #align normal_of_compact_t2 T4Space.of_compactSpace_t2Space
+ 
+ /-- If the codomain of a closed embedding is a T₄ space, then so is the domain. -/
+@@ -2156,7 +2186,8 @@ theorem compact_t2_tot_disc_iff_tot_sep : TotallyDisconnectedSpace X ↔ Totally
+ variable [TotallyDisconnectedSpace X]
+ 
+ /-- A totally disconnected compact Hausdorff space is totally separated. -/
+-instance : TotallySeparatedSpace X := compact_t2_tot_disc_iff_tot_sep.mp inferInstance
++instance (priority := 100) : TotallySeparatedSpace X :=
++  compact_t2_tot_disc_iff_tot_sep.mp inferInstance
+ 
+ theorem nhds_basis_clopen (x : X) : (𝓝 x).HasBasis (fun s : Set X => x ∈ s ∧ IsClopen s) id :=
+   ⟨fun U => by
+
+codex
+REVISE: The main issue in the diff is the new public bridge-layer definition `haarScalarFactor` in `Measure/Haar/Unique.lean`: it is introduced by `Classical.choose` from a bare existence lemma and then given the arbitrary fallback `if ¬ LocallyCompactSpace G then 1`, so the refined API exposes noncanonical chosen data rather than a mathematically intrinsic object. That violates the “no public `choose` without prior uniqueness” rule and makes later uniqueness theorems depend on an ad hoc witness; this should stay theorem-level/existential, or else uniqueness of the scaling factor should be proved first in the locally compact setting and only then used to define a canonical factor.
+tokens used
+82,630

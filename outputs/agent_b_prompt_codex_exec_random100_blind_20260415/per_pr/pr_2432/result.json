@@ -1,0 +1,92 @@
+{
+  "pr_id": 2432,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 62.429,
+  "decision": "REVISE",
+  "decision_reason": "In `Mathlib/CategoryTheory/Skeletal.lean`, the bridge-layer helpers `ThinSkeleton.map₂ObjMap`, `ThinSkeleton.map₂Functor`, and `ThinSkeleton.map₂NatTrans` are exposed as public declarations even though the porting note states they were extracted only to satisfy elaboration/type-annotation/timeout constraints; that makes non-mathematical implementation scaffolding part of the public API, which violates the review policy against public control/bookkeeping wrappers and meaningless helper surface, so the public entry should remain `ThinSkeleton.map₂` (or a more canonical bridge construction) with these helpers made private/local.",
+  "format_ok": true,
+  "historical_thread_count": 4,
+  "matched_thread_count": 0,
+  "partial_thread_count": 1,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": true,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_02000_to_02999/pr_2432.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_02000_to_02999/pr_2432.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_02000_to_02999/pr_2432.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/evaluation.json",
+  "last_message": "REVISE: In `Mathlib/CategoryTheory/Skeletal.lean`, the bridge-layer helpers `ThinSkeleton.map₂ObjMap`, `ThinSkeleton.map₂Functor`, and `ThinSkeleton.map₂NatTrans` are exposed as public declarations even though the porting note states they were extracted only to satisfy elaboration/type-annotation/timeout constraints; that makes non-mathematical implementation scaffolding part of the public API, which violates the review policy against public control/bookkeeping wrappers and meaningless helper surface, so the public entry should remain `ThinSkeleton.map₂` (or a more canonical bridge construction) with these helpers made private/local.",
+  "stdout_tail": "REVISE: In `Mathlib/CategoryTheory/Skeletal.lean`, the bridge-layer helpers `ThinSkeleton.map₂ObjMap`, `ThinSkeleton.map₂Functor`, and `ThinSkeleton.map₂NatTrans` are exposed as public declarations even though the porting note states they were extracted only to satisfy elaboration/type-annotation/timeout constraints; that makes non-mathematical implementation scaffolding part of the public API, which violates the review policy against public control/bookkeeping wrappers and meaningless helper surface, so the public entry should remain `ThinSkeleton.map₂` (or a more canonical bridge construction) with these helpers made private/local.\n",
+  "stderr_tail": "nce thin : Quiver.IsThin (ThinSkeleton C) := fun _ _ =>\n   206\t+  ⟨by\n   207\t+    rintro ⟨⟨f₁⟩⟩ ⟨⟨_⟩⟩\n   208\t+    rfl⟩\n   209\t+#align category_theory.thin_skeleton.thin CategoryTheory.ThinSkeleton.thin\n   210\t+\n   211\t+variable {C} {D}\n   212\t+\n   213\t+/-- A functor `C ⥤ D` computably lowers to a functor `ThinSkeleton C ⥤ ThinSkeleton D`. -/\n   214\t+@[simps]\n   215\t+def map (F : C ⥤ D) : ThinSkeleton C ⥤ ThinSkeleton D where\n   216\t+  obj := Quotient.map F.obj fun X₁ X₂ ⟨hX⟩ => ⟨F.mapIso hX⟩\n   217\t+  map {X} {Y} := Quotient.recOnSubsingleton₂ X Y fun x y k => homOfLE (k.le.elim fun t => ⟨F.map t⟩)\n   218\t+#align category_theory.thin_skeleton.map CategoryTheory.ThinSkeleton.map\n   219\t+\n   220\t+theorem comp_toThinSkeleton (F : C ⥤ D) : F ⋙ toThinSkeleton D = toThinSkeleton C ⋙ map F :=\n   221\t+  rfl\n   222\t+#align category_theory.thin_skeleton.comp_to_thin_skeleton CategoryTheory.ThinSkeleton.comp_toThinSkeleton\n   223\t+\n   224\t+/-- Given a natural transformation `F₁ ⟶ F₂`, induce a natural transformation `map F₁ ⟶ map F₂`.-/\n   225\t+def mapNatTrans {F₁ F₂ : C ⥤ D} (k : F₁ ⟶ F₂) : map F₁ ⟶ map F₂\n   226\t+    where app X := Quotient.recOnSubsingleton X fun x => ⟨⟨⟨k.app x⟩⟩⟩\n   227\t+#align category_theory.thin_skeleton.map_nat_trans CategoryTheory.ThinSkeleton.mapNatTrans\n   228\t+\n   229\t+/- Porting note: `map₂ObjMap`, `map₂Functor`, and `map₂NatTrans` were all extracted \n   230\t+from the original `map₂` proof. Lean needed an extensive amount explicit type \n   231\t+annotations to figure things out. This also translated into repeated deterministic \n   232\t+timeouts. The extracted defs allow for explicit motives for the multiple \n   233\t+descents to the quotients.\n   234\t+\n   235\t+It would be better to prove that \n   236\t+`ThinSkeleton (C × D) ≌ ThinSkeleton C × ThinSkeleton D` \n   237\t+which is more immediate from comparing the preorders. Then one could get \n   238\t+`map₂` by currying.\n   239\t+-/\n   240\t+/-- Given a bifunctor, we descend to a function on objects of `ThinSkeleton` -/\n   241\t+def map₂ObjMap (F : C ⥤ D ⥤ E) : ThinSkeleton C → ThinSkeleton D → ThinSkeleton E := \n   242\t+  fun x y =>\n   243\t+    @Quotient.map₂ C D (isIsomorphicSetoid C) (isIsomorphicSetoid D) E (isIsomorphicSetoid E) \n   244\t+      (fun X Y => (F.obj X).obj Y)\n   245\t+          (fun X₁ _ ⟨hX⟩ _ Y₂ ⟨hY⟩ => ⟨(F.obj X₁).mapIso hY ≪≫ (F.mapIso hX).app Y₂⟩) x y\n   246\t+\n   247\t+/-- For each `x : ThinSkeleton C`, we promote `map₂ObjMap F x` to a functor -/\n   248\t+def map₂Functor (F : C ⥤ D ⥤ E) : ThinSkeleton C → ThinSkeleton D ⥤ ThinSkeleton E := \n   249\t+  fun x => \n   250\t+    { obj := fun y => map₂ObjMap F x y\n   251\t+      map := fun {y₁} {y₂} => @Quotient.recOnSubsingleton C (isIsomorphicSetoid C) \n   252\t+        (fun x => (y₁ ⟶  y₂) → (map₂ObjMap F x y₁ ⟶  map₂ObjMap F x y₂)) _ x fun X \n   253\t+          => Quotient.recOnSubsingleton₂ y₁ y₂ fun Y₁ Y₂ hY =>\n   254\t+            homOfLE (hY.le.elim fun g => ⟨(F.obj X).map g⟩) }\n   255\t+\n   256\t+/-- This provides natural transformations `map₂Functor F x₁ ⟶  map₂Functor F x₂` given \n   257\t+`x₁ ⟶  x₂` -/\n   258\t+def map₂NatTrans (F : C ⥤ D ⥤ E) : {x₁ x₂ : ThinSkeleton C} → (x₁ ⟶  x₂) →  \n   259\t+    (map₂Functor F x₁ ⟶  map₂Functor F x₂) := fun {x₁} {x₂} => \n   260\t+  @Quotient.recOnSubsingleton₂ C C (isIsomorphicSetoid C) (isIsomorphicSetoid C) \n\ncodex\nREVISE: In `Mathlib/CategoryTheory/Skeletal.lean`, the bridge-layer helpers `ThinSkeleton.map₂ObjMap`, `ThinSkeleton.map₂Functor`, and `ThinSkeleton.map₂NatTrans` are exposed as public declarations even though the porting note states they were extracted only to satisfy elaboration/type-annotation/timeout constraints; that makes non-mathematical implementation scaffolding part of the public API, which violates the review policy against public control/bookkeeping wrappers and meaningless helper surface, so the public entry should remain `ThinSkeleton.map₂` (or a more canonical bridge construction) with these helpers made private/local.\ntokens used\n29,414\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 15.194,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 4,
+    "matched_thread_count": 0,
+    "partial_thread_count": 1,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": true,
+    "judgment_summary": "Only thread 2 overlaps at all, because it concerns the same `map₂` helper declarations, but it does not raise the same core issue. The other threads are unrelated documentation or TODO comments.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The historical thread is a docstring wording tweak for `IsSkeletonOf`; the generated review is about helper declarations around `ThinSkeleton.map₂` being public API."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The historical thread is a small documentation change about `functor_thin`, unrelated to the generated review’s concern about exposing bridge-layer helpers as public declarations."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "partial_overlap",
+        "reason": "Both refer to the `map₂` helper layer, especially `map₂ObjMap`, but the historical thread is about documenting that helper, while the generated review raises a different underlying issue: that these helpers should not be public API."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "The historical thread asks for future lemmas about composing with `toThinSkeleton`; the generated review is instead about API surface and visibility of implementation helpers."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_2432/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a docstring wording tweak for `IsSkeletonOf`; the generated review is about helper declarations around `ThinSkeleton.map₂` being public API.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a small documentation change about `functor_thin`, unrelated to the generated review’s concern about exposing bridge-layer helpers as public declarations.\"},{\"thread_index\":2,\"verdict\":\"partial_overlap\",\"reason\":\"Both refer to the `map₂` helper layer, especially `map₂ObjMap`, but the historical thread is about documenting that helper, while the generated review raises a different underlying issue: that these helpers should not be public API.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread asks for future lemmas about composing with `toThinSkeleton`; the generated review is instead about API surface and visibility of implementation helpers.\"}],\"judgment_summary\":\"Only thread 2 overlaps at all, because it concerns the same `map₂` helper declarations, but it does not raise the same core issue. The other threads are unrelated documentation or TODO comments.\"}\n",
+    "judge_stderr_tail": "entially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 2432,\n    \"title\": \"[Merged by Bors] - feat: port CategoryTheory.Skeletal \"\n  },\n  \"generated_review\": \"REVISE: In `Mathlib/CategoryTheory/Skeletal.lean`, the bridge-layer helpers `ThinSkeleton.map₂ObjMap`, `ThinSkeleton.map₂Functor`, and `ThinSkeleton.map₂NatTrans` are exposed as public declarations even though the porting note states they were extracted only to satisfy elaboration/type-annotation/timeout constraints; that makes non-mathematical implementation scaffolding part of the public API, which violates the review policy against public control/bookkeeping wrappers and meaningless helper surface, so the public entry should remain `ThinSkeleton.map₂` (or a more canonical bridge construction) with these helpers made private/local.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/CategoryTheory/Skeletal.lean\",\n      \"line\": null,\n      \"original_line\": 49,\n      \"body\": \"```suggestion\\r\\n/-- `IsSkeletonOf C D F` says that `F : D ⥤ C` exhibits `D` as a skeletal full subcategory of `C`,\\r\\n```\\nDone\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/CategoryTheory/Skeletal.lean\",\n      \"line\": null,\n      \"original_line\": 70,\n      \"body\": \"```suggestion\\r\\n`CategoryTheory.functor_thin` shows it is thin also.\\r\\n```\\nDone\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/CategoryTheory/Skeletal.lean\",\n      \"line\": null,\n      \"original_line\": 229,\n      \"body\": \"```suggestion\\r\\n/-- For each `x : ThinSkeleton C`, we promote `map₂ObjMap F x` to a functor -/\\r\\n```\\nDone\"\n    },\n    {\n      \"thread_index\": 3,\n      \"path\": \"Mathlib/CategoryTheory/Skeletal.lean\",\n      \"line\": null,\n      \"original_line\": 247,\n      \"body\": \"```suggestion\\r\\n-- TODO: state the lemmas about what happens when you compose with `toThinSkeleton`\\r\\n```\\nDone\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a docstring wording tweak for `IsSkeletonOf`; the generated review is about helper declarations around `ThinSkeleton.map₂` being public API.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a small documentation change about `functor_thin`, unrelated to the generated review’s concern about exposing bridge-layer helpers as public declarations.\"},{\"thread_index\":2,\"verdict\":\"partial_overlap\",\"reason\":\"Both refer to the `map₂` helper layer, especially `map₂ObjMap`, but the historical thread is about documenting that helper, while the generated review raises a different underlying issue: that these helpers should not be public API.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread asks for future lemmas about composing with `toThinSkeleton`; the generated review is instead about API surface and visibility of implementation helpers.\"}],\"judgment_summary\":\"Only thread 2 overlaps at all, because it concerns the same `map₂` helper declarations, but it does not raise the same core issue. The other threads are unrelated documentation or TODO comments.\"}\ntokens used\n17,306\n"
+  },
+  "source_record": {
+    "index": 86,
+    "pr_id": 2432,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_02000_to_02999/pr_2432.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_02000_to_02999/pr_2432.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_02000_to_02999/pr_2432.diff",
+    "removed_field_counts": {
+      "comments": 3,
+      "reviews": 6,
+      "reviewThreads": 4,
+      "reviewThreadsEnriched": 4,
+      "timelineItems": 14,
+      "reviewRequestHistory": 0
+    }
+  }
+}

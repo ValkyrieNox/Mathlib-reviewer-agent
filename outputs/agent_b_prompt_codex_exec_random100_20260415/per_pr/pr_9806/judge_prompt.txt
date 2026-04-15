@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 9806,
+    "title": "[Merged by Bors] - chore: Move lemmas about `Int.natAbs` and `zpowersHom`"
+  },
+  "generated_review": "REVISE: At the core/canonical API layer, the move into `Data/Int/Cast/Lemmas` accidentally merges additive and multiplicative owners by putting `zmultiplesHom`, `zpowersHom`, their `...apply`/`...symm_apply` lemmas, and the commutative variants under shared assumptions `[Group α] [AddGroup α]` / `[CommGroup α] [AddCommGroup α]`; this strengthens the public interface relative to the original code and makes `zpowersHom` require an irrelevant additive structure and `zmultiplesHom` require an irrelevant multiplicative one, so the refactor is not semantics-preserving and should be redone by splitting the declarations back along their natural owner abstractions with only the minimal assumptions on each side.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Data/Int/Order/Basic.lean",
+      "line": null,
+      "original_line": 586,
+      "body": "I know you're just moving this, but no they don't in lean 4. Maybe just drop the comment?"
+    }
+  ]
+}

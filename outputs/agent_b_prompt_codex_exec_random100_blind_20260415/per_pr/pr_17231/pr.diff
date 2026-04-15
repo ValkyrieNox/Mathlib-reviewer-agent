@@ -1,0 +1,185 @@
+diff --git a/Mathlib.lean b/Mathlib.lean
+index 79c393e06f29b0..937f28cd54d841 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -325,6 +325,7 @@ import Mathlib.Algebra.GroupWithZero.NonZeroDivisors
+ import Mathlib.Algebra.GroupWithZero.Opposite
+ import Mathlib.Algebra.GroupWithZero.Pi
+ import Mathlib.Algebra.GroupWithZero.Pointwise.Set.Basic
++import Mathlib.Algebra.GroupWithZero.Pointwise.Set.Card
+ import Mathlib.Algebra.GroupWithZero.Prod
+ import Mathlib.Algebra.GroupWithZero.Semiconj
+ import Mathlib.Algebra.GroupWithZero.ULift
+diff --git a/Mathlib/Algebra/Group/Pointwise/Set/Card.lean b/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
+index 341ed441df9323..80a073b792385c 100644
+--- a/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
++++ b/Mathlib/Algebra/Group/Pointwise/Set/Card.lean
+@@ -3,60 +3,84 @@ Copyright (c) 2024 Yaël Dillies. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Yaël Dillies
+ -/
+-import Mathlib.Algebra.Group.Pointwise.Finset.Basic
++import Mathlib.Data.Set.Pointwise.Finite
+ import Mathlib.SetTheory.Cardinal.Finite
+ 
+ /-!
+-# Cardinalities of pointwise operations on sets.
++# Cardinalities of pointwise operations on sets
+ -/
+ 
+-namespace Set
+-
+-open Pointwise
+-
+-variable {α β : Type*}
++open scoped Cardinal Pointwise
+ 
+-section MulAction
+-variable [Group α] [MulAction α β]
++namespace Set
++variable {G M α : Type*}
+ 
+-@[to_additive (attr := simp)]
+-lemma card_smul_set (a : α) (s : Set β) : Nat.card ↥(a • s) = Nat.card s :=
+-  Nat.card_image_of_injective (MulAction.injective a) _
++section Mul
++variable [Mul M] {s t : Set M}
+ 
+-end MulAction
++@[to_additive]
++lemma _root_.Cardinal.mk_mul_le : #(s * t) ≤ #s * #t := by
++  rw [← image2_mul]; exact Cardinal.mk_image2_le
+ 
+-section IsCancelMul
+-variable [Mul α] [IsCancelMul α] {s t : Set α}
++variable [IsCancelMul M]
+ 
+ @[to_additive]
+-lemma card_mul_le : Nat.card (s * t) ≤ Nat.card s * Nat.card t := by
+-  classical
++lemma natCard_mul_le : Nat.card (s * t) ≤ Nat.card s * Nat.card t := by
+   obtain h | h := (s * t).infinite_or_finite
+   · simp [Set.Infinite.card_eq_zero h]
+-  obtain ⟨hs, ht⟩ | rfl | rfl := finite_mul.1 h
+-  · lift s to Finset α using hs
+-    lift t to Finset α using ht
+-    rw [← Finset.coe_mul]
+-    simpa [-Finset.coe_mul] using Finset.card_mul_le
+-  all_goals simp
++  simp only [Nat.card, ← Cardinal.toNat_mul]
++  refine Cardinal.toNat_le_toNat Cardinal.mk_mul_le ?_
++  aesop (add simp [Cardinal.mul_lt_aleph0_iff, finite_mul])
++
++@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_mul_le := natCard_mul_le
+ 
+-end IsCancelMul
++end Mul
+ 
+ section InvolutiveInv
+-variable [InvolutiveInv α] {s t : Set α}
++variable [InvolutiveInv G] {s t : Set G}
++
++@[to_additive (attr := simp)]
++lemma _root_.Cardinal.mk_inv (s : Set G) : #↥(s⁻¹) = #s := by
++  rw [← image_inv, Cardinal.mk_image_eq_of_injOn _ _ inv_injective.injOn]
+ 
+ @[to_additive (attr := simp)]
+-lemma card_inv (s : Set α) : Nat.card ↥(s⁻¹) = Nat.card s := by
++lemma natCard_inv (s : Set G) : Nat.card ↥(s⁻¹) = Nat.card s := by
+   rw [← image_inv, Nat.card_image_of_injective inv_injective]
+ 
++@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_inv := natCard_inv
++
+ end InvolutiveInv
+ 
++section DivInvMonoid
++variable [DivInvMonoid M] {s t : Set M}
++
++@[to_additive]
++lemma _root_.Cardinal.mk_div_le : #(s / t) ≤ #s * #t := by
++  rw [← image2_div]; exact Cardinal.mk_image2_le
++
++end DivInvMonoid
++
+ section Group
+-variable [Group α] {s t : Set α}
++variable [Group G] {s t : Set G}
+ 
+ @[to_additive]
+-lemma card_div_le : Nat.card (s / t) ≤ Nat.card s * Nat.card t := by
+-  rw [div_eq_mul_inv, ← card_inv t]; exact card_mul_le
++lemma natCard_div_le : Nat.card (s / t) ≤ Nat.card s * Nat.card t := by
++  rw [div_eq_mul_inv, ← natCard_inv t]; exact natCard_mul_le
++
++@[to_additive (attr := deprecated (since := "2024-09-30"))] alias card_div_le := natCard_div_le
++
++variable [MulAction G α]
++
++@[to_additive (attr := simp)]
++lemma _root_.Cardinal.mk_smul_set (a : G) (s : Set α) : #↥(a • s) = #s :=
++  Cardinal.mk_image_eq_of_injOn _ _ (MulAction.injective a).injOn
++
++@[to_additive (attr := simp)]
++lemma natCard_smul_set (a : G) (s : Set α) : Nat.card ↥(a • s) = Nat.card s :=
++  Nat.card_image_of_injective (MulAction.injective a) _
++
++@[to_additive (attr := deprecated (since := "2024-09-30"))]
++alias card_smul_set := Cardinal.mk_smul_set
+ 
+ end Group
+ end Set
+diff --git a/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean b/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean
+new file mode 100644
+index 00000000000000..8466c8876f1c1c
+--- /dev/null
++++ b/Mathlib/Algebra/GroupWithZero/Pointwise/Set/Card.lean
+@@ -0,0 +1,27 @@
++/-
++Copyright (c) 2024 Yaël Dillies. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Yaël Dillies
++-/
++import Mathlib.Algebra.Group.Pointwise.Set.Basic
++import Mathlib.Algebra.GroupWithZero.Action.Basic
++import Mathlib.SetTheory.Cardinal.Finite
++
++/-!
++# Cardinality of sets under pointwise group with zero operations
++-/
++
++open scoped Cardinal Pointwise
++
++variable {G G₀ M M₀ : Type*}
++
++namespace Set
++variable [GroupWithZero G₀] [Zero M₀] [MulActionWithZero G₀ M₀] {a : G₀}
++
++lemma _root_.Cardinal.mk_smul_set₀ (ha : a ≠ 0) (s : Set M₀) : #↥(a • s) = #s :=
++  Cardinal.mk_image_eq_of_injOn _ _ (MulAction.injective₀ ha).injOn
++
++lemma natCard_smul_set₀ (ha : a ≠ 0) (s : Set M₀) : Nat.card ↥(a • s) = Nat.card s :=
++  Nat.card_image_of_injective (MulAction.injective₀ ha) _
++
++end Set
+diff --git a/Mathlib/SetTheory/Cardinal/Basic.lean b/Mathlib/SetTheory/Cardinal/Basic.lean
+index 2a607f48382150..0e4685c61c764a 100644
+--- a/Mathlib/SetTheory/Cardinal/Basic.lean
++++ b/Mathlib/SetTheory/Cardinal/Basic.lean
+@@ -1756,9 +1756,17 @@ theorem mk_emptyCollection_iff {α : Type u} {s : Set α} : #s = 0 ↔ s = ∅ :
+ theorem mk_univ {α : Type u} : #(@univ α) = #α :=
+   mk_congr (Equiv.Set.univ α)
+ 
++@[simp] lemma mk_setProd {α β : Type u} (s : Set α) (t : Set β) : #(s ×ˢ t) = #s * #t := by
++  rw [mul_def, mk_congr (Equiv.Set.prod ..)]
++
+ theorem mk_image_le {α β : Type u} {f : α → β} {s : Set α} : #(f '' s) ≤ #s :=
+   mk_le_of_surjective surjective_onto_image
+ 
++lemma mk_image2_le {α β γ : Type u} {f : α → β → γ} {s : Set α} {t : Set β} :
++    #(image2 f s t) ≤ #s * #t := by
++  rw [← image_uncurry_prod, ← mk_setProd]
++  exact mk_image_le
++
+ theorem mk_image_le_lift {α : Type u} {β : Type v} {f : α → β} {s : Set α} :
+     lift.{u} #(f '' s) ≤ lift.{v} #s :=
+   lift_mk_le.{0}.mpr ⟨Embedding.ofSurjective _ surjective_onto_image⟩

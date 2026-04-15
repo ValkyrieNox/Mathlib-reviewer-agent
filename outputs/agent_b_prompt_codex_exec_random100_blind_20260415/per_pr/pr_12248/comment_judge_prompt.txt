@@ -1,0 +1,32 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 12248,
+    "title": "feat(Algebra/Free): List is FreeMonoid"
+  },
+  "generated_review": "REVISE: The main issue in the diff is that `FreeMonoid.Monoid` is introduced as an ordinary `instance Monoid : Monoid (List α)` and only afterwards given `scoped[FreeMonoid] attribute [instance] FreeMonoid.Monoid`; that does not keep the structure local to the `FreeMonoid` view, so this change appears to leak an append-based `Monoid (List α)` globally, and `@[to_additive]` likely leaks the additive analogue too. That is a much stronger API change than the intended bridge from `WithOne (FreeSemigroup α)` to lists, so the instance should be made genuinely scoped (or otherwise kept explicit/local), with the equivalence built on that non-global free-monoid presentation instead of globally changing typeclass search for all lists.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1571052195,
+      "author": "github-actions",
+      "path": "Mathlib/Algebra/Free.lean",
+      "line": null,
+      "original_line": 908,
+      "body": "**[lint-style]** <sub>reported by [reviewdog](https://github.com/reviewdog/reviewdog) :dog:</sub><br>\n```suggestion\n    simp?\n```"
+    }
+  ]
+}

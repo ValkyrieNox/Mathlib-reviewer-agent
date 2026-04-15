@@ -1,0 +1,46 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_33983
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d915c-06f3-7452-a41d-d022119e2196
+--------
+user
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 33983,
+    "title": "[Merged by Bors] - feat(AlgebraicGeometry): union of disjoint affine opens is affine"
+  },
+  "generated_review": "REVISE: The new `IsAffineOpen.iSup_of_disjoint`/`biSup_of_disjoint`/`sup_of_disjoint` results look like a sensible bridge/view extension around the canonical `IsAffineOpen` abstraction, but the added public lemmas `Scheme.Opens.forall_toScheme` and `Scheme.Opens.exists_toScheme` in `Restrict.lean` are just exact-interface wrappers of `Subtype.forall` and `Subtype.exists`; under the exact-interface reuse and no-duplicate-wheel rules, those should not be exposed as new public API, and the proof should instead use the canonical subtype lemmas directly or keep any convenience rewrite private/local.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/AlgebraicGeometry/Limits.lean",
+      "line": null,
+      "original_line": 581,
+      "body": "Could you squeeze this simp?"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+{"thread_results":[{"thread_index":0,"verdict":"no_match","reason":"The historical thread asks for a proof simplification (`simp`) at a specific line, while the generated review is about avoiding new public wrapper lemmas in a different file. These are unrelated underlying concerns."}],"judgment_summary":"The generated review does not capture the historical review issue; it discusses API design and duplicate wrapper lemmas, whereas the historical thread is a localized proof-style simplification request."}
+tokens used
+16,018

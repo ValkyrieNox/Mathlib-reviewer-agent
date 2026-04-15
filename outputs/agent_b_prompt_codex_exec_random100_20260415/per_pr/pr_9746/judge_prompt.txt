@@ -1,0 +1,50 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 9746,
+    "title": "[Merged by Bors] - feat: construct Haar measure in locally compact non-Hausdorff groups"
+  },
+  "generated_review": "REVISE: The main issue in the diff is the new public bridge-layer definition `haarScalarFactor` in `Measure/Haar/Unique.lean`: it is introduced by `Classical.choose` from a bare existence lemma and then given the arbitrary fallback `if ¬ LocallyCompactSpace G then 1`, so the refined API exposes noncanonical chosen data rather than a mathematically intrinsic object. That violates the “no public `choose` without prior uniqueness” rule and makes later uniqueness theorems depend on an ad hoc witness; this should stay theorem-level/existential, or else uniqueness of the scaling factor should be proved first in the locally compact setting and only then used to define a canonical factor.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+      "line": null,
+      "original_line": 407,
+      "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time)."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+      "line": null,
+      "original_line": 420,
+      "body": "```suggestion\r\nsecond countable group. -/\r\n```"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "original_line": 1711,
+      "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "original_line": 1792,
+      "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?"
+    }
+  ]
+}

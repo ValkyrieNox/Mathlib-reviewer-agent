@@ -1,0 +1,877 @@
+{
+  "number": 9746,
+  "title": "[Merged by Bors] - feat: construct Haar measure in locally compact non-Hausdorff groups",
+  "state": "CLOSED",
+  "body": "The construction we have is given in T2 spaces, but it works in non-Hausdorff spaces modulo a few modifications. \r\n\r\nFor this, we introduce an ad hoc class `T2OrLocallyCompactRegularSpace`, which is just enough to unify the arguments, as a replacement for the class `ClosableCompactSubsetOpenSpace` (which is not strong enough). In the file `Separation.lean`, we move some material that was only available on T2 spaces to this new class.\r\n\r\nThe construction is needed for a forthcoming improvement of uniqueness results for Haar measures, based on https://mathoverflow.net/questions/456670/uniqueness-of-left-invariant-borel-probability-measure-on-compact-groups. \r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-01-14T17:33:54Z",
+  "updatedAt": "2024-01-18T10:31:31Z",
+  "closedAt": "2024-01-18T10:31:28Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "SG_haar_unique2",
+  "author": {
+    "login": "sgouezel"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-measure-probability",
+        "color": "33DBEC",
+        "description": "Measure theory / Probability theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 1897963646,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: sgouezel can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2024-01-18T07:48:39Z",
+        "updatedAt": "2024-01-18T07:48:39Z"
+      },
+      {
+        "databaseId": 1898132141,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2024-01-18T09:43:47Z",
+        "updatedAt": "2024-01-18T09:43:47Z"
+      },
+      {
+        "databaseId": 1898212393,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/7568099381/job/20608591785)\n  * [Check all files imported](https://github.com/leanprover-community/mathlib4/actions/runs/7568099381/job/20608592362)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/7568099381/job/20608592057)",
+        "createdAt": "2024-01-18T10:31:27Z",
+        "updatedAt": "2024-01-18T10:31:27Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "166c973118b1d5bd227d98d1b219ec4c06195e92",
+          "message": "better typeclass",
+          "authoredDate": "2024-01-13T12:33:13Z",
+          "committedDate": "2024-01-13T12:33:13Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 117,
+          "deletions": 83,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "b77a55df7beb0b61664c6bf9e9a862d154a81100",
+          "message": "Merge remote-tracking branch 'origin/master' into SG_haar_unique2",
+          "authoredDate": "2024-01-13T12:33:37Z",
+          "committedDate": "2024-01-13T12:33:37Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 2186,
+          "deletions": 1107,
+          "changedFilesIfAvailable": 151
+        }
+      },
+      {
+        "commit": {
+          "oid": "9c4402b05aa852b2946d95a9fbf018af10a60499",
+          "message": "cleanup",
+          "authoredDate": "2024-01-13T13:29:59Z",
+          "committedDate": "2024-01-13T13:29:59Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 51,
+          "deletions": 49,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f5baa3f3f40dcbebda2fe7793f2ee94531a5843b",
+          "message": "fix",
+          "authoredDate": "2024-01-13T14:30:57Z",
+          "committedDate": "2024-01-13T14:30:57Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 5,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6c1c4600817d363c605e35f69cb8d624a5b22554",
+          "message": "fix content file",
+          "authoredDate": "2024-01-13T16:06:57Z",
+          "committedDate": "2024-01-13T16:06:57Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 54,
+          "deletions": 28,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "710b43852de56293aca22f6d820b7237c01177f7",
+          "message": "move more material in Separation.lean, progress",
+          "authoredDate": "2024-01-13T17:18:49Z",
+          "committedDate": "2024-01-13T17:18:49Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 75,
+          "deletions": 66,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "60c0711d3f9550c765fbd0442927b187748de735",
+          "message": "fix",
+          "authoredDate": "2024-01-14T09:55:43Z",
+          "committedDate": "2024-01-14T09:55:43Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 49,
+          "deletions": 36,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "9cd845eea22bed0ee5029995239b233270e609d0",
+          "message": "fix",
+          "authoredDate": "2024-01-14T13:22:02Z",
+          "committedDate": "2024-01-14T13:22:02Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 98,
+          "deletions": 84,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "108ea2768474ba68cffdfb1ff85acbd7e82435ec",
+          "message": "fix",
+          "authoredDate": "2024-01-14T13:41:43Z",
+          "committedDate": "2024-01-14T13:41:43Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 8,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d8d29eff359265c6b49d8e31a12ced8ddb371f9e",
+          "message": "fix",
+          "authoredDate": "2024-01-14T14:14:32Z",
+          "committedDate": "2024-01-14T14:14:32Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 4,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "16779d5c858875317bba7e0713eb268378d8177e",
+          "message": "cleanup",
+          "authoredDate": "2024-01-14T14:37:22Z",
+          "committedDate": "2024-01-14T14:37:22Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 5,
+          "deletions": 6,
+          "changedFilesIfAvailable": 5
+        }
+      },
+      {
+        "commit": {
+          "oid": "fa614c97d1b1e09ce7a8e616df0bbfa29135d014",
+          "message": "uncherry pick",
+          "authoredDate": "2024-01-14T15:10:17Z",
+          "committedDate": "2024-01-14T15:10:17Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "6641ab6955795178aa1b96b0732f93e0e19bb5e2",
+          "message": "Merge remote-tracking branch 'origin/master' into SG_haar_unique2",
+          "authoredDate": "2024-01-17T15:28:12Z",
+          "committedDate": "2024-01-17T15:28:12Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 8701,
+          "deletions": 5884,
+          "changedFilesIfAvailable": 370
+        }
+      },
+      {
+        "commit": {
+          "oid": "032e6543fdf0ebb906060aab1300817f8fd14711",
+          "message": "typo",
+          "authoredDate": "2024-01-17T15:28:28Z",
+          "committedDate": "2024-01-17T15:28:28Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "b07f91f792a89d89bb38cc8ee0a57d73c5b854d3",
+          "message": "use refine",
+          "authoredDate": "2024-01-18T07:55:42Z",
+          "committedDate": "2024-01-18T07:55:42Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1b220b2d21c4ce8fe18ec2980292409215f5b8ee",
+          "message": "Apply suggestions from code review\n\nCo-authored-by: Rémy Degenne <remydegenne@gmail.com>",
+          "authoredDate": "2024-01-18T07:56:44Z",
+          "committedDate": "2024-01-18T07:56:44Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "8a37fd41f2e46e758b95d88ca7becfe3bdc4b457",
+          "message": "Merge branch 'SG_haar_unique2' of https://github.com/leanprover-community/mathlib4 into SG_haar_unique2",
+          "authoredDate": "2024-01-18T08:03:07Z",
+          "committedDate": "2024-01-18T08:03:07Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 8704,
+          "deletions": 5887,
+          "changedFilesIfAvailable": 372
+        }
+      },
+      {
+        "commit": {
+          "oid": "e75c9da230c5a4b96e94837276c0faa8a640eb44",
+          "message": "Remy's comments",
+          "authoredDate": "2024-01-18T08:24:56Z",
+          "committedDate": "2024-01-18T08:24:56Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 21,
+          "deletions": 19,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ed872f78c58c3129780aed0f0bbc9c21e3eb65fa",
+          "message": "fix",
+          "authoredDate": "2024-01-18T09:09:04Z",
+          "committedDate": "2024-01-18T09:09:04Z",
+          "author": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "committer": {
+            "name": "sgouezel",
+            "email": "sebastien.gouezel@univ-rennes1.fr"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 1829026124,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks!\r\nbors d+",
+        "submittedAt": "2024-01-18T07:48:37Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c43fhKt",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+        "line": null,
+        "originalLine": 407,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1457033212,
+              "author": {
+                "login": "RemyDegenne",
+                "isBot": false
+              },
+              "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time).",
+              "createdAt": "2024-01-18T07:29:48Z",
+              "updatedAt": "2024-01-18T07:48:37Z",
+              "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+              "line": null,
+              "originalLine": 407,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c43fiDT",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+        "line": null,
+        "originalLine": 420,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1457038741,
+              "author": {
+                "login": "RemyDegenne",
+                "isBot": false
+              },
+              "body": "```suggestion\r\nsecond countable group. -/\r\n```",
+              "createdAt": "2024-01-18T07:36:30Z",
+              "updatedAt": "2024-01-18T07:48:37Z",
+              "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+              "line": null,
+              "originalLine": 420,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c43fjBE",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Topology/Separation.lean",
+        "line": null,
+        "originalLine": 1711,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1457044812,
+              "author": {
+                "login": "RemyDegenne",
+                "isBot": false
+              },
+              "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```",
+              "createdAt": "2024-01-18T07:43:28Z",
+              "updatedAt": "2024-01-18T07:48:37Z",
+              "path": "Mathlib/Topology/Separation.lean",
+              "line": null,
+              "originalLine": 1711,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c43fjTY",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Topology/Separation.lean",
+        "line": null,
+        "originalLine": 1792,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1457046584,
+              "author": {
+                "login": "RemyDegenne",
+                "isBot": false
+              },
+              "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?",
+              "createdAt": "2024-01-18T07:45:46Z",
+              "updatedAt": "2024-01-18T07:48:37Z",
+              "path": "Mathlib/Topology/Separation.lean",
+              "line": null,
+              "originalLine": 1792,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-01-14T17:34:06Z",
+        "actor": {
+          "login": "sgouezel"
+        },
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-01-14T17:34:06Z",
+        "actor": {
+          "login": "sgouezel"
+        },
+        "label": {
+          "name": "t-measure-probability"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2024-01-14T17:34:26Z",
+        "actor": {
+          "login": "sgouezel"
+        },
+        "currentTitle": "feat: construct Haar measure in locally compact non-Hausdorff groups",
+        "previousTitle": "feat: construct Haar measure in non-Hausdorff spaces"
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-01-18T07:48:47Z",
+        "actor": null,
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2024-01-18T07:48:48Z",
+        "actor": null,
+        "label": {
+          "name": "awaiting-review"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2024-01-18T09:43:59Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2024-01-18T10:31:28Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat: construct Haar measure in locally compact non-Hausdorff groups",
+        "previousTitle": "feat: construct Haar measure in locally compact non-Hausdorff groups"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2024-01-18T10:31:28Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c43fhKt",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+      "line": null,
+      "originalLine": 407,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457033212,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time).",
+            "createdAt": "2024-01-18T07:29:48Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+            "line": null,
+            "originalLine": 407,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457033212,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time).",
+        "createdAt": "2024-01-18T07:29:48Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+        "line": null,
+        "originalLine": 407,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457033212,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "Please use `refine` instead of `refine'` (I know this is not new code from this PR, but since you are moving it around, let's improve it at the same time).",
+          "createdAt": "2024-01-18T07:29:48Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/MeasureTheory/Measure/Content.lean",
+          "line": null,
+          "originalLine": 407,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c43fiDT",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+      "line": null,
+      "originalLine": 420,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457038741,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "```suggestion\r\nsecond countable group. -/\r\n```",
+            "createdAt": "2024-01-18T07:36:30Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+            "line": null,
+            "originalLine": 420,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457038741,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "```suggestion\r\nsecond countable group. -/\r\n```",
+        "createdAt": "2024-01-18T07:36:30Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+        "line": null,
+        "originalLine": 420,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457038741,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "```suggestion\r\nsecond countable group. -/\r\n```",
+          "createdAt": "2024-01-18T07:36:30Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/MeasureTheory/Measure/Haar/Unique.lean",
+          "line": null,
+          "originalLine": 420,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c43fjBE",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "originalLine": 1711,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457044812,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```",
+            "createdAt": "2024-01-18T07:43:28Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/Topology/Separation.lean",
+            "line": null,
+            "originalLine": 1711,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457044812,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```",
+        "createdAt": "2024-01-18T07:43:28Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/Topology/Separation.lean",
+        "line": null,
+        "originalLine": 1711,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457044812,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "Perhaps this is a better name:\r\n```suggestion\r\ntheorem separatedNhds_of_isCompact_isCompact_isClosed [hX : T2OrLocallyCompactRegularSpace X]\r\n```",
+          "createdAt": "2024-01-18T07:43:28Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/Topology/Separation.lean",
+          "line": null,
+          "originalLine": 1711,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c43fjTY",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/Topology/Separation.lean",
+      "line": null,
+      "originalLine": 1792,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1457046584,
+            "author": {
+              "login": "RemyDegenne",
+              "isBot": false
+            },
+            "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?",
+            "createdAt": "2024-01-18T07:45:46Z",
+            "updatedAt": "2024-01-18T07:48:37Z",
+            "path": "Mathlib/Topology/Separation.lean",
+            "line": null,
+            "originalLine": 1792,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1457046584,
+        "author": {
+          "login": "RemyDegenne",
+          "isBot": false
+        },
+        "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?",
+        "createdAt": "2024-01-18T07:45:46Z",
+        "updatedAt": "2024-01-18T07:48:37Z",
+        "path": "Mathlib/Topology/Separation.lean",
+        "line": null,
+        "originalLine": 1792,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1457046584,
+          "author": {
+            "login": "RemyDegenne",
+            "isBot": false
+          },
+          "body": "There is `-- see Note [lower instance priority]` here, but no priority is set for the instance?",
+          "createdAt": "2024-01-18T07:45:46Z",
+          "updatedAt": "2024-01-18T07:48:37Z",
+          "path": "Mathlib/Topology/Separation.lean",
+          "line": null,
+          "originalLine": 1792,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+}

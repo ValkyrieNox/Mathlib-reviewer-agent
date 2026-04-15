@@ -1,0 +1,71 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 26074,
+    "title": "[Merged by Bors] - feat(Dynamics/BirkhoffSum): add 2 lemmas for `birkhoffSum`/`birkhoffAverage` concerning `ae_eq` observables "
+  },
+  "generated_review": "REVISE: The added lemmas are mathematically reasonable and attached to the right owner abstraction (`QuasiMeasurePreserving`), but the final public declarations still contain ASCII lambda arrows in their proof terms at `pr.diff` lines 51-53 (`fun _ =>`, `fun i =>`, `fun _ h _ =>`), and your review policy explicitly requires `fun ... ↦` style in declarations/proof terms, so this should be cleaned up before approval.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 23,
+      "body": "```suggestion\r\nvariable {f : α → α} {μ : Measure α} {φ φ' : α → M}\r\n```"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "The standard notation is `(hφ : φ =ᵐ[μ] φ')`. Same thing below.\nI would guess it's enough to assume everywhere that f is `QuasiMeasurePreserving`, right?\nIndeed, that suffices. I was unaware of `QuasiMeasurePreserving` previously. Updated correspondingly."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "```suggestion\r\n  filter_upwards [ht] with x hx\r\n```\r\nIt's the same, but much more readable\nIndeed, much more digestible! I like it."
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 56,
+      "body": "I would just drop these two lemmas, as they are only technical devices: you can inline them in the proofs that would need them.\nOK! That makes sense"
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 10,
+      "body": "```suggestion\r\n# Birkhoff sum and average for quasi measure preserving maps\r\n```"
+    },
+    {
+      "thread_index": 5,
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 13,
+      "body": "Could you instead describe very quickly what you prove, giving the names of the lemma and a sketch of their content? I think this would be more useful for the readers and the users.\nUpdated the docstring with brief description of each of the two results"
+    },
+    {
+      "thread_index": 6,
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 16,
+      "body": "```suggestion\r\nnamespace QuasiMeasurePreserving\r\n```\r\nIn this way, dot notation becomes usable.\nAdjusted this to `MeasureTheory.Measure.QuasiMeasurePreserving` so dot notation works"
+    }
+  ]
+}

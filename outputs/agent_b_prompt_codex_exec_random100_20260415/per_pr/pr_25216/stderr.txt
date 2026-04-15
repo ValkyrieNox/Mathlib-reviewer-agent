@@ -1,0 +1,1472 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d905a-dee6-7f01-bc4d-6edd4782449a
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #25216.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` now, with the diff as the primary evidence and the PR metadata only as context. After that I'll decide whether the Lean changes preserve the intended mathlib-facing API and source semantics.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+ succeeded in 646ms:
+{
+  "number": 25216,
+  "title": "[Merged by Bors] - feat(LinearAlgebra): generalize `TensorTensorTensorComm`",
+  "state": "CLOSED",
+  "body": "- Generalize `LinearMap.lflip` to flip heterobasic bilinear maps (`M →ₗ[R] N →ₗ[A] P`).\r\n\r\n- Generalize `LinearMap.lcomp` to be \"more linear\"\r\n\r\n- Generalize `Algebra.TensorProduct.rightComm` to \r\n  ```\r\n  (M ⊗ˢ P)      ⎛ M ⎞ ⊗ˢ P\r\n   ⊗ᴿ       ≅ᴮ  ⎜ ⊗ᴿ⎟\r\n   Q            ⎝ Q ⎠\r\n  ```\r\n  for a diagram of algebras `R → B ← S`, and a `B`-module `M`, `S`-module `P`, `R`-module `Q`.\r\n\r\n- Generalize `Algebra.TensorProduct.tensorTensorTensorComm` to \r\n  ```\r\n  (M ⊗ˢ N)      ⎛ M ⎞ ⊗ˢ ⎛ N ⎞\r\n   ⊗ᴬ       ≅ᴮ  ⎜ ⊗ᴬ⎟    ⎜ ⊗ᴿ⎟\r\n  (P ⊗ᴿ Q)      ⎝ P ⎠    ⎝ Q ⎠\r\n  ```\r\n  for towers of algebras `R → S → B` and `R → A → B`, and a `B`-module `M`, `S`-module `N`, `A`-module `P`, `R`-module `Q`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-05-26T17:28:21Z",
+  "updatedAt": "2025-05-28T09:43:15Z",
+  "closedAt": "2025-05-27T21:50:24Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "erd1/commcommcomm",
+  "author": {
+    "login": "erdOne"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      },
+      {
+        "name": "maintainer-merge",
+        "color": "6BEB7E",
+        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2910324109,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [31773e656d](https://github.com/leanprover-community/mathlib4/pull/25216/commits/31773e656de1a3ce2a2ae505c465f6482867fb80)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ rightComm_symm`\n`+ tensorTensorTensorComm_symm`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-05-26T17:29:29Z",
+        "updatedAt": "2025-05-27T20:41:58Z"
+      },
+      {
+        "databaseId": 2910594648,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "@eric-wieser: No, they are not in the most general form here, see the snippet below for (assuming $$R$$ and $$S$$ commutative) the most general form. But the issue is that we don't have $$R, S$$-linear maps so we can't say that we can lift `M →ₗ[R, S] N →ₗ[R] P` to `M ⊗[R] S →ₗ[R, S] P` so we need to reprove everything by hand. \r\nOr we could instead say $$R \\otimes S$$-linear, but then we want $$R \\otimes S$$ to (at least locally) be an $$S$$-algebra which mathlib has very little API on, and also the imports need to be flipped upside down. I suspect this PR is the best one can do (without redoing everything by hand) given the current setup and I suggest we do this approach for now. \r\n```lean\r\nimport Mathlib\r\n\r\nopen TensorProduct AlgebraTensorModule LinearMap\r\n\r\nsuppress_compilation\r\n\r\nattribute [local instance] SMulCommClass.symm\r\n\r\nopen Function\r\n\r\n@[simps]\r\ndef lflip'.{u_1, u_2, u_3, u_4, u_5, u_6, u_7, u_14} {R : Type u_1} [Semiring R] {S : Type u_2} [Semiring S]\r\n  {R₂ : Type u_3} [Semiring R₂] {S₂ : Type u_4} [Semiring S₂] {M : Type u_5} {N : Type u_6} {P : Type u_7}\r\n  [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P] [Module R M] [Module S N] [Module R₂ P] [Module S₂ P]\r\n  [SMulCommClass S₂ R₂ P] {ρ₁₂ : R →+* R₂} {σ₁₂ : S →+* S₂} {R₀ : Type u_14} [Semiring R₀] [Module R₀ P]\r\n  [SMulCommClass S₂ R₀ P] [SMulCommClass R₂ R₀ P] : (M →ₛₗ[ρ₁₂] N →ₛₗ[σ₁₂] P) →ₗ[R₀] N →ₛₗ[σ₁₂] M →ₛₗ[ρ₁₂] P where\r\n  toFun := .flip\r\n  map_add' _ _ := rfl\r\n  map_smul' _ _ := rfl\r\n\r\n@[simps! apply]\r\nnonrec def mk (R A M N : Type*) [CommSemiring R] [Semiring A]\r\n    [AddCommMonoid M] [Module R M] [Module A M] [SMulCommClass R A M]\r\n    [AddCommMonoid N] [Module R N] : M →ₗ[A] N →ₗ[R] M ⊗[R] N :=\r\n  { TensorProduct.mk R M N with map_smul' := fun _ _ => rfl }\r\n\r\n/-- A tensor product analogue of `mul_right_comm`. -/\r\ndef rightComm (R S R₀ M P Q : Type*)\r\n    [CommSemiring R] [CommSemiring S] [Semiring R₀]\r\n    [AddCommMonoid M] [Module R M] [Module S M] [SMulCommClass R S M] [SMulCommClass S R M]\r\n    [AddCommMonoid P] [Module S P] [AddCommMonoid Q] [Module R Q] \r\n    [Module R₀ M] [SMulCommClass R R₀ M] [SMulCommClass S R₀ M] :\r\n    (M ⊗[S] P) ⊗[R] Q ≃ₗ[R₀] (M ⊗[R] Q) ⊗[S] P where\r\n  __ := TensorProduct.lift\r\n      { toAddHom := TensorProduct.lift <| lflip' ∘ₗ\r\n          { toFun := (mk S R (M ⊗[R] Q) P ∘ₗ mk R S M Q ·)\r\n            map_add' x y := by ext; dsimp; simp only [add_tmul]\r\n            map_smul' r x := by ext; dsimp; simp only [smul_tmul'] }\r\n        map_smul' m x := by ext; induction x <;> simp_all [smul_tmul'] }\r\n  map_smul' m x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [smul_zero, map_zero]\r\n    | add _ _ hx hy => simp only [smul_add, map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [zero_tmul, smul_zero, map_zero, zero_apply]\r\n      | add _ _ hx hy => simp only [smul_add, map_add, add_apply, hx, hy]\r\n      | tmul y z => rfl\r\n  invFun := TensorProduct.lift\r\n      { toAddHom := TensorProduct.lift <| lflip' ∘ₗ\r\n          { toFun := (mk R S (M ⊗[S] P) Q ∘ₗ mk S R M P ·)\r\n            map_add' x y := by ext; dsimp; simp only [add_tmul]\r\n            map_smul' r x := by ext; dsimp; simp only [smul_tmul'] }\r\n        map_smul' m x := by ext; induction x <;> simp_all [smul_tmul'] }\r\n  left_inv x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [map_zero]\r\n    | add _ _ hx hy => simp only [map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [map_zero, zero_apply, zero_tmul]\r\n      | add _ _ hx hy => simp only [map_add, add_apply, add_tmul, hx, hy]\r\n      | tmul y z => rfl\r\n  right_inv x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [map_zero]\r\n    | add _ _ hx hy => simp only [map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [map_zero, zero_apply, zero_tmul]\r\n      | add _ _ hx hy => simp only [map_add, add_apply, add_tmul, hx, hy]\r\n      | tmul y z => rfl\r\n```",
+        "createdAt": "2025-05-26T20:36:38Z",
+        "updatedAt": "2025-05-26T20:39:21Z"
+      },
+      {
+        "databaseId": 2913991923,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: erdOne can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2025-05-27T20:44:19Z",
+        "updatedAt": "2025-05-27T20:44:19Z"
+      },
+      {
+        "databaseId": 2914073973,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "Thanks for the fast reviews!\r\nbors merge",
+        "createdAt": "2025-05-27T21:15:46Z",
+        "updatedAt": "2025-05-27T21:15:55Z"
+      },
+      {
+        "databaseId": 2914074473,
+        "author": {
+          "login": "erdOne",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2025-05-27T21:16:02Z",
+        "updatedAt": "2025-05-27T21:16:02Z"
+      },
+      {
+        "databaseId": 2914074576,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by erdOne.",
+        "createdAt": "2025-05-27T21:16:06Z",
+        "updatedAt": "2025-05-27T21:16:06Z"
+      },
+      {
+        "databaseId": 2914213473,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/15285991406/job/42996168811)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/15285991406/job/42996169127)",
+        "createdAt": "2025-05-27T21:50:23Z",
+        "updatedAt": "2025-05-27T21:50:23Z"
+      },
+      {
+        "databaseId": 2915572105,
+        "author": {
+          "login": "kbuzzard",
+          "isBot": false
+        },
+        "body": "!bench",
+        "createdAt": "2025-05-28T09:13:12Z",
+        "updatedAt": "2025-05-28T09:13:12Z"
+      },
+      {
+        "databaseId": 2915572673,
+        "author": {
+          "login": "kbuzzard",
+          "isBot": false
+        },
+        "body": "(does that still work after merging?)",
+        "createdAt": "2025-05-28T09:13:21Z",
+        "updatedAt": "2025-05-28T09:13:30Z"
+      },
+      {
+        "databaseId": 2915673602,
+        "author": {
+          "login": "leanprover-bot",
+          "isBot": true
+        },
+        "body": "Here are the [benchmark results](https://speed.lean-lang.org/mathlib4/run-detail/21ccba8d-d46a-49c0-ac31-b502d17e237a) for commit 31773e656de1a3ce2a2ae505c465f6482867fb80.\nThere were [significant changes](https://speed.lean-lang.org/mathlib4/compare/aa398951-e6b1-4167-a6e2-41766e49b198/to/21ccba8d-d46a-49c0-ac31-b502d17e237a) against commit 5487f2e2296d6ca0795a4c7d1275f6ebe474506d:\n```diff\n  Benchmark                                                Metric         Change\n  ==============================================================================\n- ~Mathlib.Algebra.Category.HopfAlgCat.Monoidal            instructions    57.3%\n- ~Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric   instructions   121.7%\n+ ~Mathlib.CategoryTheory.Monoidal.Internal.Module         instructions   -19.0%\n+ ~Mathlib.LinearAlgebra.QuadraticForm.TensorProduct       instructions    -7.9%\n- ~Mathlib.LinearAlgebra.TensorProduct.Tower               instructions    22.2%\n- ~Mathlib.RingTheory.TensorProduct.Basic                  instructions    15.3%\n```",
+        "createdAt": "2025-05-28T09:42:37Z",
+        "updatedAt": "2025-05-28T09:42:37Z"
+      },
+      {
+        "databaseId": 2915675334,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "|File|Instructions|%|\n|-|-:|:-:|\n|`build`|+91.537⬝10⁹|(+0.05%)|\n|`lint`|+4.427⬝10⁹|(+0.06%)|\n|`Mathlib.RingTheory.TensorProduct.Basic`|+61.704⬝10⁹|(+15.30%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Tower`|+31.355⬝10⁹|(+22.23%)|\n|`Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric`|+19.109⬝10⁹|(+121.70%)|\n|`Mathlib.Algebra.Category.HopfAlgCat.Monoidal`|+12.634⬝10⁹|(+57.33%)|\n|`Mathlib.LinearAlgebra.BilinearMap`|+6.722⬝10⁹|(+10.13%)|\n<details><summary>4 files, Instructions +1.0⬝10⁹</summary>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.Coevaluation`|+1.846⬝10⁹|(+6.13%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Quotient`|+1.581⬝10⁹|(+2.58%)|\n|`Mathlib.Algebra.Category.CoalgCat.ComonEquivalence`|+1.93⬝10⁹|(+1.61%)|\n|`Mathlib.LinearAlgebra.Trace`|+1.56⬝10⁹|(+1.47%)|\n</details>\n\n<details><summary>7 files, Instructions -2.0⬝10⁹</summary>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.CliffordAlgebra.Contraction`|-1.123⬝10⁹|(-1.09%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Graded.External`|-1.177⬝10⁹|(-0.85%)|\n|`Mathlib.Algebra.Lie.Weights.Killing`|-1.222⬝10⁹|(-0.60%)|\n|`Mathlib.LinearAlgebra.ExteriorAlgebra.OfAlternating`|-1.718⬝10⁹|(-3.96%)|\n|`Mathlib.LinearAlgebra.BilinearForm.TensorProduct`|-1.726⬝10⁹|(-2.79%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Associator`|-1.730⬝10⁹|(-3.11%)|\n|`Mathlib.LinearAlgebra.TensorProduct.Basic`|-1.971⬝10⁹|(-1.22%)|\n</details>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.CliffordAlgebra.Even`|-2.813⬝10⁹|(-2.93%)|\n<details><summary>2 files, Instructions -4.0⬝10⁹</summary>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.Algebra.Lie.TraceForm`|-3.222⬝10⁹|(-1.89%)|\n|`Mathlib.LinearAlgebra.QuadraticForm.TensorProduct.Isometries`|-3.256⬝10⁹|(-4.00%)|\n</details>\n\n|File|Instructions|%|\n|-|-:|:-:|\n|`Mathlib.LinearAlgebra.QuadraticForm.TensorProduct`|-11.995⬝10⁹|(-7.85%)|\n|`Mathlib.CategoryTheory.Monoidal.Internal.Module`|-12.60⬝10⁹|(-18.99%)|\n[CI run](https://github.com/leanprover-community/mathlib4/actions/runs/15296903457)",
+        "createdAt": "2025-05-28T09:43:14Z",
+        "updatedAt": "2025-05-28T09:43:14Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "8c155530c35deec188aa14b1f2fc5b28de288615",
+          "message": "chore(RingTheory/HopfAlgebra): make tensor product heterobasic",
+          "authoredDate": "2025-05-25T01:27:35Z",
+          "committedDate": "2025-05-25T01:27:35Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 341,
+          "deletions": 257,
+          "changedFilesIfAvailable": 9
+        }
+      },
+      {
+        "commit": {
+          "oid": "b17b30e269231ba1529a2ba477c59a89e0db713a",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:50:09Z",
+          "committedDate": "2025-05-25T01:50:09Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "1e77494f547a6873833a8d6beba8e498529a8430",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:53:02Z",
+          "committedDate": "2025-05-25T01:53:02Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "3ce94ac3db847ea8cde932e3761eeb5612e2c9d8",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:55:06Z",
+          "committedDate": "2025-05-25T01:55:06Z",
+          "author": {
+            "name": "Andrew Yang",
+
+ succeeded in 746ms:
+  751 pr.json
+  495 pr.diff
+ 1246 total
+
+ succeeded in 944ms:
+diff --git a/Mathlib/Algebra/Category/AlgCat/Monoidal.lean b/Mathlib/Algebra/Category/AlgCat/Monoidal.lean
+index 13f85df42c9059..e005a1492ea448 100644
+--- a/Mathlib/Algebra/Category/AlgCat/Monoidal.lean
++++ b/Mathlib/Algebra/Category/AlgCat/Monoidal.lean
+@@ -51,7 +51,7 @@ instance : MonoidalCategoryStruct (AlgCat.{u} R) where
+   whiskerRight {X₁ X₂} (f : X₁ ⟶ X₂) Y := tensorHom f (𝟙 Y)
+   tensorHom := tensorHom
+   tensorUnit := of R R
+-  associator X Y Z := (Algebra.TensorProduct.assoc R X Y Z).toAlgebraIso
++  associator X Y Z := (Algebra.TensorProduct.assoc R R X Y Z).toAlgebraIso
+   leftUnitor X := (Algebra.TensorProduct.lid R X).toAlgebraIso
+   rightUnitor X := (Algebra.TensorProduct.rid R R X).toAlgebraIso
+ 
+diff --git a/Mathlib/Algebra/Lie/BaseChange.lean b/Mathlib/Algebra/Lie/BaseChange.lean
+index 938d6fb9a79202..ef128819423578 100644
+--- a/Mathlib/Algebra/Lie/BaseChange.lean
++++ b/Mathlib/Algebra/Lie/BaseChange.lean
+@@ -43,7 +43,7 @@ private def bracket' : A ⊗[R] L →ₗ[A] A ⊗[R] M →ₗ[A] A ⊗[R] M :=
+   TensorProduct.curry <|
+     TensorProduct.AlgebraTensorModule.map
+         (LinearMap.mul' A A) (LieModule.toModuleHom R L M : L ⊗[R] M →ₗ[R] M) ∘ₗ
+-      (TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R A A L A M).toLinearMap
++      (TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R R A A A L A M).toLinearMap
+ 
+ @[simp]
+ private theorem bracket'_tmul (s t : A) (x : L) (m : M) :
+diff --git a/Mathlib/LinearAlgebra/BilinearForm/TensorProduct.lean b/Mathlib/LinearAlgebra/BilinearForm/TensorProduct.lean
+index 4f84bdbaf3a876..894c78d203ae7c 100644
+--- a/Mathlib/LinearAlgebra/BilinearForm/TensorProduct.lean
++++ b/Mathlib/LinearAlgebra/BilinearForm/TensorProduct.lean
+@@ -52,7 +52,7 @@ def tensorDistrib :
+     (BilinMap A M₁ N₁ ⊗[R] BilinMap R M₂ N₂) →ₗ[A] BilinMap A (M₁ ⊗[R] M₂) (N₁ ⊗[R] N₂) :=
+   (TensorProduct.lift.equiv A (M₁ ⊗[R] M₂) (M₁ ⊗[R] M₂) (N₁ ⊗[R] N₂)).symm.toLinearMap ∘ₗ
+   ((LinearMap.llcomp A _ _ _).flip
+-   (TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R A M₁ M₂ M₁ M₂).toLinearMap)
++   (TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R R A A M₁ M₂ M₁ M₂).toLinearMap)
+   ∘ₗ TensorProduct.AlgebraTensorModule.homTensorHomMap R _ _ _ _ _ _
+   ∘ₗ (TensorProduct.AlgebraTensorModule.congr
+     (TensorProduct.lift.equiv A M₁ M₁ N₁)
+diff --git a/Mathlib/LinearAlgebra/BilinearMap.lean b/Mathlib/LinearAlgebra/BilinearMap.lean
+index c60e5d2898e7e4..47cf85aa64fc33 100644
+--- a/Mathlib/LinearAlgebra/BilinearMap.lean
++++ b/Mathlib/LinearAlgebra/BilinearMap.lean
+@@ -205,11 +205,25 @@ theorem restrictScalars₁₂_inj {B B' : M →ₗ[R] N →ₗ[S] Pₗ} :
+ 
+ end restrictScalars
+ 
++/-- Given a linear map from `M` to linear maps from `N` to `P`, i.e., a bilinear map `M → N → P`,
++change the order of variables and get a linear map from `N` to linear maps from `M` to `P`. -/
++def lflip {R₀ : Type*} [Semiring R₀] [Module R₀ P] [SMulCommClass S₂ R₀ P] [SMulCommClass R₂ R₀ P] :
++    (M →ₛₗ[ρ₁₂] N →ₛₗ[σ₁₂] P) →ₗ[R₀] N →ₛₗ[σ₁₂] M →ₛₗ[ρ₁₂] P where
++  toFun := flip
++  map_add' _ _ := rfl
++  map_smul' _ _ := rfl
++
++@[simp]
++theorem lflip_apply {R₀ : Type*} [Semiring R₀] [Module R₀ P] [SMulCommClass S₂ R₀ P]
++    [SMulCommClass R₂ R₀ P] (f : M →ₛₗ[ρ₁₂] N →ₛₗ[σ₁₂] P) (m : M) (n : N) :
++    lflip (R₀ := R₀) f n m = f m n := rfl
++
+ end Semiring
+ 
+ section CommSemiring
+ 
+ variable {R : Type*} [CommSemiring R] {R₂ : Type*} [CommSemiring R₂]
++variable {A : Type*} [Semiring A] {B : Type*} [Semiring B]
+ variable {R₃ : Type*} [CommSemiring R₃] {R₄ : Type*} [CommSemiring R₄]
+ variable {M : Type*} {N : Type*} {P : Type*} {Q : Type*}
+ variable {Mₗ : Type*} {Nₗ : Type*} {Pₗ : Type*} {Qₗ Qₗ' : Type*}
+@@ -238,31 +252,23 @@ theorem mk₂_apply (f : M → Nₗ → Pₗ) {H1 H2 H3 H4} (m : M) (n : Nₗ) :
+ 
+ variable {R}
+ 
+-/-- Given a linear map from `M` to linear maps from `N` to `P`, i.e., a bilinear map `M → N → P`,
+-change the order of variables and get a linear map from `N` to linear maps from `M` to `P`. -/
+-def lflip : (M →ₛₗ[σ₁₃] N →ₛₗ[σ₂₃] P) →ₗ[R₃] N →ₛₗ[σ₂₃] M →ₛₗ[σ₁₃] P where
+-  toFun := flip
+-  map_add' _ _ := rfl
+-  map_smul' _ _ := rfl
+-
+ variable (f : M →ₛₗ[σ₁₃] N →ₛₗ[σ₂₃] P)
+ 
+-@[simp]
+-theorem lflip_apply (m : M) (n : N) : lflip f n m = f m n := rfl
+-
+-variable (R Pₗ)
++variable (A Pₗ)
++variable [Module A Pₗ] [SMulCommClass R A Pₗ]
+ 
+ /-- Composing a given linear map `M → N` with a linear map `N → P` as a linear map from
+ `Nₗ →ₗ[R] Pₗ` to `M →ₗ[R] Pₗ`. -/
+-def lcomp (f : M →ₗ[R] Nₗ) : (Nₗ →ₗ[R] Pₗ) →ₗ[R] M →ₗ[R] Pₗ :=
++def lcomp (f : M →ₗ[R] Nₗ) : (Nₗ →ₗ[R] Pₗ) →ₗ[A] M →ₗ[R] Pₗ :=
++  letI := SMulCommClass.symm
+   flip <| LinearMap.comp (flip id) f
+ 
+-variable {R Pₗ}
++variable {A Pₗ}
+ 
+ @[simp]
+-theorem lcomp_apply (f : M →ₗ[R] Nₗ) (g : Nₗ →ₗ[R] Pₗ) (x : M) : lcomp _ _ f g x = g (f x) := rfl
++theorem lcomp_apply (f : M →ₗ[R] Nₗ) (g : Nₗ →ₗ[R] Pₗ) (x : M) : lcomp A _ f g x = g (f x) := rfl
+ 
+-theorem lcomp_apply' (f : M →ₗ[R] Nₗ) (g : Nₗ →ₗ[R] Pₗ) : lcomp R Pₗ f g = g ∘ₗ f := rfl
++theorem lcomp_apply' (f : M →ₗ[R] Nₗ) (g : Nₗ →ₗ[R] Pₗ) : lcomp A Pₗ f g = g ∘ₗ f := rfl
+ 
+ variable (P σ₂₃)
+ 
+@@ -348,13 +354,21 @@ theorem compl₁₂_inj {f₁ f₂ : Mₗ →ₗ[R] Nₗ →ₗ[R] Pₗ} {g : Q
+   · -- B₁ = B₂ → B₁.comp l r = B₂.comp l r
+     subst h; rfl
+ 
++omit [Module R M] in
+ /-- Composing a linear map `P → Q` and a bilinear map `M → N → P` to
+ form a bilinear map `M → N → Q`. -/
+-def compr₂ (f : M →ₗ[R] Nₗ →ₗ[R] Pₗ) (g : Pₗ →ₗ[R] Qₗ) : M →ₗ[R] Nₗ →ₗ[R] Qₗ :=
+-  llcomp R Nₗ Pₗ Qₗ g ∘ₗ f
+-
++def compr₂ [Module R A] [Module A M] [Module A Qₗ]
++    [SMulCommClass R A Qₗ] [IsScalarTower R A Qₗ] [IsScalarTower R A Pₗ]
++    (f : M →ₗ[A] Nₗ →ₗ[R] Pₗ) (g : Pₗ →ₗ[A] Qₗ) : M →ₗ[A] Nₗ →ₗ[R] Qₗ where
++  toFun x := g.restrictScalars R ∘ₗ (f x)
++  map_add' _ _ := by ext; simp
++  map_smul' _ _ := by ext; simp
++
++omit [Module R M] in
+ @[simp]
+-theorem compr₂_apply (f : M →ₗ[R] Nₗ →ₗ[R] Pₗ) (g : Pₗ →ₗ[R] Qₗ) (m : M) (n : Nₗ) :
++theorem compr₂_apply [Module R A] [Module A M] [Module A Qₗ]
++    [SMulCommClass R A Qₗ] [IsScalarTower R A Qₗ] [IsScalarTower R A Pₗ]
++    (f : M →ₗ[A] Nₗ →ₗ[R] Pₗ) (g : Pₗ →ₗ[A] Qₗ) (m : M) (n : Nₗ) :
+     f.compr₂ g m n = g (f m n) := rfl
+ 
+ /-- A version of `Function.Injective.comp` for composition of a bilinear map with a linear map. -/
+diff --git a/Mathlib/LinearAlgebra/TensorProduct/Basic.lean b/Mathlib/LinearAlgebra/TensorProduct/Basic.lean
+index 85081c27579d70..08068eeaa59b1a 100644
+--- a/Mathlib/LinearAlgebra/TensorProduct/Basic.lean
++++ b/Mathlib/LinearAlgebra/TensorProduct/Basic.lean
+@@ -566,7 +566,7 @@ def lift.equiv : (M →ₗ[R] N →ₗ[R] P) ≃ₗ[R] M ⊗[R] N →ₗ[R] P :=
+   { uncurry R M N P with
+     invFun := fun f => (mk R M N).compr₂ f
+     left_inv := fun _ => LinearMap.ext₂ fun _ _ => lift.tmul _ _
+-    right_inv := fun _ => ext' fun _ _ => lift.tmul _ _ }
++    right_inv := fun _ => ext' fun _ _ => rfl }
+ 
+ @[simp]
+ theorem lift.equiv_apply (f : M →ₗ[R] N →ₗ[R] P) (m : M) (n : N) :
+diff --git a/Mathlib/LinearAlgebra/TensorProduct/Tower.lean b/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
+index d8622b1321fb2e..72517c57246a60 100644
+--- a/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
++++ b/Mathlib/LinearAlgebra/TensorProduct/Tower.lean
+@@ -49,8 +49,8 @@ namespace TensorProduct
+ 
+ namespace AlgebraTensorModule
+ 
+-universe uR uA uB uM uN uP uQ uP' uQ'
+-variable {R : Type uR} {A : Type uA} {B : Type uB}
++universe uR uS uA uB uM uN uP uQ uP' uQ'
++variable {R : Type uR} {S : Type uS} {A : Type uA} {B : Type uB}
+ variable {M : Type uM} {N : Type uN} {P : Type uP} {Q : Type uQ} {P' : Type uP'} {Q' : Type uQ'}
+ 
+ open LinearMap
+@@ -166,7 +166,9 @@ def lift.equiv : (M →ₗ[A] N →ₗ[R] P) ≃ₗ[B] M ⊗[R] N →ₗ[A] P :=
+ 
+ The canonical bilinear map `M →[A] N →[R] M ⊗[R] N`. -/
+ @[simps! apply]
+-nonrec def mk : M →ₗ[A] N →ₗ[R] M ⊗[R] N :=
++nonrec def mk (A M N : Type*) [Semiring A]
++    [AddCommMonoid M] [Module R M] [Module A M] [SMulCommClass R A M]
++    [AddCommMonoid N] [Module R N] : M →ₗ[A] N →ₗ[R] M ⊗[R] N :=
+   { mk R M N with map_smul' := fun _ _ => rfl }
+ 
+ variable {R A B M N P Q}
+@@ -469,31 +471,42 @@ end leftComm
+ 
+ section rightComm
+ 
+-/-- A tensor product analogue of `mul_right_comm`. -/
+-def rightComm : (M ⊗[A] P) ⊗[R] Q ≃ₗ[A] (M ⊗[R] Q) ⊗[A] P :=
++variable [CommSemiring S] [Module S M] [Module S P] [Algebra S B]
++  [IsScalarTower S B M] [SMulCommClass R S M] [SMulCommClass S R M]
++
++variable (S) in
++/-- A tensor product analogue of `mul_right_comm`.
++
++Suppose we have a diagram of algebras `R → B ← S`,
++and a `B`-module `M`, `S`-module `P`, `R`-module `Q`, then
++```
++(M ⊗ˢ P)      ⎛ M ⎞ ⊗ˢ P
++ ⊗ᴿ       ≅ᴮ  ⎜ ⊗ᴿ⎟
++ Q            ⎝ Q ⎠
++```
++-/
++def rightComm : (M ⊗[S] P) ⊗[R] Q ≃ₗ[B] (M ⊗[R] Q) ⊗[S] P :=
+   LinearEquiv.ofLinear
+-    (lift <| TensorProduct.lift <| LinearMap.flip <|
+-      lcurry R A A M Q ((M ⊗[R] Q) ⊗[A] P) ∘ₗ (mk A A (M ⊗[R] Q) P).flip)
+-    (TensorProduct.lift <| lift <| LinearMap.flip <|
+-      (TensorProduct.lcurry A M P ((M ⊗[A] P) ⊗[R] Q)).restrictScalars R
+-        ∘ₗ (mk R A (M ⊗[A] P) Q).flip)
+-    -- explicit `Eq.refl`s here help with performance, but also make it clear that the `ext` are
+-    -- letting us prove the result as an equality of pure tensors.
+-    (TensorProduct.ext <| ext fun m q => LinearMap.ext fun p => Eq.refl <|
+-      (m ⊗ₜ[R] q) ⊗ₜ[A] p)
+-    (curry_injective <| TensorProduct.ext' fun m p => LinearMap.ext fun q => Eq.refl <|
+-      (m ⊗ₜ[A] p) ⊗ₜ[R] q)
++    (lift (lift (LinearMap.lflip ∘ₗ
++      (AlgebraTensorModule.mk _ _ _ _).compr₂ (AlgebraTensorModule.mk _ _ _ _))))
++    (lift (lift (LinearMap.lflip ∘ₗ
++      (AlgebraTensorModule.mk _ _ _ _).compr₂ (AlgebraTensorModule.mk _ _ _ _))))
++    (by ext; simp) (by ext; simp)
+ 
+ variable {M N P Q}
+ 
+ @[simp]
+ theorem rightComm_tmul (m : M) (p : P) (q : Q) :
+-    rightComm R A M P Q ((m ⊗ₜ p) ⊗ₜ q) = (m ⊗ₜ q) ⊗ₜ p :=
++    rightComm R S B M P Q ((m ⊗ₜ p) ⊗ₜ q) = (m ⊗ₜ q) ⊗ₜ p :=
+   rfl
+ 
+ @[simp]
++theorem rightComm_symm :
++    (rightComm R S B M P Q).symm = rightComm S R B M Q P :=
++  rfl
++
+ theorem rightComm_symm_tmul (m : M) (p : P) (q : Q) :
+-    (rightComm R A M P Q).symm ((m ⊗ₜ q) ⊗ₜ p) = (m ⊗ₜ p) ⊗ₜ q :=
++    (rightComm R S B M P Q).symm ((m ⊗ₜ q) ⊗ₜ p) = (m ⊗ₜ p) ⊗ₜ q :=
+   rfl
+ 
+ end rightComm
+@@ -501,28 +514,47 @@ end rightComm
+ section tensorTensorTensorComm
+ variable [Module R P] [IsScalarTower R A P]
+ 
+-/-- Heterobasic version of `tensorTensorTensorComm`. -/
++variable [Algebra A B] [IsScalarTower A B M]
++variable [CommSemiring S] [Algebra R S] [Algebra S B] [Module S M] [Module S N]
++variable [IsScalarTower R S M] [SMulCommClass A S M] [SMulCommClass S A M]
++  [IsScalarTower S B M] [IsScalarTower R S N]
++
++variable (S)
++
++/-- Heterobasic version of `tensorTensorTensorComm`.
++
++Suppose we have towers of algebras `R → S → B` and `R → A → B`, and
++a `B`-module `M`, `S`-module `N`, `A`-module `P`, `R`-module `Q`, then
++```
++(M ⊗ˢ N)      ⎛ M ⎞ ⊗ˢ ⎛ N ⎞
++ ⊗ᴬ       ≅ᴮ  ⎜ ⊗ᴬ⎟    ⎜ ⊗ᴿ⎟
++(P ⊗ᴿ Q)      ⎝ P ⎠    ⎝ Q ⎠
++```
++-/
+ def tensorTensorTensorComm :
+-    (M ⊗[R] N) ⊗[A] (P ⊗[R] Q) ≃ₗ[A] (M ⊗[A] P) ⊗[R] (N ⊗[R] Q) :=
+-(assoc R A A (M ⊗[R] N) P Q).symm
+-  ≪≫ₗ congr (rightComm R A M P N).symm (1 : Q ≃ₗ[R] Q)
++    (M ⊗[S] N) ⊗[A] (P ⊗[R] Q) ≃ₗ[B] (M ⊗[A] P) ⊗[S] (N ⊗[R] Q) :=
++(assoc R A B (M ⊗[S] N) P Q).symm
++  ≪≫ₗ congr (rightComm A S B M N P) (.refl R Q)
+
+codex
+The metadata shows this is a tensor-product generalization PR with reviewer discussion about how far the abstraction can be pushed. I’m reading the rest of the diff now to check whether the new heterobasic interfaces stay mathematically faithful and whether any wrapper API remains instead of the canonical owner declarations.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+exec
+/bin/bash -lc 'rg -n "review|approved|concern|requested changes|eric-wieser|Mario|Scott|Johan|Yaël|comment" pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+ exited 127 in 802ms:
+/bin/bash: line 1: rg: command not found
+
+ succeeded in 1008ms:
+   ≪≫ₗ assoc R _ _ (M ⊗[A] P) N Q
+ 
+ variable {M N P Q}
+ 
+ @[simp]
+ theorem tensorTensorTensorComm_tmul (m : M) (n : N) (p : P) (q : Q) :
+-    tensorTensorTensorComm R A M N P Q ((m ⊗ₜ n) ⊗ₜ (p ⊗ₜ q)) = (m ⊗ₜ p) ⊗ₜ (n ⊗ₜ q) :=
++    tensorTensorTensorComm R S A B M N P Q ((m ⊗ₜ n) ⊗ₜ (p ⊗ₜ q)) = (m ⊗ₜ p) ⊗ₜ (n ⊗ₜ q) :=
+   rfl
+ 
+ @[simp]
++theorem tensorTensorTensorComm_symm :
++    (tensorTensorTensorComm R S A B M N P Q).symm = tensorTensorTensorComm R A S B M P N Q := rfl
++
+ theorem tensorTensorTensorComm_symm_tmul (m : M) (n : N) (p : P) (q : Q) :
+-    (tensorTensorTensorComm R A M N P Q).symm ((m ⊗ₜ p) ⊗ₜ (n ⊗ₜ q)) = (m ⊗ₜ n) ⊗ₜ (p ⊗ₜ q) :=
++    (tensorTensorTensorComm R S A B M N P Q).symm ((m ⊗ₜ p) ⊗ₜ (n ⊗ₜ q)) = (m ⊗ₜ n) ⊗ₜ (p ⊗ₜ q) :=
+   rfl
+ 
+ /-- The heterobasic version of `tensorTensorTensorComm` coincides with the regular version. -/
+ theorem tensorTensorTensorComm_eq :
+-    tensorTensorTensorComm R R M N P Q = TensorProduct.tensorTensorTensorComm R M N P Q := by
++    tensorTensorTensorComm R R R R M N P Q = TensorProduct.tensorTensorTensorComm R M N P Q := by
+   apply LinearEquiv.toLinearMap_injective
+   ext
+   simp
+diff --git a/Mathlib/RingTheory/Bialgebra/Basic.lean b/Mathlib/RingTheory/Bialgebra/Basic.lean
+index 6f4e1ff8f466b2..f3e71cb47957f5 100644
+--- a/Mathlib/RingTheory/Bialgebra/Basic.lean
++++ b/Mathlib/RingTheory/Bialgebra/Basic.lean
+@@ -172,7 +172,7 @@ as algebra homomorphisms that satisfy the coalgebra axioms to define
+ a bialgebra structure on `A`. -/
+ noncomputable
+ abbrev ofAlgHom (comul : A →ₐ[R] (A ⊗[R] A)) (counit : A →ₐ[R] R)
+-    (h_coassoc : (Algebra.TensorProduct.assoc R A A A).toAlgHom.comp
++    (h_coassoc : (Algebra.TensorProduct.assoc R R A A A).toAlgHom.comp
+       ((Algebra.TensorProduct.map comul (.id R A)).comp comul)
+       = (Algebra.TensorProduct.map (.id R A) comul).comp comul)
+     (h_rTensor : (Algebra.TensorProduct.map counit (.id R A)).comp comul
+diff --git a/Mathlib/RingTheory/Bialgebra/TensorProduct.lean b/Mathlib/RingTheory/Bialgebra/TensorProduct.lean
+index 9a25df53363bdb..8341e5355750bc 100644
+--- a/Mathlib/RingTheory/Bialgebra/TensorProduct.lean
++++ b/Mathlib/RingTheory/Bialgebra/TensorProduct.lean
+@@ -33,7 +33,7 @@ lemma counit_eq_algHom_toLinearMap :
+ 
+ lemma comul_eq_algHom_toLinearMap :
+     Coalgebra.comul (R := R) (A := A ⊗[R] B) =
+-      ((Algebra.TensorProduct.tensorTensorTensorComm R R A A B B).toAlgHom.comp
++      ((Algebra.TensorProduct.tensorTensorTensorComm R R R R A A B B).toAlgHom.comp
+       (Algebra.TensorProduct.map (Bialgebra.comulAlgHom R A)
+       (Bialgebra.comulAlgHom R B))).toLinearMap :=
+   rfl
+@@ -72,7 +72,7 @@ variable (R A B C) in
+ /-- The associator for tensor products of R-bialgebras, as a bialgebra equivalence. -/
+ protected noncomputable def assoc :
+     (A ⊗[R] B) ⊗[R] C ≃ₐc[R] A ⊗[R] (B ⊗[R] C) :=
+-  { Coalgebra.TensorProduct.assoc R A B C, Algebra.TensorProduct.assoc R A B C with }
++  { Coalgebra.TensorProduct.assoc R A B C, Algebra.TensorProduct.assoc R R A B C with }
+ 
+ @[simp]
+ theorem assoc_tmul (x : A) (y : B) (z : C) :
+@@ -92,7 +92,7 @@ theorem assoc_toCoalgEquiv :
+ @[simp]
+ theorem assoc_toAlgEquiv :
+     (Bialgebra.TensorProduct.assoc R A B C : _ ≃ₐ[R] _) =
+-    Algebra.TensorProduct.assoc R A B C := by ext; rfl
++    Algebra.TensorProduct.assoc R R A B C := by ext; rfl
+ 
+ variable (R A) in
+ /-- The base ring is a left identity for the tensor product of bialgebras, up to
+diff --git a/Mathlib/RingTheory/Coalgebra/TensorProduct.lean b/Mathlib/RingTheory/Coalgebra/TensorProduct.lean
+index 0c7eac63ea1cc0..31ec8850e948a4 100644
+--- a/Mathlib/RingTheory/Coalgebra/TensorProduct.lean
++++ b/Mathlib/RingTheory/Coalgebra/TensorProduct.lean
+@@ -31,13 +31,13 @@ open Coalgebra
+ noncomputable
+ instance instCoalgebraStruct : CoalgebraStruct R (A ⊗[R] B) where
+   comul :=
+-    AlgebraTensorModule.tensorTensorTensorComm R R A A B B ∘ₗ
++    AlgebraTensorModule.tensorTensorTensorComm R R R R A A B B ∘ₗ
+       AlgebraTensorModule.map comul comul
+   counit := AlgebraTensorModule.rid R R R ∘ₗ AlgebraTensorModule.map counit counit
+ 
+ lemma comul_def :
+     Coalgebra.comul (R := R) (A := A ⊗[R] B) =
+-      AlgebraTensorModule.tensorTensorTensorComm R R A A B B ∘ₗ
++      AlgebraTensorModule.tensorTensorTensorComm R R R R A A B B ∘ₗ
+         AlgebraTensorModule.map Coalgebra.comul Coalgebra.comul :=
+   rfl
+ 
+@@ -53,7 +53,7 @@ lemma counit_def :
+ @[simp]
+ lemma comul_tmul (x : A) (y : B) :
+     comul (x ⊗ₜ y) =
+-      AlgebraTensorModule.tensorTensorTensorComm R R A A B B (comul x ⊗ₜ comul y) := rfl
++      AlgebraTensorModule.tensorTensorTensorComm R R R R A A B B (comul x ⊗ₜ comul y) := rfl
+ 
+ @[simp]
+ lemma counit_tmul (x : A) (y : B) :
+@@ -83,9 +83,9 @@ private lemma coassoc :
+   ext x y
+   let F : (A ⊗[R] A ⊗[R] A) ⊗[R] (B ⊗[R] B ⊗[R] B) ≃ₗ[R]
+     (A ⊗[R] B) ⊗[R] (A ⊗[R] B) ⊗[R] A ⊗[R] B :=
+-    AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _ ≪≫ₗ
++    AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _ _ _ ≪≫ₗ
+       AlgebraTensorModule.congr (.refl _ _)
+-        (AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _)
++        (AlgebraTensorModule.tensorTensorTensorComm _ _ _ _ _ _ _ _)
+   let F' : (A ⊗[R] A ⊗[R] A) ⊗[R] (B ⊗[R] B ⊗[R] B) →ₗ[R]
+       (A ⊗[R] B) ⊗[R] (A ⊗[R] B) ⊗[R] A ⊗[R] B :=
+     TensorProduct.mapOfCompatibleSMul _ _ _ _ ∘ₗ
+diff --git a/Mathlib/RingTheory/TensorProduct/Basic.lean b/Mathlib/RingTheory/TensorProduct/Basic.lean
+index 77259d7ee7507b..29ae8d07496798 100644
+--- a/Mathlib/RingTheory/TensorProduct/Basic.lean
++++ b/Mathlib/RingTheory/TensorProduct/Basic.lean
+@@ -228,7 +228,7 @@ namespace Algebra
+ namespace TensorProduct
+ 
+ universe uR uS uA uB uC uD uE uF
+-variable {R : Type uR} {S : Type uS}
++variable {R : Type uR} {R' : Type*} {S : Type uS} {T : Type*}
+ variable {A : Type uA} {B : Type uB} {C : Type uC} {D : Type uD} {E : Type uE} {F : Type uF}
+ 
+ /-!
+@@ -937,30 +937,28 @@ theorem assoc_aux_1 (a₁ a₂ : A) (b₁ b₂ : B) (c₁ c₂ : C) :
+ theorem assoc_aux_2 : (TensorProduct.assoc R A B C) ((1 ⊗ₜ[R] 1) ⊗ₜ[R] 1) = 1 :=
+   rfl
+ 
+-variable (R A B C)
++variable (R A C D)
+ 
+ -- Porting note: much nicer than Lean 3 proof
+ /-- The associator for tensor product of R-algebras, as an algebra isomorphism. -/
+-protected def assoc : (A ⊗[R] B) ⊗[R] C ≃ₐ[R] A ⊗[R] B ⊗[R] C :=
+-  algEquivOfLinearEquivTripleTensorProduct
+-    (_root_.TensorProduct.assoc R A B C)
+-    Algebra.TensorProduct.assoc_aux_1
+-    Algebra.TensorProduct.assoc_aux_2
++protected def assoc : (A ⊗[S] C) ⊗[R] D ≃ₐ[S] A ⊗[S] C ⊗[R] D :=
++  AlgEquiv.ofLinearEquiv
++    (AlgebraTensorModule.assoc R S S A C D)
++    (by simp [Algebra.TensorProduct.one_def])
++    ((LinearMap.map_mul_iff _).mpr <| by ext; simp)
+ 
+ @[simp] theorem assoc_toLinearEquiv :
+-  (Algebra.TensorProduct.assoc R A B C).toLinearEquiv = _root_.TensorProduct.assoc R A B C := rfl
++    (TensorProduct.assoc R S A C D).toLinearEquiv = AlgebraTensorModule.assoc R S S A C D := rfl
+ 
+-variable {A B C}
++variable {A C D}
+ 
+ @[simp]
+-theorem assoc_tmul (a : A) (b : B) (c : C) :
+-    Algebra.TensorProduct.assoc R A B C ((a ⊗ₜ b) ⊗ₜ c) = a ⊗ₜ (b ⊗ₜ c) :=
+-  rfl
++theorem assoc_tmul (a : A) (b : C) (c : D) :
++    TensorProduct.assoc R S A C D ((a ⊗ₜ b) ⊗ₜ c) = a ⊗ₜ (b ⊗ₜ c) := rfl
+ 
+ @[simp]
+-theorem assoc_symm_tmul (a : A) (b : B) (c : C) :
+-    (Algebra.TensorProduct.assoc R A B C).symm (a ⊗ₜ (b ⊗ₜ c)) = (a ⊗ₜ b) ⊗ₜ c :=
+-  rfl
++theorem assoc_symm_tmul (a : A) (b : C) (c : D) :
++    (TensorProduct.assoc R S A C D).symm (a ⊗ₜ (b ⊗ₜ c)) = (a ⊗ₜ b) ⊗ₜ c := rfl
+ 
+ end
+ 
+@@ -1090,10 +1088,8 @@ variable (R A B C) in
+ 
+ This is the algebra version of `TensorProduct.leftComm`. -/
+ def leftComm : A ⊗[R] B ⊗[R] C ≃ₐ[R] B ⊗[R] A ⊗[R] C :=
+-  let e₁ := (Algebra.TensorProduct.assoc R A B C).symm
+-  let e₂ := congr (Algebra.TensorProduct.comm R A B) (1 : C ≃ₐ[R] C)
+-  let e₃ := Algebra.TensorProduct.assoc R B A C
+-  e₁.trans (e₂.trans e₃)
++  (Algebra.TensorProduct.assoc R R A B C).symm.trans <|
++    (congr (Algebra.TensorProduct.comm R A B) .refl).trans <| TensorProduct.assoc R R B A C
+ 
+ @[simp]
+ theorem leftComm_tmul (m : A) (n : B) (p : C) :
+@@ -1106,38 +1102,43 @@ theorem leftComm_symm_tmul (m : A) (n : B) (p : C) :
+   rfl
+ 
+ @[simp]
+-theorem leftComm_toLinearEquiv :
+-    (leftComm R A B C : _ ≃ₗ[R] _) = _root_.TensorProduct.leftComm R A B C := rfl
++theorem leftComm_toLinearEquiv : ↑(leftComm R A B C) = _root_.TensorProduct.leftComm R A B C :=
++  LinearEquiv.toLinearMap_injective (by ext; rfl)
++
++variable [CommSemiring T] [Algebra R T] [Algebra T A] [IsScalarTower R T A] [SMulCommClass S T A]
++  [Algebra S T] [IsScalarTower S T A] [CommSemiring R'] [Algebra R R'] [Algebra R' T] [Algebra R' A]
++  [Algebra R' B] [IsScalarTower R R' A] [SMulCommClass S R' A] [SMulCommClass R' S A]
++  [IsScalarTower R' T A] [IsScalarTower R R' B]
+ 
+-variable (R S A B C D) in
++variable (R R' S T A B C D) in
+ /-- Tensor product of algebras analogue of `mul_mul_mul_comm`.
+ 
+ This is the algebra version of `TensorProduct.AlgebraTensorModule.tensorTensorTensorComm`. -/
+-def tensorTensorTensorComm : (A ⊗[R] B) ⊗[S] C ⊗[R] D ≃ₐ[S] (A ⊗[S] C) ⊗[R] B ⊗[R] D :=
+-  AlgEquiv.ofLinearEquiv (TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R S A B C D)
++def tensorTensorTensorComm : (A ⊗[R'] B) ⊗[S] C ⊗[R] D ≃ₐ[T] (A ⊗[S] C) ⊗[R'] B ⊗[R] D :=
++  AlgEquiv.ofLinearEquiv (TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R R' S T A B C D)
+     rfl (LinearMap.map_mul_iff _ |>.mpr <| by ext; simp)
+ 
+ @[simp]
+ theorem tensorTensorTensorComm_tmul (m : A) (n : B) (p : C) (q : D) :
+-    tensorTensorTensorComm R S A B C D (m ⊗ₜ n ⊗ₜ (p ⊗ₜ q)) = m ⊗ₜ p ⊗ₜ (n ⊗ₜ q) :=
++    tensorTensorTensorComm R R' S T A B C D (m ⊗ₜ n ⊗ₜ (p ⊗ₜ q)) = m ⊗ₜ p ⊗ₜ (n ⊗ₜ q) :=
+   rfl
+ 
+ @[simp]
+ theorem tensorTensorTensorComm_symm_tmul (m : A) (n : C) (p : B) (q : D) :
+-    (tensorTensorTensorComm R S A B C D).symm (m ⊗ₜ n ⊗ₜ (p ⊗ₜ q)) = m ⊗ₜ p ⊗ₜ (n ⊗ₜ q) :=
++    (tensorTensorTensorComm R R' S T A B C D).symm (m ⊗ₜ n ⊗ₜ (p ⊗ₜ q)) = m ⊗ₜ p ⊗ₜ (n ⊗ₜ q) :=
+   rfl
+ 
+ theorem tensorTensorTensorComm_symm :
+-    (tensorTensorTensorComm R R A B C D).symm = tensorTensorTensorComm R R A C B D := by
++    (tensorTensorTensorComm R R' S T A B C D).symm = tensorTensorTensorComm R S R' T A C B D := by
+   ext; rfl
+ 
+ theorem tensorTensorTensorComm_toLinearEquiv :
+-    (tensorTensorTensorComm R S A B C D).toLinearEquiv =
+-      TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R S A B C D := rfl
++    (tensorTensorTensorComm R R' S T A B C D).toLinearEquiv =
++      TensorProduct.AlgebraTensorModule.tensorTensorTensorComm R R' S T A B C D := rfl
+ 
+ @[simp]
+ theorem toLinearEquiv_tensorTensorTensorComm :
+-    (tensorTensorTensorComm R R A B C D).toLinearEquiv =
++    (tensorTensorTensorComm R R R R A B C D).toLinearEquiv =
+       _root_.TensorProduct.tensorTensorTensorComm R A B C D := by
+   apply LinearEquiv.toLinearMap_injective
+   ext; simp
+
+ succeeded in 1151ms:
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "332bbf90438bae2e24eb5e7ee9568850828d7686",
+          "message": "fix",
+          "authoredDate": "2025-05-25T01:56:42Z",
+          "committedDate": "2025-05-25T01:56:42Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "00a9d989f7abbe7b3941211409792dd5c32cc7d3",
+          "message": "fix & cleanup",
+          "authoredDate": "2025-05-25T02:09:26Z",
+          "committedDate": "2025-05-25T02:09:26Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 29,
+          "deletions": 62,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "d56632d61ac514eb3e18f2a2c3eb08d63703ef22",
+          "message": "Merge branch 'master' of https://github.com/leanprover-community/mathlib4 into erd1/redoTensorCoalg",
+          "authoredDate": "2025-05-25T02:11:52Z",
+          "committedDate": "2025-05-25T02:11:52Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 1795,
+          "deletions": 1118,
+          "changedFilesIfAvailable": 442
+        }
+      },
+      {
+        "commit": {
+          "oid": "8772c8c509c33d57f53cbede56d0ebc153effeff",
+          "message": "fix",
+          "authoredDate": "2025-05-25T02:59:22Z",
+          "committedDate": "2025-05-25T02:59:22Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 20,
+          "deletions": 20,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "7e082d95d0a5cea363fd52d51d6121520ba922bd",
+          "message": "fix",
+          "authoredDate": "2025-05-25T02:59:32Z",
+          "committedDate": "2025-05-25T02:59:32Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "96d8844af7298f2798f313a2e4dcc6f627cebbad",
+          "message": "shake",
+          "authoredDate": "2025-05-25T03:33:53Z",
+          "committedDate": "2025-05-25T03:33:53Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 3,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "20c9f79fac8557a6be0873349cbcb8c7a1590801",
+          "message": "Merge branch 'master' of https://github.com/leanprover-community/mathlib4 into erd1/redoTensorCoalg",
+          "authoredDate": "2025-05-26T14:20:25Z",
+          "committedDate": "2025-05-26T14:20:25Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 4456,
+          "deletions": 2665,
+          "changedFilesIfAvailable": 774
+        }
+      },
+      {
+        "commit": {
+          "oid": "1c846887fdbd1f7f79a4b9246199c59d47f87e7e",
+          "message": "fix",
+          "authoredDate": "2025-05-26T15:01:06Z",
+          "committedDate": "2025-05-26T15:01:06Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 55,
+          "deletions": 50,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "6bea9760168b36c0faa9f123aff684061f3d2aef",
+          "message": "fix",
+          "authoredDate": "2025-05-26T17:21:49Z",
+          "committedDate": "2025-05-26T17:21:49Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 9,
+          "deletions": 9,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "263ccb625dc643e45aa46303a45182a0b0c2c206",
+          "message": "oops",
+          "authoredDate": "2025-05-26T17:23:30Z",
+          "committedDate": "2025-05-26T17:23:30Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 4,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+
+codex
+`rg` is unavailable here, so I’m falling back to plain text scans of `pr.json`. The remaining work is checking whether reviewer context mentions an unresolved abstraction issue and then weighing that against the actual declaration changes in the diff.
+exec
+/bin/bash -lc "grep -nE 'review|reviews|approved|changes|eric-wieser|comment' pr.json | sed -n '1,120p'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+exec
+/bin/bash -lc "sed -n '420,751p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_25216
+ succeeded in 454ms:
+        }
+      },
+      {
+        "commit": {
+          "oid": "e3f424c52c4d8ee6d61e7f0ec12b1e82b19f62cd",
+          "message": "revert",
+          "authoredDate": "2025-05-26T17:25:22Z",
+          "committedDate": "2025-05-26T17:25:22Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 125,
+          "deletions": 128,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "bc7eedd06c958ce46fe2e654f35cfbf08eb4c539",
+          "message": "fix",
+          "authoredDate": "2025-05-26T18:19:38Z",
+          "committedDate": "2025-05-26T18:19:38Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 14,
+          "deletions": 14,
+          "changedFilesIfAvailable": 5
+        }
+      },
+      {
+        "commit": {
+          "oid": "3fa057417f1ecde4f58127724ae9fa97d177f35f",
+          "message": "add diagram and `symm` lemmas",
+          "authoredDate": "2025-05-27T20:13:43Z",
+          "committedDate": "2025-05-27T20:13:43Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 27,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "4f99936a1807985e50b23af4fb0d861daa08068a",
+          "message": "no and",
+          "authoredDate": "2025-05-27T20:14:29Z",
+          "committedDate": "2025-05-27T20:14:29Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "2fde836d32456918a585b70eedad54b3e7c7d695",
+          "message": "remove `CompatibleSMul`",
+          "authoredDate": "2025-05-27T20:39:37Z",
+          "committedDate": "2025-05-27T20:39:37Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 10,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "31773e656de1a3ce2a2ae505c465f6482867fb80",
+          "message": "switch simp lemmas",
+          "authoredDate": "2025-05-27T20:40:44Z",
+          "committedDate": "2025-05-27T20:40:44Z",
+          "author": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "committer": {
+            "name": "Andrew Yang",
+            "email": "the.erd.one@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 7,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2872506114,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-05-27T20:22:22Z"
+      },
+      {
+        "databaseId": 2872583560,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "bors d+\r\n\r\nThanks, this is excellent. The diagrams make it clear that this a good level of generality now!",
+        "submittedAt": "2025-05-27T20:44:17Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5QyRCP",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+        "line": null,
+        "originalLine": 560,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2110137910,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+              "createdAt": "2025-05-27T20:22:22Z",
+              "updatedAt": "2025-05-27T20:22:23Z",
+              "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+              "line": null,
+              "originalLine": 560,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-05-26T17:29:34Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-algebra"
+        }
+      },
+      {
+        "__typename": "ReviewRequestedEvent",
+        "createdAt": "2025-05-26T18:23:22Z",
+        "actor": {
+          "login": "erdOne"
+        },
+        "requestedReviewer": {
+          "login": "eric-wieser"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-05-26T18:24:07Z",
+        "actor": {
+          "login": "erdOne"
+        },
+        "source": {
+          "number": 25171,
+          "title": "[Merged by Bors] - chore(RingTheory/HopfAlgebra): make tensor product heterobasic",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/25171"
+        }
+      },
+      {
+        "__typename": "HeadRefForcePushedEvent",
+        "createdAt": "2025-05-27T20:39:44Z",
+        "actor": {
+          "login": "erdOne"
+        },
+        "beforeCommit": {
+          "oid": "0c69c853c96c5f20c6174b11577dbcc101c35f03"
+        },
+        "afterCommit": {
+          "oid": "2fde836d32456918a585b70eedad54b3e7c7d695"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-05-27T20:44:28Z",
+        "actor": null,
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-05-27T21:16:06Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-05-27T21:50:24Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat(LinearAlgebra): generalize `TensorTensorTensorComm`",
+        "previousTitle": "feat(LinearAlgebra): generalize `TensorTensorTensorComm`"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-05-27T21:50:24Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5QyRCP",
+      "isResolved": true,
+      "isOutdated": true,
+      "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+      "line": null,
+      "originalLine": 560,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 2110137910,
+            "author": {
+              "login": "eric-wieser"
+            },
+            "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+            "createdAt": "2025-05-27T20:22:22Z",
+            "updatedAt": "2025-05-27T20:22:23Z",
+            "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+            "line": null,
+            "originalLine": 560,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 2110137910,
+        "author": {
+          "login": "eric-wieser"
+        },
+        "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+        "createdAt": "2025-05-27T20:22:22Z",
+        "updatedAt": "2025-05-27T20:22:23Z",
+        "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+        "line": null,
+        "originalLine": 560,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 2110137910,
+          "author": {
+            "login": "eric-wieser"
+          },
+          "body": "Perhaps even `@[simp]`, and remove the attribute on the lemma it replaces above",
+          "createdAt": "2025-05-27T20:22:22Z",
+          "updatedAt": "2025-05-27T20:22:23Z",
+          "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+          "line": null,
+          "originalLine": 560,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [
+    {
+      "type": "ReviewRequestedEvent",
+      "actor": "erdOne",
+      "reviewer": "eric-wieser",
+      "createdAt": "2025-05-26T18:23:22Z"
+    }
+  ],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 25171,
+      "title": "[Merged by Bors] - chore(RingTheory/HopfAlgebra): make tensor product heterobasic",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/25171",
+      "actor": "erdOne",
+      "createdAt": "2025-05-26T18:24:07Z"
+    }
+  ]
+
+ succeeded in 701ms:
+5:  "body": "- Generalize `LinearMap.lflip` to flip heterobasic bilinear maps (`M →ₗ[R] N →ₗ[A] P`).\r\n\r\n- Generalize `LinearMap.lcomp` to be \"more linear\"\r\n\r\n- Generalize `Algebra.TensorProduct.rightComm` to \r\n  ```\r\n  (M ⊗ˢ P)      ⎛ M ⎞ ⊗ˢ P\r\n   ⊗ᴿ       ≅ᴮ  ⎜ ⊗ᴿ⎟\r\n   Q            ⎝ Q ⎠\r\n  ```\r\n  for a diagram of algebras `R → B ← S`, and a `B`-module `M`, `S`-module `P`, `R`-module `Q`.\r\n\r\n- Generalize `Algebra.TensorProduct.tensorTensorTensorComm` to \r\n  ```\r\n  (M ⊗ˢ N)      ⎛ M ⎞ ⊗ˢ ⎛ N ⎞\r\n   ⊗ᴬ       ≅ᴮ  ⎜ ⊗ᴬ⎟    ⎜ ⊗ᴿ⎟\r\n  (P ⊗ᴿ Q)      ⎝ P ⎠    ⎝ Q ⎠\r\n  ```\r\n  for towers of algebras `R → S → B` and `R → A → B`, and a `B`-module `M`, `S`-module `N`, `A`-module `P`, `R`-module `Q`.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+32:        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+40:  "comments": {
+48:        "body": "### PR summary [31773e656d](https://github.com/leanprover-community/mathlib4/pull/25216/commits/31773e656de1a3ce2a2ae505c465f6482867fb80)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ rightComm_symm`\n`+ tensorTensorTensorComm_symm`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+58:        "body": "@eric-wieser: No, they are not in the most general form here, see the snippet below for (assuming $$R$$ and $$S$$ commutative) the most general form. But the issue is that we don't have $$R, S$$-linear maps so we can't say that we can lift `M →ₗ[R, S] N →ₗ[R] P` to `M ⊗[R] S →ₗ[R, S] P` so we need to reprove everything by hand. \r\nOr we could instead say $$R \\otimes S$$-linear, but then we want $$R \\otimes S$$ to (at least locally) be an $$S$$-algebra which mathlib has very little API on, and also the imports need to be flipped upside down. I suspect this PR is the best one can do (without redoing everything by hand) given the current setup and I suggest we do this approach for now. \r\n```lean\r\nimport Mathlib\r\n\r\nopen TensorProduct AlgebraTensorModule LinearMap\r\n\r\nsuppress_compilation\r\n\r\nattribute [local instance] SMulCommClass.symm\r\n\r\nopen Function\r\n\r\n@[simps]\r\ndef lflip'.{u_1, u_2, u_3, u_4, u_5, u_6, u_7, u_14} {R : Type u_1} [Semiring R] {S : Type u_2} [Semiring S]\r\n  {R₂ : Type u_3} [Semiring R₂] {S₂ : Type u_4} [Semiring S₂] {M : Type u_5} {N : Type u_6} {P : Type u_7}\r\n  [AddCommMonoid M] [AddCommMonoid N] [AddCommMonoid P] [Module R M] [Module S N] [Module R₂ P] [Module S₂ P]\r\n  [SMulCommClass S₂ R₂ P] {ρ₁₂ : R →+* R₂} {σ₁₂ : S →+* S₂} {R₀ : Type u_14} [Semiring R₀] [Module R₀ P]\r\n  [SMulCommClass S₂ R₀ P] [SMulCommClass R₂ R₀ P] : (M →ₛₗ[ρ₁₂] N →ₛₗ[σ₁₂] P) →ₗ[R₀] N →ₛₗ[σ₁₂] M →ₛₗ[ρ₁₂] P where\r\n  toFun := .flip\r\n  map_add' _ _ := rfl\r\n  map_smul' _ _ := rfl\r\n\r\n@[simps! apply]\r\nnonrec def mk (R A M N : Type*) [CommSemiring R] [Semiring A]\r\n    [AddCommMonoid M] [Module R M] [Module A M] [SMulCommClass R A M]\r\n    [AddCommMonoid N] [Module R N] : M →ₗ[A] N →ₗ[R] M ⊗[R] N :=\r\n  { TensorProduct.mk R M N with map_smul' := fun _ _ => rfl }\r\n\r\n/-- A tensor product analogue of `mul_right_comm`. -/\r\ndef rightComm (R S R₀ M P Q : Type*)\r\n    [CommSemiring R] [CommSemiring S] [Semiring R₀]\r\n    [AddCommMonoid M] [Module R M] [Module S M] [SMulCommClass R S M] [SMulCommClass S R M]\r\n    [AddCommMonoid P] [Module S P] [AddCommMonoid Q] [Module R Q] \r\n    [Module R₀ M] [SMulCommClass R R₀ M] [SMulCommClass S R₀ M] :\r\n    (M ⊗[S] P) ⊗[R] Q ≃ₗ[R₀] (M ⊗[R] Q) ⊗[S] P where\r\n  __ := TensorProduct.lift\r\n      { toAddHom := TensorProduct.lift <| lflip' ∘ₗ\r\n          { toFun := (mk S R (M ⊗[R] Q) P ∘ₗ mk R S M Q ·)\r\n            map_add' x y := by ext; dsimp; simp only [add_tmul]\r\n            map_smul' r x := by ext; dsimp; simp only [smul_tmul'] }\r\n        map_smul' m x := by ext; induction x <;> simp_all [smul_tmul'] }\r\n  map_smul' m x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [smul_zero, map_zero]\r\n    | add _ _ hx hy => simp only [smul_add, map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [zero_tmul, smul_zero, map_zero, zero_apply]\r\n      | add _ _ hx hy => simp only [smul_add, map_add, add_apply, hx, hy]\r\n      | tmul y z => rfl\r\n  invFun := TensorProduct.lift\r\n      { toAddHom := TensorProduct.lift <| lflip' ∘ₗ\r\n          { toFun := (mk R S (M ⊗[S] P) Q ∘ₗ mk S R M P ·)\r\n            map_add' x y := by ext; dsimp; simp only [add_tmul]\r\n            map_smul' r x := by ext; dsimp; simp only [smul_tmul'] }\r\n        map_smul' m x := by ext; induction x <;> simp_all [smul_tmul'] }\r\n  left_inv x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [map_zero]\r\n    | add _ _ hx hy => simp only [map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [map_zero, zero_apply, zero_tmul]\r\n      | add _ _ hx hy => simp only [map_add, add_apply, add_tmul, hx, hy]\r\n      | tmul y z => rfl\r\n  right_inv x := by\r\n    dsimp\r\n    induction x with\r\n    | zero => simp only [map_zero]\r\n    | add _ _ hx hy => simp only [map_add, hx, hy]\r\n    | tmul x y =>\r\n      dsimp [smul_tmul']\r\n      induction x with\r\n      | zero => simp only [map_zero, zero_apply, zero_tmul]\r\n      | add _ _ hx hy => simp only [map_add, add_apply, add_tmul, hx, hy]\r\n      | tmul y z => rfl\r\n```",
+68:        "body": ":v: erdOne can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+78:        "body": "Thanks for the fast reviews!\r\nbors merge",
+138:        "body": "Here are the [benchmark results](https://speed.lean-lang.org/mathlib4/run-detail/21ccba8d-d46a-49c0-ac31-b502d17e237a) for commit 31773e656de1a3ce2a2ae505c465f6482867fb80.\nThere were [significant changes](https://speed.lean-lang.org/mathlib4/compare/aa398951-e6b1-4167-a6e2-41766e49b198/to/21ccba8d-d46a-49c0-ac31-b502d17e237a) against commit 5487f2e2296d6ca0795a4c7d1275f6ebe474506d:\n```diff\n  Benchmark                                                Metric         Change\n  ==============================================================================\n- ~Mathlib.Algebra.Category.HopfAlgCat.Monoidal            instructions    57.3%\n- ~Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric   instructions   121.7%\n+ ~Mathlib.CategoryTheory.Monoidal.Internal.Module         instructions   -19.0%\n+ ~Mathlib.LinearAlgebra.QuadraticForm.TensorProduct       instructions    -7.9%\n- ~Mathlib.LinearAlgebra.TensorProduct.Tower               instructions    22.2%\n- ~Mathlib.RingTheory.TensorProduct.Basic                  instructions    15.3%\n```",
+538:  "reviews": {
+543:          "login": "eric-wieser",
+553:          "login": "eric-wieser",
+562:  "reviewThreads": {
+572:        "comments": {
+577:                "login": "eric-wieser",
+612:          "login": "eric-wieser"
+677:  "reviewThreadsEnriched": [
+686:      "comments": {
+691:              "login": "eric-wieser"
+703:      "commentTree": {
+706:          "login": "eric-wieser"
+717:      "commentsFlat": [
+721:            "login": "eric-wieser"
+734:  "reviewRequestHistory": [
+738:      "reviewer": "eric-wieser",
+
+codex
+REVISE: At the core/canonical layer the heterobasic generalization looks mathematically faithful from the diff, but I would still ask for a cleanup pass because the new public surface violates the stated final-form style rules: `LinearMap.lflip_apply` exposes named-argument forwarding (`lflip (R₀ := R₀) ...`), and newly added declaration bodies such as the generalized `mk` still use ASCII lambdas `fun ... =>`; this reads as a presentation-layer issue rather than a semantic one, but under the review checklist it should be fixed before approval.
+tokens used
+39,572

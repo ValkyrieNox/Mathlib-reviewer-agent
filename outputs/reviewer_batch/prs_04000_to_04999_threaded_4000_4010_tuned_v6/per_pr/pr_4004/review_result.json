@@ -1,0 +1,445 @@
+{
+  "case": {
+    "pr_id": 4004,
+    "title": "[Merged by Bors] - feat: port RingTheory.TensorProduct ",
+    "author": "kbuzzard",
+    "mode": "dataset",
+    "base_ref": "master",
+    "head_ref": "port/RingTheory.TensorProduct_reenableeta",
+    "is_draft": false,
+    "labels": [
+      "mathlib-port",
+      "ready-to-merge"
+    ],
+    "file_count": 2,
+    "files": [
+      "Mathlib.lean",
+      "Mathlib/RingTheory/TensorProduct.lean"
+    ],
+    "comment_count": 4,
+    "review_count": 4,
+    "historical_thread_count": 3,
+    "source_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_04000_to_04999/pr_4004.json",
+    "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_04000_to_04999/pr_4004.diff"
+  },
+  "summary": {
+    "routing_count": 13,
+    "candidate_count": 6,
+    "finding_count": 6,
+    "support_evidence_count": 0,
+    "historical_thread_hit_count": 0
+  },
+  "routing": [
+    {
+      "slot_key": "proof_work",
+      "skim": true,
+      "deep": true,
+      "score": 6,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "proof-bearing declarations changed",
+        "proof structure changes"
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "skim": true,
+      "deep": true,
+      "score": 5,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers",
+        "new definitions may overlap with existing API"
+      ]
+    },
+    {
+      "slot_key": "performance_transparency",
+      "skim": true,
+      "deep": true,
+      "score": 5,
+      "reasons": [
+        "always-on skim",
+        "instance/class changes may affect inference cost",
+        "new definitions or abbreviations added",
+        "reducibility/transparency markers found"
+      ]
+    },
+    {
+      "slot_key": "compat_meta",
+      "skim": true,
+      "deep": true,
+      "score": 4,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "porting or alignment markers found"
+      ]
+    },
+    {
+      "slot_key": "documentation",
+      "skim": true,
+      "deep": true,
+      "score": 4,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "file_import_namespace_home",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "import or namespace level changes"
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "theorem or lemma statement changes"
+      ]
+    },
+    {
+      "slot_key": "naming",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "simp_rewrite_normal_form",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "rewrite or simp markers found"
+      ]
+    },
+    {
+      "slot_key": "typeclass_instance_design",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "instance or class related changes"
+      ]
+    },
+    {
+      "slot_key": "surface_style",
+      "skim": true,
+      "deep": false,
+      "score": 2,
+      "reasons": [
+        "always-on skim",
+        "default skim slot"
+      ]
+    },
+    {
+      "slot_key": "abstraction_ownership_source_core_bridge",
+      "skim": true,
+      "deep": false,
+      "score": 1,
+      "reasons": [
+        "always-on skim"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-048550abfa72",
+      "slot_key": "surface_style",
+      "severity": "medium",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-71d95916ab2a"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 83,
+      "title": "added line exceeds the Mathlib line-width budget",
+      "rationale": "The patch introduces a long line. Surface-style rules in Mathlib strongly prefer keeping new code within the standard line-width budget for readability and stable formatting.",
+      "suggested_action": "Wrap the line or restructure the expression to keep the new code within the usual Mathlib width.",
+      "modifier_class_hint": "safe_fix",
+      "related_line_hints": [
+        83
+      ],
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-e87f63b50e4a",
+      "slot_key": "typeclass_instance_design",
+      "severity": "medium",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-c862d589499e"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 432,
+      "title": "multiple new instance declarations in one file need joint design scrutiny",
+      "rationale": "The patch adds 10 new `instance` declarations in `Mathlib/RingTheory/TensorProduct.lean` around lines 432, 434, 437, 439, 491, 518, .... In Mathlib, batches of new instances are especially high-impact because they reshape global inference behavior across the whole local API surface, not just at one line. The same review signal appears on nearby added lines 432, 434, 437, 439, 491, 518, ..., so this is merged as one root-cause finding.",
+      "suggested_action": "Review the instance surface in this file as one design change: confirm each instance is necessary, appropriately scoped, and not better expressed as lemmas or explicit local instances.",
+      "modifier_class_hint": "manual_only",
+      "related_line_hints": [
+        432,
+        434,
+        437,
+        439,
+        491,
+        518,
+        526,
+        586,
+        600,
+        628
+      ],
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-8f6bce57bcd6",
+      "slot_key": "simp_rewrite_normal_form",
+      "severity": "medium",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-412b98f2bc51"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 475,
+      "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+      "rationale": "The patch adds rewrite or simp code that unfolds definitions directly. Mathlib rewrite rules generally prefer existing API lemmas over `_def`-style unfolding because those proofs are more stable under refactors.",
+      "suggested_action": "Look for an existing lemma expressing the intended behavior and rewrite through that API instead of unfolding the definition directly.",
+      "modifier_class_hint": "manual_only",
+      "related_line_hints": [
+        475
+      ],
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-30259d8691c6",
+      "slot_key": "performance_transparency",
+      "severity": "medium",
+      "confidence": "high",
+      "rule_ids": [
+        "CR-24f1ba2ded52"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 621,
+      "title": "new reducibility marker changes transparency behavior",
+      "rationale": "The patch changes a transparency or performance-control marker. These changes are review-sensitive in Mathlib because they can alter reduction behavior, proof search cost, and long-term maintainability.",
+      "suggested_action": "Check whether the transparency/performance marker is necessary, whether a more local proof change would suffice, and whether the new setting could have wider inference or reduction costs.",
+      "modifier_class_hint": "none",
+      "related_line_hints": [
+        621
+      ],
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-5da8402831a4",
+      "slot_key": "compat_meta",
+      "severity": "medium",
+      "confidence": "medium",
+      "rule_ids": [
+        "CR-625497ae5f88"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 147,
+      "title": "modified hunk still carries porting-note comments that may now be stale",
+      "rationale": "The PR looks like a large porting or cleanup update, and `Mathlib/RingTheory/TensorProduct.lean` still has nearby maintenance comments inside modified hunks: -- Porting note: autogenerated lemma unfolded to `liftAux` | -- porting note: was `simp only [...]` | -- porting note: added `-baseChange_tmul`. In Mathlib, these comments are often transitional scaffolding; once nearby code is rewritten, they frequently need removal, tightening, or confirmation that they remain accurate. The same review signal appears on nearby added lines 147, 220, 277, 318, 326, 611, ..., so this is merged as one root-cause finding.",
+      "suggested_action": "Re-check the nearby porting or maintenance comments in this hunk. Remove stale notes, or rewrite them so they only keep information that is still genuinely useful after the current change.",
+      "modifier_class_hint": "guarded_fix",
+      "related_line_hints": [
+        147,
+        220,
+        277,
+        318,
+        326,
+        611,
+        614,
+        722,
+        839,
+        1021,
+        1048,
+        1067,
+        1182,
+        1191,
+        1198
+      ],
+      "support_evidence": []
+    },
+    {
+      "finding_id": "F-83f504699b24",
+      "slot_key": "file_import_namespace_home",
+      "severity": "medium",
+      "confidence": "medium",
+      "rule_ids": [
+        "CR-774845428ddd"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/RingTheory/TensorProduct.lean",
+      "line_hint": 499,
+      "title": "new use of `_root_` needs canonical-home justification",
+      "rationale": "The patch introduces `_root_`, which often indicates namespace or ownership pressure. File/home rules expect this to be unusual and justified.",
+      "suggested_action": "Prefer the canonical namespace or declaration home unless `_root_` is genuinely necessary.",
+      "modifier_class_hint": "safe_fix",
+      "related_line_hints": [
+        499
+      ],
+      "support_evidence": []
+    }
+  ],
+  "support_evidence": [],
+  "historical_thread_hits": [],
+  "evaluation": {
+    "summary": {
+      "evaluation_mode": "heuristic",
+      "historical_thread_count": 3,
+      "matched_thread_count": 3,
+      "partial_thread_count": 0,
+      "matched_finding_count": 1,
+      "partially_matched_finding_count": 0,
+      "unmatched_thread_count": 0,
+      "unmatched_finding_count": 5,
+      "line_window": 25,
+      "recall_proxy": 1.0,
+      "precision_proxy": 0.167
+    },
+    "matched_threads": [
+      {
+        "thread_index": 0,
+        "path": "Mathlib/RingTheory/TensorProduct.lean",
+        "line": 716,
+        "original_line": 716,
+        "body": "why is this not defined in terms of `algEquivOfLinearEquivTensorProduct`\nSomething like this does not time out\r\n```lean\r\nexample (f : (A ⊗[R] B) ⊗[R] C ≃ₗ[R] D)\r\n    (w₁ :\r\n      ∀ (a₁ a₂ : A) (b₁ b₂ : B) (c₁ c₂ : C),\r\n        f ((a₁ * a₂) ⊗ₜ (b₁ * b₂) ⊗ₜ (c₁ * c₂)) = f (a₁ ⊗ₜ b₁ ⊗ₜ c₁) * f (a₂ ⊗ₜ b₂ ⊗ₜ c₂))\r\n    (w₂ : ∀ r, f (((algebraMap R A) r ⊗ₜ[R] (1 : B)) ⊗ₜ[R] (1 : C)) = (algebraMap R D) r) :\r\n    (A ⊗[R] B) ⊗[R] C ≃ₐ[R] D :=\r\nalgEquivOfLinearEquivTensorProduct f (fun x₁ x₂ c₁ c₂ => by\r\n  refine TensorProduct.induction_on x₁ ?_ ?_ ?_ <;>\r\n  refine TensorProduct.induction_on x₂ ?_ ?_ ?_ <;>\r\n  simp only [zero_tmul, tmul_zero, tmul_mul_tmul, map_zero, zero_mul, mul_zero, mul_add, add_mul,\r\n    map_add, add_tmul, tmul_add, w₁] <;>\r\n  try\r\n    intros\r\n    trivial\r\n  . intros ab₁ ab₂ h₁ h₂ a b\r\n    rw [mul_add, add_tmul, map_add, h₁, h₂, map_add, mul_add]\r\n  . intros a b ab₁ ab₂ h₁ h₂\r\n    rw [add_mul, add_tmul, map_add, h₁, h₂, map_add, add_mul]\r\n  . intros ab₁ ab₂ _ _ x y hx hy\r\n    rw [add_mul, add_tmul, map_add, hx, hy, map_add, map_add, mul_add, mul_add, add_mul, mul_add]) <|\r\n  fun r => by\r\n    rw [←w₂]\r\n    congr\r\n```\r\n\r\nAnd in fact, the whole file will compile without timeout with this definition",
+        "matched_finding_id": "F-5da8402831a4",
+        "matched_finding_title": "modified hunk still carries porting-note comments that may now be stale",
+        "matched_slot": "compat_meta",
+        "score": 5,
+        "diagnostics": {
+          "path_match": true,
+          "line_distance": 6,
+          "inferred_slot": "simp_rewrite_normal_form",
+          "token_overlap": [
+            "lean",
+            "like",
+            "only",
+            "simp",
+            "tensorproduct"
+          ]
+        }
+      },
+      {
+        "thread_index": 1,
+        "path": "Mathlib/RingTheory/TensorProduct.lean",
+        "line": null,
+        "original_line": 1070,
+        "body": "We don't have a linter for this, but the RHS of this lemma can be simplified. Maybe it should be changed to `r ⊗ₜ b i` on the RHS.",
+        "matched_finding_id": "F-5da8402831a4",
+        "matched_finding_title": "modified hunk still carries porting-note comments that may now be stale",
+        "matched_slot": "compat_meta",
+        "score": 4,
+        "diagnostics": {
+          "path_match": true,
+          "line_distance": 3,
+          "inferred_slot": "simp_rewrite_normal_form",
+          "token_overlap": [
+            "lemma"
+          ]
+        }
+      },
+      {
+        "thread_index": 2,
+        "path": "Mathlib/RingTheory/TensorProduct.lean",
+        "line": null,
+        "original_line": 588,
+        "body": "These lines introduced a diamond in `zsmul` that was fixed in #6141",
+        "matched_finding_id": "F-5da8402831a4",
+        "matched_finding_title": "modified hunk still carries porting-note comments that may now be stale",
+        "matched_slot": "compat_meta",
+        "score": 5,
+        "diagnostics": {
+          "path_match": true,
+          "line_distance": 23,
+          "token_overlap": [
+            "lines",
+            "these",
+            "was"
+          ]
+        }
+      }
+    ],
+    "partial_threads": [],
+    "unmatched_threads": [],
+    "matched_findings": [
+      {
+        "finding_id": "F-5da8402831a4",
+        "slot_key": "compat_meta",
+        "title": "modified hunk still carries porting-note comments that may now be stale",
+        "file": "Mathlib/RingTheory/TensorProduct.lean",
+        "line_hint": 147
+      }
+    ],
+    "partially_matched_findings": [],
+    "unmatched_findings": [
+      {
+        "finding_id": "F-048550abfa72",
+        "slot_key": "surface_style",
+        "title": "added line exceeds the Mathlib line-width budget",
+        "file": "Mathlib/RingTheory/TensorProduct.lean",
+        "line_hint": 83
+      },
+      {
+        "finding_id": "F-e87f63b50e4a",
+        "slot_key": "typeclass_instance_design",
+        "title": "multiple new instance declarations in one file need joint design scrutiny",
+        "file": "Mathlib/RingTheory/TensorProduct.lean",
+        "line_hint": 432
+      },
+      {
+        "finding_id": "F-8f6bce57bcd6",
+        "slot_key": "simp_rewrite_normal_form",
+        "title": "proof rewrites are unfolding definitions instead of using stable API lemmas",
+        "file": "Mathlib/RingTheory/TensorProduct.lean",
+        "line_hint": 475
+      },
+      {
+        "finding_id": "F-30259d8691c6",
+        "slot_key": "performance_transparency",
+        "title": "new reducibility marker changes transparency behavior",
+        "file": "Mathlib/RingTheory/TensorProduct.lean",
+        "line_hint": 621
+      },
+      {
+        "finding_id": "F-83f504699b24",
+        "slot_key": "file_import_namespace_home",
+        "title": "new use of `_root_` needs canonical-home justification",
+        "file": "Mathlib/RingTheory/TensorProduct.lean",
+        "line_hint": 499
+      }
+    ]
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "pr_id": 20526,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 199.298,
+  "decision": "REVISE",
+  "decision_reason": "In `Mathlib/RingTheory/Adjoin/Basic.lean`, the moved bridge-layer lemmas `NonUnitalAlgebra.adjoin_le_algebra_adjoin` and `Algebra.adjoin_nonUnitalSubalgebra` now sit under `variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]`, whereas the deleted versions in `Subalgebra/Unitization` only required `[Semiring A] [Algebra R A]`; that is a real public API regression in mathematical generality caused solely by relocation, and it also introduces unused `B` parameters, so these lemmas should be restored at their original semiring-level abstraction with no extraneous context.",
+  "format_ok": true,
+  "historical_thread_count": 4,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_20000_to_20999/pr_20526.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20526.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20526.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/evaluation.json",
+  "last_message": "REVISE: In `Mathlib/RingTheory/Adjoin/Basic.lean`, the moved bridge-layer lemmas `NonUnitalAlgebra.adjoin_le_algebra_adjoin` and `Algebra.adjoin_nonUnitalSubalgebra` now sit under `variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]`, whereas the deleted versions in `Subalgebra/Unitization` only required `[Semiring A] [Algebra R A]`; that is a real public API regression in mathematical generality caused solely by relocation, and it also introduces unused `B` parameters, so these lemmas should be restored at their original semiring-level abstraction with no extraneous context.",
+  "stdout_tail": "REVISE: In `Mathlib/RingTheory/Adjoin/Basic.lean`, the moved bridge-layer lemmas `NonUnitalAlgebra.adjoin_le_algebra_adjoin` and `Algebra.adjoin_nonUnitalSubalgebra` now sit under `variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]`, whereas the deleted versions in `Subalgebra/Unitization` only required `[Semiring A] [Algebra R A]`; that is a real public API regression in mathematical generality caused solely by relocation, and it also introduces unused `B` parameters, so these lemmas should be restored at their original semiring-level abstraction with no extraneous context.\n",
+  "stderr_tail": "egression.\nexec\n/bin/bash -lc 'rg -n \"adjoin_nonUnitalSubalgebra|adjoin_le_algebra_adjoin|section CommSemiring|section Ring\" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526\n exited 127 in 6401ms:\n/bin/bash: line 1: rg: command not found\n\nexec\n/bin/bash -lc 'grep -nE \"adjoin_nonUnitalSubalgebra|adjoin_le_algebra_adjoin|section CommSemiring|section Ring\" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526\n succeeded in 4499ms:\n94:-lemma Algebra.adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :\n101:-lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :\n105:-lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :\n108:-    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)\n487:+lemma adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :\n494: section Ring\n499:+section CommSemiring\n502:+lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :\n505:+lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :\n508:+    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)\n\nexec\n/bin/bash -lc \"sed -n '470,512p' pr.diff\" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526\n succeeded in 6500ms:\n+lemma NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin (s : Set A) :\n+    adjoin R s ≤ (StarAlgebra.adjoin R s).toNonUnitalStarSubalgebra :=\n+  adjoin_le <| StarAlgebra.subset_adjoin R s\n+\n+lemma StarAlgebra.adjoin_nonUnitalStarSubalgebra (s : Set A) :\n+    adjoin R (NonUnitalStarAlgebra.adjoin R s : Set A) = adjoin R s :=\n+  le_antisymm\n+    (adjoin_le <| NonUnitalStarAlgebra.adjoin_le_starAlgebra_adjoin R s)\n+    (adjoin_le <| (NonUnitalStarAlgebra.subset_adjoin R s).trans <| subset_adjoin R _)\ndiff --git a/Mathlib/RingTheory/Adjoin/Basic.lean b/Mathlib/RingTheory/Adjoin/Basic.lean\nindex 7d4037bf5b2d61..01f1f94e0dfda1 100644\n--- a/Mathlib/RingTheory/Adjoin/Basic.lean\n+++ b/Mathlib/RingTheory/Adjoin/Basic.lean\n@@ -393,6 +393,11 @@ theorem pow_smul_mem_adjoin_smul (r : R) (s : Set A) {x : A} (hx : x ∈ adjoin\n     ∃ n₀ : ℕ, ∀ n ≥ n₀, r ^ n • x ∈ adjoin R (r • s) :=\n   pow_smul_mem_of_smul_subset_of_mem_adjoin r s _ subset_adjoin hx (Subalgebra.algebraMap_mem _ _)\n \n+lemma adjoin_nonUnitalSubalgebra_eq_span (s : NonUnitalSubalgebra R A) :\n+    Subalgebra.toSubmodule (adjoin R (s : Set A)) = span R {1} ⊔ s.toSubmodule := by\n+  rw [adjoin_eq_span, Submonoid.closure_eq_one_union, span_union, ← NonUnitalAlgebra.adjoin_eq_span,\n+      NonUnitalAlgebra.adjoin_eq]\n+\n end CommSemiring\n \n section Ring\n@@ -542,6 +547,20 @@ theorem Algebra.restrictScalars_adjoin_of_algEquiv\n \n end\n \n+section CommSemiring\n+variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]\n+\n+lemma NonUnitalAlgebra.adjoin_le_algebra_adjoin (s : Set A) :\n+    adjoin R s ≤ (Algebra.adjoin R s).toNonUnitalSubalgebra := adjoin_le Algebra.subset_adjoin\n+\n+lemma Algebra.adjoin_nonUnitalSubalgebra (s : Set A) :\n+    adjoin R (NonUnitalAlgebra.adjoin R s : Set A) = adjoin R s :=\n+  le_antisymm\n+    (adjoin_le <| NonUnitalAlgebra.adjoin_le_algebra_adjoin R s)\n+    (adjoin_le <| (NonUnitalAlgebra.subset_adjoin R).trans subset_adjoin)\n+\n+end CommSemiring\n+\n\ncodex\nREVISE: In `Mathlib/RingTheory/Adjoin/Basic.lean`, the moved bridge-layer lemmas `NonUnitalAlgebra.adjoin_le_algebra_adjoin` and `Algebra.adjoin_nonUnitalSubalgebra` now sit under `variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]`, whereas the deleted versions in `Subalgebra/Unitization` only required `[Semiring A] [Algebra R A]`; that is a real public API regression in mathematical generality caused solely by relocation, and it also introduces unused `B` parameters, so these lemmas should be restored at their original semiring-level abstraction with no extraneous context.\ntokens used\n33,587\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 57.799,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 4,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "The generated review does not capture any of the historical threads’ underlying concerns; all four historical threads are about style, local notation/scoping, or a TODO comment, whereas the generated review is about a semantic API regression in lemma generality.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The historical thread is a style nit about using `where` notation, not about lemma generality, public API regression, or extraneous parameters."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The historical thread suggests a local formatting/scoping change (`open Submodule in`) for a different lemma, unrelated to the generated review’s concern about weakened typeclass assumptions and unused parameters after relocation."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "The historical thread discusses whether to keep a TODO note after moving a definition, not any regression in mathematical generality or added unused context."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "The historical thread is again a style preference about `where` notation, not the generated review’s substantive API/generality issue."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_20526/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a style nit about using `where` notation, not about lemma generality, public API regression, or extraneous parameters.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests a local formatting/scoping change (`open Submodule in`) for a different lemma, unrelated to the generated review’s concern about weakened typeclass assumptions and unused parameters after relocation.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread discusses whether to keep a TODO note after moving a definition, not any regression in mathematical generality or added unused context.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread is again a style preference about `where` notation, not the generated review’s substantive API/generality issue.\"}],\"judgment_summary\":\"The generated review does not capture any of the historical threads’ underlying concerns; all four historical threads are about style, local notation/scoping, or a TODO comment, whereas the generated review is about a semantic API regression in lemma generality.\"}\n",
+    "judge_stderr_tail": " partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 20526,\n    \"title\": \"[Merged by Bors] - chore(Subalgebra/Unitization): move unrelated defs/lemmas earlier\"\n  },\n  \"generated_review\": \"REVISE: In `Mathlib/RingTheory/Adjoin/Basic.lean`, the moved bridge-layer lemmas `NonUnitalAlgebra.adjoin_le_algebra_adjoin` and `Algebra.adjoin_nonUnitalSubalgebra` now sit under `variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]`, whereas the deleted versions in `Subalgebra/Unitization` only required `[Semiring A] [Algebra R A]`; that is a real public API regression in mathematical generality caused solely by relocation, and it also introduces unused `B` parameters, so these lemmas should be restored at their original semiring-level abstraction with no extraneous context.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Algebra/Algebra/Subalgebra/Basic.lean\",\n      \"line\": 1262,\n      \"original_line\": 1262,\n      \"body\": \"nit: could switch to `where` notation now this is moving anyway.\\nWell spotted. I had meant to do that\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Algebra/Star/Subalgebra.lean\",\n      \"line\": null,\n      \"original_line\": 451,\n      \"body\": \"```suggestion\\r\\n\\r\\nopen Submodule in\\r\\nlemma adjoin_nonUnitalStarSubalgebra_eq_span (s : NonUnitalStarSubalgebra R A) :\\r\\n```\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean\",\n      \"line\": 280,\n      \"original_line\": 280,\n      \"body\": \"do you want to retain this TODO note somewhere?\\nI think it doesn't really make sense to have this TODO. The def is now very close to the definition of `Subring`, so any generalisation that happens to it will also happen  to `Subring.toNonUnitalSubring`\"\n    },\n    {\n      \"thread_index\": 3,\n      \"path\": \"Mathlib/Algebra/Ring/Subsemiring/Defs.lean\",\n      \"line\": null,\n      \"original_line\": 144,\n      \"body\": \"is `where` preferred here, too? also for Subring.toNonUnitalSubring\\nYes, thanks\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a style nit about using `where` notation, not about lemma generality, public API regression, or extraneous parameters.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests a local formatting/scoping change (`open Submodule in`) for a different lemma, unrelated to the generated review’s concern about weakened typeclass assumptions and unused parameters after relocation.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread discusses whether to keep a TODO note after moving a definition, not any regression in mathematical generality or added unused context.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread is again a style preference about `where` notation, not the generated review’s substantive API/generality issue.\"}],\"judgment_summary\":\"The generated review does not capture any of the historical threads’ underlying concerns; all four historical threads are about style, local notation/scoping, or a TODO comment, whereas the generated review is about a semantic API regression in lemma generality.\"}\ntokens used\n16,020\n"
+  },
+  "source_record": {
+    "index": 62,
+    "pr_id": 20526,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20526.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_20000_to_20999/pr_20526.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_20000_to_20999/pr_20526.diff",
+    "removed_field_counts": {
+      "comments": 17,
+      "reviews": 8,
+      "reviewThreads": 4,
+      "reviewThreadsEnriched": 4,
+      "timelineItems": 6,
+      "reviewRequestHistory": 0
+    }
+  }
+}

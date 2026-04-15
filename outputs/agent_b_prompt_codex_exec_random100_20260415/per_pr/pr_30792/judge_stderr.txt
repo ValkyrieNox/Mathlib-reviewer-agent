@@ -1,0 +1,53 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_30792
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d9059-fa60-70d1-a22e-90ca48f68139
+--------
+user
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 30792,
+    "title": "[Merged by Bors] - feat(FieldTheory/Galois/IsGaloisGroup): `IsGaloisGroup` is preserved by passing to the fraction field"
+  },
+  "generated_review": "REVISE: The new lemmas are at the right bridge/view layer and the mathematical content appears consistent with the intended fraction-field equivalence, but the diff does not yet look like final idiomatic mathlib Lean because the proof bodies still expose several `(X := Y)` named-argument forwards and avoidable elaboration scaffolding, e.g. `IsFractionRing.div_surjective (A := A/B)` and `(Algebra.IsAlgebraic.isAlgebraic (R := A) y)`, which violates the stated review standard that these should be simplified away in the final public statements/proofs.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/FieldTheory/Galois/IsGaloisGroup.lean",
+      "line": null,
+      "original_line": 48,
+      "body": "Don't we have a typeclass for `hGBL`?\nApparently not, but either @erdOne or I will add one: https://leanprover.zulipchat.com/#narrow/channel/287929-mathlib4/topic/Typeclass.20for.20compatible.20group.20actions\nHere's a first stab at this: #30991\nCan we use the new typeclass?\nYup, already done."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/FieldTheory/Galois/IsGaloisGroup.lean",
+      "line": 68,
+      "original_line": 67,
+      "body": "Why this is not an instance?\nBecause you can't infer `A`.\nAh sure."
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+{"thread_results":[{"thread_index":0,"verdict":"no_match","reason":"The historical thread is about introducing and using a new typeclass for compatible group actions (`hGBL`). The generated review instead complains about proof-term style and explicit named arguments, which is a different concern."},{"thread_index":1,"verdict":"no_match","reason":"The historical thread is about whether a declaration should be an instance and the inference problem preventing that. The generated review discusses non-idiomatic elaboration scaffolding in proofs, not instance design or typeclass inference."}],"judgment_summary":"The generated review does not capture either historical thread's underlying issue; both threads concern typeclass/instance design, while the generated review concerns proof-style cleanup."}
+tokens used
+1,070

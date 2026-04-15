@@ -1,0 +1,163 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: medium
+reasoning summaries: none
+session id: 019d9068-a5dc-71c3-93f4-6ec96648f0e4
+--------
+user
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 35020,
+    "title": "[Merged by Bors] - feat(RingTheory): algebraic version of Zariski's main theorem"
+  },
+  "generated_review": "REVISE: At the public API/source-facing layer, this PR silently removes the existing lemmas `ZariskisMainProperty.of_adjoin_eq_top` and `ZariskisMainProperty.of_algHom_polynomial` by changing them to `private`; the new `of_finiteType` theorem is a good generalization, but these specialized statements are not exact-interface duplicates, so hiding them is an avoidable breaking change for downstream users. Keep the new theorem, but preserve the old names as public lemmas (or deprecation shims) instead of deleting them from the exported API.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/RingTheory/ZariskisMainTheorem.lean",
+      "line": null,
+      "original_line": 620,
+      "body": "```suggestion\nGiven a finite type `R`-algebra `S` that is quasi-finite at a prime `p`,\n```"
+    }
+  ]
+}
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+exec
+/bin/bash -lc "sed -n '600,635p' Mathlib/RingTheory/ZariskisMainTheorem.lean" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+ exited 2 in 1300ms:
+sed: can't read Mathlib/RingTheory/ZariskisMainTheorem.lean: No such file or directory
+
+exec
+/bin/bash -lc pwd in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+exec
+/bin/bash -lc 'rg -n "of_adjoin_eq_top|of_algHom_polynomial|of_finiteType|finite type `R`-algebra `S`" -S .' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+exec
+/bin/bash -lc "rg --files | rg 'ZariskisMainTheorem\\.lean"'$'"'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+ succeeded in 307ms:
+/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+
+ exited 127 in 251ms:
+/bin/bash: line 1: rg: command not found
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "find . -name 'ZariskisMainTheorem.lean'" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+exec
+/bin/bash -lc "grep -R -n \"of_adjoin_eq_top\\|of_algHom_polynomial\\|of_finiteType\" ." in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+ succeeded in 102ms:
+ succeeded in 106ms:
+./pr.json:43:        "body": "### PR summary [48c39f1133](https://github.com/leanprover-community/mathlib4/pull/35020/commits/ba2664718aae5c95e5002f59c7bb34dbc2047465)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.RingTheory.ZariskisMainTheorem | 2239 | 2241 | +2 (+0.09%) |\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.RingTheory.ZariskisMainTheorem`|2|\n\n</details>\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective`\n`+ ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective`\n`+ ZariskisMainProperty.of_algHom_mvPolynomial`\n`+ ZariskisMainProperty.of_finiteType.{u,`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+./pr.diff:27:+- `Algebra.ZariskisMainProperty.of_finiteType`:
+./pr.diff:40:-lemma ZariskisMainProperty.of_adjoin_eq_top
+./pr.diff:41:+-- Subsumed by `ZariskisMainProperty.of_finiteType`.
+./pr.diff:42:+private lemma ZariskisMainProperty.of_adjoin_eq_top
+./pr.diff:46:@@ -477,7 +489,8 @@ lemma ZariskisMainProperty.of_adjoin_eq_top
+./pr.diff:50:-lemma ZariskisMainProperty.of_algHom_polynomial
+./pr.diff:51:+-- Subsumed by `ZariskisMainProperty.of_finiteType`.
+./pr.diff:52:+private lemma ZariskisMainProperty.of_algHom_polynomial
+./pr.diff:56:@@ -521,6 +534,150 @@ lemma ZariskisMainProperty.of_algHom_polynomial
+./pr.diff:61:+-- Subsumed by `ZariskisMainProperty.of_finiteType`.
+./pr.diff:82:+    have := ZariskisMainProperty.of_algHom_polynomial p f''
+./pr.diff:148:+lemma ZariskisMainProperty.of_finiteType.{u, v} {R : Type u} {S : Type v} [CommRing R]
+./pr.diff:204:+  ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective _ (.of_finiteType _)
+./judge_prompt.txt:19:  "generated_review": "REVISE: At the public API/source-facing layer, this PR silently removes the existing lemmas `ZariskisMainProperty.of_adjoin_eq_top` and `ZariskisMainProperty.of_algHom_polynomial` by changing them to `private`; the new `of_finiteType` theorem is a good generalization, but these specialized statements are not exact-interface duplicates, so hiding them is an avoidable breaking change for downstream users. Keep the new theorem, but preserve the old names as public lemmas (or deprecation shims) instead of deleting them from the exported API.",
+./stdout.txt:1:REVISE: At the public API/source-facing layer, this PR silently removes the existing lemmas `ZariskisMainProperty.of_adjoin_eq_top` and `ZariskisMainProperty.of_algHom_polynomial` by changing them to `private`; the new `of_finiteType` theorem is a good generalization, but these specialized statements are not exact-interface duplicates, so hiding them is an avoidable breaking change for downstream users. Keep the new theorem, but preserve the old names as public lemmas (or deprecation shims) instead of deleting them from the exported API.
+./last_message.txt:1:REVISE: At the public API/source-facing layer, this PR silently removes the existing lemmas `ZariskisMainProperty.of_adjoin_eq_top` and `ZariskisMainProperty.of_algHom_polynomial` by changing them to `private`; the new `of_finiteType` theorem is a good generalization, but these specialized statements are not exact-interface duplicates, so hiding them is an avoidable breaking change for downstream users. Keep the new theorem, but preserve the old names as public lemmas (or deprecation shims) instead of deleting them from the exported API.
+./stderr.txt:211:        "body": "### PR summary [48c39f1133](https://github.com/leanprover-community/mathlib4/pull/35020/commits/ba2664718aae5c95e5002f59c7bb34dbc2047465)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.RingTheory.ZariskisMainTheorem | 2239 | 2241 | +2 (+0.09%) |\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.RingTheory.ZariskisMainTheorem`|2|\n\n</details>\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective`\n`+ ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective`\n`+ ZariskisMainProperty.of_algHom_mvPolynomial`\n`+ ZariskisMainProperty.of_finiteType.{u,`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+./stderr.txt:417:+- `Algebra.ZariskisMainProperty.of_finiteType`:
+./stderr.txt:430:-lemma ZariskisMainProperty.of_adjoin_eq_top
+./stderr.txt:431:+-- Subsumed by `ZariskisMainProperty.of_finiteType`.
+./stderr.txt:432:+private lemma ZariskisMainProperty.of_adjoin_eq_top
+./stderr.txt:436:@@ -477,7 +489,8 @@ lemma ZariskisMainProperty.of_adjoin_eq_top
+./stderr.txt:440:-lemma ZariskisMainProperty.of_algHom_polynomial
+./stderr.txt:441:+-- Subsumed by `ZariskisMainProperty.of_finiteType`.
+./stderr.txt:442:+private lemma ZariskisMainProperty.of_algHom_polynomial
+./stderr.txt:446:@@ -521,6 +534,150 @@ lemma ZariskisMainProperty.of_algHom_polynomial
+./stderr.txt:451:+-- Subsumed by `ZariskisMainProperty.of_finiteType`.
+./stderr.txt:472:+    have := ZariskisMainProperty.of_algHom_polynomial p f''
+./stderr.txt:538:+lemma ZariskisMainProperty.of_finiteType.{u, v} {R : Type u} {S : Type v} [CommRing R]
+./stderr.txt:594:+  ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective _ (.of_finiteType _)
+./stderr.txt:599:REVISE: At the public API/source-facing layer, this PR silently removes the existing lemmas `ZariskisMainProperty.of_adjoin_eq_top` and `ZariskisMainProperty.of_algHom_polynomial` by changing them to `private`; the new `of_finiteType` theorem is a good generalization, but these specialized statements are not exact-interface duplicates, so hiding them is an avoidable breaking change for downstream users. Keep the new theorem, but preserve the old names as public lemmas (or deprecation shims) instead of deleting them from the exported API.
+
+exec
+/bin/bash -lc "sed -n '160,220p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+ succeeded in 0ms:
++  exact ⟨m, by simpa [-Shrink.algEquiv_apply, -Shrink.algEquiv_symm_apply]
++    using hm.map (Shrink.algEquiv R S).toAlgHom⟩
++
++lemma ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective
++    [Algebra.FiniteType R S] (p : Ideal S) (H : ZariskisMainProperty R p) :
++    ∃ S' : Subalgebra R S, S'.toSubmodule.FG ∧ ∃ r : S',
++      r.1 ∉ p ∧ Function.Bijective (Localization.awayMap S'.val.toRingHom r) := by
++  obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := R) (A := S)
++  choose r hrp hr m hm using zariskisMainProperty_iff.mp H
++  let t := insert r { r ^ m x * x | x ∈ s }
++  let r' : Algebra.adjoin R t := ⟨r, Algebra.subset_adjoin (by simp [t])⟩
++  refine ⟨Algebra.adjoin R t, fg_adjoin_of_finite ?_ ?_, ?_⟩
++  · simp only [t, Set.finite_insert]
++    exact s.finite_toSet.image (fun x ↦ r ^ m x * x)
++  · rintro a (rfl | ⟨x, hx, rfl⟩); exacts [hr, hm _]
++  refine ⟨r', hrp,
++    IsLocalization.map_injective_of_injective _ _ _ Subtype.val_injective, ?_⟩
++  have : (IsScalarTower.toAlgHom R S _).range ≤
++      (Localization.awayMapₐ (Algebra.adjoin R t).val r').range := by
++    rw [← Algebra.map_top, ← hs, Subalgebra.map_le, Algebra.adjoin_le_iff]
++    intro x hx
++    suffices ∃ a ∈ Algebra.adjoin R t, ∃ n, r ^ n ∈ Algebra.adjoin R t ∧
++        ∃ k, r ^ k * a = r ^ k * (x * r ^ n) by
++      simpa [(IsLocalization.mk'_surjective (.powers r')).exists,
++        (IsLocalization.mk'_surjective (.powers r)).forall, Localization.awayMapₐ,
++        IsLocalization.Away.map, IsLocalization.map_mk', Submonoid.mem_powers_iff,
++        Subtype.ext_iff, IsLocalization.mk'_eq_iff_eq_mul, ← map_mul, ← map_pow,
++        IsLocalization.eq_iff_exists (.powers r), Subalgebra.val]
++    exact ⟨_, Algebra.subset_adjoin (Set.mem_insert_of_mem _ ⟨x, hx, mul_comm _ _⟩),
++      m x, pow_mem r'.2 _, 1, rfl⟩
++  intro x
++  obtain ⟨x, ⟨_, n, rfl⟩, rfl⟩ := IsLocalization.exists_mk'_eq
++    (.powers ((Algebra.adjoin R t).val.toRingHom r')) x
++  obtain ⟨y, hy : Localization.awayMap _ _ _ = _⟩ := this ⟨x, rfl⟩
++  refine ⟨y * Localization.Away.invSelf _ ^ n, ?_⟩
++  simp only [map_mul, map_pow, hy]
++  simp [Localization.Away.invSelf, Localization.awayMap, ← Algebra.smul_def,
++    IsLocalization.Away.map, IsLocalization.map_mk', Localization.mk_eq_mk',
++    ← IsLocalization.mk'_pow]
++
++lemma QuasiFiniteAt.exists_fg_and_exists_notMem_and_awayMap_bijective
++    [Algebra.FiniteType R S] (p : Ideal S) [p.IsPrime] [QuasiFiniteAt R p] :
++    ∃ S' : Subalgebra R S, S'.toSubmodule.FG ∧ ∃ r : S',
++      r.1 ∉ p ∧ Function.Bijective (Localization.awayMap S'.val.toRingHom r) :=
++  ZariskisMainProperty.exists_fg_and_exists_notMem_and_awayMap_bijective _ (.of_finiteType _)
++
+ end Algebra
+
+exec
+/bin/bash -lc "grep -R -n \"Given a finite type \\\\"'`R'"\\\\"'`-algebra '"\\\\"'`S'"\\\\"'` that is quasi-finite at a prime '"\\\\"'`p'"\\\\"'`" .' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_35020
+ exited 1 in 10718ms:
+bwrap: Failed to make / slave: Permission denied
+
+ exited 1 in 9443ms:
+bwrap: Failed to make / slave: Permission denied
+
+2026-04-15T09:12:05.759234Z ERROR codex_core::tools::router: error=write_stdin failed: stdin is closed for this session; rerun exec_command with tty=true to keep stdin open
+codex
+{"thread_results":[{"thread_index":0,"verdict":"no_match","reason":"The historical thread is a wording/docstring suggestion about describing the theorem’s assumptions ('Given a finite type `R`-algebra `S` that is quasi-finite at a prime `p`'), while the generated review is about an API-breaking change from making existing lemmas private. These are unrelated concerns."}],"judgment_summary":"The generated review does not capture the historical thread’s concern; it discusses public API breakage, whereas the thread is only about phrasing/documentation."}
+tokens used
+22,182

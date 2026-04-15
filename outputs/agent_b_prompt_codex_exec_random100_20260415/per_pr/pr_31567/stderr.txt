@@ -1,0 +1,1023 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d906a-ef01-7f31-ab3c-95fd615cf8a9
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #31567.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` now, then I’ll judge the Lean changes strictly from those artifacts without assuming compile results or inspecting post-change files.
+exec
+/bin/bash -lc 'ls -l ./pr.json ./pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+exec
+/bin/bash -lc 'wc -l ./pr.json ./pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 953ms:
+-rw-r--r-- 1 root root  1444 Apr 15 17:13 ./pr.diff
+-rw-r--r-- 1 root root 53342 Apr 15 17:13 ./pr.json
+
+ succeeded in 1799ms:
+ 1391 ./pr.json
+   35 ./pr.diff
+ 1426 total
+
+codex
+I have the artifact sizes; next I’m reading the diff in full and extracting the PR metadata and review context from the JSON.
+exec
+/bin/bash -lc "sed -n '1,220p' ./pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+exec
+/bin/bash -lc "jq '{number,title,body,labels:[.labels[].name],state,draft,mergeable,additions,deletions,changedFiles,reviews:[.reviews[]|{author:.author.login,state,body}],comments:[.comments[]|{author:.author.login,body,path,line,startLine,originalLine,diffHunk}]} ' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 398ms:
+diff --git a/Mathlib/Probability/Distributions/Gaussian/Basic.lean b/Mathlib/Probability/Distributions/Gaussian/Basic.lean
+index 9fa3c653318f30..16dfd4181d40d0 100644
+--- a/Mathlib/Probability/Distributions/Gaussian/Basic.lean
++++ b/Mathlib/Probability/Distributions/Gaussian/Basic.lean
+@@ -170,6 +170,30 @@ alias ⟨_, isGaussian_of_charFunDual_eq⟩ := isGaussian_iff_charFunDual_eq
+ 
+ end charFunDual
+ 
++section charFun
++
++open InnerProductSpace
++open scoped RealInnerProductSpace
++
++variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
++    [BorelSpace E] {μ : Measure E}
++
++lemma IsGaussian.charFun_eq [IsGaussian μ] (t : E) :
++    charFun μ t = exp (μ[fun x ↦ ⟪t, x⟫] * I - Var[fun x ↦ ⟪t, x⟫; μ] / 2) := by
++  rw [charFun_eq_charFunDual_toDualMap, IsGaussian.charFunDual_eq]
++  rfl
++
++-- TODO: This should not require completeness as `toDualMap` has dense range, but this is not
++-- in mathlib.
++lemma isGaussian_iff_charFun_eq [CompleteSpace E] [IsFiniteMeasure μ] :
++    IsGaussian μ ↔
++    ∀ t, charFun μ t = exp (μ[fun x ↦ ⟪t, x⟫] * I - Var[fun x ↦ ⟪t, x⟫; μ] / 2) := by
++  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,
++    charFun_eq_charFunDual_toDualMap]
++  rfl
++
++end charFun
++
+ instance isGaussian_conv [SecondCountableTopology E]
+     {μ ν : Measure E} [IsGaussian μ] [IsGaussian ν] :
+     IsGaussian (μ ∗ ν) where
+
+codex
+The diff is small and localized to Gaussian characteristic functions. I’m narrowing the JSON query so I can pull just title, body, labels, and any review/comment context without dragging the full payload.
+exec
+/bin/bash -lc "jq 'keys' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+exec
+/bin/bash -lc "jq '{title, body, labels: (.labels // [] | map(if type==\"object\" then .name else . end)), reviewThreads: (.reviewThreads // [] | length), reviews: (.reviews // [] | length), comments: (.comments // [] | length)}' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ exited 1 in 16742ms:
+bwrap: Failed to make / slave: Permission denied
+
+ exited 1 in 25114ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "sed -n '1,120p' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 0ms:
+{
+  "number": 31567,
+  "title": "[Merged by Bors] - feat: characteristic function of a Gaussian measure",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #31565\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-11-12T21:42:49Z",
+  "updatedAt": "2025-11-26T10:58:04Z",
+  "closedAt": "2025-11-26T10:58:04Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "gaussian_charFun",
+  "author": {
+    "login": "EtienneC30"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-measure-probability",
+        "color": "33DBEC",
+        "description": "Measure theory / Probability theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 3524049711,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [7cb828c104](https://github.com/leanprover-community/mathlib4/pull/31567/commits/01726209425cc4610df5eff632c2921fb79dbf4b)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ IsGaussian.charFun_eq`\n`+ isGaussian_iff_charFun_eq`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-11-12T21:43:55Z",
+        "updatedAt": "2025-11-25T16:33:39Z"
+      },
+      {
+        "databaseId": 3549541589,
+        "author": {
+          "login": "mathlib4-merge-conflict-bot",
+          "isBot": true
+        },
+        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+        "createdAt": "2025-11-18T21:27:55Z",
+        "updatedAt": "2025-11-18T21:27:55Z"
+      },
+      {
+        "databaseId": 3571489432,
+        "author": {
+          "login": "mathlib4-dependent-issues-bot",
+          "isBot": true
+        },
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#31565~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2025-11-24T15:49:37Z",
+        "updatedAt": "2025-11-24T15:49:37Z"
+      },
+      {
+        "databaseId": 3580694886,
+        "author": {
+          "login": "ADedecker",
+          "isBot": false
+        },
+        "body": "Thanks!\r\n\r\nmaintainer merge",
+        "createdAt": "2025-11-26T10:38:15Z",
+        "updatedAt": "2025-11-26T10:38:15Z"
+      },
+      {
+        "databaseId": 3580695550,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by ADedecker.",
+        "createdAt": "2025-11-26T10:38:25Z",
+        "updatedAt": "2025-11-26T10:38:25Z"
+      },
+      {
+        "databaseId": 3580717889,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2025-11-26T10:44:26Z",
+        "updatedAt": "2025-11-26T10:44:26Z"
+      },
+      {
+        "databaseId": 3580773258,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437028498)\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437879216)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437028495)",
+        "createdAt": "2025-11-26T10:58:03Z",
+        "updatedAt": "2025-11-26T10:58:03Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "87e353388ba9f15fe3e886f203d9b30bad0e8831",
+          "message": "feat: small lemma about InnerProductSpace.toDual",
+          "authoredDate": "2025-11-12T21:18:32Z",
+          "committedDate": "2025-11-12T21:18:32Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+
+exec
+/bin/bash -lc "python - <<'PY'
+import json
+from itertools import islice
+with open('pr.json') as f:
+    data=json.load(f)
+print(type(data).__name__)
+if isinstance(data, dict):
+    print(sorted(list(data.keys()))[:100])
+PY" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+codex
+I have the core PR metadata and comment stream. I’m checking whether there are any actual review entries or inline comments that would change how I interpret this small API addition.
+exec
+/bin/bash -lc "python - <<'PY'
+import json
+with open('pr.json') as f:
+    data=json.load(f)
+for key in ['reviews','reviewThreads','comments','labels']:
+    val=data.get(key)
+    if isinstance(val, dict) and 'nodes' in val:
+        print(key, len(val['nodes']))
+    else:
+        print(key, type(val).__name__)
+PY" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ exited 1 in 39600ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "python - <<'PY'
+import json
+with open('pr.json') as f:
+    data=json.load(f)
+for key in ['reviews','reviewThreads']:
+    val=data.get(key)
+    if isinstance(val, dict) and 'nodes' in val:
+        print(f'## {key}')
+        for i,node in enumerate(val['nodes'],1):
+            print(i, node)
+PY" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+codex
+The JSON tooling is behaving poorly in this environment, so I’m falling back to direct text extraction from `pr.json` for the remaining review metadata. That’s enough here because the diff itself is the substantive evidence.
+exec
+/bin/bash -lc "rg -n '\"title\"|\"body\"|\"labels\"|\"reviews\"|\"reviewThreads\"|\"comments\"|\"state\"|\"isDraft\"' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "sed -n '120,260p' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 230ms:
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 3,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6f28ea2f1b7e4fa8a9ae701711de88e15c45c226",
+          "message": "feat: characteristic function equals dual characteristic function",
+          "authoredDate": "2025-11-12T21:29:52Z",
+          "committedDate": "2025-11-12T21:29:52Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 7,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "86eda8869487b629c1fe91d0386bdb58902f9b22",
+          "message": "feat: characteristic function of a Gaussian measure",
+          "authoredDate": "2025-11-12T21:41:28Z",
+          "committedDate": "2025-11-12T21:41:28Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 22,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "87d9904d55819fef35b234547f37869fa89c5868",
+          "message": "rework lemma",
+          "authoredDate": "2025-11-13T08:07:39Z",
+          "committedDate": "2025-11-13T08:07:39Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d31f147bab579988b7ee47da9d4435a7b340a969",
+          "message": "Merge branch 'toDual_apply' into charFun_toDual_symm",
+          "authoredDate": "2025-11-13T09:47:21Z",
+          "committedDate": "2025-11-13T09:47:21Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9b1b98ad756a2652d0a68ecf39ca419fe4923f51",
+          "message": "update",
+          "authoredDate": "2025-11-13T09:51:30Z",
+          "committedDate": "2025-11-13T09:51:30Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "105d0f0f7c48fed5bb55ae13aa386fa4d62d6b31",
+          "message": "change lemmas",
+          "authoredDate": "2025-11-14T19:29:47Z",
+          "committedDate": "2025-11-14T19:29:47Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "39b0c2fbd6b4353a62e6a7bdcdbee7a49e313543",
+          "message": "Merge branch 'toDual_apply' into charFun_toDual_symm",
+          "authoredDate": "2025-11-14T19:31:11Z",
+          "committedDate": "2025-11-14T19:31:11Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+
+exec
+/bin/bash -lc "grep -n '\"reviews\"\\|\"reviewThreads\"\\|\"labels\"\\|\"comments\"\\|\"title\"\\|\"body\"\\|\"isDraft\"\\|\"state\"' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+exec
+/bin/bash -lc "sed -n '1,120p' ./pr.json | tail -n 40" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 253ms:
+3:  "title": "[Merged by Bors] - feat: characteristic function of a Gaussian measure",
+4:  "state": "CLOSED",
+5:  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #31565\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+10:  "isDraft": false,
+17:  "labels": {
+35:  "comments": {
+43:        "body": "### PR summary [7cb828c104](https://github.com/leanprover-community/mathlib4/pull/31567/commits/01726209425cc4610df5eff632c2921fb79dbf4b)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ IsGaussian.charFun_eq`\n`+ isGaussian_iff_charFun_eq`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+53:        "body": "This pull request has conflicts, please merge `master` and resolve them.",
+63:        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#31565~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+73:        "body": "Thanks!\r\n\r\nmaintainer merge",
+83:        "body": "🚀 Pull request has been placed on the maintainer queue by ADedecker.",
+93:        "body": "bors r+",
+103:        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437028498)\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437879216)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437028495)",
+379:  "reviews": {
+387:        "state": "COMMENTED",
+388:        "body": "",
+397:        "state": "COMMENTED",
+398:        "body": "",
+407:        "state": "COMMENTED",
+408:        "body": "",
+417:        "state": "COMMENTED",
+418:        "body": "",
+427:        "state": "COMMENTED",
+428:        "body": "",
+437:        "state": "COMMENTED",
+438:        "body": "",
+447:        "state": "COMMENTED",
+448:        "body": "",
+457:        "state": "COMMENTED",
+458:        "body": "",
+463:  "reviewThreads": {
+473:        "comments": {
+481:              "body": "Genuine question (once again, I'm not used to this part of the library): why do you choose `μ[fun x ↦ ⟪t, x⟫]` instead of `⟪t, μ[id]⟫`? This is coherent with what is happening in [ProbabilityTheory.isGaussian_iff_charFunDual_eq](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Distributions/Gaussian/Basic.html#ProbabilityTheory.isGaussian_iff_charFunDual_eq) of course.",
+495:              "body": "Actually I added the other version in #30921. They are both useful. I put this one here because it has the same shape as `charFunDual` which makes it easier to transfer results on Banach spaces to Hilbert spaces, but the other way around is needed in #30921 because `µ[id]` is replaced by a general element `m`.",
+511:              "body": "Well the Banach space version could also be changed to use `L (μ[id])` instead of `μ[L]`, right? But anyways I'll leave this discussion to the later PRs.",
+527:              "body": "A difference is that in `μ[fun x ↦ ⟪t, x⟫]` you're integrating a real-valued function, which is always measurable and strongly measurable. While in `µ[id]` the identity is not always strongly measurable (when the space is not second-countable) so you can run into trouble.",
+543:              "body": "Aha, this is a good point, thanks for the answer!",
+564:        "comments": {
+572:              "body": "```suggestion\r\n  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,\r\n    charFun_eq_charFunDual_toDualMap]\r\n  rfl\r\n```",
+586:              "body": "Nice!",
+607:        "comments": {
+615:              "body": "This result does not need the space to be complete, right? If so, could you reorder the proofs to state it in that context?",
+634:        "comments": {
+642:              "body": "In fact I think this result should also be true without completeness by continuity of `charFunDual` in the variable `L`. But we don't know that `toDualMap` has dense range in general, so could you just leave a TODO?",
+656:              "body": "Oh I didn't know that `toDualMap` had dense range in general. I added the TODO.",
+672:              "body": "It's actually a direct consequence of the representation theorem: a linear form $$f \\in E'$$ extends trivially (maybe not for Lean) to $$f \\in \\hat{E}'$$, which is represented by a vector $$x\\in \\hat{E}$$. But then you just approximate this by a vector in $$E$$ and you're done.",
+697:          "title": "[Merged by Bors] - feat: characterizing Gaussian measures through the shape of the characteristic function",
+820:          "title": "[Merged by Bors] - feat: add a predicate HasGaussianLaw",
+835:      "comments": {
+842:            "body": "Genuine question (once again, I'm not used to this part of the library): why do you choose `μ[fun x ↦ ⟪t, x⟫]` instead of `⟪t, μ[id]⟫`? This is coherent with what is happening in [ProbabilityTheory.isGaussian_iff_charFunDual_eq](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Distributions/Gaussian/Basic.html#ProbabilityTheory.isGaussian_iff_charFunDual_eq) of course.",
+855:            "body": "Actually I added the other version in #30921. They are both useful. I put this one here because it has the same shape as `charFunDual` which makes it easier to transfer results on Banach spaces to Hilbert spaces, but the other way around is needed in #30921 because `µ[id]` is replaced by a general element `m`.",
+870:            "body": "Well the Banach space version could also be changed to use `L (μ[id])` instead of `μ[L]`, right? But anyways I'll leave this discussion to the later PRs.",
+885:            "body": "A difference is that in `μ[fun x ↦ ⟪t, x⟫]` you're integrating a real-valued function, which is always measurable and strongly measurable. While in `µ[id]` the identity is not always strongly measurable (when the space is not second-countable) so you can run into trouble.",
+900:            "body": "Aha, this is a good point, thanks for the answer!",
+917:        "body": "Genuine question (once again, I'm not used to this part of the library): why do you choose `μ[fun x ↦ ⟪t, x⟫]` instead of `⟪t, μ[id]⟫`? This is coherent with what is happening in [ProbabilityTheory.isGaussian_iff_charFunDual_eq](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Distributions/Gaussian/Basic.html#ProbabilityTheory.isGaussian_iff_charFunDual_eq) of course.",
+930:            "body": "Actually I added the other version in #30921. They are both useful. I put this one here because it has the same shape as `charFunDual` which makes it easier to transfer results on Banach spaces to Hilbert spaces, but the other way around is needed in #30921 because `µ[id]` is replaced by a general element `m`.",
+946:            "body": "Well the Banach space version could also be changed to use `L (μ[id])` instead of `μ[L]`, right? But anyways I'll leave this discussion to the later PRs.",
+962:            "body": "A difference is that in `μ[fun x ↦ ⟪t, x⟫]` you're integrating a real-valued function, which is always measurable and strongly measurable. While in `µ[id]` the identity is not always strongly measurable (when the space is not second-countable) so you can run into trouble.",
+978:            "body": "Aha, this is a good point, thanks for the answer!",
+997:          "body": "Genuine question (once again, I'm not used to this part of the library): why do you choose `μ[fun x ↦ ⟪t, x⟫]` instead of `⟪t, μ[id]⟫`? This is coherent with what is happening in [ProbabilityTheory.isGaussian_iff_charFunDual_eq](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Distributions/Gaussian/Basic.html#ProbabilityTheory.isGaussian_iff_charFunDual_eq) of course.",
+1010:          "body": "Actually I added the other version in #30921. They are both useful. I put this one here because it has the same shape as `charFunDual` which makes it easier to transfer results on Banach spaces to Hilbert spaces, but the other way around is needed in #30921 because `µ[id]` is replaced by a general element `m`.",
+1025:          "body": "Well the Banach space version could also be changed to use `L (μ[id])` instead of `μ[L]`, right? But anyways I'll leave this discussion to the later PRs.",
+1040:          "body": "A difference is that in `μ[fun x ↦ ⟪t, x⟫]` you're integrating a real-valued function, which is always measurable and strongly measurable. While in `µ[id]` the identity is not always strongly measurable (when the space is not second-countable) so you can run into trouble.",
+1055:          "body": "Aha, this is a good point, thanks for the answer!",
+1075:      "comments": {
+1082:            "body": "```suggestion\r\n  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,\r\n    charFun_eq_charFunDual_toDualMap]\r\n  rfl\r\n```",
+1095:            "body": "Nice!",
+1112:        "body": "```suggestion\r\n  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,\r\n    charFun_eq_charFunDual_toDualMap]\r\n  rfl\r\n```",
+1125:            "body": "Nice!",
+1144:          "body": "```suggestion\r\n  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,\r\n    charFun_eq_charFunDual_toDualMap]\r\n  rfl\r\n```",
+1157:          "body": "Nice!",
+1177:      "comments": {
+1184:            "body": "This result does not need the space to be complete, right? If so, could you reorder the proofs to state it in that context?",
+1199:        "body": "This result does not need the space to be complete, right? If so, could you reorder the proofs to state it in that context?",
+1214:          "body": "This result does not need the space to be complete, right? If so, could you reorder the proofs to state it in that context?",
+1232:      "comments": {
+1239:            "body": "In fact I think this result should also be true without completeness by continuity of `charFunDual` in the variable `L`. But we don't know that `toDualMap` has dense range in general, so could you just leave a TODO?",
+1252:            "body": "Oh I didn't know that `toDualMap` had dense range in general. I added the TODO.",
+1267:            "body": "It's actually a direct consequence of the representation theorem: a linear form $$f \\in E'$$ extends trivially (maybe not for Lean) to $$f \\in \\hat{E}'$$, which is represented by a vector $$x\\in \\hat{E}$$. But then you just approximate this by a vector in $$E$$ and you're done.",
+1284:        "body": "In fact I think this result should also be true without completeness by continuity of `charFunDual` in the variable `L`. But we don't know that `toDualMap` has dense range in general, so could you just leave a TODO?",
+1297:            "body": "Oh I didn't know that `toDualMap` had dense range in general. I added the TODO.",
+1313:            "body": "It's actually a direct consequence of the representation theorem: a linear form $$f \\in E'$$ extends trivially (maybe not for Lean) to $$f \\in \\hat{E}'$$, which is represented by a vector $$x\\in \\hat{E}$$. But then you just approximate this by a vector in $$E$$ and you're done.",
+1332:          "body": "In fact I think this result should also be true without completeness by continuity of `charFunDual` in the variable `L`. But we don't know that `toDualMap` has dense range in general, so could you just leave a TODO?",
+1345:          "body": "Oh I didn't know that `toDualMap` had dense range in general. I added the TODO.",
+1360:          "body": "It's actually a direct consequence of the representation theorem: a linear form $$f \\in E'$$ extends trivially (maybe not for Lean) to $$f \\in \\hat{E}'$$, which is represented by a vector $$x\\in \\hat{E}$$. But then you just approximate this by a vector in $$E$$ and you're done.",
+1378:      "title": "[Merged by Bors] - feat: characterizing Gaussian measures through the shape of the characteristic function",
+1386:      "title": "[Merged by Bors] - feat: add a predicate HasGaussianLaw",
+
+exec
+/bin/bash -lc "grep -n '\"reviews\"\\|\"reviewThreads\"' ./pr.json | head -n 20" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 213ms:
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by ADedecker.",
+        "createdAt": "2025-11-26T10:38:25Z",
+        "updatedAt": "2025-11-26T10:38:25Z"
+      },
+      {
+        "databaseId": 3580717889,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "body": "bors r+",
+        "createdAt": "2025-11-26T10:44:26Z",
+        "updatedAt": "2025-11-26T10:44:26Z"
+      },
+      {
+        "databaseId": 3580773258,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437028498)\n  * [Post-Build Step](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437879216)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/19701012670/job/56437028495)",
+        "createdAt": "2025-11-26T10:58:03Z",
+        "updatedAt": "2025-11-26T10:58:03Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "87e353388ba9f15fe3e886f203d9b30bad0e8831",
+          "message": "feat: small lemma about InnerProductSpace.toDual",
+          "authoredDate": "2025-11-12T21:18:32Z",
+          "committedDate": "2025-11-12T21:18:32Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+
+ succeeded in 248ms:
+379:  "reviews": {
+463:  "reviewThreads": {
+
+codex
+I’ve confirmed there were only comment-style reviews, with the substantive thread discussion matching the final diff: the completeness assumption was intentionally kept only on the `iff` lemma and a TODO was added. I’m doing one last pass on the exact API shape against the review policy now.
+exec
+/bin/bash -lc "sed -n '379,470p' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 0ms:
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 3502029263,
+        "author": {
+          "login": "ADedecker",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-24T20:10:05Z"
+      },
+      {
+        "databaseId": 3505877446,
+        "author": {
+          "login": "EtienneC30",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-25T16:21:25Z"
+      },
+      {
+        "databaseId": 3505923686,
+        "author": {
+          "login": "EtienneC30",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-25T16:32:48Z"
+      },
+      {
+        "databaseId": 3505925489,
+        "author": {
+          "login": "EtienneC30",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-25T16:33:18Z"
+      },
+      {
+        "databaseId": 3510284377,
+        "author": {
+          "login": "ADedecker",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-26T10:34:48Z"
+      },
+      {
+        "databaseId": 3510292747,
+        "author": {
+          "login": "ADedecker",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-26T10:37:03Z"
+      },
+      {
+        "databaseId": 3510317033,
+        "author": {
+          "login": "sgouezel",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-26T10:44:01Z"
+      },
+      {
+        "databaseId": 3510326148,
+        "author": {
+          "login": "ADedecker",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-11-26T10:46:16Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5jWP4O",
+        "isResolved": false,
+        "isOutdated": true,
+        "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+        "line": null,
+
+exec
+/bin/bash -lc "sed -n '470,700p' ./pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_31567
+ succeeded in 442ms:
+        "line": null,
+        "originalLine": 183,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2557555124,
+              "author": {
+                "login": "ADedecker",
+                "isBot": false
+              },
+              "body": "Genuine question (once again, I'm not used to this part of the library): why do you choose `μ[fun x ↦ ⟪t, x⟫]` instead of `⟪t, μ[id]⟫`? This is coherent with what is happening in [ProbabilityTheory.isGaussian_iff_charFunDual_eq](https://leanprover-community.github.io/mathlib4_docs/Mathlib/Probability/Distributions/Gaussian/Basic.html#ProbabilityTheory.isGaussian_iff_charFunDual_eq) of course.",
+              "createdAt": "2025-11-24T19:54:38Z",
+              "updatedAt": "2025-11-24T20:10:05Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2560628230,
+              "author": {
+                "login": "EtienneC30",
+                "isBot": false
+              },
+              "body": "Actually I added the other version in #30921. They are both useful. I put this one here because it has the same shape as `charFunDual` which makes it easier to transfer results on Banach spaces to Hilbert spaces, but the other way around is needed in #30921 because `µ[id]` is replaced by a general element `m`.",
+              "createdAt": "2025-11-25T16:21:25Z",
+              "updatedAt": "2025-11-25T16:21:25Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": {
+                "databaseId": 2557555124
+              }
+            },
+            {
+              "databaseId": 2564462114,
+              "author": {
+                "login": "ADedecker",
+                "isBot": false
+              },
+              "body": "Well the Banach space version could also be changed to use `L (μ[id])` instead of `μ[L]`, right? But anyways I'll leave this discussion to the later PRs.",
+              "createdAt": "2025-11-26T10:37:03Z",
+              "updatedAt": "2025-11-26T10:37:03Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": {
+                "databaseId": 2557555124
+              }
+            },
+            {
+              "databaseId": 2564482971,
+              "author": {
+                "login": "sgouezel",
+                "isBot": false
+              },
+              "body": "A difference is that in `μ[fun x ↦ ⟪t, x⟫]` you're integrating a real-valued function, which is always measurable and strongly measurable. While in `µ[id]` the identity is not always strongly measurable (when the space is not second-countable) so you can run into trouble.",
+              "createdAt": "2025-11-26T10:44:01Z",
+              "updatedAt": "2025-11-26T10:44:01Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": {
+                "databaseId": 2557555124
+              }
+            },
+            {
+              "databaseId": 2564490211,
+              "author": {
+                "login": "ADedecker",
+                "isBot": false
+              },
+              "body": "Aha, this is a good point, thanks for the answer!",
+              "createdAt": "2025-11-26T10:46:16Z",
+              "updatedAt": "2025-11-26T10:46:16Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": {
+                "databaseId": 2557555124
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5jWQBQ",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+        "line": null,
+        "originalLine": 187,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2557555911,
+              "author": {
+                "login": "ADedecker",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,\r\n    charFun_eq_charFunDual_toDualMap]\r\n  rfl\r\n```",
+              "createdAt": "2025-11-24T19:54:55Z",
+              "updatedAt": "2025-11-24T20:10:05Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 187,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2560666506,
+              "author": {
+                "login": "EtienneC30",
+                "isBot": false
+              },
+              "body": "Nice!",
+              "createdAt": "2025-11-25T16:32:48Z",
+              "updatedAt": "2025-11-25T16:32:48Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 187,
+              "replyTo": {
+                "databaseId": 2557555911
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5jWVtX",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+        "line": null,
+        "originalLine": 191,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2557585890,
+              "author": {
+                "login": "ADedecker",
+                "isBot": false
+              },
+              "body": "This result does not need the space to be complete, right? If so, could you reorder the proofs to state it in that context?",
+              "createdAt": "2025-11-24T20:07:45Z",
+              "updatedAt": "2025-11-24T20:10:05Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 191,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5jWWrr",
+        "isResolved": true,
+        "isOutdated": true,
+        "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+        "line": null,
+        "originalLine": 183,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 2557591223,
+              "author": {
+                "login": "ADedecker",
+                "isBot": false
+              },
+              "body": "In fact I think this result should also be true without completeness by continuity of `charFunDual` in the variable `L`. But we don't know that `toDualMap` has dense range in general, so could you just leave a TODO?",
+              "createdAt": "2025-11-24T20:09:56Z",
+              "updatedAt": "2025-11-24T20:10:05Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": null
+            },
+            {
+              "databaseId": 2560668045,
+              "author": {
+                "login": "EtienneC30",
+                "isBot": false
+              },
+              "body": "Oh I didn't know that `toDualMap` had dense range in general. I added the TODO.",
+              "createdAt": "2025-11-25T16:33:18Z",
+              "updatedAt": "2025-11-25T16:33:18Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": {
+                "databaseId": 2557591223
+              }
+            },
+            {
+              "databaseId": 2564455125,
+              "author": {
+                "login": "ADedecker",
+                "isBot": false
+              },
+              "body": "It's actually a direct consequence of the representation theorem: a linear form $$f \\in E'$$ extends trivially (maybe not for Lean) to $$f \\in \\hat{E}'$$, which is represented by a vector $$x\\in \\hat{E}$$. But then you just approximate this by a vector in $$E$$ and you're done.",
+              "createdAt": "2025-11-26T10:34:48Z",
+              "updatedAt": "2025-11-26T10:34:48Z",
+              "path": "Mathlib/Probability/Distributions/Gaussian/Basic.lean",
+              "line": null,
+              "originalLine": 183,
+              "replyTo": {
+                "databaseId": 2557591223
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-11-12T21:45:42Z",
+        "actor": {
+          "login": "EtienneC30"
+        },
+        "source": {
+          "number": 30921,
+          "title": "[Merged by Bors] - feat: characterizing Gaussian measures through the shape of the characteristic function",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/30921"
+        }
+      },
+
+ exited 1 in 62018ms:
+bwrap: Failed to make / slave: Permission denied
+
+ exited 1 in 56700ms:
+bwrap: Failed to make / slave: Permission denied
+
+codex
+APPROVED
+tokens used
+37,903

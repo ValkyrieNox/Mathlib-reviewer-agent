@@ -1,0 +1,87 @@
+{
+  "pr_id": 34249,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 246.4,
+  "decision": "REVISE",
+  "decision_reason": "This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.",
+  "format_ok": true,
+  "historical_thread_count": 3,
+  "matched_thread_count": 1,
+  "partial_thread_count": 1,
+  "thread_recall_proxy": 0.3333,
+  "pr_hit": true,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_34000_to_34999/pr_34249.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_34000_to_34999/pr_34249.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_34000_to_34999/pr_34249.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/evaluation.json",
+  "last_message": "REVISE: This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.",
+  "stdout_tail": "REVISE: This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.\n",
+  "stderr_tail": ":+  A \" →ₑ*[\" φ:25 \"] \" B:0 => MulDistribMulActionHom φ A B\n73:+notation:25 (name := «MulDistribMulActionHomIdLocal≺»)\n74:+  A \" →*[\" M:25 \"] \" B:0 => MulDistribMulActionHom (MonoidHom.id M) A B\n79:@@ -594,34 +616,80 @@ abbrev DistribMulActionHomClass (F : Type*) (M : outParam Type*)\n83:-namespace DistribMulActionHom\n96:+/-- `MulDistribMulActionHomClass F M A B` states that `F` is a type of morphisms preserving\n98:+    It is an abbreviation to `MulDistribMulActionHomClass F (MonoidHom.id M) A B`\n99:+You should extend this class when you extend `MulDistribMulActionHom`. -/\n100:+@[to_additive existing (dont_translate := M) (relevant_arg := A) DistribMulActionHomClass]\n101:+abbrev MulDistribMulActionHomClass (F : Type*) (M : outParam Type*)\n113:+namespace MulDistribMulActionHom\n128:-  map_zero := DistribMulActionHom.map_zero'\n129:-  map_add := DistribMulActionHom.map_add'\n130:+  map_one := MulDistribMulActionHom.map_one'\n131:+  map_mul := MulDistribMulActionHom.map_mul'\n139:+/-- Turn an element of a type `F` satisfying `DistribMulActionHomClass F M X Y` into an actual\n140:+`DistribMulActionHom`. This is declared as the default coercion from `F` to\n141:+`DistribMulActionHom M X Y`. -/\n142: def _root_.DistribMulActionSemiHomClass.toDistribMulActionHom\n151:-  ⟨DistribMulActionSemiHomClass.toDistribMulActionHom⟩\n152:+/-- Turn an element of a type `F` satisfying `MulDistribMulActionHomClass F M X Y` into an actual\n153:+`MulDistribMulActionHom`. This is declared as the default coercion from `F` to\n154:+`MulDistribMulActionHom M X Y`. -/\n156:+  DistribMulActionSemiHomClass.toDistribMulActionHom]\n157:+def _root_.MulDistribMulActionSemiHomClass.toMulDistribMulActionHom\n162:+/-- Any type satisfying `MulDistribMulActionSemiHomClass` can be cast into `MulDistribMulActionHom`\n163:+via `MulDistribMulActionSemiHomClass.toMulDistribMulActionHom`. -/\n165:+/-- Any type satisfying `DistribMulActionSemiHomClass` can be cast into `DistribMulActionHom`\n166:+via `DistribMulActionSemiHomClass.toDistribMulActionHom`. -/]\n168:+  ⟨MulDistribMulActionSemiHomClass.toMulDistribMulActionHom⟩\n172:@@ -632,117 +700,152 @@ def _root_.SMulCommClass.toDistribMulActionHom {M} (N A : Type*) [Monoid N] [Add\n250:+protected def _root_.DistribMulActionHom.id [AddMonoid A] [DistribMulAction M A] : A →+[M] A :=\n254:-theorem id_apply (x : A) : DistribMulActionHom.id M x = x := by\n261:+theorem id_apply (x : A) : MulDistribMulActionHom.id M x = x := by\n267:+instance _root_.DistriMulActionHom.instZero\n272:-  ⟨DistribMulActionHom.id M⟩\n275:+  ⟨MulDistribMulActionHom.id M⟩\n279:+theorem _root_.DistriMulActionHom.coe_zero {A : Type*} [AddMonoid A] [DistribMulAction M A]\n290:+theorem _root_.DistriMulActionHom.zero_apply {A : Type*} [AddMonoid A] [DistribMulAction M A]\n307:+def _root_.DistribMulActionHom.comp [AddMonoid A] [DistribMulAction M A]\n326:-theorem id_comp (f : A →ₑ+[φ] B) : comp (DistribMulActionHom.id N) f = f :=\n332:+theorem id_comp (f : A →ₑ*[φ] B) : comp (MulDistribMulActionHom.id N) f = f :=\n336:-theorem comp_id (f : A →ₑ+[φ] B) : f.comp (DistribMulActionHom.id M) = f :=\n338:+theorem comp_id (f : A →ₑ*[φ] B) : f.comp (MulDistribMulActionHom.id M) = f :=\n353: /-- The inverse of a bijective `DistribMulActionHom` is a `DistribMulActionHom`. -/\n357:+def _root_.DistribMulActionHom.inverse [AddMonoid A] [DistribMulAction M A]\n362:+/-- The inverse of a bijective `MulDistribMulActionHom` is a `MulDistribMulActionHom`. -/\n368:+end MulDistribMulActionHom\n378:+theorem DistribMulActionHom.ext_ring {f g : R →ₑ+[σ] N'} (h : f 1 = g 1) : f = g := by\n384:-end DistribMulActionHom\n\ncodex\nREVISE: This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.\ntokens used\n37,587\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 72.401,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 3,
+    "matched_thread_count": 1,
+    "partial_thread_count": 1,
+    "thread_recall_proxy": 0.3333,
+    "pr_hit": true,
+    "pr_partial_only": false,
+    "judgment_summary": "Thread 0 is unrelated. Thread 1 is related at the level of preferring `to_additive` over manual additive declarations but does not match the specific issue closely. Thread 2 matches the core concern: exact preservation of canonical additive declaration names via `to_additive existing`.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The historical thread is only a docstring wording nitpick; the generated review is about additive API naming and namespace preservation."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "partial_overlap",
+        "reason": "Both comments push toward using `to_additive` instead of manually reintroducing additive declarations, but the historical thread is specifically about generating the `instFunLike` instance, while the generated review focuses on stray additive `Zero`/coercion declarations and broken canonical names."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "same_issue",
+        "reason": "Both are about preserving the exact existing additive API names in a bridge/view PR by relying on `to_additive existing` rather than creating differently named additive declarations. The generated review states the same underlying concern, though it cites different affected declarations."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_34249/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is only a docstring wording nitpick; the generated review is about additive API naming and namespace preservation.\"},{\"thread_index\":1,\"verdict\":\"partial_overlap\",\"reason\":\"Both comments push toward using `to_additive` instead of manually reintroducing additive declarations, but the historical thread is specifically about generating the `instFunLike` instance, while the generated review focuses on stray additive `Zero`/coercion declarations and broken canonical names.\"},{\"thread_index\":2,\"verdict\":\"same_issue\",\"reason\":\"Both are about preserving the exact existing additive API names in a bridge/view PR by relying on `to_additive existing` rather than creating differently named additive declarations. The generated review states the same underlying concern, though it cites different affected declarations.\"}],\"judgment_summary\":\"Thread 0 is unrelated. Thread 1 is related at the level of preferring `to_additive` over manual additive declarations but does not match the specific issue closely. Thread 2 matches the core concern: exact preservation of canonical additive declaration names via `to_additive existing`.\"}\n",
+    "judge_stderr_tail": "me underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 34249,\n    \"title\": \"feat(GroupTheory/GroupAction/Hom): connect existing definitions `MulDistribMulActionHom` and `DistribMulActionHom` using `to_additive`\"\n  },\n  \"generated_review\": \"REVISE: This is a `bridge/view` PR, so the existing additive owner API needs to be preserved exactly, but the diff reintroduces the additive `Zero`/`coe_zero`/`zero_apply` declarations under `_root_.DistriMulActionHom...` rather than `DistribMulActionHom...`; that typo creates a stray parallel namespace and breaks the canonical additive public names instead of reusing them verbatim.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/GroupTheory/GroupAction/Hom.lean\",\n      \"line\": null,\n      \"original_line\": 575,\n      \"body\": \"Silly nitpick:\\n```suggestion\\n/-- Reinterpret an equivariant monoid homomorphism as a monoid homomorphism. -/\\n```\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/GroupTheory/GroupAction/Hom.lean\",\n      \"line\": 641,\n      \"original_line\": 641,\n      \"body\": \"```suggestion\\ninstance DistribMulActionHom.instFunLike [AddMonoid A] [DistribMulAction M A] [AddMonoid B]\\n```\\nIt's not immediately clear to me why we can't get `to_additive` to generate this: did you try?\\nSimilarly in some locations below.\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/GroupTheory/GroupAction/Hom.lean\",\n      \"line\": 652,\n      \"original_line\": 652,\n      \"body\": \"The name here should be just `instFunLike`, you can even just omit it and Lean will supply:\\n```suggestion\\n@[to_additive existing (dont_translate := M N) (relevant_arg := A)]\\ninstance : FunLike (A →ₑ*[φ] B) A B where\\n```\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is only a docstring wording nitpick; the generated review is about additive API naming and namespace preservation.\"},{\"thread_index\":1,\"verdict\":\"partial_overlap\",\"reason\":\"Both comments push toward using `to_additive` instead of manually reintroducing additive declarations, but the historical thread is specifically about generating the `instFunLike` instance, while the generated review focuses on stray additive `Zero`/coercion declarations and broken canonical names.\"},{\"thread_index\":2,\"verdict\":\"same_issue\",\"reason\":\"Both are about preserving the exact existing additive API names in a bridge/view PR by relying on `to_additive existing` rather than creating differently named additive declarations. The generated review states the same underlying concern, though it cites different affected declarations.\"}],\"judgment_summary\":\"Thread 0 is unrelated. Thread 1 is related at the level of preferring `to_additive` over manual additive declarations but does not match the specific issue closely. Thread 2 matches the core concern: exact preservation of canonical additive declaration names via `to_additive existing`.\"}\ntokens used\n17,138\n"
+  },
+  "source_record": {
+    "index": 40,
+    "pr_id": 34249,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_34000_to_34999/pr_34249.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_34000_to_34999/pr_34249.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_34000_to_34999/pr_34249.diff",
+    "removed_field_counts": {
+      "comments": 3,
+      "reviews": 1,
+      "reviewThreads": 3,
+      "reviewThreadsEnriched": 3,
+      "timelineItems": 9,
+      "reviewRequestHistory": 1
+    }
+  }
+}

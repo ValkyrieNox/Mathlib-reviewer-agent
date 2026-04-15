@@ -1,0 +1,780 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26107
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d913e-ac16-7250-9c40-8c7e43b6ec0a
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #26107.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` first, then I’ll judge the patch strictly from those artifacts without assuming post-change file state.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26107
+ succeeded in 3300ms:
+  305 pr.json
+  286 pr.diff
+  591 total
+
+ succeeded in 4799ms:
+{
+  "number": 26107,
+  "title": "[Merged by Bors] - feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+  "state": "CLOSED",
+  "body": "Define the subgroup of real units of a CM field and prove that it is equal to the subgroup of units fixed by the complex conjugation. \r\n\r\n---\r\n\r\n- [x] depends on: #23536\r\n- [x] depends on: #23453\r\n- [x] depends on: #26746\r\n",
+  "createdAt": "2025-06-18T15:02:46Z",
+  "updatedAt": "2026-03-16T16:13:48Z",
+  "closedAt": "2025-09-16T20:37:23Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "xfr-iscm_unit1",
+  "author": {
+    "login": "xroblot"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-number-theory",
+        "color": "33DBEC",
+        "description": "Number theory (also use t-algebra or t-analysis to specialize)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "tb65536"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "8a8fea846c351e7fe9b18dbad5287c7c24da0a14",
+          "message": "first commit",
+          "authoredDate": "2025-04-04T17:19:29Z",
+          "committedDate": "2025-04-05T12:10:12Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 431,
+          "deletions": 17,
+          "changedFilesIfAvailable": 8
+        }
+      },
+      {
+        "commit": {
+          "oid": "4685a7b273ef676ef8e27fe2271facdedb8d56d1",
+          "message": "merge with #23684",
+          "authoredDate": "2025-04-04T17:35:11Z",
+          "committedDate": "2025-04-05T12:12:17Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 59,
+          "deletions": 73,
+          "changedFilesIfAvailable": 14
+        }
+      },
+      {
+        "commit": {
+          "oid": "ec3c849ebc309767b6d48dd05331f8420912350d",
+          "message": "Merge remote-tracking branch 'origin/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-05T07:24:22Z",
+          "committedDate": "2025-06-05T07:24:22Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 136737,
+          "deletions": 78745,
+          "changedFilesIfAvailable": 4190
+        }
+      },
+      {
+        "commit": {
+          "oid": "b883c1c1f34994ed9135485ca7666e930abd95dc",
+          "message": "fix after merge",
+          "authoredDate": "2025-06-05T07:24:35Z",
+          "committedDate": "2025-06-05T07:24:35Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 35,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e7acd7435438479106be4dcf228eee1a458fa744",
+          "message": "Merge remote-tracking branch 'origin/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-06T09:38:59Z",
+          "committedDate": "2025-06-06T09:38:59Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "roblot@math.univ-lyon1.fr"
+          },
+          "additions": 3590,
+          "deletions": 716,
+          "changedFilesIfAvailable": 142
+        }
+      },
+      {
+        "commit": {
+          "oid": "ca3e03a9835bbecd11044bd7f123fa09724b9b16",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-18T08:21:55Z",
+          "committedDate": "2025-06-18T08:21:55Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 25459,
+          "deletions": 11102,
+          "changedFilesIfAvailable": 1423
+        }
+      },
+      {
+        "commit": {
+          "oid": "7adeeb9338fa10953419abddaffc6956904c5f8b",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-06-18T15:02:20Z",
+          "committedDate": "2025-06-18T15:02:20Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 1358,
+          "deletions": 523,
+          "changedFilesIfAvailable": 35
+        }
+      },
+      {
+        "commit": {
+          "oid": "ed4c5b4aa24c59a9f63b8b78ba1b241b7d57f5e9",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-08-10T00:12:15Z",
+          "committedDate": "2025-08-10T00:12:15Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 94917,
+          "deletions": 50934,
+          "changedFilesIfAvailable": 4489
+        }
+      },
+      {
+        "commit": {
+          "oid": "a3a25b1eac6f04153501de877e1e1f8dc53e8005",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-09-16T14:10:00Z",
+          "committedDate": "2025-09-16T14:10:00Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 85636,
+          "deletions": 48893,
+          "changedFilesIfAvailable": 3872
+        }
+      },
+      {
+        "commit": {
+          "oid": "38be66f124a533bc303be607b5f832499055900f",
+          "message": "review",
+          "authoredDate": "2025-09-16T14:31:04Z",
+          "committedDate": "2025-09-16T14:31:04Z",
+
+ succeeded in 4503ms:
+diff --git a/Mathlib/GroupTheory/GroupAction/FixedPoints.lean b/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
+index 2c4ddd9e44397a..8609e83a1c3677 100644
+--- a/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
++++ b/Mathlib/GroupTheory/GroupAction/FixedPoints.lean
+@@ -77,14 +77,23 @@ theorem minimalPeriod_eq_one_iff_fixedBy {a : α} {g : G} :
+     Function.minimalPeriod (fun x => g • x) a = 1 ↔ a ∈ fixedBy α g :=
+   Function.minimalPeriod_eq_one_iff_isFixedPt
+ 
++@[to_additive]
++theorem mem_fixedBy_zpow {g : G} {a : α} (h : a ∈ fixedBy α g) (j : ℤ) :
++    a ∈ fixedBy α (g ^ j) := by
++  rw [mem_fixedBy, zpow_smul_eq_iff_minimalPeriod_dvd, minimalPeriod_eq_one_iff_fixedBy.mpr h,
++    Int.natCast_one]
++  exact one_dvd j
++
++@[to_additive]
++theorem mem_fixedBy_zpowers_iff_mem_fixedBy {g : G} {a : α} :
++    (∀ j : ℤ, a ∈ fixedBy α (g ^ j)) ↔ a ∈ fixedBy α g :=
++  ⟨fun h ↦ by simpa using h 1, fun h j ↦ mem_fixedBy_zpow h j⟩
++
+ variable (α) in
+ @[to_additive]
+ theorem fixedBy_subset_fixedBy_zpow (g : G) (j : ℤ) :
+-    fixedBy α g ⊆ fixedBy α (g ^ j) := by
+-  intro a a_in_fixedBy
+-  rw [mem_fixedBy, zpow_smul_eq_iff_minimalPeriod_dvd,
+-    minimalPeriod_eq_one_iff_fixedBy.mpr a_in_fixedBy, Int.natCast_one]
+-  exact one_dvd j
++    fixedBy α g ⊆ fixedBy α (g ^ j) :=
++  fun _ h ↦ mem_fixedBy_zpow h j
+ 
+ variable (M α) in
+ @[to_additive (attr := simp)]
+diff --git a/Mathlib/NumberTheory/NumberField/CMField.lean b/Mathlib/NumberTheory/NumberField/CMField.lean
+index 5dea39ba72cae5..fe5e0b372b1209 100644
+--- a/Mathlib/NumberTheory/NumberField/CMField.lean
++++ b/Mathlib/NumberTheory/NumberField/CMField.lean
+@@ -5,6 +5,7 @@ Authors: Xavier Roblot
+ -/
+ import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+ import Mathlib.NumberTheory.NumberField.Units.DirichletTheorem
++import Mathlib.RingTheory.RootsOfUnity.Complex
+ 
+ /-!
+ # CM-extension of number fields
+@@ -83,13 +84,25 @@ theorem isConj_eq_isConj {φ ψ : K →+* ℂ} {σ τ : K ≃ₐ[F] K} (hφ : Is
+     ((isConj_ne_one_iff hφ).mpr <| IsTotallyComplex.complexEmbedding_not_isReal φ)
+     ((isConj_ne_one_iff hψ).mpr <| IsTotallyComplex.complexEmbedding_not_isReal ψ)
+ 
+-variable (K) in
++variable (K)
+ /--
+ The complex conjugation of a `CM`-extension.
+ -/
+ noncomputable def complexConj : K ≃ₐ[F] K :=
+   (exists_isConj F (Classical.choice (inferInstance : Nonempty _))).choose
+ 
++/--
++A variant of the complex conjugation defined as an `AlgEquiv` on the ring of integers.
++-/
++noncomputable abbrev ringOfIntegersComplexConj : (𝓞 K) ≃ₐ[𝓞 F] (𝓞 K) :=
++  RingOfIntegers.mapAlgEquiv (complexConj F K)
++
++variable {K}
++
++@[simp]
++theorem coe_ringOfIntegersComplexConj (x : 𝓞 K) :
++    (ringOfIntegersComplexConj F K x : K) = complexConj F K (x : K) := rfl
++
+ /--
+ The complex conjugation is the conjugation of any complex embedding of a `CM`-extension.
+ -/
+@@ -117,6 +130,11 @@ theorem complexConj_apply_apply (x : K) :
+   let φ : K →+* ℂ := Classical.choice (inferInstance : Nonempty _)
+   exact isConj_apply_apply (isConj_complexConj F φ) x
+ 
++@[simp]
++theorem ringOfIntegersComplexConj_apply_apply (x : 𝓞 K) :
++    ringOfIntegersComplexConj F K (ringOfIntegersComplexConj F K x) = x := by
++  simp [RingOfIntegers.ext_iff]
++
+ variable (K) in
+ /--
+ The complex conjugation is an automorphism of degree `2`.
+@@ -130,11 +148,83 @@ variable (K) in
+ The complex conjugation generates the Galois group of `K/F`.
+ -/
+ theorem zpowers_complexConj_eq_top :
+-    Subgroup.zpowers (complexConj F K) = ⊤ := by
++    Subgroup.zpowers (complexConj F K : K ≃ₐ[F] K) = ⊤ := by
+   refine Subgroup.eq_top_of_card_eq _ ?_
+   rw [Nat.card_zpowers, orderOf_complexConj, IsGalois.card_aut_eq_finrank,
+     IsQuadraticExtension.finrank_eq_two]
+ 
++/--
++An element of `K` is fixed by the complex conjugation iff it comes from `F`.
++-/
++theorem complexConj_eq_self_iff (x : K) :
++    complexConj F K x = x ↔ x ∈ (algebraMap F K).range := by
++  convert (IntermediateField.mem_fixedField_iff (⊤ : Subgroup (K ≃ₐ[F] K)) x).symm using 1
++  · rw [← zpowers_complexConj_eq_top, Subgroup.forall_mem_zpowers]
++    exact (MulAction.mem_fixedBy_zpowers_iff_mem_fixedBy
++      (g := (complexConj F K : K ≃ₐ[F] K)) (a := x)).symm
++  · rw [IsGalois.fixedField_top, IntermediateField.mem_bot, RingHom.mem_range, Set.mem_range]
++
++/--
++An element of `𝓞 K` is fixed by the complex conjugation iff it comes from `𝓞 F`.
++-/
++theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
++    ringOfIntegersComplexConj F K x = x ↔ x ∈ (algebraMap (𝓞 F) (𝓞 K)).range := by
++  rw [← RingOfIntegers.eq_iff, coe_ringOfIntegersComplexConj, complexConj_eq_self_iff,
++    RingOfIntegers.coe_eq_algebraMap, RingHom.mem_range, RingHom.mem_range]
++  refine ⟨fun ⟨a, ha⟩ ↦ ⟨⟨a, ?_⟩, RingOfIntegers.eq_iff.mp ha⟩, ?_⟩
++  · exact (isIntegral_algebraMap_iff
++      (FaithfulSMul.algebraMap_injective F K)).mp (ha ▸ RingOfIntegers.isIntegral_coe x)
++  · rintro ⟨a, rfl⟩
++    exact ⟨a, rfl⟩
++noncomputable section units
++
++open NumberField.Units
++
++/--
++The complex conjugation as a `RingEquiv` on the group of units.
++-/
++abbrev unitsComplexConj : (𝓞 K)ˣ ≃* (𝓞 K)ˣ :=
++  Units.mapEquiv (ringOfIntegersComplexConj F K).toMulEquiv
++
++@[simp]
++theorem coe_unitsComplexConj (x : (𝓞 K)ˣ) :
++    (unitsComplexConj F x : 𝓞 K) = ringOfIntegersComplexConj F K (x : 𝓞 K) := rfl
++
++theorem unitsComplexEmbedding_complexConj (φ : K →+* ℂ) (u : (𝓞 K)ˣ) :
++    Units.complexEmbedding φ (unitsComplexConj F u) = (Units.map (starRingEnd ℂ))
++      (Units.complexEmbedding φ u) := by
++  simp [Units.ext_iff]
++
++/--
++The image of a root of unity by the complex conjugation is its inverse.
++This is the version of `Complex.conj_rootsOfUnity` for CM-fields.
++-/
++@[simp]
++theorem unitsComplexConj_torsion (ζ : torsion K) :
++    unitsComplexConj F (ζ : (𝓞 K)ˣ) = ζ⁻¹ := by
++  let φ : K →+* ℂ := Classical.choice (inferInstance : Nonempty _)
++  rw [← (Units.complexEmbedding_injective φ).eq_iff, unitsComplexEmbedding_complexConj,
++    Units.ext_iff, Units.coe_map, MonoidHom.coe_coe, Subgroup.coe_inv, MonoidHom.map_inv,
++    Complex.conj_rootsOfUnity (n := torsionOrder K)]
++  exact map_complexEmbedding_torsion K  _ ▸ Subgroup.apply_coe_mem_map _ (torsion K) ζ
++
++variable (K) in
++/--
++The subgroup of `(𝓞 K)ˣ` generated by the units coming from `F`. These units are exactly the units
++fixed by the complex conjugation, see `unitsComplexConj_eq_self_iff`.
++-/
++abbrev realUnits : Subgroup (𝓞 K)ˣ := (Units.map (algebraMap (𝓞 F) (𝓞 K)).toMonoidHom).range
++
++theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
++    unitsComplexConj F u = u ↔ u ∈ realUnits F K := by
++  rw [← Units.val_inj, coe_unitsComplexConj, ringOfIntegersComplexConj_eq_self_iff, realUnits,
++    RingHom.mem_range, RingHom.toMonoidHom_eq_coe, MonoidHom.mem_range]
++  refine ⟨fun ⟨x, hx⟩ ↦ ⟨((hx ▸ u.isUnit).of_map).unit, by simpa [Units.ext_iff] using hx⟩, ?_⟩
++  rintro ⟨x, rfl⟩
++  exact ⟨x, rfl⟩
++
++end units
++
+ theorem eq_maximalRealSubfield (E : Subfield K) [IsTotallyReal E] [IsQuadraticExtension E K] :
+     E = maximalRealSubfield K := by
+   refine le_antisymm (IsTotallyReal.le_maximalRealSubfield E) ?_
+@@ -244,6 +334,14 @@ noncomputable instance starRing : StarRing K where
+   star_mul _ _ := by rw [map_mul, mul_comm]
+   star_add _ _ := by rw [map_add]
+ 
++noncomputable instance ringOfIntegersStarRing : StarRing (𝓞 K) where
++  star := CMExtension.ringOfIntegersComplexConj (maximalRealSubfield K) K
++  star_involutive := fun _ ↦ CMExtension.ringOfIntegersComplexConj_apply_apply _ _
++  star_mul := fun _ _ ↦ by rw [map_mul, mul_comm]
++  star_add := fun _ _ ↦ by rw [map_add]
++
++alias complexConj := star
++
+ theorem card_infinitePlace_eq_card_infinitePlace :
+     Fintype.card (InfinitePlace (maximalRealSubfield K)) = Fintype.card (InfinitePlace K) :=
+   CMExtension.card_infinitePlace_eq_card_infinitePlace _ _
+@@ -252,6 +350,31 @@ theorem units_rank_eq_units_rank :
+     Units.rank (maximalRealSubfield K) = Units.rank K :=
+   CMExtension.units_rank_eq_units_rank _ _
+ 
++/--
++An element of `K` is fixed by the complex conjugation iff it comes from its maximal real subfield.
++-/
++theorem complexConj_eq_self_iff (x : K) :
++    complexConj x = x ↔ x ∈ (algebraMap (maximalRealSubfield K) K).range :=
++  CMExtension.complexConj_eq_self_iff _ x
++
++/--
++An element of `𝓞 K` is fixed by the complex conjugation iff it comes from its maximal real subfield.
++-/
++theorem ringOfIntegersComplexConj_eq_self_iff (x : 𝓞 K) :
++    complexConj x = x ↔ x ∈ (algebraMap (𝓞 (maximalRealSubfield K)) (𝓞 K)).range :=
++  CMExtension.ringOfIntegersComplexConj_eq_self_iff _ x
++
++/--
++The subgroup of `(𝓞 K)ˣ` generated by the units coming from its maximal real subfield. These
++units are exactly the units fixed by the complex conjugation,
++see `IsCMField.unitsComplexConj_eq_self_iff`.
++-/
++def realUnits : Subgroup (𝓞 K)ˣ := CMExtension.realUnits (maximalRealSubfield K) K
++
++theorem unitsComplexConj_eq_self_iff (u : (𝓞 K)ˣ) :
++    complexConj u = u ↔ u ∈ realUnits K :=
++  CMExtension.unitsComplexConj_eq_self_iff (maximalRealSubfield K) u
++
+ end IsCMField
+ 
+ end maximalRealSubfield
+diff --git a/Mathlib/NumberTheory/NumberField/Units/Basic.lean b/Mathlib/NumberTheory/NumberField/Units/Basic.lean
+index e8781c813601fb..883c7e0d2997d0 100644
+--- a/Mathlib/NumberTheory/NumberField/Units/Basic.lean
++++ b/Mathlib/NumberTheory/NumberField/Units/Basic.lean
+@@ -3,9 +3,10 @@ Copyright (c) 2023 Xavier Roblot. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Xavier Roblot
+ -/
++import Mathlib.GroupTheory.Torsion
+ import Mathlib.NumberTheory.NumberField.InfinitePlace.Basic
+ import Mathlib.RingTheory.LocalRing.RingHom.Basic
+-import Mathlib.GroupTheory.Torsion
++import Mathlib.RingTheory.RootsOfUnity.Complex
+ 
+ /-!
+ # Units of a number field
+@@ -89,8 +90,31 @@ theorem coe_ne_zero (x : (𝓞 K)ˣ) : (x : K) ≠ 0 :=
+ 
+ end coe
+ 
++variable {K}
++
++/--
++The group homomorphism `(𝓞 K)ˣ →* ℂˣ` induced by a complex embedding of `K`.
++-/
++protected def complexEmbedding (φ : K →+* ℂ) : (𝓞 K)ˣ →* ℂˣ :=
++  (map φ).comp (map (algebraMap (𝓞 K) K).toMonoidHom)
++
++@[simp]
++protected theorem complexEmbedding_apply (φ : K →+* ℂ) (u : (𝓞 K)ˣ) :
++    Units.complexEmbedding φ u = φ u := rfl
++
++protected theorem complexEmbedding_injective (φ : K →+* ℂ) :
++    Function.Injective (Units.complexEmbedding φ) :=
++  (map_injective φ.injective).comp (map_injective RingOfIntegers.coe_injective)
++
++@[simp]
++protected theorem complexEmbedding_inj (φ : K →+* ℂ) (u v : (𝓞 K)ˣ) :
++    Units.complexEmbedding φ u = Units.complexEmbedding φ v ↔ u = v :=
++  (Units.complexEmbedding_injective φ).eq_iff
++
+ open NumberField.InfinitePlace
+ 
++variable (K)
+
+codex
+I’ve started pulling the PR metadata and full diff. Next step is to isolate the changed declarations and check whether this is a source-facing, canonical, or bridge-layer rewrite.
+codex
+The patch is concentrated in three files. I’m checking the remainder of the diff and the PR review metadata now, mainly for any reviewer objections that change how to interpret the new public API.
+exec
+/bin/bash -lc "sed -n '261,340p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26107
+exec
+/bin/bash -lc "sed -n '221,340p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26107
+ succeeded in 3201ms:
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 16,
+          "deletions": 3,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "ae9b27832cb8604fc42f844ec6d860c2bb669ab9",
+          "message": "Docstring",
+          "authoredDate": "2025-09-16T14:40:16Z",
+          "committedDate": "2025-09-16T14:40:16Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 4,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "335109a44a50e2e7b9aec9bff95745a763b001a7",
+          "message": "Merge remote-tracking branch 'upstream/master' into xfr-iscm_unit1",
+          "authoredDate": "2025-09-16T15:02:18Z",
+          "committedDate": "2025-09-16T15:02:18Z",
+          "author": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Xavier Roblot",
+            "email": "46200072+xroblot@users.noreply.github.com"
+          },
+          "additions": 971,
+          "deletions": 511,
+          "changedFilesIfAvailable": 84
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 23674,
+      "title": "feat(NumberField/IsCM): first results about the action of `complexConjugation` on units",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/23674",
+      "actor": "xroblot",
+      "createdAt": "2025-06-18T15:02:50Z"
+    },
+    {
+      "type": null,
+      "number": 26108,
+      "title": "[Merged by Bors] - feat(NumberField/IsCM): compute the index of the subgroup of real units",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/26108",
+      "actor": "xroblot",
+      "createdAt": "2025-06-18T15:11:04Z"
+    }
+  ]
+}
+
+ succeeded in 3798ms:
++
+ @[simp]
+ protected theorem norm [NumberField K] (x : (𝓞 K)ˣ) :
+     |Algebra.norm ℚ (x : K)| = 1 := by
+@@ -173,6 +197,21 @@ theorem rootsOfUnity_eq_torsion [NumberField K] :
+     exact ⟨torsionOrder K, torsionOrder_pos K, h⟩
+   · exact Subtype.ext_iff.mp (@pow_card_eq_one (torsion K) _ _ ⟨ζ, h⟩)
+ 
++/--
++The image of `torsion K` by a complex embedding is the group of complex roots of unity of
++order `torsionOrder K`.
++-/
++theorem map_complexEmbedding_torsion [NumberField K] (φ : K →+* ℂ) :
++    (torsion K).map (Units.complexEmbedding φ) = rootsOfUnity (torsionOrder K) ℂ := by
++  apply Subgroup.eq_of_le_of_card_ge
++  · rw [← rootsOfUnity_eq_torsion]
++    exact map_rootsOfUnity _ (torsionOrder K)
++  · let e := ((torsion K).equivMapOfInjective (Units.complexEmbedding φ)
++      (Units.complexEmbedding_injective φ)).symm.toEquiv
++    rw [Nat.card_eq_fintype_card, Complex.card_rootsOfUnity, Nat.card_congr e, torsionOrder,
++      Nat.card_eq_fintype_card]
++
++
+ theorem even_torsionOrder [NumberField K] :
+     Even (torsionOrder K) := by
+   suffices orderOf (⟨-1, neg_one_mem_torsion⟩ : torsion K) = 2 by
+
+codex
+REVISE: The new `ringOfIntegersComplexConj` and `unitsComplexConj` declarations are bridge/view aliases, but in the diff they are only renamed wrappers around the canonical `RingOfIntegers.mapAlgEquiv` and `Units.mapEquiv` interfaces, which leaves a parallel wrapper API in violation of the exact-interface-reuse/no-gratuitous-packaging rules; moreover the added proofs still contain forbidden named-argument forwarding such as `MulAction.mem_fixedBy_zpowers_iff_mem_fixedBy (g := ...) (a := ...)` and `Complex.conj_rootsOfUnity (n := ...)`, so I would tighten this to direct canonical reuse and idiomatic unnamed proof calls before approving.
+tokens used
+22,809

@@ -1,0 +1,106 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 25196,
+    "title": "[Merged by Bors] - chore(RingTheory/HopfAlgebra): redo tensor product"
+  },
+  "generated_review": "REVISE: At the core/canonical layer this refactor is heading in the right direction, but the public surface still regresses in two ways: the source-facing lemma `TensorProduct.counit_tmul` now states the implementation-shaped formula `ε (x ⊗ y) = ε y • ε x` instead of the canonical textbook statement `ε x * ε y`, and `hopf_tensor_induction` is added as a public scoped tactic even though it is only proof orchestration and should stay private/local; while touching this, also replace the newly introduced ASCII `fun ... =>` lambdas with the idiomatic `↦` form.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/Category/CoalgCat/ComonEquivalence.lean",
+      "line": null,
+      "original_line": 11,
+      "body": "Alphabet"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 70,
+      "body": "I don't like this, but I have nothing better to suggest. It lies at a weird middle point between generality and specificity, so  I am happy to leave it like that\nI love this hack. It probably saved me 50+ lines.\nI think a more principled approach would be to define `TensorProduct.sum_induction` which rewrites things in terms of a finset sum; but maybe commuting all the sums in a useful order is unpleasant.\n#25197 has one version of that induction principle, but maybe it's more convenient to sum over a sigma type on Fin n, or an arbitrary fintype, instead.\nI sill want it to do `simp [map_sum, tmul_sum]` etc and then `sum_congr` and then `intro` so such macros will still be necessary.\r\n\r\nAnd I suspect this approach will be more brittle because of either `refine sum_congr` or `congr!` both need the goal to be in a specific form.\nRight, you need\r\n```lean\r\ninduction comul (R := R) x using TensorProduct.fin_sum_induction with | _ x₁ x₂;\r\n      simp only [map_sum, sum_tmul, tmul_sum];\r\n      congr 1;\r\n      ext i : 1\r\n```\r\nand then you have `x₁ i` around in the goal instead of just `x₁`.\nI can see why such induction principles are useful but I am not convinced that they are better here. \r\nAnother issue is my version produces `goals unsolved` when fails but this `congr` might make the goal unreadable when it doesn't do what it is intended to do.\nYes; to be clear, I was agreeing that my solution doesn't seem to be be better."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 59,
+      "body": "```suggestion\r\nlemma comul_tmul (x : A) (y : B) :\r\n    comul (x ⊗ₜ y) =\r\n      AlgebraTensorModule.tensorTensorTensorComm R R A A B B (comul x ⊗ₜ comul y) := rfl\r\n\r\n@[simp]\r\nlemma counit_tmul (x : A) (y : B) :\r\n   counit (R := R) (x ⊗ₜ[R] y) = counit (R := R) y • counit (R := R) x := rfl\r\n```\nThe indentation to `counit` is changed from 2 spaces to 3. Is this intentional?\nWhoops, I meant 4\nOh of course it should be 4. I still thought the indentation should be 2 when I saw the suggestion and was confused why it was changed...\r\nFixed."
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/LinearAlgebra/TensorProduct/Tower.lean",
+      "line": 525,
+      "original_line": 524,
+      "body": "Is this a coercion to function, or to linear map? Can you write it explitly and adjust the name accordingly?\nThis is plain equality without coercion. I could change the name to `tensorTensorTensorComm_eq_ tensorTensorTensorComm` but I'm not sure if this is more descriptive.\nAh, I get it now. Could you add a comment along the lines of \"the heterobasic version coincides with the regular version\"? I'd assumed one of these was the algebra equiv, but obviously I was wrong."
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/RingTheory/Bialgebra/TensorProduct.lean",
+      "line": 66,
+      "original_line": 66,
+      "body": "What's the reason for the variable swap here? Does it make sense to split to its own PR?\nThis PR is split from #25171 and I need to change the variables around there because different bialgebras are over different bases in that PR. I hope this is fine as long as I'm not making mathlib worse. But I can revert the changes here and redo them in that PR if you prefer.\nI think probably it makes sense to move this change to that PR (and thanks for pointing out it exists!)"
+    },
+    {
+      "thread_index": 5,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 70,
+      "body": "Should we have a `distrib_simp` simp-set that expands add over multiplication-like objects and `map_add`?\nYes regardless, but also it might not work here because of performance issues. For example `map_add` is being intentionally replaced by `LinearMap.map_add` or else it will timeout."
+    },
+    {
+      "thread_index": 6,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 64,
+      "body": "```suggestion\r\nscoped macro \"expand_comul\" ring:term \", \" var:term \"with \" var₁:ident var₂:ident : tactic =>\r\n```\r\nto allow rings that are not just variables"
+    },
+    {
+      "thread_index": 7,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 62,
+      "body": "```suggestion\r\n/-- `expand_comul R, x with x₁ x₂` attempts to replace `comul (R := R) x` by\r\n```"
+    },
+    {
+      "thread_index": 8,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 66,
+      "body": "I guess this could be\r\n```suggestion\r\nscoped macro \"tensor_induction \" var:term \"with \" var₁:ident var₂:ident : tactic =>\r\n  `(tactic|\r\n    (induction $term with\r\n```\r\nand then `tensor_induction comul (R := R) var with x y` where you use it below. This is obviously a bit wordier, but nothing in the tactic is really about comul other than the major premise.\nYeah perhaps. Though the bottleneck of it being more general is a to curate a good set of lemmas. I'll try to make such a generic macro and experiment on whether it can replace most uses of `induction with TensorProduct` in a separate PR. But I suspect this macro will still be necessary here because of performance issues (this portion of the library is really slow, especially if you have a tensor product of six things in the goal)\nMaybe `hopf_tensor_induction` or `simple_tensor_induction` then? I think it's nice to have the `comul (R := R)` in the tactic, so that if we introduce notation then the tactic would use it too.\nAre you suggesting `hopf_tensor_induction comul (R := R) var with x y` or `hopf_tensor_induction R, var with x y`? And still scoped in `Coalgebra`?\nI am open to change to whatever syntax as long as it fits in one line. But I suspect we should first think about how to generalize the actual macro before generalizing the syntax (which I am happy to experiment on), but such a task is hopefully out of scope of this PR.\n> Are you suggesting `hopf_tensor_induction comul (R := R) var with x y` or `hopf_tensor_induction R, var with x y`? And still scoped in `Coalgebra`?\r\n\r\nThe former, and yes, still scoped (perhaps with a docstring saying that this is primarily for use setting up the hopf algebra structure, and shouldn't be relied upon downstream)\nI agree that generalizing the actual tactic would be nice; I'm more thinking about how we get this merged before having to think about that, and marking this as an implementation detail for now (via name + docstring) is one way to achieve that."
+    },
+    {
+      "thread_index": 9,
+      "path": "Mathlib/RingTheory/HopfAlgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 18,
+      "body": "```suggestion\r\nnamespace TensorProduct\r\n```\r\nI don't think you particularly want `antipode_def` in the nested namespace (and you'd need to deprecate it if you did)"
+    },
+    {
+      "thread_index": 10,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 65,
+      "body": "```suggestion\r\ntensor products of coalgebras, bialgebras, and hopf algebras, and shouldn't be relied on downstream. -/\r\n```\r\nperhaps with line wrapping"
+    },
+    {
+      "thread_index": 11,
+      "path": "Mathlib/RingTheory/Coalgebra/TensorProduct.lean",
+      "line": null,
+      "original_line": 72,
+      "body": "```suggestion\r\n      | add _ _ h₁ h₂ =>\r\n        -- avoid the more general `map_add` for performance reasons\r\n        simp only [LinearEquiv.map_add, LinearMap.map_add,\r\n          tmul_add, add_tmul, add_mul, mul_add, h₁, h₂]\r\n```"
+    }
+  ]
+}

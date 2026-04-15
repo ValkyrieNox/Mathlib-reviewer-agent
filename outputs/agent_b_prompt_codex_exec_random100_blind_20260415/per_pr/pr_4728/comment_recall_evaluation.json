@@ -1,0 +1,42 @@
+{
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 12.934,
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "total_real_comment_count": 4,
+  "matched_real_comment_count": 0,
+  "partial_real_comment_count": 0,
+  "comment_recall": 0.0,
+  "comment_results": [
+    {
+      "comment_index": 0,
+      "verdict": "no_match",
+      "reason": "The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/bors.yml`. The generated review discusses a regression risk from changing `runs-on` and dependency-install guards in `style_lint`, which is a different concern."
+    },
+    {
+      "comment_index": 1,
+      "verdict": "no_match",
+      "reason": "The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build.yml`. The generated review is about `style_lint` behavior in `.github/workflows/bors.yml`, not this cleanup suggestion."
+    },
+    {
+      "comment_index": 2,
+      "verdict": "no_match",
+      "reason": "The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build.yml.in`. The generated review does not address that command replacement or this file."
+    },
+    {
+      "comment_index": 3,
+      "verdict": "no_match",
+      "reason": "The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build_fork.yml`. The generated review instead raises a separate regression risk in `.github/workflows/bors.yml`."
+    }
+  ],
+  "judgment_summary": "The generated review does not semantically cover any of the original review comments. All original comments are specific command-replacement suggestions to use `lake exe cache clean`, while the generated review raises an unrelated CI regression concern.",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/comment_judge_prompt.txt",
+  "output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/comment_judge_output_schema.json",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/comment_judge_last_message.json",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/comment_judge_stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/comment_judge_stderr.txt",
+  "stdout_tail": "{\"comment_results\":[{\"comment_index\":0,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/bors.yml`. The generated review discusses a regression risk from changing `runs-on` and dependency-install guards in `style_lint`, which is a different concern.\"},{\"comment_index\":1,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build.yml`. The generated review is about `style_lint` behavior in `.github/workflows/bors.yml`, not this cleanup suggestion.\"},{\"comment_index\":2,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build.yml.in`. The generated review does not address that command replacement or this file.\"},{\"comment_index\":3,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build_fork.yml`. The generated review instead raises a separate regression risk in `.github/workflows/bors.yml`.\"}],\"judgment_summary\":\"The generated review does not semantically cover any of the original review comments. All original comments are specific command-replacement suggestions to use `lake exe cache clean`, while the generated review raises an unrelated CI regression concern.\"}\n",
+  "stderr_tail": "omment.\",\n    \"partial_overlap\": \"The generated review is related but does not fully capture the same concern.\",\n    \"no_match\": \"The generated review does not capture that original review comment.\"\n  },\n  \"instructions\": [\n    \"Treat the original review comments as the denominator for recall.\",\n    \"Do not penalize the generated review for extra content beyond the original comments.\",\n    \"Use semantics, not keyword overlap.\",\n    \"A single generated review may cover multiple original comments.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 4728,\n    \"title\": \"[Merged by Bors] - chore: cleanup using lake exe cache clean\"\n  },\n  \"generated_review\": \"REVISE: In `.github/workflows/bors.yml`, moving `style_lint` to `runs-on: bors` also changes both dependency-install guards from always true to constant false (`'bors' == 'ubuntu-latest'`), so the job now silently depends on `bibtool` and Python already existing on the self-hosted runner; neither the diff nor the PR text establishes that guarantee, so this looks like a real regression risk for style lint on fresh or reimaged Hoskinson machines.\",\n  \"original_review_comments\": [\n    {\n      \"comment_index\": 0,\n      \"thread_index\": 0,\n      \"database_id\": 1220510116,\n      \"author\": \"kim-em\",\n      \"path\": \".github/workflows/bors.yml\",\n      \"line\": null,\n      \"original_line\": 112,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    },\n    {\n      \"comment_index\": 1,\n      \"thread_index\": 1,\n      \"database_id\": 1220510211,\n      \"author\": \"kim-em\",\n      \"path\": \".github/workflows/build.yml\",\n      \"line\": null,\n      \"original_line\": 118,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    },\n    {\n      \"comment_index\": 2,\n      \"thread_index\": 2,\n      \"database_id\": 1220510306,\n      \"author\": \"kim-em\",\n      \"path\": \".github/workflows/build.yml.in\",\n      \"line\": null,\n      \"original_line\": 98,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    },\n    {\n      \"comment_index\": 3,\n      \"thread_index\": 3,\n      \"database_id\": 1220510411,\n      \"author\": \"kim-em\",\n      \"path\": \".github/workflows/build_fork.yml\",\n      \"line\": null,\n      \"original_line\": 116,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"comment_results\":[{\"comment_index\":0,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/bors.yml`. The generated review discusses a regression risk from changing `runs-on` and dependency-install guards in `style_lint`, which is a different concern.\"},{\"comment_index\":1,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build.yml`. The generated review is about `style_lint` behavior in `.github/workflows/bors.yml`, not this cleanup suggestion.\"},{\"comment_index\":2,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build.yml.in`. The generated review does not address that command replacement or this file.\"},{\"comment_index\":3,\"verdict\":\"no_match\",\"reason\":\"The original comment suggests replacing a command with `lake exe cache clean` in `.github/workflows/build_fork.yml`. The generated review instead raises a separate regression risk in `.github/workflows/bors.yml`.\"}],\"judgment_summary\":\"The generated review does not semantically cover any of the original review comments. All original comments are specific command-replacement suggestions to use `lake exe cache clean`, while the generated review raises an unrelated CI regression concern.\"}\ntokens used\n1,237\n"
+}

@@ -1,0 +1,29 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 11594,
+    "title": "[Merged by Bors] - chore: avoid some unused variables"
+  },
+  "generated_review": "REVISE: The proof rewrites otherwise look semantically local, but this diff introduces a new ASCII lambda arrow in `Mathlib/FieldTheory/Finite/Basic.lean` (`refine hzero.resolve_left fun h => ha ?_`), which violates the review policy forbidding `fun ... =>` in proof terms and is especially hard to justify in a cleanup PR touching this exact hunk; please rewrite it with `fun h ↦ ...` (or an equivalent lambda-free form).",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/FieldTheory/Finite/Basic.lean",
+      "line": 207,
+      "original_line": 207,
+      "body": "Use \"\\maps\" instead of \"=>\" while you're at it?\n(Not official or anything, but my preference is against \"while you're at it\" suggestions. They really do, in my opinion, add friction to getting stuff done.)\nI understand this point!\r\nMy point was this is a *new* proof written - so reviewing doesn't become any harder this way. *Authoring* it does; thanks for pointing this out.\nLet me add: I can make sure to, in the future,\r\n- make such comments directly as suggestions (minimizing the overhead for authors and reviewers)\r\n- limit these comments to new proofs, or PRs cleaning up miscellaneous things, where such a change is in scope."
+    }
+  ]
+}

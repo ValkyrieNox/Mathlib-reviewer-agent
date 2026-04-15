@@ -1,0 +1,675 @@
+diff --git a/Mathlib.lean b/Mathlib.lean
+index a4e982ac2022eb..fc6219530d90a5 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -1704,6 +1704,7 @@ public import Mathlib.Analysis.Calculus.FormalMultilinearSeries
+ public import Mathlib.Analysis.Calculus.Gradient.Basic
+ public import Mathlib.Analysis.Calculus.Implicit
+ public import Mathlib.Analysis.Calculus.ImplicitContDiff
++public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+diff --git a/Mathlib/Analysis/Calculus/Implicit.lean b/Mathlib/Analysis/Calculus/Implicit.lean
+index 3dfa1ff1bac092..abdf64ac05ae8f 100644
+--- a/Mathlib/Analysis/Calculus/Implicit.lean
++++ b/Mathlib/Analysis/Calculus/Implicit.lean
+@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Normed.Module.Complemented
+ We prove three versions of the implicit function theorem. First we define a structure
+ `ImplicitFunctionData` that holds arguments for the most general version of the implicit function
+ theorem, see `ImplicitFunctionData.implicitFunction` and
+-`ImplicitFunctionData.implicitFunction_hasStrictFDerivAt`. This version allows a user to choose a
++`ImplicitFunctionData.hasStrictFDerivAt_implicitFunction`. This version allows a user to choose a
+ specific implicit function but provides only a little convenience over the inverse function theorem.
+ 
+ Then we define `HasStrictFDerivAt.implicitFunctionDataOfComplemented`: implicit function defined by
+@@ -28,7 +28,7 @@ that the kernel of `f'` is complemented, hence the only assumptions are `HasStri
+ and `f'.range = ⊤`. This version is named `HasStrictFDerivAt.implicitFunction`.
+ 
+ For the version where the implicit equation is defined by a $C^n$ function `f : E × F → G` with an
+-invertible derivative `∂f/∂y`, see `IsContDiffImplicitAt.implicitFunction`.
++invertible derivative `∂f/∂y`, see `ContDiffAt.implicitFunction`.
+ 
+ ## TODO
+ 
+@@ -47,8 +47,7 @@ invertible derivative `∂f/∂y`, see `IsContDiffImplicitAt.implicitFunction`.
+ implicit function, inverse function
+ -/
+ 
+-@[expose] public section
+-
++public section
+ 
+ noncomputable section
+ 
+@@ -129,7 +128,7 @@ def prodFun (x : E) : F × G :=
+   (φ.leftFun x, φ.rightFun x)
+ 
+ @[simp]
+-theorem prodFun_apply (x : E) : φ.prodFun x = (φ.leftFun x, φ.rightFun x) :=
++theorem prodFun_apply (x : E) : φ.prodFun x = (φ.leftFun x, φ.rightFun x) := by
+   rfl
+ 
+ protected theorem hasStrictFDerivAt :
+@@ -161,17 +160,22 @@ complementary subspaces of `E`, then `implicitFunction` is the unique (germ of a
+ def implicitFunction : F → G → E :=
+   Function.curry <| φ.toOpenPartialHomeomorph.symm
+ 
++theorem implicitFunction_def :
++    implicitFunction φ = Function.curry (φ.hasStrictFDerivAt.toOpenPartialHomeomorph _).symm := by
++  rfl
++
+ lemma implicitFunction_apply {x : F} {y : G} :
+-    φ.implicitFunction x y = φ.toOpenPartialHomeomorph.symm (x, y) := rfl
++    φ.implicitFunction x y = φ.toOpenPartialHomeomorph.symm (x, y) := by
++  rfl
+ 
+ @[simp]
+-theorem toOpenPartialHomeomorph_coe : ⇑φ.toOpenPartialHomeomorph = φ.prodFun :=
++theorem toOpenPartialHomeomorph_coe : ⇑φ.toOpenPartialHomeomorph = φ.prodFun := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias toPartialHomeomorph_coe := toOpenPartialHomeomorph_coe
+ 
+ theorem toOpenPartialHomeomorph_apply (x : E) :
+-    φ.toOpenPartialHomeomorph x = (φ.leftFun x, φ.rightFun x) :=
++    φ.toOpenPartialHomeomorph x = (φ.leftFun x, φ.rightFun x) := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -190,22 +194,46 @@ theorem map_pt_mem_toOpenPartialHomeomorph_target :
+ @[deprecated (since := "2025-08-29")] alias
+   map_pt_mem_toPartialHomeomorph_target := map_pt_mem_toOpenPartialHomeomorph_target
+ 
+-theorem prod_map_implicitFunction :
++theorem prodFun_implicitFunction :
+     ∀ᶠ p : F × G in 𝓝 (φ.prodFun φ.pt), φ.prodFun (φ.implicitFunction p.1 p.2) = p :=
+   φ.hasStrictFDerivAt.eventually_right_inverse.mono fun ⟨_, _⟩ h => h
+ 
+-theorem left_map_implicitFunction :
++@[deprecated (since := "2026-01-27")]
++alias prod_map_implicitFunction := prodFun_implicitFunction
++
++theorem leftFun_implicitFunction :
+     ∀ᶠ p : F × G in 𝓝 (φ.prodFun φ.pt), φ.leftFun (φ.implicitFunction p.1 p.2) = p.1 :=
+-  φ.prod_map_implicitFunction.mono fun _ => congr_arg Prod.fst
++  φ.prodFun_implicitFunction.mono fun _ => congr_arg Prod.fst
++
++@[deprecated (since := "2026-01-27")]
++alias left_map_implicitFunction := leftFun_implicitFunction
+ 
+-theorem right_map_implicitFunction :
++theorem rightFun_implicitFunction :
+     ∀ᶠ p : F × G in 𝓝 (φ.prodFun φ.pt), φ.rightFun (φ.implicitFunction p.1 p.2) = p.2 :=
+-  φ.prod_map_implicitFunction.mono fun _ => congr_arg Prod.snd
++  φ.prodFun_implicitFunction.mono fun _ => congr_arg Prod.snd
++
++@[deprecated (since := "2026-01-27")]
++alias right_map_implicitFunction := rightFun_implicitFunction
+ 
+ theorem implicitFunction_apply_image :
+     ∀ᶠ x in 𝓝 φ.pt, φ.implicitFunction (φ.leftFun x) (φ.rightFun x) = x :=
+   φ.hasStrictFDerivAt.eventually_left_inverse
+ 
++theorem leftFun_implicitFunction_eq_leftFun : ∀ᶠ x in 𝓝 φ.pt,
++    φ.leftFun (φ.implicitFunction (φ.leftFun φ.pt) (φ.rightFun x)) = φ.leftFun φ.pt := by
++  have := φ.leftFun_implicitFunction.curry_nhds.self_of_nhds.prod_inr_nhds (φ.leftFun φ.pt)
++  rwa [← prodFun_apply, ← φ.hasStrictFDerivAt.map_nhds_eq_of_equiv, eventually_map] at this
++
++theorem rightFun_implicitFunction_eq_rightFun : ∀ᶠ x in 𝓝 φ.pt,
++    φ.rightFun (φ.implicitFunction (φ.leftFun φ.pt) (φ.rightFun x)) = φ.rightFun x := by
++  have := φ.rightFun_implicitFunction.curry_nhds.self_of_nhds.prod_inr_nhds (φ.leftFun φ.pt)
++  rwa [← prodFun_apply, ← φ.hasStrictFDerivAt.map_nhds_eq_of_equiv, eventually_map] at this
++
++theorem leftFun_eq_iff_implicitFunction : ∀ᶠ x in 𝓝 φ.pt,
++    φ.leftFun x = φ.leftFun φ.pt ↔ φ.implicitFunction (φ.leftFun φ.pt) (φ.rightFun x) = x := by
++  filter_upwards [φ.implicitFunction_apply_image, φ.leftFun_implicitFunction_eq_leftFun] with x _ _
++  constructor <;> exact fun h => by rwa [← h]
++
+ theorem map_nhds_eq : map φ.leftFun (𝓝 φ.pt) = 𝓝 (φ.leftFun φ.pt) :=
+   show map (Prod.fst ∘ φ.prodFun) (𝓝 φ.pt) = 𝓝 (φ.prodFun φ.pt).1 by
+     rw [← map_map, φ.hasStrictFDerivAt.map_nhds_eq_of_equiv, map_fst_nhds]
+@@ -243,7 +271,7 @@ theorem rightDeriv_fderiv_implicitFunction (φ : ImplicitFunctionData 𝕜 E F G
+     φ.rightDeriv (fderiv 𝕜 (φ.implicitFunction (φ.leftFun φ.pt)) (φ.rightFun φ.pt) x) = x := by
+   exact φ.fderiv_implicitFunction_apply_eq_iff.mp rfl |>.right
+ 
+-theorem implicitFunction_hasStrictFDerivAt (g'inv : G →L[𝕜] E)
++theorem hasStrictFDerivAt_implicitFunction (g'inv : G →L[𝕜] E)
+     (hg'inv : φ.rightDeriv.comp g'inv = ContinuousLinearMap.id 𝕜 G)
+     (hg'invf : φ.leftDeriv.comp g'inv = 0) :
+     HasStrictFDerivAt (φ.implicitFunction (φ.leftFun φ.pt)) g'inv (φ.rightFun φ.pt) := by
+@@ -252,6 +280,9 @@ theorem implicitFunction_hasStrictFDerivAt (g'inv : G →L[𝕜] E)
+   rw [eq_comm, fderiv_implicitFunction_apply_eq_iff]
+   simp_all [DFunLike.ext_iff]
+ 
++@[deprecated (since := "2026-01-27")]
++alias implicitFunction_hasStrictFDerivAt := hasStrictFDerivAt_implicitFunction
++
+ theorem map_implicitFunction_nhdsWithin_preimage (φ : ImplicitFunctionData 𝕜 E F G)
+     (s : Set E) :
+     (𝓝[φ.implicitFunction (φ.leftFun φ.pt) ⁻¹' s] (φ.rightFun φ.pt)).map
+@@ -348,7 +379,7 @@ end Defs
+ @[simp]
+ theorem implicitToOpenPartialHomeomorphOfComplemented_fst (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) (hker : f'.ker.ClosedComplemented) (x : E) :
+-    (hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf' hker x).fst = f x :=
++    (hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf' hker x).fst = f x := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -357,7 +388,7 @@ theorem implicitToOpenPartialHomeomorphOfComplemented_fst (hf : HasStrictFDerivA
+ theorem implicitToOpenPartialHomeomorphOfComplemented_apply (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) (hker : f'.ker.ClosedComplemented) (y : E) :
+     hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf' hker y =
+-      (f y, Classical.choose hker (y - a)) :=
++      (f y, Classical.choose hker (y - a)) := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias implicitToPartialHomeomorphOfComplemented_apply :=
+@@ -433,7 +464,7 @@ theorem to_implicitFunctionOfComplemented (hf : HasStrictFDerivAt f f' a) (hf' :
+     (hker : f'.ker.ClosedComplemented) :
+     HasStrictFDerivAt (hf.implicitFunctionOfComplemented f f' hf' hker (f a))
+       f'.ker.subtypeL 0 := by
+-  convert (implicitFunctionDataOfComplemented f f' hf hf' hker).implicitFunction_hasStrictFDerivAt
++  convert (implicitFunctionDataOfComplemented f f' hf hf' hker).hasStrictFDerivAt_implicitFunction
+     f'.ker.subtypeL _ _
+   swap
+   · ext
+@@ -475,7 +506,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {E :
+ returns an open partial homeomorphism between `E` and `F × ker f'`. -/
+ def implicitToOpenPartialHomeomorph (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     OpenPartialHomeomorph E (F × f'.ker) :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf'
+     f'.ker_closedComplemented_of_finiteDimensional_range
+ 
+@@ -490,7 +521,7 @@ variable {f f'}
+ 
+ @[simp]
+ theorem implicitToOpenPartialHomeomorph_fst (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤)
+-    (x : E) : (hf.implicitToOpenPartialHomeomorph f f' hf' x).fst = f x :=
++    (x : E) : (hf.implicitToOpenPartialHomeomorph f f' hf' x).fst = f x := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -500,7 +531,7 @@ theorem implicitToOpenPartialHomeomorph_fst (hf : HasStrictFDerivAt f f' a) (hf'
+ theorem implicitToOpenPartialHomeomorph_apply_ker (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) (y : f'.ker) :
+     hf.implicitToOpenPartialHomeomorph f f' hf' (y + a) = (f (y + a), y) :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   implicitToOpenPartialHomeomorphOfComplemented_apply_ker ..
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -509,7 +540,7 @@ theorem implicitToOpenPartialHomeomorph_apply_ker (hf : HasStrictFDerivAt f f' a
+ @[simp]
+ theorem implicitToOpenPartialHomeomorph_self (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     hf.implicitToOpenPartialHomeomorph f f' hf' a = (f a, 0) :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   implicitToOpenPartialHomeomorphOfComplemented_self ..
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -518,7 +549,7 @@ theorem implicitToOpenPartialHomeomorph_self (hf : HasStrictFDerivAt f f' a) (hf
+ set_option backward.isDefEq.respectTransparency false in
+ theorem mem_implicitToOpenPartialHomeomorph_source (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) : a ∈ (hf.implicitToOpenPartialHomeomorph f f' hf').source :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   ImplicitFunctionData.pt_mem_toOpenPartialHomeomorph_source _
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -527,7 +558,7 @@ theorem mem_implicitToOpenPartialHomeomorph_source (hf : HasStrictFDerivAt f f'
+ theorem mem_implicitToOpenPartialHomeomorph_target (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) :
+     (f a, (0 : f'.ker)) ∈ (hf.implicitToOpenPartialHomeomorph f f' hf').target :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   mem_implicitToOpenPartialHomeomorphOfComplemented_target ..
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -548,13 +579,13 @@ alias _root_.Filter.Tendsto.implicitFunction := tendsto_implicitFunction
+ /-- `HasStrictFDerivAt.implicitFunction` sends `(z, y)` to a point in `f ⁻¹' z`. -/
+ theorem map_implicitFunction_eq (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     ∀ᶠ p : F × f'.ker in 𝓝 (f a, 0), f (hf.implicitFunction f f' hf' p.1 p.2) = p.1 :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   map_implicitFunctionOfComplemented_eq ..
+ 
+ @[simp]
+ theorem implicitFunction_apply_image (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     hf.implicitFunction f f' hf' (f a) 0 = a := by
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   apply implicitFunctionOfComplemented_apply_image
+ 
+ /-- Any point in some neighborhood of `a` can be represented as `HasStrictFDerivAt.implicitFunction`
+@@ -562,14 +593,16 @@ of some point. -/
+ theorem eq_implicitFunction (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     ∀ᶠ x in 𝓝 a,
+       hf.implicitFunction f f' hf' (f x) (hf.implicitToOpenPartialHomeomorph f f' hf' x).snd = x :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   eq_implicitFunctionOfComplemented ..
+ 
+ theorem to_implicitFunction (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     HasStrictFDerivAt (hf.implicitFunction f f' hf' (f a)) f'.ker.subtypeL 0 :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   to_implicitFunctionOfComplemented ..
+ 
+ end FiniteDimensional
+ 
+ end HasStrictFDerivAt
++
++end
+diff --git a/Mathlib/Analysis/Calculus/ImplicitContDiff.lean b/Mathlib/Analysis/Calculus/ImplicitContDiff.lean
+index f6bedfdc0c9dbe..bb4287f60ddb94 100644
+--- a/Mathlib/Analysis/Calculus/ImplicitContDiff.lean
++++ b/Mathlib/Analysis/Calculus/ImplicitContDiff.lean
+@@ -5,7 +5,7 @@ Authors: Winston Yin
+ -/
+ module
+ 
+-public import Mathlib.Analysis.Calculus.Implicit
++public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+ 
+ /-!
+@@ -14,169 +14,118 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+ In this file, we apply the generalised implicit function theorem to the more familiar case and show
+ that the implicit function preserves the smoothness class of the implicit equation.
+ 
+-Let `E`, `F`, and `G` be real or complex Banach spaces. Let `f : E × F → G` be a function that is
+-$C^n$ at a point `(a, b) : E × F`, where `n ≥ 1`. Let `f'` be the derivative of `f` at `(a, b)`. If
+-the map `y ↦ f' (0, y)` is a Banach space isomorphism, then there exists a function `φ : E → F` such
+-that `φ a = b`, and `f x (φ x) = f a b` holds for all `x` in a neighbourhood of `a`. Furthermore,
+-`φ` is $C^n$ at `a`.
+-
+-## TODO
+-* Local uniqueness of the implicit function
+-* Derivative of the implicit function
++Let `E₁`, `E₂`, and `F` be real or complex Banach spaces. Let `f : E₁ × E₂ → F` be a function that
++is $C^n$ at a point `(u₁, u₂) : E₁ × E₂`, where `n ≥ 1`. Let `f'` be the derivative of `f` at
++`(u₁, u₂)`. If the map `y ↦ f' (0, y)` is a Banach space isomorphism, then there exists a function
++`ψ : E₁ → E₂` such that `ψ u₁ = u₂`, and `f (x, ψ x) = f (u₁, u₂)` holds for all `x` in a
++neighbourhood of `u₁`. Furthermore, `ψ` is $C^n$ at `u₁`.
+ 
+ ## Tags
+ 
+ implicit function, inverse function
+ -/
+ 
+-@[expose] public section
++public section
+ 
+-variable
+-  {𝕜 : Type*} [RCLike 𝕜]
+-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
++variable {𝕜 : Type*} [RCLike 𝕜]
++  {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [CompleteSpace E₁]
++  {E₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace 𝕜 E₂] [CompleteSpace E₂]
+   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
+-  {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [CompleteSpace G]
+ 
+ namespace ImplicitFunctionData
+ 
+ /-- The implicit function defined by a $C^n$ implicit equation is $C^n$. This applies to the general
+ form of the implicit function theorem. -/
+-theorem contDiff_implicitFunction {φ : ImplicitFunctionData 𝕜 E F G} {n : WithTop ℕ∞}
+-    (hl : ContDiffAt 𝕜 n φ.leftFun φ.pt) (hr : ContDiffAt 𝕜 n φ.rightFun φ.pt) (hn : n ≠ 0) :
++theorem contDiffAt_implicitFunction {φ : ImplicitFunctionData 𝕜 E₁ E₂ F} {n : WithTop ℕ∞}
++    (hl : ContDiffAt 𝕜 n φ.leftFun φ.pt) (hr : ContDiffAt 𝕜 n φ.rightFun φ.pt) (pn : n ≠ 0) :
+     ContDiffAt 𝕜 n φ.implicitFunction.uncurry (φ.prodFun φ.pt) := by
+-  rw [implicitFunction, Function.uncurry_curry, toOpenPartialHomeomorph,
+-    ← HasStrictFDerivAt.localInverse_def]
+-  exact (hl.prodMk hr).to_localInverse (φ.hasStrictFDerivAt |>.hasFDerivAt) hn
++  rw [implicitFunction_def, Function.uncurry_curry, ← HasStrictFDerivAt.localInverse_def]
++  refine ContDiffAt.to_localInverse ?_ (φ.hasStrictFDerivAt.hasFDerivAt) pn
++  convert hl.prodMk hr <;> simp
+ 
+ end ImplicitFunctionData
+ 
+-open Filter
+-
+-open LinearMap (ker range)
+-
+ open scoped Topology
+ 
+-/-- A predicate stating the sufficient conditions on an implicit equation `f : E × F → G` that will
+-lead to a $C^n$ implicit function `φ : E → F`. -/
+-structure IsContDiffImplicitAt (n : WithTop ℕ∞) (f : E × F → G) (f' : E × F →L[𝕜] G) (a : E × F) :
+-    Prop where
+-  hasFDerivAt : HasFDerivAt f f' a
+-  contDiffAt : ContDiffAt 𝕜 n f a
+-  bijective : Function.Bijective (f'.comp (ContinuousLinearMap.inr 𝕜 E F))
+-  ne_zero : n ≠ 0
++namespace ContDiffAt
+ 
+-namespace IsContDiffImplicitAt
++variable {u : E₁ × E₂} {f : E₁ × E₂ → F} {n : WithTop ℕ∞}
+ 
+-variable
+-  {n : WithTop ℕ∞} {f : E × F → G} {f' : E × F →L[𝕜] G} {a : E × F}
+-
+-omit [CompleteSpace E] [CompleteSpace F] [CompleteSpace G] in
+-@[deprecated IsContDiffImplicitAt.ne_zero (since := "2025-12-22")]
+-theorem one_le (h : IsContDiffImplicitAt n f f' a) : 1 ≤ n := by
+-  rw [ENat.one_le_iff_ne_zero_withTop]
+-  exact h.ne_zero
+-
+-/-- We record the parameters of our specific case in order to apply the general implicit function
+-theorem. -/
+-def implicitFunctionData (h : IsContDiffImplicitAt n f f' a) :
+-    ImplicitFunctionData 𝕜 (E × F) E G where
+-  leftFun := Prod.fst
+-  leftDeriv := ContinuousLinearMap.fst 𝕜 E F
+-  rightFun := f
+-  rightDeriv := f'
+-  pt := a
+-  hasStrictFDerivAt_leftFun := by fun_prop
+-  hasStrictFDerivAt_rightFun := h.contDiffAt.hasStrictFDerivAt' h.hasFDerivAt h.ne_zero
+-  range_leftDeriv := LinearMap.range_eq_top_of_surjective _ fun x ↦ ⟨(x, 0), rfl⟩
+-  range_rightDeriv := by
+-    apply top_unique
+-    rw [← LinearMap.range_eq_top_of_surjective _ h.bijective.surjective]
+-    exact LinearMap.range_comp_le_range _ _
+-  isCompl_ker := by
+-    apply IsCompl.of_eq
+-    · ext ⟨x, y⟩
+-      rw [Submodule.mem_inf, Submodule.mem_bot, LinearMap.mem_ker, ContinuousLinearMap.coe_fst,
+-        LinearMap.coe_fst, LinearMap.mem_ker, Prod.ext_iff, ← h.bijective.injective.eq_iff]
+-      simp +contextual [Prod.mk_zero_zero]
+-    · ext x
+-      simp only [Submodule.mem_sup, Submodule.mem_top, iff_true]
+-      obtain ⟨y, hy⟩ := h.bijective.surjective (f' x)
+-      exact ⟨(0, y), by simp, x - (0, y), by simp [map_sub, ← hy], by abel⟩
+-
+-@[simp]
+-lemma implicitFunctionData_pt (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunctionData.pt = a := rfl
+-
+-@[simp]
+-lemma implicitFunctionData_leftFun_apply {h : IsContDiffImplicitAt n f f' a} {xy : E × F} :
+-    h.implicitFunctionData.leftFun xy = xy.1 := rfl
+-
+-@[deprecated "use simp" (since := "2026-01-08")]
+-lemma implicitFunctionData_leftFun_pt (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunctionData.leftFun h.implicitFunctionData.pt = a.1 := by
+-  simp
+-
+-@[simp]
+-lemma implicitFunctionData_rightFun_apply {h : IsContDiffImplicitAt n f f' a} {xy : E × F} :
+-    h.implicitFunctionData.rightFun xy = f xy := rfl
+-
+-@[deprecated "use simp" (since := "2026-01-08")]
+-lemma implicitFunctionData_rightFun_pt (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunctionData.rightFun h.implicitFunctionData.pt = f a := by
+-  simp
+-
+-/-- The implicit function provided by the general theorem, from which we construct the more useful
+-form `IsContDiffImplicitAt.implicitFunction`. -/
+-noncomputable def implicitFunctionAux (h : IsContDiffImplicitAt n f f' a) : E → G → E × F :=
+-  h.implicitFunctionData.implicitFunction
+-
+-lemma implicitFunctionAux_fst (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ p in 𝓝 (a.1, f a), (h.implicitFunctionAux p.1 p.2).1 = p.1 :=
+-  h.implicitFunctionData.prod_map_implicitFunction.mono fun _ ↦ congr_arg Prod.fst
+-
+-lemma comp_implicitFunctionAux_eq_snd (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ p in 𝓝 (a.1, f a), f (h.implicitFunctionAux p.1 p.2) = p.2 :=
+-  h.implicitFunctionData.prod_map_implicitFunction.mono fun _ ↦ congr_arg Prod.snd
+-
+-/-- Implicit function `φ` defined by `f (x, φ x) = f a`. -/
+-noncomputable def implicitFunction (h : IsContDiffImplicitAt n f f' a) : E → F :=
+-  fun x ↦ (h.implicitFunctionAux x (f a)).2
+-
+-lemma implicitFunction_def (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunction = fun x ↦ (h.implicitFunctionData.implicitFunction.uncurry (x, f a)).2 :=
++/-- Implicit function `ψ` defined by `f (x, ψ x) = f u`. -/
++noncomputable def implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    E₁ → E₂ :=
++  (cdf.hasStrictFDerivAt pn).implicitFunctionOfProdDomain if₂
++
++theorem implicitFunction_def
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    cdf.implicitFunction pn if₂ = (cdf.hasStrictFDerivAt pn).implicitFunctionOfProdDomain if₂ := by
+   rfl
+ 
+-@[simp]
+-lemma implicitFunction_apply (h : IsContDiffImplicitAt n f f' a) (x : E) :
+-    h.implicitFunction x = (h.implicitFunctionData.implicitFunction x (f a)).2 := rfl
++/-- At the base point `u.1`, the implicit function evaluates to `u.2`. -/
++theorem implicitFunction_apply_self
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    cdf.implicitFunction pn if₂ u.1 = u.2 :=
++  eq_of_tendsto_nhds ((cdf.hasStrictFDerivAt pn).tendsto_implicitFunctionOfProdDomain if₂)
+ 
+ /-- `implicitFunction` is indeed the (local) implicit function defined by `f`. -/
+-lemma apply_implicitFunction (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ x in 𝓝 a.1, f (x, h.implicitFunction x) = f a := by
+-  have := h.comp_implicitFunctionAux_eq_snd
+-  have hfst := h.implicitFunctionAux_fst
+-  rw [nhds_prod_eq, eventually_swap_iff] at this hfst
+-  apply this.curry.self_of_nhds.mp
+-  apply hfst.curry.self_of_nhds.mono
+-  simp_rw [Prod.swap_prod_mk]
+-  intro x h1 h2
+-  rw [← h2]
+-  congr 1
+-  ext
+-  · rw [h1]
+-  · rfl
+-
+-theorem eventually_implicitFunction_apply_eq (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ xy in 𝓝 a, f xy = f a → h.implicitFunction xy.1 = xy.2 := by
+-  refine h.implicitFunctionData.implicitFunction_apply_image.mono fun xy h₁ h₂ ↦ ?_
+-  simp_all
+-
+-/-- If the implicit equation `f` is $C^n$ at `(x, y)`, then its implicit function `φ` around `x` is
+-also $C^n$ at `x`. -/
+-theorem contDiffAt_implicitFunction (h : IsContDiffImplicitAt n f f' a) :
+-    ContDiffAt 𝕜 n h.implicitFunction a.1 := by
+-  have := h.implicitFunctionData.contDiff_implicitFunction contDiffAt_fst h.contDiffAt h.ne_zero
+-  rw [implicitFunction_def]
++theorem eventually_apply_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ x in 𝓝 u.1, f (x, cdf.implicitFunction pn if₂ x) = f u :=
++  (cdf.hasStrictFDerivAt pn).eventually_apply_implicitFunctionOfProdDomain if₂
++
++theorem eventually_apply_eq_iff_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ v in 𝓝 u, f v = f u ↔ cdf.implicitFunction pn if₂ v.1 = v.2 :=
++  (cdf.hasStrictFDerivAt pn).eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂
++
++theorem hasStrictFDerivAt_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    HasStrictFDerivAt (cdf.implicitFunction pn if₂)
++      (-(fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).inverse ∘L (fderiv 𝕜 f u ∘L .inl 𝕜 E₁ E₂)) u.1 :=
++  (cdf.hasStrictFDerivAt pn).hasStrictFDerivAt_implicitFunctionOfProdDomain if₂
++
++/-- If the implicit equation `f` is $C^n$ at `(u₁, u₂)`, then its implicit function `ψ` around `u₁`
++is also $C^n$ at `u₁`. -/
++theorem contDiffAt_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ContDiffAt 𝕜 n (cdf.implicitFunction pn if₂) u.1 := by
++  rw [ContDiffAt.implicitFunction_def, HasStrictFDerivAt.implicitFunctionOfProdDomain_def]
++  set φ := (cdf.hasStrictFDerivAt pn).implicitFunctionDataOfProdDomain if₂
++  have : ContDiffAt 𝕜 n φ.implicitFunction.uncurry (f u, u.1) := by
++    simpa [φ] using φ.contDiffAt_implicitFunction
++      (by simpa [φ] using cdf) (by simpa [φ] using contDiffAt_fst) pn
+   fun_prop
+ 
++end ContDiffAt
++
++/-- A predicate stating the sufficient conditions on an implicit equation `f : E₁ × E₂ → F` that
++will lead to a $C^n$ implicit function `ψ : E₁ → E₂`. -/
++@[deprecated "ContDiffAt.implicitFunction does not require this" (since := "2026-01-27")]
++structure IsContDiffImplicitAt (n : WithTop ℕ∞) (f : E₁ × E₂ → F) (f' : E₁ × E₂ →L[𝕜] F)
++    (u : E₁ × E₂) : Prop where
++  hasFDerivAt : HasFDerivAt f f' u
++  contDiffAt : ContDiffAt 𝕜 n f u
++  bijective : Function.Bijective (f'.comp (ContinuousLinearMap.inr 𝕜 E₁ E₂))
++  ne_zero : n ≠ 0
++
++namespace IsContDiffImplicitAt
++
++@[deprecated (since := "2026-01-27")]
++alias implicitFunction := ContDiffAt.implicitFunction
++
++@[deprecated (since := "2026-01-27")]
++alias implicitFunction_def := ContDiffAt.implicitFunction_def
++
++@[deprecated (since := "2026-01-27")]
++alias apply_implicitFunction := ContDiffAt.eventually_apply_implicitFunction
++
++@[deprecated (since := "2026-01-27")]
++alias eventually_implicitFunction_apply_eq := ContDiffAt.eventually_apply_eq_iff_implicitFunction
++
++@[deprecated (since := "2026-01-27")]
++alias contDiffAt_implicitFunction := ContDiffAt.contDiffAt_implicitFunction
++
+ end IsContDiffImplicitAt
++
++end
+diff --git a/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean b/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean
+new file mode 100644
+index 00000000000000..261746cc9cfb2e
+--- /dev/null
++++ b/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean
+@@ -0,0 +1,133 @@
++/-
++Copyright (c) 2025 A Tucker. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: A Tucker
++-/
++module
++
++public import Mathlib.Analysis.Calculus.Implicit
++
++/-!
++# Implicit function theorem — domain a product space
++
++This specialization of the implicit function theorem applies to an uncurried bivariate function
++`f : E₁ × E₂ → F` and assumes strict differentiability of `f` at `u : E₁ × E₂` as well as
++invertibility of `f₂u : E₂ →L[𝕜] F` its partial derivative with respect to the second argument.
++
++It proves the existence of `ψ : E₁ → E₂` such that for `v` in a neighbourhood of `u` we have
++`f v = f u ↔ ψ v.1 = v.2`. This is `HasStrictFDerivAt.implicitFunctionOfProdDomain`. A formula for
++its first derivative follows.
++
++## Tags
++
++implicit function
++-/
++
++public section
++
++open Filter
++open scoped Topology
++
++variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
++  {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [CompleteSpace E₁]
++  {E₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace 𝕜 E₂] [CompleteSpace E₂]
++  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
++
++namespace HasStrictFDerivAt
++
++variable {u : E₁ × E₂} {f : E₁ × E₂ → F} {f'u : E₁ × E₂ →L[𝕜] F}
++
++/-- Given `f : E₁ × E₂ → F` strictly differentiable at `u` with invertible partial derivative
++`f₂u : E₂ →L[𝕜] F`, we may construct an `ImplicitFunctionData 𝕜 (E₁ × E₂) F E₁` with `f` as its
++`leftFun` and `Prod.fst : E₁ × E₂ → E₁` as its `rightFun` by proving that the kernels of the
++associated `leftDeriv` and `rightDeriv` are complementary. -/
++def implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ImplicitFunctionData 𝕜 (E₁ × E₂) F E₁ where
++  leftFun := f
++  rightFun := Prod.fst
++  pt := u
++  leftDeriv := f'u
++  hasStrictFDerivAt_leftFun := dfu
++  rightDeriv := .fst 𝕜 E₁ E₂
++  hasStrictFDerivAt_rightFun := hasStrictFDerivAt_fst
++  range_leftDeriv := by
++    have : (f'u ∘L .inr 𝕜 E₁ E₂).range ≤ f'u.range := LinearMap.range_comp_le_range ..
++    rwa [LinearMap.range_eq_top.mpr if₂u.surjective, top_le_iff] at this
++  range_rightDeriv := Submodule.range_fst
++  isCompl_ker := by
++    constructor
++    · rw [LinearMap.disjoint_ker]
++      intro (_, y) h rfl
++      simpa using (injective_iff_map_eq_zero _).mp if₂u.injective y h
++    · rw [Submodule.codisjoint_iff_exists_add_eq]
++      intro v
++      have ⟨y, hy⟩ := if₂u.surjective (f'u v)
++      use v - (0, y), (0, y)
++      aesop
++
++@[simp] theorem pt_implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    (dfu.implicitFunctionDataOfProdDomain if₂u).pt = u := by
++  rfl
++
++@[simp] theorem leftFun_implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    (dfu.implicitFunctionDataOfProdDomain if₂u).leftFun = f := by
++  rfl
++
++@[simp] theorem rightFun_implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    (dfu.implicitFunctionDataOfProdDomain if₂u).rightFun = Prod.fst := by
++  rfl
++
++/-- Implicit function `ψ : E₁ → E₂` associated with the (uncurried) bivariate function
++`f : E₁ × E₂ → F` at `u : E₁ × E₂`. -/
++noncomputable def implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    E₁ → E₂ :=
++  fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2
++
++theorem implicitFunctionOfProdDomain_def
++    {dfu : HasStrictFDerivAt f f'u u} {if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible} :
++    dfu.implicitFunctionOfProdDomain if₂u =
++      fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2 := by
++  rfl
++
++theorem eventually_apply_eq_iff_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ v in 𝓝 u, f v = f u ↔ dfu.implicitFunctionOfProdDomain if₂u v.1 = v.2 := by
++  let φ := dfu.implicitFunctionDataOfProdDomain if₂u
++  filter_upwards [φ.leftFun_eq_iff_implicitFunction, φ.rightFun_implicitFunction_eq_rightFun]
++  exact fun v h _ => Iff.trans h ⟨congrArg _, by aesop⟩
++
++theorem hasStrictFDerivAt_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    HasStrictFDerivAt (dfu.implicitFunctionOfProdDomain if₂u)
++      (-(f'u ∘L .inr 𝕜 E₁ E₂).inverse ∘L (f'u ∘L .inl 𝕜 E₁ E₂)) u.1 := by
++  suffices f'u ∘L (.prod (.id ..) (-(f'u ∘L .inr ..).inverse ∘L (f'u ∘L .inl ..))) = 0 from
++    ((dfu.implicitFunctionDataOfProdDomain if₂u).hasStrictFDerivAt_implicitFunction _
++      (ContinuousLinearMap.fst_comp_prod _ _) this).snd
++  ext
++  rw [f'u.comp_apply, ← f'u.comp_inl_add_comp_inr]
++  simp [map_neg, if₂u]
++
++theorem tendsto_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    Tendsto (dfu.implicitFunctionOfProdDomain if₂u) (𝓝 u.1) (𝓝 u.2) := by
++  have := (dfu.hasStrictFDerivAt_implicitFunctionOfProdDomain if₂u).continuousAt.tendsto
++  rwa [(dfu.eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂u).self_of_nhds.mp rfl] at this
++
++theorem eventually_apply_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ x in 𝓝 u.1, f (x, dfu.implicitFunctionOfProdDomain if₂u x) = f u := by
++  have hψ := dfu.tendsto_implicitFunctionOfProdDomain if₂u
++  set ψ := dfu.implicitFunctionOfProdDomain if₂u
++  suffices ∀ᶠ x in 𝓝 u.1, f (x, ψ x) = f u ↔ ψ x = ψ x by simpa using this
++  apply Eventually.image_of_prod (r := fun x y => f (x, y) = f u ↔ ψ x = y) hψ
++  rw [← nhds_prod_eq]
++  exact dfu.eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂u
++
++end HasStrictFDerivAt
++
++end

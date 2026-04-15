@@ -1,0 +1,540 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15676
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d904f-1cbe-7f80-8edc-68e6cadb5e70
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #15676.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#15676` from the provided artifacts only. I’ll read `pr.json` for the stated intent/review context and `pr.diff` for the actual Lean changes, then decide whether the refined API and semantics look acceptable.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15676
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15676
+ succeeded in 152ms:
+diff --git a/Mathlib/Algebra/CharZero/Defs.lean b/Mathlib/Algebra/CharZero/Defs.lean
+index c583ee8ed3603c..e104385f1188de 100644
+--- a/Mathlib/Algebra/CharZero/Defs.lean
++++ b/Mathlib/Algebra/CharZero/Defs.lean
+@@ -93,6 +93,9 @@ end Nat
+ 
+ namespace OfNat
+ 
++-- TODO: This whole section is draped in `no_index` because of its special casing in
++-- core, see leanprover/lean4#2867. Hopefully this can be fixed in the future.
++
+ variable [AddMonoidWithOne R] [CharZero R]
+ 
+ @[simp] lemma ofNat_ne_zero (n : ℕ) [n.AtLeastTwo] : (no_index (ofNat n) : R) ≠ 0 :=
+@@ -107,8 +110,8 @@ variable [AddMonoidWithOne R] [CharZero R]
+ @[simp] lemma one_ne_ofNat (n : ℕ) [n.AtLeastTwo] : (1 : R) ≠ no_index (ofNat n) :=
+   (ofNat_ne_one n).symm
+ 
+-@[simp] lemma ofNat_eq_ofNat {m n : ℕ} [m.AtLeastTwo] [n.AtLeastTwo] :
+-    (no_index (ofNat m) : R) = no_index (ofNat n) ↔ (ofNat m : ℕ) = ofNat n :=
++lemma ofNat_eq_ofNat {m n : ℕ} [m.AtLeastTwo] [n.AtLeastTwo] :
++    (no_index (ofNat m : R)) = no_index (ofNat n) ↔ (ofNat m : ℕ) = ofNat n :=
+   Nat.cast_inj
+ 
+ end OfNat
+
+ succeeded in 249ms:
+{
+  "number": 15676,
+  "title": "perf(CharZero): de-simp `OfNat.ofNat_eq_ofNat` ",
+  "state": "CLOSED",
+  "body": "This is attempted 46478 times for `simp` and is successful 0 times.\n\n---\n<!-- The text above the `---` will become the commit message when your\nPR is merged. Please leave a blank newline before the `---`, otherwise\nGitHub will format the text above it as a title.\n\nFor details on the \"pull request lifecycle\" in mathlib, please see:\nhttps://leanprover-community.github.io/contribute/index.html\n\nIn particular, note that most reviewers will only notice your PR\nif it passes the continuous integration checks.\nPlease ask for help on https://leanprover.zulipchat.com if needed.\n\nTo indicate co-authors, include lines at the bottom of the commit message\n(that is, before the `---`) using the following format:\n\nCo-authored-by: Author Name <author@email.com>\n\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\n(that is, before the `---`) using the following format:\n\nMoves:\n- Vector.* -> Mathlib.Vector.*\n- ...\n\nDeletions:\n- Nat.bit1_add_bit1\n- ...\n\nAny other comments you want to keep out of the PR commit should go\nbelow the `---`, and placed outside this HTML comment, or else they\nwill be invisible to reviewers.\n\nIf this PR depends on other PRs, please list them below this comment,\nusing the following format:\n- [ ] depends on: #abc [optional extra text]\n- [ ] depends on: #xyz [optional extra text]\n\n-->\n\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\n",
+  "createdAt": "2024-08-10T15:01:11Z",
+  "updatedAt": "2025-08-15T16:33:49Z",
+  "closedAt": "2024-08-12T22:50:27Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "mrb/remove_ofnat_eq_ofnat",
+  "author": {
+    "login": "mattrobball"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": []
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2282179428,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "body": "!bench",
+        "createdAt": "2024-08-10T15:01:16Z",
+        "updatedAt": "2024-08-10T15:01:16Z"
+      },
+      {
+        "databaseId": 2282179611,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [5fb511416d](https://github.com/leanprover-community/mathlib4/pull/15676/commits/5fb511416d806e4651dfd9afd82f1b6ae953c1c6)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\nNo declarations were harmed in the making of this PR! 🐙\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.",
+        "createdAt": "2024-08-10T15:01:50Z",
+        "updatedAt": "2024-08-12T19:16:47Z"
+      },
+      {
+        "databaseId": 2282186081,
+        "author": {
+          "login": "leanprover-bot",
+          "isBot": true
+        },
+        "body": "Here are the [benchmark results](http://speed.lean-fro.org/mathlib4/run-detail/128ae669-99a0-4de9-9825-043f66f12f9a) for commit 6c29ce8e694fa5dd57fb28ae65f493d13ae907ca.\nThere were [no significant changes](http://speed.lean-fro.org/mathlib4/compare/c4a90627-4c39-4bc6-8a90-4f7fa9373c3e/to/128ae669-99a0-4de9-9825-043f66f12f9a) against commit 96a6efb931bacb29b366aa07146e1ac6a90b28d4.",
+        "createdAt": "2024-08-10T15:27:24Z",
+        "updatedAt": "2024-08-10T15:27:24Z"
+      },
+      {
+        "databaseId": 2282192205,
+        "author": {
+          "login": "MichaelStollBayreuth",
+          "isBot": false
+        },
+        "body": "<b>General information:</b>\r\n```text\r\nlint:                                                  -9.6715 * 10⁹ (-0.138%)\r\nbuild:                                                 -68.003 * 10⁹ (-0.0552%)\r\n```\r\n\r\n\r\n<b>2 files got slower by at least 10⁹ instructions:</b>\r\n```text\r\nMathlib.NumberTheory.RamificationInertia:              +5.4142 * 10⁹ (+1.79%)\r\nMathlib.Algebra.Exact:                                 +4.4683 * 10⁹ (+2.99%)\r\n```\r\n\r\n\r\n<b>No file got slower by at least 10%.</b>\r\n\r\n\r\n<b>10 files got faster by at least 10⁹ instructions:</b>\r\n```text\r\nMathlib.Algebra.Homology.DifferentialObject:           -3.1134 * 10⁹ (-2.02%)\r\nMathlib.CategoryTheory.Triangulated.Functor:           -2.6756 * 10⁹ (-0.777%)\r\nMathlib.GroupTheory.Coxeter.Matrix:                    -2.5101 * 10⁹ (-2.39%)\r\nMathlib.Algebra.Homology.HomotopyCategory.SingleFunctors:\r\n                                                       -1.8658 * 10⁹ (-2.17%)\r\nMathlib.AlgebraicTopology.SimplicialObject:            -1.3443 * 10⁹ (-0.640%)\r\nMathlib.CategoryTheory.Monoidal.Internal.Module:       -1.2882 * 10⁹ (-0.730%)\r\nMathlib.Topology.Sheaves.SheafCondition.OpensLeCover:  -1.2523 * 10⁹ (-1.31%)\r\nMathlib.LinearAlgebra.Multilinear.Basic:               -1.2491 * 10⁹ (-0.842%)\r\nMathlib.CategoryTheory.Idempotents.HomologicalComplex: -1.0946 * 10⁹ (-2.54%)\r\nMathlib.RepresentationTheory.Action.Limits:            -1.0013 * 10⁹ (-1.47%)\r\n```\r\n\r\n\r\n<b>No file got faster by at least 10%.</b>\r\n",
+        "createdAt": "2024-08-10T15:51:47Z",
+        "updatedAt": "2024-08-10T15:51:47Z"
+      },
+      {
+        "databaseId": 2282192586,
+        "author": {
+          "login": "MichaelStollBayreuth",
+          "isBot": false
+        },
+        "body": "There is a net positive, but it is a bit strange that two files got a bit slower. (Not sure if this is within the \"noise\" regime...)",
+        "createdAt": "2024-08-10T15:53:22Z",
+        "updatedAt": "2024-08-10T15:53:22Z"
+      },
+      {
+        "databaseId": 2282207416,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "body": "Probably noise. Removing something rejiggers simp priorities slightly so maybe that flaps its wings and ... \r\n\r\nIt is worth noting there are 100+ more of these non-applying simp theorems with more than 100 uses. Some have some pretty big type classes assumptions. I am interested to see the effect of bulk removal",
+        "createdAt": "2024-08-10T16:49:30Z",
+        "updatedAt": "2024-08-10T16:49:30Z"
+      },
+      {
+        "databaseId": 2282253071,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "> This is attempted 46478 times for `simp` and is successful 0 times.\r\n\r\nThe fact a lemma is never used by mathlib does not mean it is not a good simp lemma; we should consider downstream projects too.\r\n\r\nThat being said, this particular case is probably more in scope for norm_num. Can you add a test that norm_num can solve this, and a comment on the lemma explaining that it is not `simp` as `norm_num` can handle it?",
+        "createdAt": "2024-08-10T19:24:31Z",
+        "updatedAt": "2024-08-10T19:24:31Z"
+      },
+      {
+        "databaseId": 2282259752,
+        "author": {
+          "login": "mattrobball",
+          "isBot": false
+        },
+        "body": "I think that being attempted in rewrite almost 50000 times and failing every single time is the definition of a bad simp theorem. \n\nI'll check norm_num. ",
+        "createdAt": "2024-08-10T19:50:15Z",
+        "updatedAt": "2024-08-10T19:50:15Z"
+      },
+      {
+        "databaseId": 2282284348,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "body": "> I think that being attempted in rewrite almost 50000 times and failing every single time is the definition of a bad simp theorem.\r\n\r\nI think the true blame here falls on `OfNat` not being used in DiscrTrees, but that requires a change in core.\r\nA comment referencing the lean4 issue would be fine instead, if the `norm_num` comment is false.",
+        "createdAt": "2024-08-10T21:43:44Z",
+        "updatedAt": "2024-08-10T21:43:44Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "6c29ce8e694fa5dd57fb28ae65f493d13ae907ca",
+          "message": "remove",
+          "authoredDate": "2024-08-10T14:57:57Z",
+          "committedDate": "2024-08-10T14:57:57Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "62c575e6048671d8170e5a3504090d965b0dc55e",
+          "message": "comment and remove no useless annotations",
+          "authoredDate": "2024-08-12T17:55:19Z",
+          "committedDate": "2024-08-12T17:55:19Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 4,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "5fb511416d806e4651dfd9afd82f1b6ae953c1c6",
+          "message": "restore",
+          "authoredDate": "2024-08-12T19:16:01Z",
+          "committedDate": "2024-08-12T19:16:01Z",
+          "author": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "committer": {
+            "name": "Matthew Ballard",
+            "email": "matt@mrb.email"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2234063397,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-08-12T21:36:30Z"
+      },
+      {
+        "databaseId": 2234064483,
+        "author": {
+          "login": "eric-wieser",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2024-08-12T21:37:12Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5BUVr9",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Algebra/CharZero/Defs.lean",
+        "line": 98,
+        "originalLine": 98,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1714395322,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+
+codex
+I’ve got the actual patch now: it only touches one lemma in `Mathlib/Algebra/CharZero/Defs.lean`, adding a note about `no_index` and removing the `@[simp]` attribute from `OfNat.ofNat_eq_ofNat`. I’m checking the review context in `pr.json` to see whether the unresolved thread is about a substantive correctness issue or just style/performance rationale.
+exec
+/bin/bash -lc "sed -n '220,340p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15676
+ succeeded in 1553ms:
+              },
+              "body": "The standard comment we use (on every lemma) is `-- See note [no_index around OfNat.ofNat]`",
+              "createdAt": "2024-08-12T21:36:30Z",
+              "updatedAt": "2024-08-12T21:36:31Z",
+              "path": "Mathlib/Algebra/CharZero/Defs.lean",
+              "line": 98,
+              "originalLine": 98,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5BUVxL",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Algebra/CharZero/Defs.lean",
+        "line": 113,
+        "originalLine": 113,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1714395849,
+              "author": {
+                "login": "eric-wieser",
+                "isBot": false
+              },
+              "body": "```suggestion\r\n-- Note that the `no_index`es forced by leanprover/lean4#2867 make marking this `@[simp]` a performance hazard,\r\n-- as it matches all equalities.\r\nlemma ofNat_eq_ofNat {m n : ℕ} [m.AtLeastTwo] [n.AtLeastTwo] :\r\n```",
+              "createdAt": "2024-08-12T21:37:12Z",
+              "updatedAt": "2024-08-12T21:37:50Z",
+              "path": "Mathlib/Algebra/CharZero/Defs.lean",
+              "line": 113,
+              "originalLine": 113,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-08-11T17:58:51Z",
+        "actor": {
+          "login": "YaelDillies"
+        },
+        "source": {
+          "number": 15696,
+          "title": "chore(Algebra/CharZero): de-simp `OfNat.ofNat_eq_ofNat`",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/15696"
+        }
+      },
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2024-08-12T18:11:46Z",
+        "actor": {
+          "login": "mattrobball"
+        },
+        "source": {
+          "number": 15620,
+          "title": "perf(Algebra.CharTwo/Zero): scope lemmas ",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/15620"
+        }
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2024-08-12T22:50:27Z",
+        "actor": {
+          "login": "mattrobball"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5BUVr9",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Algebra/CharZero/Defs.lean",
+      "line": 98,
+      "originalLine": 98,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1714395322,
+            "author": {
+              "login": "eric-wieser"
+            },
+            "body": "The standard comment we use (on every lemma) is `-- See note [no_index around OfNat.ofNat]`",
+            "createdAt": "2024-08-12T21:36:30Z",
+            "updatedAt": "2024-08-12T21:36:31Z",
+            "path": "Mathlib/Algebra/CharZero/Defs.lean",
+            "line": 98,
+            "originalLine": 98,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1714395322,
+        "author": {
+          "login": "eric-wieser"
+        },
+        "body": "The standard comment we use (on every lemma) is `-- See note [no_index around OfNat.ofNat]`",
+        "createdAt": "2024-08-12T21:36:30Z",
+        "updatedAt": "2024-08-12T21:36:31Z",
+        "path": "Mathlib/Algebra/CharZero/Defs.lean",
+        "line": 98,
+        "originalLine": 98,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1714395322,
+          "author": {
+
+codex
+REVISE: At the core/canonical automation layer the semantic change itself looks fine from the diff, but the refinement is not yet in canonical mathlib style: the new section-level TODO is a bespoke comment instead of the standard `-- See note [no_index around OfNat.ofNat]`, and `OfNat.ofNat_eq_ofNat` no longer being `@[simp]` is not documented locally with the requested explanation that the `no_index` workaround from `leanprover/lean4#2867` makes it a performance hazard by matching essentially all equalities.
+tokens used
+32,879

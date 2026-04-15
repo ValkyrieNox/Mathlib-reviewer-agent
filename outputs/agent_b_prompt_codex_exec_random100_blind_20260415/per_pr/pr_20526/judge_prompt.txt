@@ -1,0 +1,50 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 20526,
+    "title": "[Merged by Bors] - chore(Subalgebra/Unitization): move unrelated defs/lemmas earlier"
+  },
+  "generated_review": "REVISE: In `Mathlib/RingTheory/Adjoin/Basic.lean`, the moved bridge-layer lemmas `NonUnitalAlgebra.adjoin_le_algebra_adjoin` and `Algebra.adjoin_nonUnitalSubalgebra` now sit under `variable (R) [CommSemiring R] [Ring A] [Algebra R A] [Ring B] [Algebra R B]`, whereas the deleted versions in `Subalgebra/Unitization` only required `[Semiring A] [Algebra R A]`; that is a real public API regression in mathematical generality caused solely by relocation, and it also introduces unused `B` parameters, so these lemmas should be restored at their original semiring-level abstraction with no extraneous context.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/Algebra/Subalgebra/Basic.lean",
+      "line": 1262,
+      "original_line": 1262,
+      "body": "nit: could switch to `where` notation now this is moving anyway.\nWell spotted. I had meant to do that"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Algebra/Star/Subalgebra.lean",
+      "line": null,
+      "original_line": 451,
+      "body": "```suggestion\r\n\r\nopen Submodule in\r\nlemma adjoin_nonUnitalStarSubalgebra_eq_span (s : NonUnitalStarSubalgebra R A) :\r\n```"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Algebra/Algebra/Subalgebra/Unitization.lean",
+      "line": 280,
+      "original_line": 280,
+      "body": "do you want to retain this TODO note somewhere?\nI think it doesn't really make sense to have this TODO. The def is now very close to the definition of `Subring`, so any generalisation that happens to it will also happen  to `Subring.toNonUnitalSubring`"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Algebra/Ring/Subsemiring/Defs.lean",
+      "line": null,
+      "original_line": 144,
+      "body": "is `where` preferred here, too? also for Subring.toNonUnitalSubring\nYes, thanks"
+    }
+  ]
+}

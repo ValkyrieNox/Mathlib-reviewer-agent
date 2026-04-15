@@ -1,0 +1,1686 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d915b-9990-7213-9236-2851ee4314b3
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #26985.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR `#26985` strictly from the provided artifacts. I’ll read `pr.json` for the PR context and `pr.diff` for the actual Lean changes, then decide whether the diff preserves the intended mathlib-facing API and semantics.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+{
+  "number": 26985,
+  "title": "[Merged by Bors] - feat(Analysis/Calculus/ImplicitFunction): define implicitFunctionOfProdDomain",
+  "state": "CLOSED",
+  "body": "This PR continues the work from #16743.\r\n\r\nOriginal PR: https://github.com/leanprover-community/mathlib4/pull/16743\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #28352\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)",
+  "createdAt": "2025-07-11T08:45:43Z",
+  "updatedAt": "2026-03-20T16:51:14Z",
+  "closedAt": "2026-03-20T16:51:14Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "agjftucker/implicit",
+  "author": {
+    "login": "agjftucker"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-analysis",
+        "color": "33DBEC",
+        "description": "Analysis (normed *, calculus)"
+      },
+      {
+        "name": "new-contributor",
+        "color": "8BBA68",
+        "description": "This PR was made by a contributor with at most 5 merged PRs. Welcome to the community!"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "j-loreaux"
+      },
+      {
+        "login": "hrmacbeth"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "f4dd7e3200ee8c373a5bca28992e0c23fb946e47",
+          "message": "feat(Analysis/Calculus/Implicit): define HasStrictDerivAt.implicitFunOfBivariate",
+          "authoredDate": "2024-09-12T20:13:40Z",
+          "committedDate": "2024-09-12T20:13:40Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 122,
+          "deletions": 5,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "9431aecda9ca728a4f57c9b6ada68507e90e0b45",
+          "message": "Mess around with comments",
+          "authoredDate": "2024-09-12T21:32:00Z",
+          "committedDate": "2024-09-12T21:32:00Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 10,
+          "deletions": 10,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e0b5166036ab1c299562ba5bb68a4f5f46721fdf",
+          "message": "Rename nhds_prod_image and leftFun_eq_iff_implicitFun",
+          "authoredDate": "2024-09-13T08:11:15Z",
+          "committedDate": "2024-09-13T08:11:15Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 5,
+          "deletions": 6,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "84acc733d275e914f2153207f283496135defac9",
+          "message": "More comment-fiddling",
+          "authoredDate": "2024-09-13T09:37:36Z",
+          "committedDate": "2024-09-13T09:37:36Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 6,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "390040b47698e0e7e65eef6babda1fb8d711c05c",
+          "message": "codisjoint_iff_exists_add_eq better argument order (?)",
+          "authoredDate": "2024-09-15T17:38:21Z",
+          "committedDate": "2024-09-15T17:38:21Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 11,
+          "deletions": 10,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "59374bd2d236d76e459beaede87ab2f1486a4683",
+          "message": "rename nhds_pair_image",
+          "authoredDate": "2024-09-15T17:55:04Z",
+          "committedDate": "2024-09-15T17:55:04Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "5800e66e4da15886aa25bf3c15aa31575d084192",
+          "message": "generalise, move and rename Tendsto.eventually_image_of_prod",
+          "authoredDate": "2024-09-17T00:01:10Z",
+          "committedDate": "2024-09-17T00:01:10Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 10,
+          "deletions": 11,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "1f8fb9fe3b2e6344f73ccbe207ff1807f7e5abb1",
+          "message": "done",
+          "authoredDate": "2024-09-17T12:07:43Z",
+          "committedDate": "2024-09-17T12:07:43Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "8dc672d859a610e98013af78a27757d0f457dc19",
+          "message": "introduce tendsto_implicitFunOfBivariate and rename hasStrictFDerivAt_implicitFunOfBivariate",
+          "authoredDate": "2024-09-18T09:35:15Z",
+          "committedDate": "2024-09-18T09:35:15Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 17,
+          "deletions": 9,
+          "changedFilesIfAvailable": 2
+
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index a4e982ac2022eb..fc6219530d90a5 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -1704,6 +1704,7 @@ public import Mathlib.Analysis.Calculus.FormalMultilinearSeries
+ public import Mathlib.Analysis.Calculus.Gradient.Basic
+ public import Mathlib.Analysis.Calculus.Implicit
+ public import Mathlib.Analysis.Calculus.ImplicitContDiff
++public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+diff --git a/Mathlib/Analysis/Calculus/Implicit.lean b/Mathlib/Analysis/Calculus/Implicit.lean
+index 3dfa1ff1bac092..abdf64ac05ae8f 100644
+--- a/Mathlib/Analysis/Calculus/Implicit.lean
++++ b/Mathlib/Analysis/Calculus/Implicit.lean
+@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Normed.Module.Complemented
+ We prove three versions of the implicit function theorem. First we define a structure
+ `ImplicitFunctionData` that holds arguments for the most general version of the implicit function
+ theorem, see `ImplicitFunctionData.implicitFunction` and
+-`ImplicitFunctionData.implicitFunction_hasStrictFDerivAt`. This version allows a user to choose a
++`ImplicitFunctionData.hasStrictFDerivAt_implicitFunction`. This version allows a user to choose a
+ specific implicit function but provides only a little convenience over the inverse function theorem.
+ 
+ Then we define `HasStrictFDerivAt.implicitFunctionDataOfComplemented`: implicit function defined by
+@@ -28,7 +28,7 @@ that the kernel of `f'` is complemented, hence the only assumptions are `HasStri
+ and `f'.range = ⊤`. This version is named `HasStrictFDerivAt.implicitFunction`.
+ 
+ For the version where the implicit equation is defined by a $C^n$ function `f : E × F → G` with an
+-invertible derivative `∂f/∂y`, see `IsContDiffImplicitAt.implicitFunction`.
++invertible derivative `∂f/∂y`, see `ContDiffAt.implicitFunction`.
+ 
+ ## TODO
+ 
+@@ -47,8 +47,7 @@ invertible derivative `∂f/∂y`, see `IsContDiffImplicitAt.implicitFunction`.
+ implicit function, inverse function
+ -/
+ 
+-@[expose] public section
+-
++public section
+ 
+ noncomputable section
+ 
+@@ -129,7 +128,7 @@ def prodFun (x : E) : F × G :=
+   (φ.leftFun x, φ.rightFun x)
+ 
+ @[simp]
+-theorem prodFun_apply (x : E) : φ.prodFun x = (φ.leftFun x, φ.rightFun x) :=
++theorem prodFun_apply (x : E) : φ.prodFun x = (φ.leftFun x, φ.rightFun x) := by
+   rfl
+ 
+ protected theorem hasStrictFDerivAt :
+@@ -161,17 +160,22 @@ complementary subspaces of `E`, then `implicitFunction` is the unique (germ of a
+ def implicitFunction : F → G → E :=
+   Function.curry <| φ.toOpenPartialHomeomorph.symm
+ 
++theorem implicitFunction_def :
++    implicitFunction φ = Function.curry (φ.hasStrictFDerivAt.toOpenPartialHomeomorph _).symm := by
++  rfl
++
+ lemma implicitFunction_apply {x : F} {y : G} :
+-    φ.implicitFunction x y = φ.toOpenPartialHomeomorph.symm (x, y) := rfl
++    φ.implicitFunction x y = φ.toOpenPartialHomeomorph.symm (x, y) := by
++  rfl
+ 
+ @[simp]
+-theorem toOpenPartialHomeomorph_coe : ⇑φ.toOpenPartialHomeomorph = φ.prodFun :=
++theorem toOpenPartialHomeomorph_coe : ⇑φ.toOpenPartialHomeomorph = φ.prodFun := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias toPartialHomeomorph_coe := toOpenPartialHomeomorph_coe
+ 
+ theorem toOpenPartialHomeomorph_apply (x : E) :
+-    φ.toOpenPartialHomeomorph x = (φ.leftFun x, φ.rightFun x) :=
++    φ.toOpenPartialHomeomorph x = (φ.leftFun x, φ.rightFun x) := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -190,22 +194,46 @@ theorem map_pt_mem_toOpenPartialHomeomorph_target :
+ @[deprecated (since := "2025-08-29")] alias
+   map_pt_mem_toPartialHomeomorph_target := map_pt_mem_toOpenPartialHomeomorph_target
+ 
+-theorem prod_map_implicitFunction :
++theorem prodFun_implicitFunction :
+     ∀ᶠ p : F × G in 𝓝 (φ.prodFun φ.pt), φ.prodFun (φ.implicitFunction p.1 p.2) = p :=
+   φ.hasStrictFDerivAt.eventually_right_inverse.mono fun ⟨_, _⟩ h => h
+ 
+-theorem left_map_implicitFunction :
++@[deprecated (since := "2026-01-27")]
++alias prod_map_implicitFunction := prodFun_implicitFunction
++
++theorem leftFun_implicitFunction :
+     ∀ᶠ p : F × G in 𝓝 (φ.prodFun φ.pt), φ.leftFun (φ.implicitFunction p.1 p.2) = p.1 :=
+-  φ.prod_map_implicitFunction.mono fun _ => congr_arg Prod.fst
++  φ.prodFun_implicitFunction.mono fun _ => congr_arg Prod.fst
++
++@[deprecated (since := "2026-01-27")]
++alias left_map_implicitFunction := leftFun_implicitFunction
+ 
+-theorem right_map_implicitFunction :
++theorem rightFun_implicitFunction :
+     ∀ᶠ p : F × G in 𝓝 (φ.prodFun φ.pt), φ.rightFun (φ.implicitFunction p.1 p.2) = p.2 :=
+-  φ.prod_map_implicitFunction.mono fun _ => congr_arg Prod.snd
++  φ.prodFun_implicitFunction.mono fun _ => congr_arg Prod.snd
++
++@[deprecated (since := "2026-01-27")]
++alias right_map_implicitFunction := rightFun_implicitFunction
+ 
+ theorem implicitFunction_apply_image :
+     ∀ᶠ x in 𝓝 φ.pt, φ.implicitFunction (φ.leftFun x) (φ.rightFun x) = x :=
+   φ.hasStrictFDerivAt.eventually_left_inverse
+ 
++theorem leftFun_implicitFunction_eq_leftFun : ∀ᶠ x in 𝓝 φ.pt,
++    φ.leftFun (φ.implicitFunction (φ.leftFun φ.pt) (φ.rightFun x)) = φ.leftFun φ.pt := by
++  have := φ.leftFun_implicitFunction.curry_nhds.self_of_nhds.prod_inr_nhds (φ.leftFun φ.pt)
++  rwa [← prodFun_apply, ← φ.hasStrictFDerivAt.map_nhds_eq_of_equiv, eventually_map] at this
++
++theorem rightFun_implicitFunction_eq_rightFun : ∀ᶠ x in 𝓝 φ.pt,
++    φ.rightFun (φ.implicitFunction (φ.leftFun φ.pt) (φ.rightFun x)) = φ.rightFun x := by
++  have := φ.rightFun_implicitFunction.curry_nhds.self_of_nhds.prod_inr_nhds (φ.leftFun φ.pt)
++  rwa [← prodFun_apply, ← φ.hasStrictFDerivAt.map_nhds_eq_of_equiv, eventually_map] at this
++
++theorem leftFun_eq_iff_implicitFunction : ∀ᶠ x in 𝓝 φ.pt,
++    φ.leftFun x = φ.leftFun φ.pt ↔ φ.implicitFunction (φ.leftFun φ.pt) (φ.rightFun x) = x := by
++  filter_upwards [φ.implicitFunction_apply_image, φ.leftFun_implicitFunction_eq_leftFun] with x _ _
++  constructor <;> exact fun h => by rwa [← h]
++
+ theorem map_nhds_eq : map φ.leftFun (𝓝 φ.pt) = 𝓝 (φ.leftFun φ.pt) :=
+   show map (Prod.fst ∘ φ.prodFun) (𝓝 φ.pt) = 𝓝 (φ.prodFun φ.pt).1 by
+     rw [← map_map, φ.hasStrictFDerivAt.map_nhds_eq_of_equiv, map_fst_nhds]
+@@ -243,7 +271,7 @@ theorem rightDeriv_fderiv_implicitFunction (φ : ImplicitFunctionData 𝕜 E F G
+     φ.rightDeriv (fderiv 𝕜 (φ.implicitFunction (φ.leftFun φ.pt)) (φ.rightFun φ.pt) x) = x := by
+   exact φ.fderiv_implicitFunction_apply_eq_iff.mp rfl |>.right
+ 
+-theorem implicitFunction_hasStrictFDerivAt (g'inv : G →L[𝕜] E)
++theorem hasStrictFDerivAt_implicitFunction (g'inv : G →L[𝕜] E)
+     (hg'inv : φ.rightDeriv.comp g'inv = ContinuousLinearMap.id 𝕜 G)
+     (hg'invf : φ.leftDeriv.comp g'inv = 0) :
+     HasStrictFDerivAt (φ.implicitFunction (φ.leftFun φ.pt)) g'inv (φ.rightFun φ.pt) := by
+@@ -252,6 +280,9 @@ theorem implicitFunction_hasStrictFDerivAt (g'inv : G →L[𝕜] E)
+   rw [eq_comm, fderiv_implicitFunction_apply_eq_iff]
+   simp_all [DFunLike.ext_iff]
+ 
++@[deprecated (since := "2026-01-27")]
++alias implicitFunction_hasStrictFDerivAt := hasStrictFDerivAt_implicitFunction
++
+ theorem map_implicitFunction_nhdsWithin_preimage (φ : ImplicitFunctionData 𝕜 E F G)
+     (s : Set E) :
+     (𝓝[φ.implicitFunction (φ.leftFun φ.pt) ⁻¹' s] (φ.rightFun φ.pt)).map
+@@ -348,7 +379,7 @@ end Defs
+ @[simp]
+ theorem implicitToOpenPartialHomeomorphOfComplemented_fst (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) (hker : f'.ker.ClosedComplemented) (x : E) :
+-    (hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf' hker x).fst = f x :=
++    (hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf' hker x).fst = f x := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -357,7 +388,7 @@ theorem implicitToOpenPartialHomeomorphOfComplemented_fst (hf : HasStrictFDerivA
+ theorem implicitToOpenPartialHomeomorphOfComplemented_apply (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) (hker : f'.ker.ClosedComplemented) (y : E) :
+     hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf' hker y =
+-      (f y, Classical.choose hker (y - a)) :=
++      (f y, Classical.choose hker (y - a)) := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias implicitToPartialHomeomorphOfComplemented_apply :=
+@@ -433,7 +464,7 @@ theorem to_implicitFunctionOfComplemented (hf : HasStrictFDerivAt f f' a) (hf' :
+     (hker : f'.ker.ClosedComplemented) :
+     HasStrictFDerivAt (hf.implicitFunctionOfComplemented f f' hf' hker (f a))
+       f'.ker.subtypeL 0 := by
+-  convert (implicitFunctionDataOfComplemented f f' hf hf' hker).implicitFunction_hasStrictFDerivAt
++  convert (implicitFunctionDataOfComplemented f f' hf hf' hker).hasStrictFDerivAt_implicitFunction
+     f'.ker.subtypeL _ _
+   swap
+   · ext
+@@ -475,7 +506,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {E :
+ returns an open partial homeomorphism between `E` and `F × ker f'`. -/
+ def implicitToOpenPartialHomeomorph (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     OpenPartialHomeomorph E (F × f'.ker) :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   hf.implicitToOpenPartialHomeomorphOfComplemented f f' hf'
+     f'.ker_closedComplemented_of_finiteDimensional_range
+ 
+@@ -490,7 +521,7 @@ variable {f f'}
+ 
+ @[simp]
+ theorem implicitToOpenPartialHomeomorph_fst (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤)
+-    (x : E) : (hf.implicitToOpenPartialHomeomorph f f' hf' x).fst = f x :=
++    (x : E) : (hf.implicitToOpenPartialHomeomorph f f' hf' x).fst = f x := by
+   rfl
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -500,7 +531,7 @@ theorem implicitToOpenPartialHomeomorph_fst (hf : HasStrictFDerivAt f f' a) (hf'
+ theorem implicitToOpenPartialHomeomorph_apply_ker (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) (y : f'.ker) :
+     hf.implicitToOpenPartialHomeomorph f f' hf' (y + a) = (f (y + a), y) :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   implicitToOpenPartialHomeomorphOfComplemented_apply_ker ..
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -509,7 +540,7 @@ theorem implicitToOpenPartialHomeomorph_apply_ker (hf : HasStrictFDerivAt f f' a
+ @[simp]
+ theorem implicitToOpenPartialHomeomorph_self (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     hf.implicitToOpenPartialHomeomorph f f' hf' a = (f a, 0) :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   implicitToOpenPartialHomeomorphOfComplemented_self ..
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -518,7 +549,7 @@ theorem implicitToOpenPartialHomeomorph_self (hf : HasStrictFDerivAt f f' a) (hf
+ set_option backward.isDefEq.respectTransparency false in
+ theorem mem_implicitToOpenPartialHomeomorph_source (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) : a ∈ (hf.implicitToOpenPartialHomeomorph f f' hf').source :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   ImplicitFunctionData.pt_mem_toOpenPartialHomeomorph_source _
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -527,7 +558,7 @@ theorem mem_implicitToOpenPartialHomeomorph_source (hf : HasStrictFDerivAt f f'
+ theorem mem_implicitToOpenPartialHomeomorph_target (hf : HasStrictFDerivAt f f' a)
+     (hf' : f'.range = ⊤) :
+     (f a, (0 : f'.ker)) ∈ (hf.implicitToOpenPartialHomeomorph f f' hf').target :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   mem_implicitToOpenPartialHomeomorphOfComplemented_target ..
+ 
+ @[deprecated (since := "2025-08-29")] alias
+@@ -548,13 +579,13 @@ alias _root_.Filter.Tendsto.implicitFunction := tendsto_implicitFunction
+ /-- `HasStrictFDerivAt.implicitFunction` sends `(z, y)` to a point in `f ⁻¹' z`. -/
+ theorem map_implicitFunction_eq (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     ∀ᶠ p : F × f'.ker in 𝓝 (f a, 0), f (hf.implicitFunction f f' hf' p.1 p.2) = p.1 :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   map_implicitFunctionOfComplemented_eq ..
+ 
+ @[simp]
+ theorem implicitFunction_apply_image (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     hf.implicitFunction f f' hf' (f a) 0 = a := by
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   apply implicitFunctionOfComplemented_apply_image
+ 
+ /-- Any point in some neighborhood of `a` can be represented as `HasStrictFDerivAt.implicitFunction`
+@@ -562,14 +593,16 @@ of some point. -/
+ theorem eq_implicitFunction (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     ∀ᶠ x in 𝓝 a,
+       hf.implicitFunction f f' hf' (f x) (hf.implicitToOpenPartialHomeomorph f f' hf' x).snd = x :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   eq_implicitFunctionOfComplemented ..
+ 
+ theorem to_implicitFunction (hf : HasStrictFDerivAt f f' a) (hf' : f'.range = ⊤) :
+     HasStrictFDerivAt (hf.implicitFunction f f' hf' (f a)) f'.ker.subtypeL 0 :=
+-  haveI := FiniteDimensional.complete 𝕜 F
++  have := FiniteDimensional.complete 𝕜 F
+   to_implicitFunctionOfComplemented ..
+
+codex
+I’ve got the PR metadata and the first chunk of the diff. The change is centered on the implicit-function API and introduces a new `ProdDomain` import, so I’m reading the rest of the diff to check whether the new surface is mathematically faithful or just a packaging rename.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+ 
+ end FiniteDimensional
+ 
+ end HasStrictFDerivAt
++
++end
+diff --git a/Mathlib/Analysis/Calculus/ImplicitContDiff.lean b/Mathlib/Analysis/Calculus/ImplicitContDiff.lean
+index f6bedfdc0c9dbe..bb4287f60ddb94 100644
+--- a/Mathlib/Analysis/Calculus/ImplicitContDiff.lean
++++ b/Mathlib/Analysis/Calculus/ImplicitContDiff.lean
+@@ -5,7 +5,7 @@ Authors: Winston Yin
+ -/
+ module
+ 
+-public import Mathlib.Analysis.Calculus.Implicit
++public import Mathlib.Analysis.Calculus.ImplicitFunction.ProdDomain
+ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+ 
+ /-!
+@@ -14,169 +14,118 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+ In this file, we apply the generalised implicit function theorem to the more familiar case and show
+ that the implicit function preserves the smoothness class of the implicit equation.
+ 
+-Let `E`, `F`, and `G` be real or complex Banach spaces. Let `f : E × F → G` be a function that is
+-$C^n$ at a point `(a, b) : E × F`, where `n ≥ 1`. Let `f'` be the derivative of `f` at `(a, b)`. If
+-the map `y ↦ f' (0, y)` is a Banach space isomorphism, then there exists a function `φ : E → F` such
+-that `φ a = b`, and `f x (φ x) = f a b` holds for all `x` in a neighbourhood of `a`. Furthermore,
+-`φ` is $C^n$ at `a`.
+-
+-## TODO
+-* Local uniqueness of the implicit function
+-* Derivative of the implicit function
++Let `E₁`, `E₂`, and `F` be real or complex Banach spaces. Let `f : E₁ × E₂ → F` be a function that
++is $C^n$ at a point `(u₁, u₂) : E₁ × E₂`, where `n ≥ 1`. Let `f'` be the derivative of `f` at
++`(u₁, u₂)`. If the map `y ↦ f' (0, y)` is a Banach space isomorphism, then there exists a function
++`ψ : E₁ → E₂` such that `ψ u₁ = u₂`, and `f (x, ψ x) = f (u₁, u₂)` holds for all `x` in a
++neighbourhood of `u₁`. Furthermore, `ψ` is $C^n$ at `u₁`.
+ 
+ ## Tags
+ 
+ implicit function, inverse function
+ -/
+ 
+-@[expose] public section
++public section
+ 
+-variable
+-  {𝕜 : Type*} [RCLike 𝕜]
+-  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
++variable {𝕜 : Type*} [RCLike 𝕜]
++  {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [CompleteSpace E₁]
++  {E₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace 𝕜 E₂] [CompleteSpace E₂]
+   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
+-  {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G] [CompleteSpace G]
+ 
+ namespace ImplicitFunctionData
+ 
+ /-- The implicit function defined by a $C^n$ implicit equation is $C^n$. This applies to the general
+ form of the implicit function theorem. -/
+-theorem contDiff_implicitFunction {φ : ImplicitFunctionData 𝕜 E F G} {n : WithTop ℕ∞}
+-    (hl : ContDiffAt 𝕜 n φ.leftFun φ.pt) (hr : ContDiffAt 𝕜 n φ.rightFun φ.pt) (hn : n ≠ 0) :
++theorem contDiffAt_implicitFunction {φ : ImplicitFunctionData 𝕜 E₁ E₂ F} {n : WithTop ℕ∞}
++    (hl : ContDiffAt 𝕜 n φ.leftFun φ.pt) (hr : ContDiffAt 𝕜 n φ.rightFun φ.pt) (pn : n ≠ 0) :
+     ContDiffAt 𝕜 n φ.implicitFunction.uncurry (φ.prodFun φ.pt) := by
+-  rw [implicitFunction, Function.uncurry_curry, toOpenPartialHomeomorph,
+-    ← HasStrictFDerivAt.localInverse_def]
+-  exact (hl.prodMk hr).to_localInverse (φ.hasStrictFDerivAt |>.hasFDerivAt) hn
++  rw [implicitFunction_def, Function.uncurry_curry, ← HasStrictFDerivAt.localInverse_def]
++  refine ContDiffAt.to_localInverse ?_ (φ.hasStrictFDerivAt.hasFDerivAt) pn
++  convert hl.prodMk hr <;> simp
+ 
+ end ImplicitFunctionData
+ 
+-open Filter
+-
+-open LinearMap (ker range)
+-
+ open scoped Topology
+ 
+-/-- A predicate stating the sufficient conditions on an implicit equation `f : E × F → G` that will
+-lead to a $C^n$ implicit function `φ : E → F`. -/
+-structure IsContDiffImplicitAt (n : WithTop ℕ∞) (f : E × F → G) (f' : E × F →L[𝕜] G) (a : E × F) :
+-    Prop where
+-  hasFDerivAt : HasFDerivAt f f' a
+-  contDiffAt : ContDiffAt 𝕜 n f a
+-  bijective : Function.Bijective (f'.comp (ContinuousLinearMap.inr 𝕜 E F))
+-  ne_zero : n ≠ 0
++namespace ContDiffAt
+ 
+-namespace IsContDiffImplicitAt
++variable {u : E₁ × E₂} {f : E₁ × E₂ → F} {n : WithTop ℕ∞}
+ 
+-variable
+-  {n : WithTop ℕ∞} {f : E × F → G} {f' : E × F →L[𝕜] G} {a : E × F}
+-
+-omit [CompleteSpace E] [CompleteSpace F] [CompleteSpace G] in
+-@[deprecated IsContDiffImplicitAt.ne_zero (since := "2025-12-22")]
+-theorem one_le (h : IsContDiffImplicitAt n f f' a) : 1 ≤ n := by
+-  rw [ENat.one_le_iff_ne_zero_withTop]
+-  exact h.ne_zero
+-
+-/-- We record the parameters of our specific case in order to apply the general implicit function
+-theorem. -/
+-def implicitFunctionData (h : IsContDiffImplicitAt n f f' a) :
+-    ImplicitFunctionData 𝕜 (E × F) E G where
+-  leftFun := Prod.fst
+-  leftDeriv := ContinuousLinearMap.fst 𝕜 E F
+-  rightFun := f
+-  rightDeriv := f'
+-  pt := a
+-  hasStrictFDerivAt_leftFun := by fun_prop
+-  hasStrictFDerivAt_rightFun := h.contDiffAt.hasStrictFDerivAt' h.hasFDerivAt h.ne_zero
+-  range_leftDeriv := LinearMap.range_eq_top_of_surjective _ fun x ↦ ⟨(x, 0), rfl⟩
+-  range_rightDeriv := by
+-    apply top_unique
+-    rw [← LinearMap.range_eq_top_of_surjective _ h.bijective.surjective]
+-    exact LinearMap.range_comp_le_range _ _
+-  isCompl_ker := by
+-    apply IsCompl.of_eq
+-    · ext ⟨x, y⟩
+-      rw [Submodule.mem_inf, Submodule.mem_bot, LinearMap.mem_ker, ContinuousLinearMap.coe_fst,
+-        LinearMap.coe_fst, LinearMap.mem_ker, Prod.ext_iff, ← h.bijective.injective.eq_iff]
+-      simp +contextual [Prod.mk_zero_zero]
+-    · ext x
+-      simp only [Submodule.mem_sup, Submodule.mem_top, iff_true]
+-      obtain ⟨y, hy⟩ := h.bijective.surjective (f' x)
+-      exact ⟨(0, y), by simp, x - (0, y), by simp [map_sub, ← hy], by abel⟩
+-
+-@[simp]
+-lemma implicitFunctionData_pt (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunctionData.pt = a := rfl
+-
+-@[simp]
+-lemma implicitFunctionData_leftFun_apply {h : IsContDiffImplicitAt n f f' a} {xy : E × F} :
+-    h.implicitFunctionData.leftFun xy = xy.1 := rfl
+-
+-@[deprecated "use simp" (since := "2026-01-08")]
+-lemma implicitFunctionData_leftFun_pt (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunctionData.leftFun h.implicitFunctionData.pt = a.1 := by
+-  simp
+-
+-@[simp]
+-lemma implicitFunctionData_rightFun_apply {h : IsContDiffImplicitAt n f f' a} {xy : E × F} :
+-    h.implicitFunctionData.rightFun xy = f xy := rfl
+-
+-@[deprecated "use simp" (since := "2026-01-08")]
+-lemma implicitFunctionData_rightFun_pt (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunctionData.rightFun h.implicitFunctionData.pt = f a := by
+-  simp
+-
+-/-- The implicit function provided by the general theorem, from which we construct the more useful
+-form `IsContDiffImplicitAt.implicitFunction`. -/
+-noncomputable def implicitFunctionAux (h : IsContDiffImplicitAt n f f' a) : E → G → E × F :=
+-  h.implicitFunctionData.implicitFunction
+-
+-lemma implicitFunctionAux_fst (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ p in 𝓝 (a.1, f a), (h.implicitFunctionAux p.1 p.2).1 = p.1 :=
+-  h.implicitFunctionData.prod_map_implicitFunction.mono fun _ ↦ congr_arg Prod.fst
+-
+-lemma comp_implicitFunctionAux_eq_snd (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ p in 𝓝 (a.1, f a), f (h.implicitFunctionAux p.1 p.2) = p.2 :=
+-  h.implicitFunctionData.prod_map_implicitFunction.mono fun _ ↦ congr_arg Prod.snd
+-
+-/-- Implicit function `φ` defined by `f (x, φ x) = f a`. -/
+-noncomputable def implicitFunction (h : IsContDiffImplicitAt n f f' a) : E → F :=
+-  fun x ↦ (h.implicitFunctionAux x (f a)).2
+-
+-lemma implicitFunction_def (h : IsContDiffImplicitAt n f f' a) :
+-    h.implicitFunction = fun x ↦ (h.implicitFunctionData.implicitFunction.uncurry (x, f a)).2 :=
++/-- Implicit function `ψ` defined by `f (x, ψ x) = f u`. -/
++noncomputable def implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    E₁ → E₂ :=
++  (cdf.hasStrictFDerivAt pn).implicitFunctionOfProdDomain if₂
++
++theorem implicitFunction_def
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    cdf.implicitFunction pn if₂ = (cdf.hasStrictFDerivAt pn).implicitFunctionOfProdDomain if₂ := by
+   rfl
+ 
+-@[simp]
+-lemma implicitFunction_apply (h : IsContDiffImplicitAt n f f' a) (x : E) :
+-    h.implicitFunction x = (h.implicitFunctionData.implicitFunction x (f a)).2 := rfl
++/-- At the base point `u.1`, the implicit function evaluates to `u.2`. -/
++theorem implicitFunction_apply_self
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    cdf.implicitFunction pn if₂ u.1 = u.2 :=
++  eq_of_tendsto_nhds ((cdf.hasStrictFDerivAt pn).tendsto_implicitFunctionOfProdDomain if₂)
+ 
+ /-- `implicitFunction` is indeed the (local) implicit function defined by `f`. -/
+-lemma apply_implicitFunction (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ x in 𝓝 a.1, f (x, h.implicitFunction x) = f a := by
+-  have := h.comp_implicitFunctionAux_eq_snd
+-  have hfst := h.implicitFunctionAux_fst
+-  rw [nhds_prod_eq, eventually_swap_iff] at this hfst
+-  apply this.curry.self_of_nhds.mp
+-  apply hfst.curry.self_of_nhds.mono
+-  simp_rw [Prod.swap_prod_mk]
+-  intro x h1 h2
+-  rw [← h2]
+-  congr 1
+-  ext
+-  · rw [h1]
+-  · rfl
+-
+-theorem eventually_implicitFunction_apply_eq (h : IsContDiffImplicitAt n f f' a) :
+-    ∀ᶠ xy in 𝓝 a, f xy = f a → h.implicitFunction xy.1 = xy.2 := by
+-  refine h.implicitFunctionData.implicitFunction_apply_image.mono fun xy h₁ h₂ ↦ ?_
+-  simp_all
+-
+-/-- If the implicit equation `f` is $C^n$ at `(x, y)`, then its implicit function `φ` around `x` is
+-also $C^n$ at `x`. -/
+-theorem contDiffAt_implicitFunction (h : IsContDiffImplicitAt n f f' a) :
+-    ContDiffAt 𝕜 n h.implicitFunction a.1 := by
+-  have := h.implicitFunctionData.contDiff_implicitFunction contDiffAt_fst h.contDiffAt h.ne_zero
+-  rw [implicitFunction_def]
++theorem eventually_apply_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ x in 𝓝 u.1, f (x, cdf.implicitFunction pn if₂ x) = f u :=
++  (cdf.hasStrictFDerivAt pn).eventually_apply_implicitFunctionOfProdDomain if₂
++
++theorem eventually_apply_eq_iff_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ v in 𝓝 u, f v = f u ↔ cdf.implicitFunction pn if₂ v.1 = v.2 :=
++  (cdf.hasStrictFDerivAt pn).eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂
++
++theorem hasStrictFDerivAt_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    HasStrictFDerivAt (cdf.implicitFunction pn if₂)
++      (-(fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).inverse ∘L (fderiv 𝕜 f u ∘L .inl 𝕜 E₁ E₂)) u.1 :=
++  (cdf.hasStrictFDerivAt pn).hasStrictFDerivAt_implicitFunctionOfProdDomain if₂
++
++/-- If the implicit equation `f` is $C^n$ at `(u₁, u₂)`, then its implicit function `ψ` around `u₁`
++is also $C^n$ at `u₁`. -/
++theorem contDiffAt_implicitFunction
++    (cdf : ContDiffAt 𝕜 n f u) (pn : n ≠ 0) (if₂ : (fderiv 𝕜 f u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ContDiffAt 𝕜 n (cdf.implicitFunction pn if₂) u.1 := by
++  rw [ContDiffAt.implicitFunction_def, HasStrictFDerivAt.implicitFunctionOfProdDomain_def]
++  set φ := (cdf.hasStrictFDerivAt pn).implicitFunctionDataOfProdDomain if₂
++  have : ContDiffAt 𝕜 n φ.implicitFunction.uncurry (f u, u.1) := by
++    simpa [φ] using φ.contDiffAt_implicitFunction
++      (by simpa [φ] using cdf) (by simpa [φ] using contDiffAt_fst) pn
+   fun_prop
+ 
++end ContDiffAt
++
++/-- A predicate stating the sufficient conditions on an implicit equation `f : E₁ × E₂ → F` that
++will lead to a $C^n$ implicit function `ψ : E₁ → E₂`. -/
++@[deprecated "ContDiffAt.implicitFunction does not require this" (since := "2026-01-27")]
++structure IsContDiffImplicitAt (n : WithTop ℕ∞) (f : E₁ × E₂ → F) (f' : E₁ × E₂ →L[𝕜] F)
++    (u : E₁ × E₂) : Prop where
++  hasFDerivAt : HasFDerivAt f f' u
++  contDiffAt : ContDiffAt 𝕜 n f u
++  bijective : Function.Bijective (f'.comp (ContinuousLinearMap.inr 𝕜 E₁ E₂))
++  ne_zero : n ≠ 0
++
++namespace IsContDiffImplicitAt
++
++@[deprecated (since := "2026-01-27")]
++alias implicitFunction := ContDiffAt.implicitFunction
+
+exec
+/bin/bash -lc "sed -n '521,900p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
++
++@[deprecated (since := "2026-01-27")]
++alias implicitFunction_def := ContDiffAt.implicitFunction_def
++
++@[deprecated (since := "2026-01-27")]
++alias apply_implicitFunction := ContDiffAt.eventually_apply_implicitFunction
++
++@[deprecated (since := "2026-01-27")]
++alias eventually_implicitFunction_apply_eq := ContDiffAt.eventually_apply_eq_iff_implicitFunction
++
++@[deprecated (since := "2026-01-27")]
++alias contDiffAt_implicitFunction := ContDiffAt.contDiffAt_implicitFunction
++
+ end IsContDiffImplicitAt
++
++end
+diff --git a/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean b/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean
+new file mode 100644
+index 00000000000000..261746cc9cfb2e
+--- /dev/null
++++ b/Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean
+@@ -0,0 +1,133 @@
++/-
++Copyright (c) 2025 A Tucker. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: A Tucker
++-/
++module
++
++public import Mathlib.Analysis.Calculus.Implicit
++
++/-!
++# Implicit function theorem — domain a product space
++
++This specialization of the implicit function theorem applies to an uncurried bivariate function
++`f : E₁ × E₂ → F` and assumes strict differentiability of `f` at `u : E₁ × E₂` as well as
++invertibility of `f₂u : E₂ →L[𝕜] F` its partial derivative with respect to the second argument.
++
++It proves the existence of `ψ : E₁ → E₂` such that for `v` in a neighbourhood of `u` we have
++`f v = f u ↔ ψ v.1 = v.2`. This is `HasStrictFDerivAt.implicitFunctionOfProdDomain`. A formula for
++its first derivative follows.
++
++## Tags
++
++implicit function
++-/
++
++public section
++
++open Filter
++open scoped Topology
++
++variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
++  {E₁ : Type*} [NormedAddCommGroup E₁] [NormedSpace 𝕜 E₁] [CompleteSpace E₁]
++  {E₂ : Type*} [NormedAddCommGroup E₂] [NormedSpace 𝕜 E₂] [CompleteSpace E₂]
++  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [CompleteSpace F]
++
++namespace HasStrictFDerivAt
++
++variable {u : E₁ × E₂} {f : E₁ × E₂ → F} {f'u : E₁ × E₂ →L[𝕜] F}
++
++/-- Given `f : E₁ × E₂ → F` strictly differentiable at `u` with invertible partial derivative
++`f₂u : E₂ →L[𝕜] F`, we may construct an `ImplicitFunctionData 𝕜 (E₁ × E₂) F E₁` with `f` as its
++`leftFun` and `Prod.fst : E₁ × E₂ → E₁` as its `rightFun` by proving that the kernels of the
++associated `leftDeriv` and `rightDeriv` are complementary. -/
++def implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ImplicitFunctionData 𝕜 (E₁ × E₂) F E₁ where
++  leftFun := f
++  rightFun := Prod.fst
++  pt := u
++  leftDeriv := f'u
++  hasStrictFDerivAt_leftFun := dfu
++  rightDeriv := .fst 𝕜 E₁ E₂
++  hasStrictFDerivAt_rightFun := hasStrictFDerivAt_fst
++  range_leftDeriv := by
++    have : (f'u ∘L .inr 𝕜 E₁ E₂).range ≤ f'u.range := LinearMap.range_comp_le_range ..
++    rwa [LinearMap.range_eq_top.mpr if₂u.surjective, top_le_iff] at this
++  range_rightDeriv := Submodule.range_fst
++  isCompl_ker := by
++    constructor
++    · rw [LinearMap.disjoint_ker]
++      intro (_, y) h rfl
++      simpa using (injective_iff_map_eq_zero _).mp if₂u.injective y h
++    · rw [Submodule.codisjoint_iff_exists_add_eq]
++      intro v
++      have ⟨y, hy⟩ := if₂u.surjective (f'u v)
++      use v - (0, y), (0, y)
++      aesop
++
++@[simp] theorem pt_implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    (dfu.implicitFunctionDataOfProdDomain if₂u).pt = u := by
++  rfl
++
++@[simp] theorem leftFun_implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    (dfu.implicitFunctionDataOfProdDomain if₂u).leftFun = f := by
++  rfl
++
++@[simp] theorem rightFun_implicitFunctionDataOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    (dfu.implicitFunctionDataOfProdDomain if₂u).rightFun = Prod.fst := by
++  rfl
++
++/-- Implicit function `ψ : E₁ → E₂` associated with the (uncurried) bivariate function
++`f : E₁ × E₂ → F` at `u : E₁ × E₂`. -/
++noncomputable def implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    E₁ → E₂ :=
++  fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2
++
++theorem implicitFunctionOfProdDomain_def
++    {dfu : HasStrictFDerivAt f f'u u} {if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible} :
++    dfu.implicitFunctionOfProdDomain if₂u =
++      fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2 := by
++  rfl
++
++theorem eventually_apply_eq_iff_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ v in 𝓝 u, f v = f u ↔ dfu.implicitFunctionOfProdDomain if₂u v.1 = v.2 := by
++  let φ := dfu.implicitFunctionDataOfProdDomain if₂u
++  filter_upwards [φ.leftFun_eq_iff_implicitFunction, φ.rightFun_implicitFunction_eq_rightFun]
++  exact fun v h _ => Iff.trans h ⟨congrArg _, by aesop⟩
++
++theorem hasStrictFDerivAt_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    HasStrictFDerivAt (dfu.implicitFunctionOfProdDomain if₂u)
++      (-(f'u ∘L .inr 𝕜 E₁ E₂).inverse ∘L (f'u ∘L .inl 𝕜 E₁ E₂)) u.1 := by
++  suffices f'u ∘L (.prod (.id ..) (-(f'u ∘L .inr ..).inverse ∘L (f'u ∘L .inl ..))) = 0 from
++    ((dfu.implicitFunctionDataOfProdDomain if₂u).hasStrictFDerivAt_implicitFunction _
++      (ContinuousLinearMap.fst_comp_prod _ _) this).snd
++  ext
++  rw [f'u.comp_apply, ← f'u.comp_inl_add_comp_inr]
++  simp [map_neg, if₂u]
++
++theorem tendsto_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    Tendsto (dfu.implicitFunctionOfProdDomain if₂u) (𝓝 u.1) (𝓝 u.2) := by
++  have := (dfu.hasStrictFDerivAt_implicitFunctionOfProdDomain if₂u).continuousAt.tendsto
++  rwa [(dfu.eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂u).self_of_nhds.mp rfl] at this
++
++theorem eventually_apply_implicitFunctionOfProdDomain
++    (dfu : HasStrictFDerivAt f f'u u) (if₂u : (f'u ∘L .inr 𝕜 E₁ E₂).IsInvertible) :
++    ∀ᶠ x in 𝓝 u.1, f (x, dfu.implicitFunctionOfProdDomain if₂u x) = f u := by
++  have hψ := dfu.tendsto_implicitFunctionOfProdDomain if₂u
++  set ψ := dfu.implicitFunctionOfProdDomain if₂u
++  suffices ∀ᶠ x in 𝓝 u.1, f (x, ψ x) = f u ↔ ψ x = ψ x by simpa using this
++  apply Eventually.image_of_prod (r := fun x y => f (x, y) = f u ↔ ψ x = y) hψ
++  rw [← nhds_prod_eq]
++  exact dfu.eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂u
++
++end HasStrictFDerivAt
++
++end
+
+codex
+The main substantive addition is a new `HasStrictFDerivAt`-level bridge for product domains, and `ImplicitContDiff` is being rewritten around that bridge. I’m checking whether the new public API matches the source-facing bivariate implicit-function statement or whether it accidentally swaps the owner abstraction and weakens the semantics.
+exec
+/bin/bash -lc 'rg -n "review|decision|thread|requested|comment" pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ exited 127 in 0ms:
+/bin/bash: line 1: rg: command not found
+
+exec
+/bin/bash -lc "sed -n '220,420p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "aaa12dbfe087d356cea5a3dc03a3f96024751d8f",
+          "message": "Merge branch 'master' into agjftucker/implicit",
+          "authoredDate": "2025-07-11T14:36:27Z",
+          "committedDate": "2025-07-11T14:36:27Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 783017,
+          "deletions": 395773,
+          "changedFilesIfAvailable": 7279
+        }
+      },
+      {
+        "commit": {
+          "oid": "d543e9a4e829b7baca21e6a26900ae97c7925278",
+          "message": "Merge branch 'master' into agjftucker/implicit",
+          "authoredDate": "2025-07-29T18:56:00Z",
+          "committedDate": "2025-07-29T18:56:00Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 25556,
+          "deletions": 10081,
+          "changedFilesIfAvailable": 1555
+        }
+      },
+      {
+        "commit": {
+          "oid": "c98af70eb647462032e924443f7677cf659f240c",
+          "message": "apply review suggestion 3, also rename X to E₁, Y to E₂, Z to F, fx to f₁, fy to f₂, p₀ to x, p to y, x to u etc.",
+          "authoredDate": "2025-07-31T20:09:49Z",
+          "committedDate": "2025-07-31T20:09:49Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 64,
+          "deletions": 65,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "bdcb0887e3b42dfd79ff93c5fa2f7e0e15ab0754",
+          "message": "include `hasStrictFDerivAt_uncurry_coprod` relating partial derivatives to derivative in product space",
+          "authoredDate": "2025-08-01T16:26:21Z",
+          "committedDate": "2025-08-01T16:26:21Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 162,
+          "deletions": 2,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "ecb262e7ac9274b47262445b0211de8b786d4c8c",
+          "message": "introduce new `implicitFunOfBivariate` and rename the old one to `implicitFunOfProdDomain`",
+          "authoredDate": "2025-08-01T20:24:37Z",
+          "committedDate": "2025-08-01T20:24:37Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 32,
+          "deletions": 26,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "1d9bcc59a701604694e96e33f8703bcd9903e636",
+          "message": "is it going to build finally?",
+          "authoredDate": "2025-08-02T07:51:03Z",
+          "committedDate": "2025-08-02T07:51:03Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 33,
+          "deletions": 31,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "52c1686c9f88ae8c4a8dcbcd00ff79f1bb916a65",
+          "message": "rejig typeclasses and comments, addressing review suggestion 2",
+          "authoredDate": "2025-08-05T09:41:55Z",
+          "committedDate": "2025-08-05T09:41:55Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 85,
+          "deletions": 53,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "e86ef09c3b936d49f839ed104d2aecc4e8949a97",
+          "message": "Merge branch 'master' into agjftucker/implicit",
+          "authoredDate": "2025-08-12T12:39:27Z",
+          "committedDate": "2025-08-12T12:39:27Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 19422,
+          "deletions": 19217,
+          "changedFilesIfAvailable": 2037
+        }
+      },
+      {
+        "commit": {
+          "oid": "835355460c91d9507af6b98c25ac4a3374561da1",
+          "message": "remove unnecessary partials theorem and go back to `...ProdDomain`",
+          "authoredDate": "2025-08-12T13:43:33Z",
+          "committedDate": "2025-08-12T13:43:33Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 37,
+          "deletions": 80,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "7fb32c14477df302fea425e265f2b18ba3e9c481",
+          "message": "revert name change already in #27634 and apply review suggestion 1",
+          "authoredDate": "2025-08-12T14:57:29Z",
+          "committedDate": "2025-08-12T14:57:29Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 12,
+          "deletions": 12,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e30f9bd492b31c966d0b258dd484d69053092fba",
+          "message": "oops finish the job of name revert",
+          "authoredDate": "2025-08-12T15:06:43Z",
+          "committedDate": "2025-08-12T15:06:43Z",
+          "author": {
+            "name": "agjftucker",
+
+codex
+I hit a missing `rg` binary in this sandbox, so I’m falling back to simpler reads. I only need enough PR context to see whether there were substantive review objections; the diff itself remains the basis for the decision.
+exec
+/bin/bash -lc "grep -n 'review\\|decision\\|thread\\|requested\\|comments' pr.json | head -n 50" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+5:  "body": "This PR continues the work from #16743.\r\n\r\nOriginal PR: https://github.com/leanprover-community/mathlib4/pull/16743\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #28352\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)",
+47:  "comments": {
+74:          "message": "Mess around with comments",
+264:          "message": "apply review suggestion 3, also rename X to E₁, Y to E₂, Z to F, fx to f₁, fy to f₂, p₀ to x, p to y, x to u etc.",
+340:          "message": "rejig typeclasses and comments, addressing review suggestion 2",
+397:          "message": "revert name change already in #27634 and apply review suggestion 1",
+492:          "message": "adjust comments to reflect loss of implicitFunOfBivariate from this file",
+739:          "message": "move implicit args to `variable` and condense some comments",
+758:          "message": "Apply suggestions from code review @winstonyin\n\nCo-authored-by: Winston Yin <winstonyin@gmail.com>",
+834:          "message": "Apply suggestions from code review\n\nCo-authored-by: Jireh Loreaux <loreaujy@gmail.com>",
+872:          "message": "tinker with comments and labels and change haveI to have",
+890:  "reviews": {
+893:  "reviewThreads": {
+899:  "reviewThreadsEnriched": [],
+900:  "reviewRequestHistory": {
+
+exec
+/bin/bash -lc "sed -n '420,620p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 1,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "63f534c0d29f7874cfb3477b8bec2dfe64504ec3",
+          "message": "is CI working today?",
+          "authoredDate": "2025-08-16T00:50:40Z",
+          "committedDate": "2025-08-16T00:50:40Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 49,
+          "deletions": 47,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "fe91c271ac6d0c02185afa347f4f66d9ba5944ab",
+          "message": "Merge branch 'master' into agjftucker/implicit",
+          "authoredDate": "2025-09-29T07:32:21Z",
+          "committedDate": "2025-09-29T07:32:21Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 108480,
+          "deletions": 59883,
+          "changedFilesIfAvailable": 4404
+        }
+      },
+      {
+        "commit": {
+          "oid": "ba3dc620c2dedb4cf60ac184bd89c656c1cbf80d",
+          "message": "defer implicitFunOfBivariate and its dependencies to a later PR",
+          "authoredDate": "2025-09-29T08:11:34Z",
+          "committedDate": "2025-09-29T08:11:34Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 2,
+          "deletions": 142,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "6056937a9ad918a416a04e3718114ae07c315910",
+          "message": "adjust comments to reflect loss of implicitFunOfBivariate from this file",
+          "authoredDate": "2025-09-29T18:14:53Z",
+          "committedDate": "2025-09-29T18:14:53Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 7,
+          "deletions": 8,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "21b8a3a91452eb82a2016d3015f328969931fb52",
+          "message": "remove probably misplaced heading",
+          "authoredDate": "2025-09-29T18:22:26Z",
+          "committedDate": "2025-09-29T18:22:26Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 0,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ea6d14a153fab4a1a9505c80413c34c14bf9869c",
+          "message": "apply two comment changes suggested by j-loreaux\n\nCo-authored-by: Jireh Loreaux <loreaujy@gmail.com>",
+          "authoredDate": "2025-11-29T19:24:07Z",
+          "committedDate": "2025-11-29T19:24:07Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "GitHub",
+            "email": "noreply@github.com"
+          },
+          "additions": 4,
+          "deletions": 4,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d4ad06672bd7fea03ab6de30bea7c5ddb4e2e999",
+          "message": "Merge branch 'master' into agjftucker/implicit",
+          "authoredDate": "2025-11-29T19:31:31Z",
+          "committedDate": "2025-11-29T19:31:31Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 211293,
+          "deletions": 91096,
+          "changedFilesIfAvailable": 7554
+        }
+      },
+      {
+        "commit": {
+          "oid": "e6da2eba912ad990325ef8a10291e9816212d49d",
+          "message": "how has winstonyin leapfrogged over all my PRs?",
+          "authoredDate": "2025-11-29T19:48:38Z",
+          "committedDate": "2025-11-29T19:48:38Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 6,
+          "deletions": 5,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "74d40021681cea6f69c7cd402070787ac8d492c2",
+          "message": "Merge branch 'master' into agjftucker/implicit",
+          "authoredDate": "2026-01-09T08:42:28Z",
+          "committedDate": "2026-01-09T08:42:28Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 103792,
+          "deletions": 49870,
+          "changedFilesIfAvailable": 5147
+        }
+      },
+      {
+        "commit": {
+          "oid": "992d4dd48ac05f635b70460d87d423cd700da89d",
+          "message": "(hopefully) make minimal changes required to adapt",
+          "authoredDate": "2026-01-18T23:00:21Z",
+          "committedDate": "2026-01-18T23:00:21Z",
+          "author": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "committer": {
+            "name": "agjftucker",
+            "email": "agjftucker@gmail.com"
+          },
+          "additions": 111,
+          "deletions": 187,
+          "changedFilesIfAvailable": 2
+        }
+
+exec
+/bin/bash -lc "sed -n '890,980p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 16743,
+      "title": "feat(Analysis/Calculus/Implicit): define HasStrictDerivAt.implicitFunOfBivariate",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/16743",
+      "actor": "agjftucker",
+      "createdAt": "2025-07-11T08:45:46Z"
+    },
+    {
+      "type": null,
+      "number": 30077,
+      "title": "feat(Analysis/Calculus/ImplicitFunction): define implicitFunctionOfBivariate",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/30077",
+      "actor": "agjftucker",
+      "createdAt": "2025-09-29T19:08:04Z"
+    },
+    {
+      "type": null,
+      "number": 27634,
+      "title": "fix(Analysis/Calculus/Implicit): consistently rename {`map`, `fun`, `function`} to `fun`",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/27634",
+      "actor": "agjftucker",
+      "createdAt": "2025-09-29T19:23:36Z"
+    }
+  ]
+}
+
+exec
+/bin/bash -lc "grep -n 'implicitFunctionOfProdDomain\\|implicitFunctionDataOfProdDomain\\|eventually_apply_eq_iff_implicitFunctionOfProdDomain\\|contDiffAt_implicitFunction' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+322:+theorem contDiffAt_implicitFunction {φ : ImplicitFunctionData 𝕜 E₁ E₂ F} {n : WithTop ℕ∞}
+434:+  (cdf.hasStrictFDerivAt pn).implicitFunctionOfProdDomain if₂
+438:+    cdf.implicitFunction pn if₂ = (cdf.hasStrictFDerivAt pn).implicitFunctionOfProdDomain if₂ := by
+448:+  eq_of_tendsto_nhds ((cdf.hasStrictFDerivAt pn).tendsto_implicitFunctionOfProdDomain if₂)
+473:-theorem contDiffAt_implicitFunction (h : IsContDiffImplicitAt n f f' a) :
+480:+  (cdf.hasStrictFDerivAt pn).eventually_apply_implicitFunctionOfProdDomain if₂
+485:+  (cdf.hasStrictFDerivAt pn).eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂
+491:+  (cdf.hasStrictFDerivAt pn).hasStrictFDerivAt_implicitFunctionOfProdDomain if₂
+495:+theorem contDiffAt_implicitFunction
+498:+  rw [ContDiffAt.implicitFunction_def, HasStrictFDerivAt.implicitFunctionOfProdDomain_def]
+499:+  set φ := (cdf.hasStrictFDerivAt pn).implicitFunctionDataOfProdDomain if₂
+501:+    simpa [φ] using φ.contDiffAt_implicitFunction
+532:+alias contDiffAt_implicitFunction := ContDiffAt.contDiffAt_implicitFunction
+560:+`f v = f u ↔ ψ v.1 = v.2`. This is `HasStrictFDerivAt.implicitFunctionOfProdDomain`. A formula for
+586:+def implicitFunctionDataOfProdDomain
+611:+@[simp] theorem pt_implicitFunctionDataOfProdDomain
+613:+    (dfu.implicitFunctionDataOfProdDomain if₂u).pt = u := by
+616:+@[simp] theorem leftFun_implicitFunctionDataOfProdDomain
+618:+    (dfu.implicitFunctionDataOfProdDomain if₂u).leftFun = f := by
+621:+@[simp] theorem rightFun_implicitFunctionDataOfProdDomain
+623:+    (dfu.implicitFunctionDataOfProdDomain if₂u).rightFun = Prod.fst := by
+628:+noncomputable def implicitFunctionOfProdDomain
+631:+  fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2
+633:+theorem implicitFunctionOfProdDomain_def
+635:+    dfu.implicitFunctionOfProdDomain if₂u =
+636:+      fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2 := by
+639:+theorem eventually_apply_eq_iff_implicitFunctionOfProdDomain
+641:+    ∀ᶠ v in 𝓝 u, f v = f u ↔ dfu.implicitFunctionOfProdDomain if₂u v.1 = v.2 := by
+642:+  let φ := dfu.implicitFunctionDataOfProdDomain if₂u
+646:+theorem hasStrictFDerivAt_implicitFunctionOfProdDomain
+648:+    HasStrictFDerivAt (dfu.implicitFunctionOfProdDomain if₂u)
+651:+    ((dfu.implicitFunctionDataOfProdDomain if₂u).hasStrictFDerivAt_implicitFunction _
+657:+theorem tendsto_implicitFunctionOfProdDomain
+659:+    Tendsto (dfu.implicitFunctionOfProdDomain if₂u) (𝓝 u.1) (𝓝 u.2) := by
+660:+  have := (dfu.hasStrictFDerivAt_implicitFunctionOfProdDomain if₂u).continuousAt.tendsto
+661:+  rwa [(dfu.eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂u).self_of_nhds.mp rfl] at this
+663:+theorem eventually_apply_implicitFunctionOfProdDomain
+665:+    ∀ᶠ x in 𝓝 u.1, f (x, dfu.implicitFunctionOfProdDomain if₂u x) = f u := by
+666:+  have hψ := dfu.tendsto_implicitFunctionOfProdDomain if₂u
+667:+  set ψ := dfu.implicitFunctionOfProdDomain if₂u
+671:+  exact dfu.eventually_apply_eq_iff_implicitFunctionOfProdDomain if₂u
+
+codex
+I’ve reduced this to one question: is there an actual mathematical/API problem, or only cleanup-level issues? I’m doing one last pass over the changed declarations for hard-policy violations in the final public Lean surface, because those are enough to require revision even if the construction itself is sound.
+exec
+/bin/bash -lc 'grep -n "fun .*=>" pr.diff | head -n 80' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+87:   φ.hasStrictFDerivAt.eventually_right_inverse.mono fun ⟨_, _⟩ h => h
+95:-  φ.prod_map_implicitFunction.mono fun _ => congr_arg Prod.fst
+96:+  φ.prodFun_implicitFunction.mono fun _ => congr_arg Prod.fst
+104:-  φ.prod_map_implicitFunction.mono fun _ => congr_arg Prod.snd
+105:+  φ.prodFun_implicitFunction.mono fun _ => congr_arg Prod.snd
+127:+  constructor <;> exact fun h => by rwa [← h]
+631:+  fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2
+636:+      fun x => ((dfu.implicitFunctionDataOfProdDomain if₂u).implicitFunction (f u) x).2 := by
+644:+  exact fun v h _ => Iff.trans h ⟨congrArg _, by aesop⟩
+669:+  apply Eventually.image_of_prod (r := fun x y => f (x, y) = f u ↔ ψ x = y) hψ
+
+exec
+/bin/bash -lc "grep -n \"Classical.choose\\|@\\|axiom\\|sorry\\|(.* := .*).*\" pr.diff | head -n 80" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_26985
+ succeeded in 0ms:
+5:@@ -1704,6 +1704,7 @@ public import Mathlib.Analysis.Calculus.FormalMultilinearSeries
+17:@@ -16,7 +16,7 @@ public import Mathlib.Analysis.Normed.Module.Complemented
+26:@@ -28,7 +28,7 @@ that the kernel of `f'` is complemented, hence the only assumptions are `HasStri
+35:@@ -47,8 +47,7 @@ invertible derivative `∂f/∂y`, see `IsContDiffImplicitAt.implicitFunction`.
+39:-@[expose] public section
+45:@@ -129,7 +128,7 @@ def prodFun (x : E) : F × G :=
+48: @[simp]
+54:@@ -161,17 +160,22 @@ complementary subspaces of `E`, then `implicitFunction` is the unique (germ of a
+67: @[simp]
+72: @[deprecated (since := "2025-08-29")] alias toPartialHomeomorph_coe := toOpenPartialHomeomorph_coe
+79: @[deprecated (since := "2025-08-29")] alias
+80:@@ -190,22 +194,46 @@ theorem map_pt_mem_toOpenPartialHomeomorph_target :
+81: @[deprecated (since := "2025-08-29")] alias
+90:+@[deprecated (since := "2026-01-27")]
+98:+@[deprecated (since := "2026-01-27")]
+107:+@[deprecated (since := "2026-01-27")]
+132:@@ -243,7 +271,7 @@ theorem rightDeriv_fderiv_implicitFunction (φ : ImplicitFunctionData 𝕜 E F G
+141:@@ -252,6 +280,9 @@ theorem implicitFunction_hasStrictFDerivAt (g'inv : G →L[𝕜] E)
+145:+@[deprecated (since := "2026-01-27")]
+151:@@ -348,7 +379,7 @@ end Defs
+152: @[simp]
+159: @[deprecated (since := "2025-08-29")] alias
+160:@@ -357,7 +388,7 @@ theorem implicitToOpenPartialHomeomorphOfComplemented_fst (hf : HasStrictFDerivA
+164:-      (f y, Classical.choose hker (y - a)) :=
+165:+      (f y, Classical.choose hker (y - a)) := by
+168: @[deprecated (since := "2025-08-29")] alias implicitToPartialHomeomorphOfComplemented_apply :=
+169:@@ -433,7 +464,7 @@ theorem to_implicitFunctionOfComplemented (hf : HasStrictFDerivAt f f' a) (hf' :
+178:@@ -475,7 +506,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] {E :
+187:@@ -490,7 +521,7 @@ variable {f f'}
+189: @[simp]
+195: @[deprecated (since := "2025-08-29")] alias
+196:@@ -500,7 +531,7 @@ theorem implicitToOpenPartialHomeomorph_fst (hf : HasStrictFDerivAt f f' a) (hf'
+204: @[deprecated (since := "2025-08-29")] alias
+205:@@ -509,7 +540,7 @@ theorem implicitToOpenPartialHomeomorph_apply_ker (hf : HasStrictFDerivAt f f' a
+206: @[simp]
+213: @[deprecated (since := "2025-08-29")] alias
+214:@@ -518,7 +549,7 @@ theorem implicitToOpenPartialHomeomorph_self (hf : HasStrictFDerivAt f f' a) (hf
+222: @[deprecated (since := "2025-08-29")] alias
+223:@@ -527,7 +558,7 @@ theorem mem_implicitToOpenPartialHomeomorph_source (hf : HasStrictFDerivAt f f'
+231: @[deprecated (since := "2025-08-29")] alias
+232:@@ -548,13 +579,13 @@ alias _root_.Filter.Tendsto.implicitFunction := tendsto_implicitFunction
+240: @[simp]
+248:@@ -562,14 +593,16 @@ of some point. -/
+271:@@ -5,7 +5,7 @@ Authors: Winston Yin
+280:@@ -14,169 +14,118 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
+304:-@[expose] public section
+357:-@[deprecated IsContDiffImplicitAt.ne_zero (since := "2025-12-22")]
+389:-@[simp]
+393:-@[simp]
+397:-@[deprecated "use simp" (since := "2026-01-08")]
+402:-@[simp]
+406:-@[deprecated "use simp" (since := "2026-01-08")]
+441:-@[simp]
+509:+@[deprecated "ContDiffAt.implicitFunction does not require this" (since := "2026-01-27")]
+519:+@[deprecated (since := "2026-01-27")]
+522:+@[deprecated (since := "2026-01-27")]
+525:+@[deprecated (since := "2026-01-27")]
+528:+@[deprecated (since := "2026-01-27")]
+531:+@[deprecated (since := "2026-01-27")]
+542:@@ -0,0 +1,133 @@
+611:+@[simp] theorem pt_implicitFunctionDataOfProdDomain
+616:+@[simp] theorem leftFun_implicitFunctionDataOfProdDomain
+621:+@[simp] theorem rightFun_implicitFunctionDataOfProdDomain
+669:+  apply Eventually.image_of_prod (r := fun x y => f (x, y) = f u ↔ ψ x = y) hψ
+
+codex
+REVISE: The new `ProdDomain` bridge looks mathematically faithful and keeps the source-facing implicit function central, but the final Lean surface still violates the hard style requirements in the prompt: the diff introduces several ASCII lambdas `fun ... =>` in new/touched declarations and proofs, notably in `Mathlib/Analysis/Calculus/ImplicitFunction/ProdDomain.lean` (the body of `implicitFunctionOfProdDomain`, `implicitFunctionOfProdDomain_def`, `eventually_apply_eq_iff_implicitFunctionOfProdDomain`, and the relation passed to `Eventually.image_of_prod`) and in the new proof term for `leftFun_eq_iff_implicitFunction` in `Implicit.lean`; these should be rewritten with `fun ... ↦` before approval.
+tokens used
+48,096

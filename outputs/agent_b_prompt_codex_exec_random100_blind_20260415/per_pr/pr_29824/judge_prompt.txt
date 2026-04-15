@@ -1,0 +1,57 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 29824,
+    "title": "[Merged by Bors] - feat(Algebra/Order/Star): add `StarOrderedRing (Π i, A i)`"
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "original_line": 20,
+      "body": "```suggestion\r\n  le_iff xa xy := by\r\n```"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "original_line": 24,
+      "body": "```suggestion\r\n      rw [← closure_pi fun _ => Set.mem_range.mpr ⟨0, by simp⟩]\r\n```"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "original_line": 21,
+      "body": "How about we unify this with the `simp only` below:\n```suggestion\n```"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": null,
+      "original_line": 31,
+      "body": "If we drop the `simp only` above:\n```suggestion\n    simp only [this, Pi.le_def, StarOrderedRing.le_iff, mem_pi, Set.mem_univ, forall_const]\n```"
+    },
+    {
+      "thread_index": 4,
+      "path": "Mathlib/Algebra/Order/Star/Pi.lean",
+      "line": 14,
+      "original_line": 14,
+      "body": "Is finiteness necessary? If not, how much harder is the proof?\nI think it is. `AddSubmonoid.closure_pi` uses finiteness.\nSorry, I'm not sure which question you're answering here.\r\n\r\nIf it is true without finiteness but much harder then I think we can merge this as-is with a TODO explaining we'd like to drop the redundant hypothesis. If it is true but not so hard, then I think we should do it.\r\n\r\nIf we're not sure whether finiteness is necessary, then probably we should think a bit more before merging (I won't have time till next week).\nSorry, I meant that I do think finiteness is necessary here.\nHmm, I'm afraid I'm literally out of time for today but I'd like to think about this some more. Perhaps there is a proof that does not need the lemma you mention."
+    }
+  ]
+}

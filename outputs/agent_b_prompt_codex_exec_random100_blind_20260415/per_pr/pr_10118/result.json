@@ -1,0 +1,97 @@
+{
+  "pr_id": 10118,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 74.372,
+  "decision": "APPROVED",
+  "decision_reason": null,
+  "format_ok": true,
+  "historical_thread_count": 5,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_10000_to_10999/pr_10118.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_10000_to_10999/pr_10118.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_10000_to_10999/pr_10118.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/evaluation.json",
+  "last_message": "APPROVED",
+  "stdout_tail": "APPROVED\n",
+  "stderr_tail": "{x : E} (h : x ≠ 0) (y : 𝕜 ∙ x) :\n+    toSpanNonzeroSingleton 𝕜 x h (coord 𝕜 x h y) = y :=\n+  (toSpanNonzeroSingleton 𝕜 x h).apply_symm_apply y\n+#align continuous_linear_equiv.to_span_nonzero_singleton_coord ContinuousLinearEquiv.toSpanNonzeroSingleton_coord\n+\n+@[simp]\n+theorem coord_self (x : E) (h : x ≠ 0) :\n+    (coord 𝕜 x h) (⟨x, Submodule.mem_span_singleton_self x⟩ : 𝕜 ∙ x) = 1 :=\n+  LinearEquiv.coord_self 𝕜 E x h\n+#align continuous_linear_equiv.coord_self ContinuousLinearEquiv.coord_self\n+\n+end Normed\n+\n+end ContinuousLinearEquiv\n+\n+namespace LinearIsometryEquiv\n+\n+variable [NormedDivisionRing 𝕜] [SeminormedAddCommGroup E] [Module 𝕜 E] [BoundedSMul 𝕜 E]\n+\n+/-- Given a unit element `x` of a normed space `E` over a field `𝕜`, the natural\n+    linear isometry equivalence from `E` to the span of `x`.-/\n+noncomputable def toSpanUnitSingleton (x : E) (hx : ‖x‖ = 1) :\n+    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where\n+  toLinearEquiv := LinearEquiv.toSpanNonzeroSingleton 𝕜 E x (by aesop)\n+  norm_map' := by\n+    intro\n+    rw [LinearEquiv.toSpanNonzeroSingleton_homothety, hx, one_mul]\n+\n+@[simp] theorem toSpanUnitSingleton_apply (x : E) (hx : ‖x‖ = 1) (r : 𝕜) :\n+    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ : 𝕜 ∙ x) := by\n+  rfl\ndiff --git a/Mathlib/Data/IsROrC/Basic.lean b/Mathlib/Data/IsROrC/Basic.lean\nindex 48d7f2455d21de..d73925dba2835c 100644\n--- a/Mathlib/Data/IsROrC/Basic.lean\n+++ b/Mathlib/Data/IsROrC/Basic.lean\n\ncodex\nI’ve got the main refactor: the PR moves single-span normed-space API into a new `Span.lean`, retargets one theorem to a root `LinearEquiv` homothety lemma, and adds a `LinearIsometryEquiv.toSpanUnitSingleton`. I’m checking whether that new public entry is mathematically faithful and whether the relocation introduces any API/style regressions visible from the diff itself.\nexec\n/bin/bash -lc \"sed -n '260,420p' pr.diff\" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118\n succeeded in 0ms:\n+++ b/Mathlib/Data/IsROrC/Basic.lean\n@@ -6,6 +6,7 @@ Authors: Frédéric Dupuis\n import Mathlib.Data.Real.Sqrt\n import Mathlib.Analysis.NormedSpace.Star.Basic\n import Mathlib.Analysis.NormedSpace.ContinuousLinearMap\n+import Mathlib.Analysis.NormedSpace.Basic\n \n #align_import data.is_R_or_C.basic from \"leanprover-community/mathlib\"@\"baa88307f3e699fa7054ef04ec79fa4f056169cb\"\n \ndiff --git a/Mathlib/LinearAlgebra/Span.lean b/Mathlib/LinearAlgebra/Span.lean\nindex 773a2575495e3f..78a53604015a3d 100644\n--- a/Mathlib/LinearAlgebra/Span.lean\n+++ b/Mathlib/LinearAlgebra/Span.lean\n@@ -1099,12 +1099,14 @@ def toSpanNonzeroSingleton : R ≃ₗ[R] R ∙ x :=\n     (LinearEquiv.ofEq (range <| toSpanSingleton R M x) (R ∙ x) (span_singleton_eq_range R M x).symm)\n #align linear_equiv.to_span_nonzero_singleton LinearEquiv.toSpanNonzeroSingleton\n \n+@[simp] theorem toSpanNonzeroSingleton_apply (t : R) :\n+    LinearEquiv.toSpanNonzeroSingleton R M x h t =\n+      (⟨t • x, Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)⟩ : R ∙ x) := by\n+  rfl\n+\n theorem toSpanNonzeroSingleton_one :\n     LinearEquiv.toSpanNonzeroSingleton R M x h 1 =\n-      (⟨x, Submodule.mem_span_singleton_self x⟩ : R ∙ x) := by\n-  apply SetLike.coe_eq_coe.mp\n-  have : ↑(toSpanNonzeroSingleton R M x h 1) = toSpanSingleton R M x 1 := rfl\n-  rw [this, toSpanSingleton_one, Submodule.coe_mk]\n+      (⟨x, Submodule.mem_span_singleton_self x⟩ : R ∙ x) := by simp\n #align linear_equiv.to_span_nonzero_singleton_one LinearEquiv.toSpanNonzeroSingleton_one\n \n /-- Given a nonzero element `x` of a torsion-free module `M` over a ring `R`, the natural\n\nexec\n/bin/bash -lc \"rg -n \\\"toSpanUnitSingleton|toSpanNonzeroSingleton_homothety|coord_norm|Span\\\\.lean|ContinuousLinearMap\\\\.lean|OperatorNorm\\\\.lean\\\" pr.diff\" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118\n exited 127 in 0ms:\n/bin/bash: line 1: rg: command not found\n\ncodex\nAPPROVED\ntokens used\n36,228\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 12.839,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 5,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "`APPROVED` raises no concern at all, so it does not capture any of the underlying issues or suggestions in the historical review threads.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "The generated review is only an approval and does not identify the accidental rogue change mentioned in the thread."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "The generated review does not capture this specific code-style/content suggestion about the declaration header."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "The generated review does not mention this concrete implementation suggestion for `toSpanUnitSingleton_apply`."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "The generated review does not capture this specific requested edit to the variable declaration line."
+      },
+      {
+        "thread_index": 4,
+        "verdict": "no_match",
+        "reason": "The generated review does not express this nit-level refactor combining the definition and simp theorem."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_10118/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not identify the accidental rogue change mentioned in the thread.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture this specific code-style/content suggestion about the declaration header.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The generated review does not mention this concrete implementation suggestion for `toSpanUnitSingleton_apply`.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture this specific requested edit to the variable declaration line.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The generated review does not express this nit-level refactor combining the definition and simp theorem.\"}],\"judgment_summary\":\"`APPROVED` raises no concern at all, so it does not capture any of the underlying issues or suggestions in the historical review threads.\"}\n",
+    "judge_stderr_tail": "y\nreasoning effort: medium\nreasoning summaries: none\nsession id: 019d9158-8c6e-7941-ae9d-a55e9141545b\n--------\nuser\n{\n  \"task\": \"Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 10118,\n    \"title\": \"[Merged by Bors] - feat(NormedSpace): Move toSpanNonzeroSingleton to new file and add LinearIsometryEquiv\"\n  },\n  \"generated_review\": \"APPROVED\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Analysis/NormedSpace/LinearIsometry.lean\",\n      \"line\": null,\n      \"original_line\": 31,\n      \"body\": \"??\\nUps, probably a rogue change from another branch. I'm sorry\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Analysis/NormedSpace/Span.lean\",\n      \"line\": null,\n      \"original_line\": 110,\n      \"body\": \"```suggestion\\r\\n    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where\\r\\n```\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/Analysis/NormedSpace/Span.lean\",\n      \"line\": null,\n      \"original_line\": 117,\n      \"body\": \"```suggestion\\r\\n    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ :  𝕜 ∙ x) := by\\r\\n```\"\n    },\n    {\n      \"thread_index\": 3,\n      \"path\": \"Mathlib/Analysis/NormedSpace/LinearIsometry.lean\",\n      \"line\": null,\n      \"original_line\": 31,\n      \"body\": \"```suggestion\\r\\nvariable {R R₂ R₃ R₄ E E₂ E₃ E₄ F 𝓕 : Type*} [Semiring R] [Semiring R₂] [Semiring R₃] [Semiring R₄]\\r\\n```\"\n    },\n    {\n      \"thread_index\": 4,\n      \"path\": \"Mathlib/Analysis/NormedSpace/Span.lean\",\n      \"line\": null,\n      \"original_line\": 117,\n      \"body\": \"nit\\r\\n```suggestion\\r\\n    𝕜 ≃ₗᵢ[𝕜] 𝕜 ∙ x where\\r\\n  toLinearEquiv := LinearEquiv.toSpanNonzeroSingleton 𝕜 E x (by aesop)\\r\\n  norm_map' := by\\r\\n    intro\\r\\n    rw [LinearEquiv.toSpanNonzeroSingleton_homothety, hx, one_mul]\\r\\n\\r\\n@[simp] theorem toSpanUnitSingleton_apply (x : E) (hx : ‖x‖ = 1) (r : 𝕜) :\\r\\n    toSpanUnitSingleton x hx r = (⟨r • x, by aesop⟩ : 𝕜 ∙ x) := by\\r\\n```\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The generated review is only an approval and does not identify the accidental rogue change mentioned in the thread.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture this specific code-style/content suggestion about the declaration header.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The generated review does not mention this concrete implementation suggestion for `toSpanUnitSingleton_apply`.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The generated review does not capture this specific requested edit to the variable declaration line.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"The generated review does not express this nit-level refactor combining the definition and simp theorem.\"}],\"judgment_summary\":\"`APPROVED` raises no concern at all, so it does not capture any of the underlying issues or suggestions in the historical review threads.\"}\ntokens used\n16,518\n"
+  },
+  "source_record": {
+    "index": 88,
+    "pr_id": 10118,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_10000_to_10999/pr_10118.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_10000_to_10999/pr_10118.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_10000_to_10999/pr_10118.diff",
+    "removed_field_counts": {
+      "comments": 7,
+      "reviews": 4,
+      "reviewThreads": 5,
+      "reviewThreadsEnriched": 5,
+      "timelineItems": 9,
+      "reviewRequestHistory": 0
+    }
+  }
+}

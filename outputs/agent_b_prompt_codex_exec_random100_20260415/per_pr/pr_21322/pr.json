@@ -1,0 +1,521 @@
+{
+  "number": 21322,
+  "title": "[Merged by Bors] - feat(Data/Set/Lattice): iUnion + insertion ",
+  "state": "CLOSED",
+  "body": "Another distributivity lemma with iUnion and insertions, needed for #21172. \r\n\r\nThis could maybe be `@[simp]`\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-02-01T13:12:25Z",
+  "updatedAt": "2025-02-05T02:41:08Z",
+  "closedAt": "2025-02-05T02:41:05Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "insert_iinter_distrib",
+  "author": {
+    "login": "apnelson1"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-data",
+        "color": "33DBEC",
+        "description": "Data (lists, quotients, numbers, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2628949053,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [72eb7bf91b](https://github.com/leanprover-community/mathlib4/pull/21322/commits/72eb7bf91b42f55a94a938e3fd0e35e4bb34159e)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\n`+ iUnion_insert_eq_range_union_iUnion`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-02-01T13:13:21Z",
+        "updatedAt": "2025-02-03T14:16:53Z"
+      },
+      {
+        "databaseId": 2630801875,
+        "author": {
+          "login": "apnelson1",
+          "isBot": false
+        },
+        "body": "> Thanks. Let's generalize this to index by `Sort*`\r\n\r\nI originally had it this way, and it broke a couple of things far downstream. I guess i will fix them, rather than just change it back to type. ",
+        "createdAt": "2025-02-03T12:24:05Z",
+        "updatedAt": "2025-02-03T12:24:05Z"
+      },
+      {
+        "databaseId": 2630852440,
+        "author": {
+          "login": "apnelson1",
+          "isBot": false
+        },
+        "body": "> > Thanks. Let's generalize this to index by `Sort*`\r\n> \r\n> I originally had it this way, and it broke a couple of things far downstream. I guess i will fix them, rather than just change it back to type.\r\n\r\nThis should now (hopefully) be fixed by adding `[-iUnion_singleton_eq_range]` to three `simp` calls where the lemma hadn't previously been firing. ",
+        "createdAt": "2025-02-03T12:46:57Z",
+        "updatedAt": "2025-02-03T12:46:57Z"
+      },
+      {
+        "databaseId": 2631084200,
+        "author": {
+          "login": "apnelson1",
+          "isBot": false
+        },
+        "body": "Actually, it does seem like this causes some `simp` regressions. In some cases there are just missing confluence lemmas, where something exists for `iUnion` but not `range`, but in others (such as in `Topology.Instances.Real.Lemmas`) I'm not quite sure what the fix is. \r\n\r\nI think this is out of scope - can we leave the `Sort` upgrade for another PR? ",
+        "createdAt": "2025-02-03T13:59:36Z",
+        "updatedAt": "2025-02-03T14:16:23Z"
+      },
+      {
+        "databaseId": 2634160311,
+        "author": {
+          "login": "Ruben-VandeVelde",
+          "isBot": false
+        },
+        "body": "maintainer merge\r\n\r\nI suppose",
+        "createdAt": "2025-02-04T14:35:55Z",
+        "updatedAt": "2025-02-04T14:35:55Z"
+      },
+      {
+        "databaseId": 2634163140,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by Ruben-VandeVelde.",
+        "createdAt": "2025-02-04T14:36:15Z",
+        "updatedAt": "2025-02-04T14:36:15Z"
+      },
+      {
+        "databaseId": 2635537540,
+        "author": {
+          "login": "b-mehta",
+          "isBot": false
+        },
+        "body": "Thanks!\r\n\r\nbors merge",
+        "createdAt": "2025-02-05T02:03:20Z",
+        "updatedAt": "2025-02-05T02:03:20Z"
+      },
+      {
+        "databaseId": 2635576057,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/13148692311/job/36692043835)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/13148692311/job/36692043659)",
+        "createdAt": "2025-02-05T02:41:04Z",
+        "updatedAt": "2025-02-05T02:41:04Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "3cfd42bbedb5c6e5dc9768fe97eb3ac56479ddb9",
+          "message": "initial",
+          "authoredDate": "2025-02-01T13:10:22Z",
+          "committedDate": "2025-02-01T13:10:22Z",
+          "author": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "additions": 5,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "02c120066362017e46c1ef3e7715d20e0d360c67",
+          "message": "Merge branch 'master' into insert_iinter_distrib",
+          "authoredDate": "2025-02-01T14:13:48Z",
+          "committedDate": "2025-02-01T14:13:48Z",
+          "author": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "additions": 1,
+          "deletions": 5,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "a48875e92b09a98ffca317406a2cee98e4e7416f",
+          "message": "fix",
+          "authoredDate": "2025-02-01T18:01:00Z",
+          "committedDate": "2025-02-01T18:01:00Z",
+          "author": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9c60eaafa7ac87ab7d4b321fdb6e3f1a1d64a759",
+          "message": "sort",
+          "authoredDate": "2025-02-03T12:22:49Z",
+          "committedDate": "2025-02-03T12:22:49Z",
+          "author": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "additions": 2,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e05490e6b94d8db28149fef43b74ed0e2f0a0f4b",
+          "message": "fixes",
+          "authoredDate": "2025-02-03T12:45:41Z",
+          "committedDate": "2025-02-03T12:45:41Z",
+          "author": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "additions": 4,
+          "deletions": 3,
+          "changedFilesIfAvailable": 3
+        }
+      },
+      {
+        "commit": {
+          "oid": "72eb7bf91b42f55a94a938e3fd0e35e4bb34159e",
+          "message": "Revert \"sort\"\n\nThis reverts commit 9c60eaafa7ac87ab7d4b321fdb6e3f1a1d64a759.",
+          "authoredDate": "2025-02-03T14:15:50Z",
+          "committedDate": "2025-02-03T14:15:50Z",
+          "author": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "Peter Nelson",
+            "email": "71660771+apnelson1@users.noreply.github.com"
+          },
+          "additions": 5,
+          "deletions": 6,
+          "changedFilesIfAvailable": 4
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2588650048,
+        "author": {
+          "login": "Ruben-VandeVelde",
+          "isBot": false
+        },
+        "state": "APPROVED",
+        "body": "Thanks. Let's generalize this to index by `Sort*`",
+        "submittedAt": "2025-02-02T22:05:42Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5J_lFr",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Set/Lattice.lean",
+        "line": 1128,
+        "originalLine": 1128,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1938591154,
+              "author": {
+                "login": "Ruben-VandeVelde",
+                "isBot": false
+              },
+              "body": "```suggestion\r\ntheorem iUnion_singleton_eq_range (f : ι → β) : ⋃ x : ι, {f x} = range f := by\r\n```",
+              "createdAt": "2025-02-02T22:04:27Z",
+              "updatedAt": "2025-02-02T22:05:42Z",
+              "path": "Mathlib/Data/Set/Lattice.lean",
+              "line": 1128,
+              "originalLine": 1128,
+              "replyTo": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "PRRT_kwDOFcwZ1c5J_lHH",
+        "isResolved": true,
+        "isOutdated": false,
+        "path": "Mathlib/Data/Set/Lattice.lean",
+        "line": 1132,
+        "originalLine": 1132,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1938591265,
+              "author": {
+                "login": "Ruben-VandeVelde",
+                "isBot": false
+              },
+              "body": "```suggestion\r\ntheorem iUnion_insert_eq_range_union_iUnion (x : ι → β) (t : ι → Set β) :\r\n```",
+              "createdAt": "2025-02-02T22:05:08Z",
+              "updatedAt": "2025-02-02T22:05:42Z",
+              "path": "Mathlib/Data/Set/Lattice.lean",
+              "line": 1132,
+              "originalLine": 1132,
+              "replyTo": null
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "CrossReferencedEvent",
+        "createdAt": "2025-02-01T13:12:39Z",
+        "actor": {
+          "login": "apnelson1"
+        },
+        "source": {
+          "number": 21172,
+          "title": "[Merged by Bors] - feat(Data/Matroid/Circuit): circuit elimination and finitary matroids",
+          "url": "https://github.com/leanprover-community/mathlib4/pull/21172"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-02-01T13:13:21Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "t-data"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-02-02T22:05:52Z",
+        "actor": {
+          "login": "Ruben-VandeVelde"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-02-03T14:04:32Z",
+        "actor": {
+          "login": "apnelson1"
+        },
+        "label": {
+          "name": "awaiting-author"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-02-04T14:36:16Z",
+        "actor": {
+          "login": "github-actions"
+        },
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-02-05T02:03:31Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "UnlabeledEvent",
+        "createdAt": "2025-02-05T02:03:31Z",
+        "actor": null,
+        "label": {
+          "name": "maintainer-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-02-05T02:41:05Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - feat(Data/Set/Lattice): iUnion + insertion ",
+        "previousTitle": "feat(Data/Set/Lattice): iUnion + insertion "
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-02-05T02:41:05Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5J_lFr",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Set/Lattice.lean",
+      "line": 1128,
+      "originalLine": 1128,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1938591154,
+            "author": {
+              "login": "Ruben-VandeVelde"
+            },
+            "body": "```suggestion\r\ntheorem iUnion_singleton_eq_range (f : ι → β) : ⋃ x : ι, {f x} = range f := by\r\n```",
+            "createdAt": "2025-02-02T22:04:27Z",
+            "updatedAt": "2025-02-02T22:05:42Z",
+            "path": "Mathlib/Data/Set/Lattice.lean",
+            "line": 1128,
+            "originalLine": 1128,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1938591154,
+        "author": {
+          "login": "Ruben-VandeVelde"
+        },
+        "body": "```suggestion\r\ntheorem iUnion_singleton_eq_range (f : ι → β) : ⋃ x : ι, {f x} = range f := by\r\n```",
+        "createdAt": "2025-02-02T22:04:27Z",
+        "updatedAt": "2025-02-02T22:05:42Z",
+        "path": "Mathlib/Data/Set/Lattice.lean",
+        "line": 1128,
+        "originalLine": 1128,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1938591154,
+          "author": {
+            "login": "Ruben-VandeVelde"
+          },
+          "body": "```suggestion\r\ntheorem iUnion_singleton_eq_range (f : ι → β) : ⋃ x : ι, {f x} = range f := by\r\n```",
+          "createdAt": "2025-02-02T22:04:27Z",
+          "updatedAt": "2025-02-02T22:05:42Z",
+          "path": "Mathlib/Data/Set/Lattice.lean",
+          "line": 1128,
+          "originalLine": 1128,
+          "replyTo": null
+        }
+      ]
+    },
+    {
+      "id": "PRRT_kwDOFcwZ1c5J_lHH",
+      "isResolved": true,
+      "isOutdated": false,
+      "path": "Mathlib/Data/Set/Lattice.lean",
+      "line": 1132,
+      "originalLine": 1132,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1938591265,
+            "author": {
+              "login": "Ruben-VandeVelde"
+            },
+            "body": "```suggestion\r\ntheorem iUnion_insert_eq_range_union_iUnion (x : ι → β) (t : ι → Set β) :\r\n```",
+            "createdAt": "2025-02-02T22:05:08Z",
+            "updatedAt": "2025-02-02T22:05:42Z",
+            "path": "Mathlib/Data/Set/Lattice.lean",
+            "line": 1132,
+            "originalLine": 1132,
+            "replyTo": null
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1938591265,
+        "author": {
+          "login": "Ruben-VandeVelde"
+        },
+        "body": "```suggestion\r\ntheorem iUnion_insert_eq_range_union_iUnion (x : ι → β) (t : ι → Set β) :\r\n```",
+        "createdAt": "2025-02-02T22:05:08Z",
+        "updatedAt": "2025-02-02T22:05:42Z",
+        "path": "Mathlib/Data/Set/Lattice.lean",
+        "line": 1132,
+        "originalLine": 1132,
+        "replyTo": null,
+        "replies": []
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1938591265,
+          "author": {
+            "login": "Ruben-VandeVelde"
+          },
+          "body": "```suggestion\r\ntheorem iUnion_insert_eq_range_union_iUnion (x : ι → β) (t : ι → Set β) :\r\n```",
+          "createdAt": "2025-02-02T22:05:08Z",
+          "updatedAt": "2025-02-02T22:05:42Z",
+          "path": "Mathlib/Data/Set/Lattice.lean",
+          "line": 1132,
+          "originalLine": 1132,
+          "replyTo": null
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 21172,
+      "title": "[Merged by Bors] - feat(Data/Matroid/Circuit): circuit elimination and finitary matroids",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/21172",
+      "actor": "apnelson1",
+      "createdAt": "2025-02-01T13:12:39Z"
+    }
+  ]
+}

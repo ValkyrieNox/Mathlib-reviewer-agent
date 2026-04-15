@@ -1,0 +1,875 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9047-52ff-7c42-911d-2e8fad87d0cc
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #22419.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+I’m reviewing PR #22419 strictly from `pr.diff` and `pr.json`. I’ll read both artifacts first, then decide whether the Lean changes preserve the source-facing and canonical mathlib structure the review policy requires.
+exec
+/bin/bash -lc 'wc -l pr.json pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+ succeeded in 1798ms:
+  382 pr.json
+  215 pr.diff
+  597 total
+
+ succeeded in 1700ms:
+diff --git a/Mathlib/Algebra/AddConstMap/Basic.lean b/Mathlib/Algebra/AddConstMap/Basic.lean
+index b3a8daec259b34..0dfa4efd723269 100644
+--- a/Mathlib/Algebra/AddConstMap/Basic.lean
++++ b/Mathlib/Algebra/AddConstMap/Basic.lean
+@@ -234,6 +234,7 @@ theorem map_fract {R : Type*} [LinearOrderedRing R] [FloorRing R] [AddGroup H]
+     f (Int.fract x) = f x - ⌊x⌋ • b :=
+   map_sub_int' ..
+ 
++open scoped Relator in
+ /-- Auxiliary lemmas for the "monotonicity on a fundamental interval implies monotonicity" lemmas.
+ We formulate it for any relation so that the proof works both for `Monotone` and `StrictMono`. -/
+ protected theorem rel_map_of_Icc [LinearOrderedAddCommGroup G] [Archimedean G] [AddGroup H]
+diff --git a/Mathlib/Algebra/BigOperators/Group/List/Basic.lean b/Mathlib/Algebra/BigOperators/Group/List/Basic.lean
+index f779f823a4585a..ab07effbbb42b7 100644
+--- a/Mathlib/Algebra/BigOperators/Group/List/Basic.lean
++++ b/Mathlib/Algebra/BigOperators/Group/List/Basic.lean
+@@ -58,6 +58,7 @@ theorem prod_flatten {l : List (List M)} : l.flatten.prod = (l.map List.prod).pr
+ @[deprecated (since := "2024-10-15")] alias prod_join := prod_flatten
+ @[deprecated (since := "2024-10-15")] alias sum_join := sum_flatten
+ 
++open scoped Relator in
+ @[to_additive]
+ theorem rel_prod {R : M → N → Prop} (h : R 1 1) (hf : (R ⇒ R ⇒ R) (· * ·) (· * ·)) :
+     (Forall₂ R ⇒ R) prod prod :=
+diff --git a/Mathlib/Algebra/Group/Subgroup/Basic.lean b/Mathlib/Algebra/Group/Subgroup/Basic.lean
+index 0d7085016f7c2a..f8615761a2b86d 100644
+--- a/Mathlib/Algebra/Group/Subgroup/Basic.lean
++++ b/Mathlib/Algebra/Group/Subgroup/Basic.lean
+@@ -96,6 +96,7 @@ theorem coe_prod (H : Subgroup G) (K : Subgroup N) :
+ theorem mem_prod {H : Subgroup G} {K : Subgroup N} {p : G × N} : p ∈ H.prod K ↔ p.1 ∈ H ∧ p.2 ∈ K :=
+   Iff.rfl
+ 
++open scoped Relator in
+ @[to_additive prod_mono]
+ theorem prod_mono : ((· ≤ ·) ⇒ (· ≤ ·) ⇒ (· ≤ ·)) (@prod G _ N _) (@prod G _ N _) :=
+   fun _s _s' hs _t _t' ht => Set.prod_mono hs ht
+diff --git a/Mathlib/Data/Fin/Basic.lean b/Mathlib/Data/Fin/Basic.lean
+index 75e03a0630c78a..c753e37cc33b27 100644
+--- a/Mathlib/Data/Fin/Basic.lean
++++ b/Mathlib/Data/Fin/Basic.lean
+@@ -1333,6 +1333,7 @@ section Rec
+ 
+ end Rec
+ 
++open scoped Relator in
+ theorem liftFun_iff_succ {α : Type*} (r : α → α → Prop) [IsTrans α r] {f : Fin (n + 1) → α} :
+     ((· < ·) ⇒ r) f f ↔ ∀ i : Fin n, r (f (castSucc i)) (f i.succ) := by
+   constructor
+diff --git a/Mathlib/Data/List/Nodup.lean b/Mathlib/Data/List/Nodup.lean
+index 5ff81beef7de08..ebce60c3c1b8af 100644
+--- a/Mathlib/Data/List/Nodup.lean
++++ b/Mathlib/Data/List/Nodup.lean
+@@ -27,6 +27,7 @@ protected theorem Pairwise.nodup {l : List α} {r : α → α → Prop} [IsIrref
+     Nodup l :=
+   h.imp ne_of_irrefl
+ 
++open scoped Relator in
+ theorem rel_nodup {r : α → β → Prop} (hr : Relator.BiUnique r) : (Forall₂ r ⇒ (· ↔ ·)) Nodup Nodup
+   | _, _, Forall₂.nil => by simp only [nodup_nil]
+   | _, _, Forall₂.cons hab h => by
+diff --git a/Mathlib/Data/List/Sections.lean b/Mathlib/Data/List/Sections.lean
+index 03bf99def29d61..7ba553dcf236e4 100644
+--- a/Mathlib/Data/List/Sections.lean
++++ b/Mathlib/Data/List/Sections.lean
+@@ -34,6 +34,7 @@ theorem mem_sections {L : List (List α)} {f} : f ∈ sections L ↔ Forall₂ (
+ theorem mem_sections_length {L : List (List α)} {f} (h : f ∈ sections L) : length f = length L :=
+   (mem_sections.1 h).length_eq
+ 
++open scoped Relator in
+ theorem rel_sections {r : α → β → Prop} :
+     (Forall₂ (Forall₂ r) ⇒ Forall₂ (Forall₂ r)) sections sections
+   | _, _, Forall₂.nil => Forall₂.cons Forall₂.nil Forall₂.nil
+diff --git a/Mathlib/Data/List/Sort.lean b/Mathlib/Data/List/Sort.lean
+index 18fc9240d47c01..8ee6d1fb2749ff 100644
+--- a/Mathlib/Data/List/Sort.lean
++++ b/Mathlib/Data/List/Sort.lean
+@@ -172,6 +172,7 @@ section Monotone
+ 
+ variable {n : ℕ} {α : Type u} {f : Fin n → α}
+ 
++open scoped Relator in
+ theorem sorted_ofFn_iff {r : α → α → Prop} : (ofFn f).Sorted r ↔ ((· < ·) ⇒ r) f f := by
+   simp_rw [Sorted, pairwise_iff_get, get_ofFn, Relator.LiftFun]
+   exact Iff.symm (Fin.rightInverse_cast _).surjective.forall₂
+diff --git a/Mathlib/Data/Multiset/Bind.lean b/Mathlib/Data/Multiset/Bind.lean
+index c2659cb8a4ced0..89a009c4056974 100644
+--- a/Mathlib/Data/Multiset/Bind.lean
++++ b/Mathlib/Data/Multiset/Bind.lean
+@@ -169,6 +169,7 @@ theorem bind_map_comm (m : Multiset α) (n : Multiset β) {f : α → β → γ}
+ theorem prod_bind [CommMonoid β] (s : Multiset α) (t : α → Multiset β) :
+     (s.bind t).prod = (s.map fun a => (t a).prod).prod := by simp [bind]
+ 
++open scoped Relator in
+ theorem rel_bind {r : α → β → Prop} {p : γ → δ → Prop} {s t} {f : α → Multiset γ}
+     {g : β → Multiset δ} (h : (r ⇒ Rel p) f g) (hst : Rel r s t) :
+     Rel p (s.bind f) (t.bind g) := by
+diff --git a/Mathlib/Data/Rel.lean b/Mathlib/Data/Rel.lean
+index cae0b3a83e60e8..7f45efe03f42d7 100644
+--- a/Mathlib/Data/Rel.lean
++++ b/Mathlib/Data/Rel.lean
+@@ -148,6 +148,7 @@ def image (s : Set α) : Set β := { y | ∃ x ∈ s, r x y }
+ theorem mem_image (y : β) (s : Set α) : y ∈ image r s ↔ ∃ x ∈ s, r x y :=
+   Iff.rfl
+ 
++open scoped Relator in
+ theorem image_subset : ((· ⊆ ·) ⇒ (· ⊆ ·)) r.image r.image := fun _ _ h _ ⟨x, xs, rxy⟩ =>
+   ⟨x, h xs, rxy⟩
+ 
+@@ -281,6 +282,7 @@ def core (s : Set β) := { x | ∀ y, r x y → y ∈ s }
+ theorem mem_core (x : α) (s : Set β) : x ∈ r.core s ↔ ∀ y, r x y → y ∈ s :=
+   Iff.rfl
+ 
++open scoped Relator in
+ theorem core_subset : ((· ⊆ ·) ⇒ (· ⊆ ·)) r.core r.core := fun _s _t h _x h' y rxy => h (h' y rxy)
+ 
+ theorem core_mono : Monotone r.core :=
+diff --git a/Mathlib/GroupTheory/FreeGroup/Basic.lean b/Mathlib/GroupTheory/FreeGroup/Basic.lean
+index 58e187e26c7f28..ebc5c63f0429f3 100644
+--- a/Mathlib/GroupTheory/FreeGroup/Basic.lean
++++ b/Mathlib/GroupTheory/FreeGroup/Basic.lean
+@@ -408,6 +408,7 @@ theorem quot_liftOn_mk (β : Type v) (f : List (α × Bool) → β)
+     (H : ∀ L₁ L₂, Red.Step L₁ L₂ → f L₁ = f L₂) : Quot.liftOn (mk L) f H = f L :=
+   rfl
+ 
++open scoped Relator in
+ @[to_additive (attr := simp)]
+ theorem quot_map_mk (β : Type v) (f : List (α × Bool) → List (β × Bool))
+     (H : (Red.Step ⇒ Red.Step) f f) : Quot.map f H (mk L) = mk (f L) :=
+diff --git a/Mathlib/Logic/Relator.lean b/Mathlib/Logic/Relator.lean
+index 17ab1660850b26..b1756ac9aa85fa 100644
+--- a/Mathlib/Logic/Relator.lean
++++ b/Mathlib/Logic/Relator.lean
+@@ -32,7 +32,7 @@ def LiftFun (f : α → γ) (g : β → δ) : Prop :=
+   ∀⦃a b⦄, R a b → S (f a) (g b)
+ 
+ /-- `(R ⇒ S) f g` means `LiftFun R S f g`. -/
+-infixr:40 " ⇒ " => LiftFun
++scoped infixr:40 " ⇒ " => LiftFun
+ 
+ end
+ 
+diff --git a/Mathlib/Order/Antisymmetrization.lean b/Mathlib/Order/Antisymmetrization.lean
+index 115c76391eab30..dd89c7f0ea9774 100644
+--- a/Mathlib/Order/Antisymmetrization.lean
++++ b/Mathlib/Order/Antisymmetrization.lean
+@@ -287,6 +287,7 @@ theorem ofAntisymmetrization_lt_ofAntisymmetrization_iff {a b : Antisymmetrizati
+ @[mono]
+ theorem toAntisymmetrization_mono : Monotone (@toAntisymmetrization α (· ≤ ·) _) := fun _ _ => id
+ 
++open scoped Relator in
+ private theorem liftFun_antisymmRel (f : α →o β) :
+     ((AntisymmRel.setoid α (· ≤ ·)).r ⇒ (AntisymmRel.setoid β (· ≤ ·)).r) f f := fun _ _ h =>
+   ⟨f.mono h.1, f.mono h.2⟩
+diff --git a/Mathlib/Order/Filter/Extr.lean b/Mathlib/Order/Filter/Extr.lean
+index 5f405e77557b17..47f385006fb4c4 100644
+--- a/Mathlib/Order/Filter/Extr.lean
++++ b/Mathlib/Order/Filter/Extr.lean
+@@ -79,7 +79,7 @@ universe u v w x
+ 
+ variable {α : Type u} {β : Type v} {γ : Type w} {δ : Type x}
+ 
+-open Set Filter
++open Set Filter Relator
+ 
+ open Filter
+ 
+diff --git a/Mathlib/Order/Filter/Germ/Basic.lean b/Mathlib/Order/Filter/Germ/Basic.lean
+index 9d6edfa9fcb8b0..88c4e08c8cd96a 100644
+--- a/Mathlib/Order/Filter/Germ/Basic.lean
++++ b/Mathlib/Order/Filter/Germ/Basic.lean
+@@ -53,6 +53,7 @@ filter, germ
+ 
+ assert_not_exists OrderedSemiring
+ 
++open scoped Relator
+ namespace Filter
+ 
+ variable {α β γ δ : Type*} {l : Filter α} {f g h : α → β}
+diff --git a/Mathlib/Order/Fin/Tuple.lean b/Mathlib/Order/Fin/Tuple.lean
+index 2e27990eb02585..57a757058363e3 100644
+--- a/Mathlib/Order/Fin/Tuple.lean
++++ b/Mathlib/Order/Fin/Tuple.lean
+@@ -52,6 +52,7 @@ open Set Fin Matrix Function
+ 
+ variable {α : Type*}
+ 
++open scoped Relator in
+ lemma liftFun_vecCons {n : ℕ} (r : α → α → Prop) [IsTrans α r] {f : Fin (n + 1) → α} {a : α} :
+     ((· < ·) ⇒ r) (vecCons a f) (vecCons a f) ↔ r a (f 0) ∧ ((· < ·) ⇒ r) f f := by
+   simp only [liftFun_iff_succ r, forall_iff_succ, cons_val_succ, cons_val_zero, ← succ_castSucc,
+diff --git a/Mathlib/Topology/Constructions.lean b/Mathlib/Topology/Constructions.lean
+index 717f188b07f731..6639ea7c094c81 100644
+--- a/Mathlib/Topology/Constructions.lean
++++ b/Mathlib/Topology/Constructions.lean
+@@ -1335,6 +1335,7 @@ theorem Continuous.quotient_liftOn' {f : X → Y} (h : Continuous f)
+     Continuous (fun x => Quotient.liftOn' x f hs : Quotient s → Y) :=
+   h.quotient_lift hs
+ 
++open scoped Relator in
+ @[continuity, fun_prop]
+ theorem Continuous.quotient_map' {t : Setoid Y} {f : X → Y} (hf : Continuous f)
+     (H : (s.r ⇒ t.r) f f) : Continuous (Quotient.map' f H) :=
+diff --git a/Mathlib/Topology/Order/LocalExtr.lean b/Mathlib/Topology/Order/LocalExtr.lean
+index a7efdda9b4c784..1733162c66d052 100644
+--- a/Mathlib/Topology/Order/LocalExtr.lean
++++ b/Mathlib/Topology/Order/LocalExtr.lean
+@@ -222,6 +222,8 @@ nonrec theorem IsLocalExtrOn.comp_antitone (hf : IsLocalExtrOn f s a) {g : β 
+     (hg : Antitone g) : IsLocalExtrOn (g ∘ f) s a :=
+   hf.comp_antitone hg
+ 
++open scoped Relator
++
+ nonrec theorem IsLocalMin.bicomp_mono [Preorder δ] {op : β → γ → δ}
+     (hop : ((· ≤ ·) ⇒ (· ≤ ·) ⇒ (· ≤ ·)) op op) (hf : IsLocalMin f a) {g : α → γ}
+     (hg : IsLocalMin g a) : IsLocalMin (fun x => op (f x) (g x)) a :=
+
+ succeeded in 1702ms:
+{
+  "number": 22419,
+  "title": "[Merged by Bors] - chore: scope ⇒ notation to Relator",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-03-01T01:07:08Z",
+  "updatedAt": "2025-03-01T10:37:47Z",
+  "closedAt": "2025-03-01T04:40:15Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "scope_relator",
+  "author": {
+    "login": "kim-em"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "delegated",
+        "color": "bfd4f2",
+        "description": "This pull request has been delegated to the PR author (or occasionally another non-maintainer)."
+      },
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2691802857,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [c2d5052b4b](https://github.com/leanprover-community/mathlib4/pull/22419/commits/c2d5052b4b85786656ea55311adb8c35c4130b5f)\n\n#### Import changes for modified files\n\nNo significant changes to the import graph\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n\n</details>\n\n---\n\n#### Declarations diff\n\nNo declarations were harmed in the making of this PR! 🐙\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\n\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n---\n\n<details><summary>No changes to technical debt.</summary>\n\nYou can run this locally as\n```\n./scripts/technical-debt-metrics.sh pr_summary\n```\n* The `relative` value is the weighted *sum* of the differences with weight given by the *inverse* of the current value of the statistic.\n* The `absolute` value is the `relative` value divided by the total sum of the inverses of the current values (i.e. the weighted *average* of the differences).\n</details>\n",
+        "createdAt": "2025-03-01T01:08:05Z",
+        "updatedAt": "2025-03-01T03:25:41Z"
+      },
+      {
+        "databaseId": 2691886484,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": ":v: kim-em can now approve this pull request. To approve and merge a pull request, simply reply with `bors r+`. More detailed instructions are available [here](https://bors.tech/documentation/getting-started/#reviewing-pull-requests).",
+        "createdAt": "2025-03-01T03:09:59Z",
+        "updatedAt": "2025-03-01T03:09:59Z"
+      },
+      {
+        "databaseId": 2691896028,
+        "author": {
+          "login": "kim-em",
+          "isBot": false
+        },
+        "body": "bors merge",
+        "createdAt": "2025-03-01T03:24:47Z",
+        "updatedAt": "2025-03-01T03:24:47Z"
+      },
+      {
+        "databaseId": 2691941776,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/13600669885/job/38026007050)\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/13600669885/job/38026006913)",
+        "createdAt": "2025-03-01T04:40:14Z",
+        "updatedAt": "2025-03-01T04:40:14Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "a994451904968f667bbbce804971e63c19a604cf",
+          "message": "chore: scope ⇒ notation to Relator",
+          "authoredDate": "2025-03-01T01:06:44Z",
+          "committedDate": "2025-03-01T01:06:44Z",
+          "author": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "committer": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "additions": 17,
+          "deletions": 2,
+          "changedFilesIfAvailable": 16
+        }
+      },
+      {
+        "commit": {
+          "oid": "65f50751b25393442374d6e04c5a86da014f0833",
+          "message": "fix",
+          "authoredDate": "2025-03-01T01:48:21Z",
+          "committedDate": "2025-03-01T01:48:21Z",
+          "author": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "committer": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "f8c7631c1e4f10ed82ea4d03671abefe702a4af1",
+          "message": "scoped",
+          "authoredDate": "2025-03-01T03:19:16Z",
+          "committedDate": "2025-03-01T03:19:16Z",
+          "author": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "committer": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "additions": 19,
+          "deletions": 19,
+          "changedFilesIfAvailable": 18
+        }
+      },
+      {
+        "commit": {
+          "oid": "c2d5052b4b85786656ea55311adb8c35c4130b5f",
+          "message": "revert some",
+          "authoredDate": "2025-03-01T03:24:35Z",
+          "committedDate": "2025-03-01T03:24:35Z",
+          "author": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "committer": {
+            "name": "Kim Morrison",
+            "email": "kim@tqft.net"
+          },
+          "additions": 3,
+          "deletions": 3,
+          "changedFilesIfAvailable": 3
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": [
+      {
+        "databaseId": 2652162289,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "Could those be `open scoped Relator`s?\n\nEither way, thanks!\n\nbors d+",
+        "submittedAt": "2025-03-01T03:09:58Z"
+      },
+      {
+        "databaseId": 2652353544,
+        "author": {
+          "login": "vihdzp",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-03-01T08:42:12Z"
+      },
+      {
+        "databaseId": 2652380900,
+        "author": {
+          "login": "adomani",
+          "isBot": false
+        },
+        "state": "COMMENTED",
+        "body": "",
+        "submittedAt": "2025-03-01T10:37:47Z"
+      }
+    ]
+  },
+  "reviewThreads": {
+    "nodes": [
+      {
+        "id": "PRRT_kwDOFcwZ1c5Ldxlo",
+        "isResolved": false,
+        "isOutdated": false,
+        "path": "Mathlib/Logic/Relator.lean",
+        "line": 34,
+        "originalLine": 34,
+        "diffSide": "RIGHT",
+        "comments": {
+          "nodes": [
+            {
+              "databaseId": 1976366685,
+              "author": {
+                "login": "vihdzp",
+                "isBot": false
+              },
+              "body": "Off-topic, but this is a very unhelpful docstring. It'd probably be better to just replace it by `@[inherit_doc]` and mention the notation in `LiftFun`'s docstring.",
+              "createdAt": "2025-03-01T08:42:12Z",
+              "updatedAt": "2025-03-01T08:42:12Z",
+              "path": "Mathlib/Logic/Relator.lean",
+              "line": 34,
+              "originalLine": 34,
+              "replyTo": null
+            },
+            {
+              "databaseId": 1976383375,
+
+codex
+I have the artifact reads in flight. Next I’m extracting the PR metadata and the exact Lean hunks that changed, since the decision has to be grounded in the diff rather than inferred from surrounding files.
+codex
+The diff is small and localized: it scopes the `⇒` notation to `Relator` and updates use sites. I’m checking whether any touched file now relies on an unscoped `open Relator` or changes public API shape beyond the intended notation scoping.
+exec
+/bin/bash -lc "sed -n '221,382p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+exec
+/bin/bash -lc "sed -n '261,340p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+ succeeded in 703ms:
+              "author": {
+                "login": "adomani",
+                "isBot": false
+              },
+              "body": "I'd be happy to merge a PR with a docstring improvement!",
+              "createdAt": "2025-03-01T10:37:47Z",
+              "updatedAt": "2025-03-01T10:37:47Z",
+              "path": "Mathlib/Logic/Relator.lean",
+              "line": 34,
+              "originalLine": 34,
+              "replyTo": {
+                "databaseId": 1976366685
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "timelineItems": {
+    "nodes": [
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-03-01T03:10:10Z",
+        "actor": null,
+        "label": {
+          "name": "delegated"
+        }
+      },
+      {
+        "__typename": "LabeledEvent",
+        "createdAt": "2025-03-01T03:24:59Z",
+        "actor": null,
+        "label": {
+          "name": "ready-to-merge"
+        }
+      },
+      {
+        "__typename": "RenamedTitleEvent",
+        "createdAt": "2025-03-01T04:40:15Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "currentTitle": "[Merged by Bors] - chore: scope ⇒ notation to Relator",
+        "previousTitle": "chore: scope ⇒ notation to Relator"
+      },
+      {
+        "__typename": "ClosedEvent",
+        "createdAt": "2025-03-01T04:40:15Z",
+        "actor": {
+          "login": "mathlib-bors"
+        },
+        "stateReason": "COMPLETED"
+      }
+    ]
+  },
+  "reviewThreadsEnriched": [
+    {
+      "id": "PRRT_kwDOFcwZ1c5Ldxlo",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "Mathlib/Logic/Relator.lean",
+      "line": 34,
+      "originalLine": 34,
+      "diffSide": "RIGHT",
+      "comments": {
+        "nodes": [
+          {
+            "databaseId": 1976366685,
+            "author": {
+              "login": "vihdzp"
+            },
+            "body": "Off-topic, but this is a very unhelpful docstring. It'd probably be better to just replace it by `@[inherit_doc]` and mention the notation in `LiftFun`'s docstring.",
+            "createdAt": "2025-03-01T08:42:12Z",
+            "updatedAt": "2025-03-01T08:42:12Z",
+            "path": "Mathlib/Logic/Relator.lean",
+            "line": 34,
+            "originalLine": 34,
+            "replyTo": null
+          },
+          {
+            "databaseId": 1976383375,
+            "author": {
+              "login": "adomani"
+            },
+            "body": "I'd be happy to merge a PR with a docstring improvement!",
+            "createdAt": "2025-03-01T10:37:47Z",
+            "updatedAt": "2025-03-01T10:37:47Z",
+            "path": "Mathlib/Logic/Relator.lean",
+            "line": 34,
+            "originalLine": 34,
+            "replyTo": {
+              "databaseId": 1976366685
+            }
+          }
+        ]
+      },
+      "commentTree": {
+        "databaseId": 1976366685,
+        "author": {
+          "login": "vihdzp"
+        },
+        "body": "Off-topic, but this is a very unhelpful docstring. It'd probably be better to just replace it by `@[inherit_doc]` and mention the notation in `LiftFun`'s docstring.",
+        "createdAt": "2025-03-01T08:42:12Z",
+        "updatedAt": "2025-03-01T08:42:12Z",
+        "path": "Mathlib/Logic/Relator.lean",
+        "line": 34,
+        "originalLine": 34,
+        "replyTo": null,
+        "replies": [
+          {
+            "databaseId": 1976383375,
+            "author": {
+              "login": "adomani"
+            },
+            "body": "I'd be happy to merge a PR with a docstring improvement!",
+            "createdAt": "2025-03-01T10:37:47Z",
+            "updatedAt": "2025-03-01T10:37:47Z",
+            "path": "Mathlib/Logic/Relator.lean",
+            "line": 34,
+            "originalLine": 34,
+            "replyTo": {
+              "databaseId": 1976366685
+            },
+            "replies": []
+          }
+        ]
+      },
+      "commentsFlat": [
+        {
+          "databaseId": 1976366685,
+          "author": {
+            "login": "vihdzp"
+          },
+          "body": "Off-topic, but this is a very unhelpful docstring. It'd probably be better to just replace it by `@[inherit_doc]` and mention the notation in `LiftFun`'s docstring.",
+          "createdAt": "2025-03-01T08:42:12Z",
+          "updatedAt": "2025-03-01T08:42:12Z",
+          "path": "Mathlib/Logic/Relator.lean",
+          "line": 34,
+          "originalLine": 34,
+          "replyTo": null
+        },
+        {
+          "databaseId": 1976383375,
+          "author": {
+            "login": "adomani"
+          },
+          "body": "I'd be happy to merge a PR with a docstring improvement!",
+          "createdAt": "2025-03-01T10:37:47Z",
+          "updatedAt": "2025-03-01T10:37:47Z",
+          "path": "Mathlib/Logic/Relator.lean",
+          "line": 34,
+          "originalLine": 34,
+          "replyTo": {
+            "databaseId": 1976366685
+          }
+        }
+      ]
+    }
+  ],
+  "reviewRequestHistory": [],
+  "crossReferences": []
+
+ succeeded in 655ms:
+codex
+I’ve narrowed the question to one thing: whether this is a pure bridge-level notation-scope cleanup, or whether any touched use site still exposes a weaker or inconsistent interface. I’m scanning the changed hunks for that specifically before deciding.
+exec
+/bin/bash -lc 'rg -n "scoped infixr|open scoped Relator|open Set Filter Relator|⇒|open scoped Relator in|open scoped Relator$" pr.diff' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+2026-04-15T08:36:39.067577Z ERROR codex_core::tools::router: error=write_stdin failed: stdin is closed for this session; rerun exec_command with tty=true to keep stdin open
+ exited 1 in 16099ms:
+bwrap: Failed to make / slave: Permission denied
+
+exec
+/bin/bash -lc "rg -n 'scoped infixr|open scoped Relator|open Set Filter Relator|⇒' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+ exited 127 in 548ms:
+/bin/bash: line 1: rg: command not found
+
+codex
+`rg` isn’t available here, so I’m falling back to plain `grep` for a last consistency check on the changed notation sites. After that I can make the call from the two provided artifacts alone.
+exec
+/bin/bash -lc "grep -nE 'scoped infixr|open scoped Relator|open Set Filter Relator|⇒' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+ succeeded in 702ms:
+9:+open scoped Relator in
+21:+open scoped Relator in
+23: theorem rel_prod {R : M → N → Prop} (h : R 1 1) (hf : (R ⇒ R ⇒ R) (· * ·) (· * ·)) :
+24:     (Forall₂ R ⇒ R) prod prod :=
+33:+open scoped Relator in
+35: theorem prod_mono : ((· ≤ ·) ⇒ (· ≤ ·) ⇒ (· ≤ ·)) (@prod G _ N _) (@prod G _ N _) :=
+45:+open scoped Relator in
+47:     ((· < ·) ⇒ r) f f ↔ ∀ i : Fin n, r (f (castSucc i)) (f i.succ) := by
+57:+open scoped Relator in
+58: theorem rel_nodup {r : α → β → Prop} (hr : Relator.BiUnique r) : (Forall₂ r ⇒ (· ↔ ·)) Nodup Nodup
+69:+open scoped Relator in
+71:     (Forall₂ (Forall₂ r) ⇒ Forall₂ (Forall₂ r)) sections sections
+81:+open scoped Relator in
+82: theorem sorted_ofFn_iff {r : α → α → Prop} : (ofFn f).Sorted r ↔ ((· < ·) ⇒ r) f f := by
+93:+open scoped Relator in
+95:     {g : β → Multiset δ} (h : (r ⇒ Rel p) f g) (hst : Rel r s t) :
+105:+open scoped Relator in
+106: theorem image_subset : ((· ⊆ ·) ⇒ (· ⊆ ·)) r.image r.image := fun _ _ h _ ⟨x, xs, rxy⟩ =>
+113:+open scoped Relator in
+114: theorem core_subset : ((· ⊆ ·) ⇒ (· ⊆ ·)) r.core r.core := fun _s _t h _x h' y rxy => h (h' y rxy)
+125:+open scoped Relator in
+128:     (H : (Red.Step ⇒ Red.Step) f f) : Quot.map f H (mk L) = mk (f L) :=
+136: /-- `(R ⇒ S) f g` means `LiftFun R S f g`. -/
+137:-infixr:40 " ⇒ " => LiftFun
+138:+scoped infixr:40 " ⇒ " => LiftFun
+150:+open scoped Relator in
+152:     ((AntisymmRel.setoid α (· ≤ ·)).r ⇒ (AntisymmRel.setoid β (· ≤ ·)).r) f f := fun _ _ h =>
+163:+open Set Filter Relator
+175:+open scoped Relator
+187:+open scoped Relator in
+189:     ((· < ·) ⇒ r) (vecCons a f) (vecCons a f) ↔ r a (f 0) ∧ ((· < ·) ⇒ r) f f := by
+199:+open scoped Relator in
+202:     (H : (s.r ⇒ t.r) f f) : Continuous (Quotient.map' f H) :=
+211:+open scoped Relator
+214:     (hop : ((· ≤ ·) ⇒ (· ≤ ·) ⇒ (· ≤ ·)) op op) (hf : IsLocalMin f a) {g : α → γ}
+
+exec
+/bin/bash -lc "grep -nA20 -B10 'Order/Filter/Extr.lean' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_22419
+ succeeded in 899ms:
+144---- a/Mathlib/Order/Antisymmetrization.lean
+145-+++ b/Mathlib/Order/Antisymmetrization.lean
+146-@@ -287,6 +287,7 @@ theorem ofAntisymmetrization_lt_ofAntisymmetrization_iff {a b : Antisymmetrizati
+147- @[mono]
+148- theorem toAntisymmetrization_mono : Monotone (@toAntisymmetrization α (· ≤ ·) _) := fun _ _ => id
+149- 
+150-+open scoped Relator in
+151- private theorem liftFun_antisymmRel (f : α →o β) :
+152-     ((AntisymmRel.setoid α (· ≤ ·)).r ⇒ (AntisymmRel.setoid β (· ≤ ·)).r) f f := fun _ _ h =>
+153-   ⟨f.mono h.1, f.mono h.2⟩
+154:diff --git a/Mathlib/Order/Filter/Extr.lean b/Mathlib/Order/Filter/Extr.lean
+155-index 5f405e77557b17..47f385006fb4c4 100644
+156:--- a/Mathlib/Order/Filter/Extr.lean
+157:+++ b/Mathlib/Order/Filter/Extr.lean
+158-@@ -79,7 +79,7 @@ universe u v w x
+159- 
+160- variable {α : Type u} {β : Type v} {γ : Type w} {δ : Type x}
+161- 
+162--open Set Filter
+163-+open Set Filter Relator
+164- 
+165- open Filter
+166- 
+167-diff --git a/Mathlib/Order/Filter/Germ/Basic.lean b/Mathlib/Order/Filter/Germ/Basic.lean
+168-index 9d6edfa9fcb8b0..88c4e08c8cd96a 100644
+169---- a/Mathlib/Order/Filter/Germ/Basic.lean
+170-+++ b/Mathlib/Order/Filter/Germ/Basic.lean
+171-@@ -53,6 +53,7 @@ filter, germ
+172- 
+173- assert_not_exists OrderedSemiring
+174- 
+175-+open scoped Relator
+176- namespace Filter
+177- 
+
+codex
+APPROVED
+tokens used
+61,780

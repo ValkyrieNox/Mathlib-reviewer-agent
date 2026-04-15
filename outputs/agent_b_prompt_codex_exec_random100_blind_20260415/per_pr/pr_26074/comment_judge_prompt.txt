@@ -1,0 +1,152 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 26074,
+    "title": "[Merged by Bors] - feat(Dynamics/BirkhoffSum): add 2 lemmas for `birkhoffSum`/`birkhoffAverage` concerning `ae_eq` observables "
+  },
+  "generated_review": "REVISE: In `Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean`, the new proofs still use ASCII lambda arrows in several places (`fun _ => ...`, `fun i => ...`, `fun _ h _ => h`), which violates the stated Lean style requirement to use `↦`; from the diff the mathematical content and the choice to organize these lemmas around the `QuasiMeasurePreserving` owner abstraction look appropriate, but this style regression should be fixed before approval.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2154044448,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 23,
+      "body": "```suggestion\r\nvariable {f : α → α} {μ : Measure α} {φ φ' : α → M}\r\n```"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 1,
+      "database_id": 2154045788,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "The standard notation is `(hφ : φ =ᵐ[μ] φ')`. Same thing below."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 1,
+      "database_id": 2154048499,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "I would guess it's enough to assume everywhere that f is `QuasiMeasurePreserving`, right?"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 1,
+      "database_id": 2154114994,
+      "author": "oliver-butterley",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 26,
+      "body": "Indeed, that suffices. I was unaware of `QuasiMeasurePreserving` previously. Updated correspondingly."
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 2,
+      "database_id": 2154052563,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "```suggestion\r\n  filter_upwards [ht] with x hx\r\n```\r\nIt's the same, but much more readable"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 2,
+      "database_id": 2154066570,
+      "author": "oliver-butterley",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 35,
+      "body": "Indeed, much more digestible! I like it."
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 3,
+      "database_id": 2154056114,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 56,
+      "body": "I would just drop these two lemmas, as they are only technical devices: you can inline them in the proofs that would need them."
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 3,
+      "database_id": 2154069642,
+      "author": "oliver-butterley",
+      "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+      "line": null,
+      "original_line": 56,
+      "body": "OK! That makes sense"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 4,
+      "database_id": 2276969685,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 10,
+      "body": "```suggestion\r\n# Birkhoff sum and average for quasi measure preserving maps\r\n```"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 5,
+      "database_id": 2276974311,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 13,
+      "body": "Could you instead describe very quickly what you prove, giving the names of the lemma and a sketch of their content? I think this would be more useful for the readers and the users."
+    },
+    {
+      "comment_index": 10,
+      "thread_index": 5,
+      "database_id": 2280728473,
+      "author": "oliver-butterley",
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 13,
+      "body": "Updated the docstring with brief description of each of the two results"
+    },
+    {
+      "comment_index": 11,
+      "thread_index": 6,
+      "database_id": 2276975465,
+      "author": "sgouezel",
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 16,
+      "body": "```suggestion\r\nnamespace QuasiMeasurePreserving\r\n```\r\nIn this way, dot notation becomes usable."
+    },
+    {
+      "comment_index": 12,
+      "thread_index": 6,
+      "database_id": 2280728320,
+      "author": "oliver-butterley",
+      "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line": null,
+      "original_line": 16,
+      "body": "Adjusted this to `MeasureTheory.Measure.QuasiMeasurePreserving` so dot notation works"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 28953,
+    "title": "[Merged by Bors] - chore: remove last Analysis imports from Data"
+  },
+  "generated_review": "REVISE: At the declaration level this diff looks semantically neutral and the new homes are plausible canonical owners (`Analysis` for `Complex.Norm`/`Order`, `LinearAlgebra` for `Complex.FiniteDimensional`), but as a bridge/view layer reorganization it does not preserve the public module API: `Mathlib.Data.Complex.{Cardinality,Norm,Order,FiniteDimensional}` are removed outright, only in-repo imports are updated, and the `file-removed` label confirms there are no `deprecated_module` compatibility shims, so downstream users importing the old paths will break even though the mathematical content is unchanged.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 2301548472,
+      "author": "YaelDillies",
+      "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+      "line": null,
+      "original_line": 9,
+      "body": "Order!"
+    },
+    {
+      "comment_index": 1,
+      "thread_index": 0,
+      "database_id": 2301557610,
+      "author": "mattrobball",
+      "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+      "line": null,
+      "original_line": 9,
+      "body": "That seems to do with `LinearAlgebra` more so than anything else."
+    },
+    {
+      "comment_index": 2,
+      "thread_index": 0,
+      "database_id": 2301650850,
+      "author": "grunweg",
+      "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+      "line": null,
+      "original_line": 9,
+      "body": "You mean `Complex.FiniteDimensional`? Sure! There is no `Complex` folder inside `LinearAlgebra`, though --- would you prefer that I create one?"
+    },
+    {
+      "comment_index": 3,
+      "thread_index": 0,
+      "database_id": 2302010667,
+      "author": "mattrobball",
+      "path": "Mathlib/Analysis/Complex/AbsMax.lean",
+      "line": null,
+      "original_line": 9,
+      "body": "I mean complex linear algebra is an essential thing to life. So yes."
+    },
+    {
+      "comment_index": 4,
+      "thread_index": 1,
+      "database_id": 2301548936,
+      "author": "YaelDillies",
+      "path": "Mathlib/Analysis/Complex/Conformal.lean",
+      "line": null,
+      "original_line": 12,
+      "body": "Order!"
+    },
+    {
+      "comment_index": 5,
+      "thread_index": 2,
+      "database_id": 2301549149,
+      "author": "YaelDillies",
+      "path": "Mathlib/Analysis/Complex/Exponential.lean",
+      "line": null,
+      "original_line": 10,
+      "body": "Order!"
+    },
+    {
+      "comment_index": 6,
+      "thread_index": 3,
+      "database_id": 2301549880,
+      "author": "YaelDillies",
+      "path": "Mathlib/Analysis/InnerProductSpace/TwoDim.lean",
+      "line": null,
+      "original_line": 8,
+      "body": "Order!"
+    },
+    {
+      "comment_index": 7,
+      "thread_index": 4,
+      "database_id": 2301550120,
+      "author": "YaelDillies",
+      "path": "Mathlib/Analysis/PSeriesComplex.lean",
+      "line": null,
+      "original_line": 9,
+      "body": "Order!"
+    },
+    {
+      "comment_index": 8,
+      "thread_index": 5,
+      "database_id": 2301931601,
+      "author": "YaelDillies",
+      "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+      "line": null,
+      "original_line": 12,
+      "body": "Order"
+    },
+    {
+      "comment_index": 9,
+      "thread_index": 5,
+      "database_id": 2301985748,
+      "author": "grunweg",
+      "path": "Mathlib/Geometry/Manifold/Instances/Sphere.lean",
+      "line": null,
+      "original_line": 12,
+      "body": "Right - but let's agree on where to move this file before I'll re-sort the imports twice."
+    }
+  ]
+}

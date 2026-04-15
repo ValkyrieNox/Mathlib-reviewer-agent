@@ -1,0 +1,97 @@
+{
+  "pr_id": 334,
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 133.304,
+  "decision": "REVISE",
+  "decision_reason": "In `Mathlib/Tactic/Expect.lean`, both `expect_failure` and `expect_failure_msg` run `evalTactic tacs` under `try`/`catch` but never save and restore the tactic state, so a tactic sequence that makes progress and only later throws can still leave modified goals, assignments, or local context behind even when the outer `expect_...` succeeds; for an assertion-style testing tactic this is a semantic bug, and the added `test/Expect.lean` cases only check message behavior rather than rollback/preservation of state.",
+  "format_ok": true,
+  "historical_thread_count": 5,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "review_input_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_00000_to_00999/pr_334.json",
+  "judge_original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_00000_to_00999/pr_334.json",
+  "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_00000_to_00999/pr_334.diff",
+  "local_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/pr.json",
+  "local_diff_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/pr.diff",
+  "prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/prompt_used.txt",
+  "last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/last_message.txt",
+  "stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/stdout.txt",
+  "stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/stderr.txt",
+  "evaluation_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/evaluation.json",
+  "last_message": "REVISE: In `Mathlib/Tactic/Expect.lean`, both `expect_failure` and `expect_failure_msg` run `evalTactic tacs` under `try`/`catch` but never save and restore the tactic state, so a tactic sequence that makes progress and only later throws can still leave modified goals, assignments, or local context behind even when the outer `expect_...` succeeds; for an assertion-style testing tactic this is a semantic bug, and the added `test/Expect.lean` cases only check message behavior rather than rollback/preservation of state.",
+  "stdout_tail": "REVISE: In `Mathlib/Tactic/Expect.lean`, both `expect_failure` and `expect_failure_msg` run `evalTactic tacs` under `try`/`catch` but never save and restore the tactic state, so a tactic sequence that makes progress and only later throws can still leave modified goals, assignments, or local context behind even when the outer `expect_...` succeeds; for an assertion-style testing tactic this is a semantic bug, and the added `test/Expect.lean` cases only check message behavior rather than rollback/preservation of state.\n",
+  "stderr_tail": "\\\"unknown identifier 'five'\\\" expect_hyps five : Nat\\n  simp [h]\\n\",\n        \"after\": \"/-\\nCopyright (c) 2022 Arthur Paulino. All rights reserved.\\nReleased under Apache 2.0 license as described in the file LICENSE.\\nAuthors: Arthur Paulino\\n-/\\n\\nimport Mathlib.Tactic.Expect\\n\\nexample (p : P) : P := by\\n  expect_failure_msg \\\"unknown identifier 'x'\\\" have h := x\\n  expect_failure expect_failure_msg \\\"unknown identifier 'y'\\\" have h := x\\n  exact p\\n  expect_failure_msg \\\"no goals to be solved\\\" simp\\n\",\n        \"parent_sha\": \"d451312a0c3cc3ddcdc82ec59593240f67cf8d7a\",\n        \"commit_sha\": \"47932632483b8ad2a56293dcf25232417b3b77b3\",\n        \"status\": \"modified\"\n      }\n    },\n    \"commit_b10ea9e\": {\n      \"Mathlib/Tactic/Expect.lean\": {\n        \"before\": \"/-\\nCopyright (c) 2022 Arthur Paulino. All rights reserved.\\nReleased under Apache 2.0 license as described in the file LICENSE.\\nAuthors: Arthur Paulino\\n-/\\n\\nimport Lean\\n\\nnamespace Mathlib.Tactic\\n\\nopen Lean Meta Elab Tactic\\n\\n/-- `expect_failure tacs` succeeds iff `tacs` fails. -/\\nelab \\\"expect_failure \\\" tacs:tacticSeq : tactic => do\\n  if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then\\n    throwErrorAt tacs \\\"tactic sequence succeeded\\\"\\n\\n/-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/\\nelab \\\"expect_failure_msg \\\" msg:str tacs:tacticSeq : tactic => do\\n  match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with\\n  | none => throwErrorAt tacs \\\"tactic sequence succeeded\\\"\\n  | some e =>\\n    let expectedMsg := msg.getString\\n    let eMsg ← e.toMessageData.toString\\n    if eMsg != expectedMsg then\\n      throwErrorAt msg \\\"expected failure message \\\\\\\"{expectedMsg}\\\\\\\" but got \\\\\\\"{eMsg}\\\\\\\"\\\"\\n\",\n        \"after\": \"/-\\nCopyright (c) 2022 Arthur Paulino. All rights reserved.\\nReleased under Apache 2.0 license as described in the file LICENSE.\\nAuthors: Arthur Paulino\\n-/\\n\\nimport Lean\\n\\nnamespace Mathlib.Tactic\\n\\nopen Lean Meta Elab Tactic\\n\\n/--\\n`expect_failure tacs` succeeds iff `tacs` fails.\\n\\n`expect_failure` is similar to `success_if_failure` from core, except that `success_if_failure`\\nomits `withoutRecover`. When this is fixed, `expect_failure` can be deprecated or turned into a\\nmacro.\\n-/\\nelab \\\"expect_failure \\\" tacs:tacticSeq : tactic => do\\n  if ← try withoutRecover (evalTactic tacs); pure true catch _ => pure false then\\n    throwErrorAt tacs \\\"tactic sequence succeeded\\\"\\n\\n/-- `expect_failure_msg msg tacs` succeeds iff `tacs` fails with `msg` as the error message. -/\\nelab \\\"expect_failure_msg \\\" msg:str tacs:tacticSeq : tactic => do\\n  match ← try withoutRecover (evalTactic tacs); pure none catch e => pure (some e) with\\n  | none => throwErrorAt tacs \\\"tactic sequence succeeded\\\"\\n  | some e =>\\n    let expectedMsg := msg.getString\\n    let eMsg ← e.toMessageData.toString\\n    if eMsg != expectedMsg then\\n      throwErrorAt msg \\\"expected failure message \\\\\\\"{expectedMsg}\\\\\\\" but got \\\\\\\"{eMsg}\\\\\\\"\\\"\\n\",\n        \"parent_sha\": \"b1241f92a896241b6f812917704a3b8e2fd42873\",\n        \"commit_sha\": \"b10ea9eee7744df404a3efc21fb26a056bf699d6\",\n        \"status\": \"modified\"\n      }\n    }\n  },\n  \"ciAndMergeable\": {\n    \"ciStatus\": \"\",\n    \"mergeableState\": \"blocked\",\n    \"isMergeable\": true,\n    \"headSha\": \"b10ea9eee7744df404a3efc21fb26a056bf699d6\",\n    \"baseSha\": \"a7a8e463eb56c18d55ddaac7e75d9cad6bee99b3\"\n  }\n}\n\ncodex\nREVISE: In `Mathlib/Tactic/Expect.lean`, both `expect_failure` and `expect_failure_msg` run `evalTactic tacs` under `try`/`catch` but never save and restore the tactic state, so a tactic sequence that makes progress and only later throws can still leave modified goals, assignments, or local context behind even when the outer `expect_...` succeeds; for an assertion-style testing tactic this is a semantic bug, and the added `test/Expect.lean` cases only check message behavior rather than rollback/preservation of state.\ntokens used\n41,196\n",
+  "model": "gpt-5.4",
+  "reasoning_effort": "high",
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "evaluation": {
+    "status": "ok",
+    "return_code": 0,
+    "timed_out": false,
+    "elapsed_seconds": 55.7,
+    "judge_model": "gpt-5.4",
+    "judge_reasoning_effort": "medium",
+    "thread_count": 5,
+    "matched_thread_count": 0,
+    "partial_thread_count": 0,
+    "thread_recall_proxy": 0.0,
+    "pr_hit": false,
+    "pr_partial_only": false,
+    "judgment_summary": "The generated review raises a distinct semantic issue about rollback of tactic state on failure. All historical threads are about documentation, API relationships, or wording, so none match.",
+    "thread_results": [
+      {
+        "thread_index": 0,
+        "verdict": "no_match",
+        "reason": "Historical thread asks whether `withMainContext` is necessary for several tactics; the generated review instead raises a tactic-state rollback bug after exceptions."
+      },
+      {
+        "thread_index": 1,
+        "verdict": "no_match",
+        "reason": "Historical thread requests documentation clarifying how these tactics differ from `success_if_failure`; the generated review is about missing restoration of tactic state."
+      },
+      {
+        "thread_index": 2,
+        "verdict": "no_match",
+        "reason": "Historical thread asks for documentation relating `expect_goal` to `guard_target`; the generated review discusses exception handling and state preservation."
+      },
+      {
+        "thread_index": 3,
+        "verdict": "no_match",
+        "reason": "Historical thread similarly asks for documentation relating `expect_hyp` to `guard_hyp`; the generated review is unrelated to that concern."
+      },
+      {
+        "thread_index": 4,
+        "verdict": "no_match",
+        "reason": "Historical thread is a docstring wording suggestion for `expect_hyps`; the generated review does not address naming, wording, or docstrings."
+      }
+    ],
+    "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/judge_prompt.txt",
+    "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/judge_output_schema.json",
+    "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/judge_last_message.json",
+    "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/judge_stdout.txt",
+    "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_334/judge_stderr.txt",
+    "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"Historical thread asks whether `withMainContext` is necessary for several tactics; the generated review instead raises a tactic-state rollback bug after exceptions.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"Historical thread requests documentation clarifying how these tactics differ from `success_if_failure`; the generated review is about missing restoration of tactic state.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"Historical thread asks for documentation relating `expect_goal` to `guard_target`; the generated review discusses exception handling and state preservation.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"Historical thread similarly asks for documentation relating `expect_hyp` to `guard_hyp`; the generated review is unrelated to that concern.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"Historical thread is a docstring wording suggestion for `expect_hyps`; the generated review does not address naming, wording, or docstrings.\"}],\"judgment_summary\":\"The generated review raises a distinct semantic issue about rollback of tactic state on failure. All historical threads are about documentation, API relationships, or wording, so none match.\"}\n",
+    "judge_stderr_tail": "enerated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 334,\n    \"title\": \"[Merged by Bors] - feat: `expect_...` tactics for testing\"\n  },\n  \"generated_review\": \"REVISE: In `Mathlib/Tactic/Expect.lean`, both `expect_failure` and `expect_failure_msg` run `evalTactic tacs` under `try`/`catch` but never save and restore the tactic state, so a tactic sequence that makes progress and only later throws can still leave modified goals, assignments, or local context behind even when the outer `expect_...` succeeds; for an assertion-style testing tactic this is a semantic bug, and the added `test/Expect.lean` cases only check message behavior rather than rollback/preservation of state.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \"Mathlib/Tactic/Expect.lean\",\n      \"line\": null,\n      \"original_line\": 14,\n      \"body\": \"Is `withMainContext` needed for `expect_failure`/`expect_failure_msg`/`expect_goal`? It seems maybe not; I would like to understand better when it is needed / desirable!\\r\\n\\r\\n(It is needed for `expect_hyp`.)\\nNice catch!\\r\\nI don't have a complete understanding either. Maybe @digama0 or @gebner can help us here\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \"Mathlib/Tactic/Expect.lean\",\n      \"line\": null,\n      \"original_line\": 13,\n      \"body\": \"Can you add a comment explain the difference from `success_if_failure`?\\nI believe they will change `success_if_failure` in core soon.\\nThat could go in the comment. :-)\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \"Mathlib/Tactic/Expect.lean\",\n      \"line\": null,\n      \"original_line\": 28,\n      \"body\": \"Can you add a reference to `guard_target`, and a note explaining the relationship?\"\n    },\n    {\n      \"thread_index\": 3,\n      \"path\": \"Mathlib/Tactic/Expect.lean\",\n      \"line\": null,\n      \"original_line\": 42,\n      \"body\": \"Similarly for `guard_hyp`.\"\n    },\n    {\n      \"thread_index\": 4,\n      \"path\": \"Mathlib/Tactic/Expect.lean\",\n      \"line\": null,\n      \"original_line\": 42,\n      \"body\": \"```suggestion\\r\\n/-- `expect_hyps h₁ : t₁, h₂ : t₂, ⋯` succeeds iff each `hᵢ` appears in the context with type `tᵢ`. -/\\r\\n```\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"Historical thread asks whether `withMainContext` is necessary for several tactics; the generated review instead raises a tactic-state rollback bug after exceptions.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"Historical thread requests documentation clarifying how these tactics differ from `success_if_failure`; the generated review is about missing restoration of tactic state.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"Historical thread asks for documentation relating `expect_goal` to `guard_target`; the generated review discusses exception handling and state preservation.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"Historical thread similarly asks for documentation relating `expect_hyp` to `guard_hyp`; the generated review is unrelated to that concern.\"},{\"thread_index\":4,\"verdict\":\"no_match\",\"reason\":\"Historical thread is a docstring wording suggestion for `expect_hyps`; the generated review does not address naming, wording, or docstrings.\"}],\"judgment_summary\":\"The generated review raises a distinct semantic issue about rollback of tactic state on failure. All historical threads are about documentation, API relationships, or wording, so none match.\"}\ntokens used\n16,045\n"
+  },
+  "source_record": {
+    "index": 42,
+    "pr_id": 334,
+    "original_json_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_00000_to_00999/pr_334.json",
+    "redacted_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_00000_to_00999/pr_334.json",
+    "diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_00000_to_00999/pr_334.diff",
+    "removed_field_counts": {
+      "comments": 6,
+      "reviews": 8,
+      "reviewThreads": 5,
+      "reviewThreadsEnriched": 5,
+      "timelineItems": 13,
+      "reviewRequestHistory": 0
+    }
+  }
+}

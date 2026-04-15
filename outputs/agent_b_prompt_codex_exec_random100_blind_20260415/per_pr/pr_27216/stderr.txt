@@ -1,0 +1,849 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27216
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d912a-84ba-7933-9e97-21feb9262d86
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #27216.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing PR #27216 from the two provided artifacts only. I’m reading `pr.json` for title/body/context and `pr.diff` as the primary evidence before deciding whether the refinement is acceptable.
+exec
+/bin/bash -lc "sed -n '1,240p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27216
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27216
+ succeeded in 1848ms:
+{
+  "number": 27216,
+  "title": "[Merged by Bors] - feat(Cardinal/Finite): ENat powers and cardinality",
+  "state": "CLOSED",
+  "body": "This PR continues the work from #25574.\n\nOriginal PR: https://github.com/leanprover-community/mathlib4/pull/25574",
+  "createdAt": "2025-07-16T16:05:39Z",
+  "updatedAt": "2025-10-09T17:04:42Z",
+  "closedAt": "2025-10-09T17:04:42Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "D-Thomine/enat_card_pow",
+  "author": {
+    "login": "D-Thomine"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-algebra",
+        "color": "33DBEC",
+        "description": "Algebra (groups, rings, fields, etc)"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": [
+      {
+        "login": "kbuzzard"
+      }
+    ]
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "97c4001f8ca35d9592ff599b757d2cf537f53b25",
+          "message": "First compilable version of card_pow",
+          "authoredDate": "2025-06-05T17:50:24Z",
+          "committedDate": "2025-06-05T17:50:24Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 173,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "1bc856a370bdd7796a93a28f8f2dae55743cecc8",
+          "message": "Split in files.",
+          "authoredDate": "2025-06-06T23:16:33Z",
+          "committedDate": "2025-06-06T23:16:33Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 154,
+          "deletions": 150,
+          "changedFilesIfAvailable": 5
+        }
+      },
+      {
+        "commit": {
+          "oid": "dd2db3c1ffe7ccf5b0aa0bff11df48071883422c",
+          "message": "Merge branch 'master' into D-Thomine/enat_card_pow",
+          "authoredDate": "2025-06-07T19:52:11Z",
+          "committedDate": "2025-06-07T19:52:11Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 14187,
+          "deletions": 7057,
+          "changedFilesIfAvailable": 1359
+        }
+      },
+      {
+        "commit": {
+          "oid": "f7c2eedc403be3a6c40726d6f5361423272535d8",
+          "message": "Cleanup.",
+          "authoredDate": "2025-06-07T21:05:35Z",
+          "committedDate": "2025-06-07T21:05:35Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 10,
+          "deletions": 14,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "547b49e2393decf4b2c919c9e0e8fa8b5c56cff6",
+          "message": "De-remove assert",
+          "authoredDate": "2025-06-07T21:10:25Z",
+          "committedDate": "2025-06-07T21:10:25Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 2,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "353d3dac0f04d0b92bdeaf1cf53044f735c980f9",
+          "message": "First round of review",
+          "authoredDate": "2025-06-10T14:36:03Z",
+          "committedDate": "2025-06-10T14:36:03Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 25,
+          "deletions": 26,
+          "changedFilesIfAvailable": 4
+        }
+      },
+      {
+        "commit": {
+          "oid": "877ce2004c57cf5c113c89e0c2b298d69947ea8f",
+          "message": "Merge branch 'master' into D-Thomine/enat_card_pow",
+          "authoredDate": "2025-06-10T15:30:31Z",
+          "committedDate": "2025-06-10T15:30:31Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 2979,
+          "deletions": 1056,
+          "changedFilesIfAvailable": 152
+        }
+      },
+      {
+        "commit": {
+          "oid": "bc71b56474f33f916e211b4eaef4f8df0060e7e0",
+          "message": "Merge branch 'master' into D-Thomine/enat_card_pow",
+          "authoredDate": "2025-07-19T09:07:17Z",
+          "committedDate": "2025-07-19T09:07:17Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 82424,
+          "deletions": 35110,
+          "changedFilesIfAvailable": 3717
+        }
+      },
+      {
+        "commit": {
+          "oid": "ddf38d5a3d10c6ba0b9728af9ae31322be5e085d",
+          "message": "Second review",
+          "authoredDate": "2025-07-19T09:57:17Z",
+          "committedDate": "2025-07-19T09:57:17Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 15,
+          "deletions": 17,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "c91739022c14ff2295653848745112e8193ba0a2",
+          "message": "Remove nonemptyUnique instance",
+          "authoredDate": "2025-07-19T20:45:49Z",
+          "committedDate": "2025-07-19T20:45:49Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 9,
+          "deletions": 12,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "db99c19c126f3666a662cf421a1f9fc6168b7602",
+          "message": "Merge branch 'master' into D-Thomine/enat_card_pow",
+          "authoredDate": "2025-07-20T07:22:24Z",
+          "committedDate": "2025-07-20T07:22:24Z",
+          "author": {
+
+ succeeded in 2260ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index f70a64135e7366..061487104a3fa8 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -3133,6 +3133,7 @@ import Mathlib.Data.ENat.Basic
+ import Mathlib.Data.ENat.BigOperators
+ import Mathlib.Data.ENat.Defs
+ import Mathlib.Data.ENat.Lattice
++import Mathlib.Data.ENat.Pow
+ import Mathlib.Data.EReal.Basic
+ import Mathlib.Data.EReal.Inv
+ import Mathlib.Data.EReal.Operations
+diff --git a/Mathlib/Data/ENat/Basic.lean b/Mathlib/Data/ENat/Basic.lean
+index a6a2f105a7ca32..8ae52a851f743d 100644
+--- a/Mathlib/Data/ENat/Basic.lean
++++ b/Mathlib/Data/ENat/Basic.lean
+@@ -3,6 +3,7 @@ Copyright (c) 2022 Yury Kudryashov. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Yury Kudryashov
+ -/
++import Mathlib.Algebra.Group.Nat.Units
+ import Mathlib.Algebra.Order.AddGroupWithTop
+ import Mathlib.Algebra.Order.Ring.Nat
+ import Mathlib.Algebra.Order.Ring.WithTop
+@@ -43,7 +44,8 @@ deriving instance Zero, CommSemiring, Nontrivial,
+   IsOrderedRing, CanonicallyOrderedAdd,
+   OrderBot, OrderTop, OrderedSub, SuccOrder,
+   WellFoundedLT,
+-  CharZero
++  CharZero,
++  NoZeroDivisors
+   for ENat
+ 
+ -- In `Mathlib.Data.Nat.PartENat` proofs timed out when we included `deriving AddCommMonoidWithOne`,
+@@ -395,6 +397,21 @@ lemma self_le_mul_left (a : ℕ∞) (hc : c ≠ 0) : a ≤ c * a := by
+   rw [mul_comm]
+   exact ENat.self_le_mul_right a hc
+ 
++instance : Unique ℕ∞ˣ where
++  uniq x := by
++    have := x.val_inv
++    have x_top : x.val ≠ ⊤ := by
++      intro h
++      simp [h] at this
++    have x_inv_top : x.inv ≠ ⊤ := by
++      intro h
++      simp only [h, ne_eq, x.ne_zero, not_false_eq_true, mul_top, top_ne_one] at this
++    obtain ⟨y, x_y⟩ := ne_top_iff_exists.1 x_top
++    obtain ⟨z, x_z⟩ := ne_top_iff_exists.1 x_inv_top
++    replace x_y := x_y.symm
++    rw [x_y, ← x_z, ← coe_mul, ← coe_one, coe_inj, _root_.mul_eq_one] at this
++    rwa [this.1, Nat.cast_one, Units.val_eq_one] at x_y
++
+ section withTop_enat
+ 
+ lemma add_one_natCast_le_withTop_of_lt {m : ℕ} {n : WithTop ℕ∞} (h : m < n) : (m + 1 : ℕ) ≤ n := by
+@@ -542,8 +559,6 @@ protected def _root_.RingHom.ENatMap {S : Type*} [CommSemiring S] [PartialOrder
+     [DecidableEq S] [Nontrivial S] (f : ℕ →+* S) (hf : Function.Injective f) : ℕ∞ →+* WithTop S :=
+   {MonoidWithZeroHom.ENatMap f.toMonoidWithZeroHom hf, f.toAddMonoidHom.ENatMap with}
+ 
+-instance : NoZeroDivisors ℕ∞ := inferInstanceAs (NoZeroDivisors (WithTop ℕ))
+-
+ end ENat
+ 
+ lemma WithBot.lt_add_one_iff {n : WithBot ℕ∞} {m : ℕ} : n < m + 1 ↔ n ≤ m := by
+diff --git a/Mathlib/Data/ENat/Pow.lean b/Mathlib/Data/ENat/Pow.lean
+new file mode 100644
+index 00000000000000..8526ac194ba591
+--- /dev/null
++++ b/Mathlib/Data/ENat/Pow.lean
+@@ -0,0 +1,154 @@
++/-
++Copyright (c) 2025 Damien Thomine. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Damien Thomine
++-/
++import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
++import Mathlib.Data.ENat.Basic
++
++/-!
++# Powers of extended natural numbers
++
++We define the power of an extended natural `x : ℕ∞` by another extended natural `y : ℕ∞`. The
++definition is chosen such that `x ^ y` is the cardinality of `α → β`, when `β` has cardinality `x`
++and `α` has cardinality `y`:
++
++* When `y` is finite, it coincides with the exponentiation by natural numbers (e.g. `⊤ ^ 0 = 1`).
++* We set `0 ^ ⊤ = 0`, `1 ^ ⊤ = 1` and `x ^ ⊤ = ⊤` for `x > 1`.
++
++## Naming convention
++
++The quantity `x ^ y` for `x`, `y : ℕ∞` is defined as a `Pow` instance. It is called `epow` in
++lemmas' names.
++-/
++
++namespace ENat
++
++variable {x y z : ℕ∞}
++
++instance : Pow ℕ∞ ℕ∞ where
++  pow
++    | x, some y => x ^ y
++    | x, ⊤ => if x = 0 then 0 else if x = 1 then 1 else ⊤
++
++@[simp, norm_cast]
++lemma epow_natCast {y : ℕ} : x ^ (y : ℕ∞) = x ^ y := rfl
++
++@[simp]
++lemma zero_epow_top : (0 : ℕ∞) ^ (⊤ : ℕ∞) = 0 := rfl
++
++lemma zero_epow (h : y ≠ 0) : (0 : ℕ∞) ^ y = 0 := by
++  induction y with
++  | top => exact zero_epow_top
++  | coe y => rwa [epow_natCast, pow_eq_zero_iff', eq_self 0, true_and, ← y.cast_ne_zero (R := ℕ∞)]
++
++@[simp]
++lemma one_epow : (1 : ℕ∞) ^ y = 1 := by
++  induction y with
++  | top => rfl
++  | coe y => rw [epow_natCast, one_pow]
++
++@[simp]
++lemma top_epow_top : (⊤ : ℕ∞) ^ (⊤ : ℕ∞) = ⊤ := rfl
++
++lemma top_epow (h : y ≠ 0) : (⊤ : ℕ∞) ^ y = ⊤ := by
++  induction y with
++  | top => exact top_epow_top
++  | coe y => rwa [epow_natCast, pow_eq_top_iff, eq_self ⊤, true_and, ← y.cast_ne_zero (R := ℕ∞)]
++
++@[simp]
++lemma epow_zero : x ^ (0 : ℕ∞) = 1 := by
++  rw [← coe_zero, epow_natCast, pow_zero]
++
++@[simp]
++lemma epow_one : x ^ (1 : ℕ∞) = x := by
++  rw [← coe_one, epow_natCast, pow_one]
++
++lemma epow_top (h : 1 < x) : x ^ (⊤ : ℕ∞) = ⊤ := by
++  simp only [instHPow, instPow, (zero_le_one.trans_lt h).ne.symm, ↓reduceIte, h.ne.symm]
++
++lemma epow_right_mono (h : x ≠ 0) : Monotone (fun y : ℕ∞ ↦ x ^ y) := by
++  intro y z y_z
++  induction y
++  · rw [top_le_iff.1 y_z]
++  induction z
++  · rcases lt_trichotomy x 1 with x_0 | rfl | x_2
++    · exact (h (lt_one_iff_eq_zero.1 x_0)).rec
++    · simp only [one_epow, le_refl]
++    · simp only [epow_top x_2, le_top]
++  · exact pow_right_mono₀ (one_le_iff_ne_zero.2 h) (Nat.cast_le.1 y_z)
++
++lemma one_le_epow (h : x ≠ 0) : 1 ≤ x ^ y :=
++  le_of_eq_of_le (by simp) (epow_right_mono h (zero_le y))
++
++lemma epow_left_mono : Monotone (fun x : ℕ∞ ↦ x ^ y) := by
++  intro x z x_z
++  simp only
++  induction y
++  · rcases lt_trichotomy x 1 with x_0 | rfl | x_2
++    · rw [lt_one_iff_eq_zero.1 x_0, zero_epow_top]; exact bot_le
++    · rw [one_epow]; exact one_le_epow (one_le_iff_ne_zero.1 x_z)
++    · rw [epow_top (x_2.trans_le x_z)]; exact le_top
++  · simp only [epow_natCast, (pow_left_mono _) x_z]
++
++lemma epow_eq_zero_iff : x ^ y = 0 ↔ x = 0 ∧ y ≠ 0 := by
++  refine ⟨fun h ↦ ⟨?_, fun y_0 ↦ ?_⟩, fun h ↦ h.1.symm ▸ zero_epow h.2⟩
++  · by_contra x_0
++    exact (one_le_iff_ne_zero.1 (one_le_epow (y := y) x_0) h).rec
++  · rw [y_0, epow_zero] at h; contradiction
++
++lemma epow_eq_one_iff : x ^ y = 1 ↔ x = 1 ∨ y = 0 := by
++  refine ⟨fun h ↦ or_iff_not_imp_right.2 fun y_0 ↦ ?_, fun h ↦ by rcases h with h | h <;> simp [h]⟩
++  rcases lt_trichotomy x 1 with x_0 | rfl | x_2
++  · rw [lt_one_iff_eq_zero.1 x_0, zero_epow y_0] at h; contradiction
++  · rfl
++  · have := epow_right_mono (one_le_iff_ne_zero.1 x_2.le) (one_le_iff_ne_zero.2 y_0)
++    simp only [epow_one, h] at this
++    exact (not_lt_of_ge this x_2).rec
++
++lemma epow_add : x ^ (y + z) = x ^ y * x ^ z := by
++  rcases lt_trichotomy x 1 with x_0 | rfl | x_2
++  · rw [lt_one_iff_eq_zero.1 x_0]
++    rcases eq_zero_or_pos y with rfl | y_0
++    · simp only [zero_add, epow_zero, one_mul]
++    · rw [zero_epow y_0.ne.symm, zero_mul]
++      exact zero_epow (add_pos_of_pos_of_nonneg y_0 bot_le).ne.symm
++  · simp only [one_epow, mul_one]
++  · induction y
++    · rw [top_add, epow_top x_2, top_mul]
++      exact one_le_iff_ne_zero.1 (one_le_epow (one_le_iff_ne_zero.1 x_2.le))
++    induction z
++    · rw [add_top, epow_top x_2, mul_top]
++      exact one_le_iff_ne_zero.1 (one_le_epow (one_le_iff_ne_zero.1 x_2.le))
++    simp only [← Nat.cast_add, epow_natCast, pow_add x]
++
++lemma mul_epow : (x * y) ^ z = x ^ z * y ^ z := by
++  induction z
++  · rcases lt_trichotomy x 1 with x_0 | rfl | x_2
++    · simp only [lt_one_iff_eq_zero.1 x_0, zero_mul, zero_epow_top]
++    · simp only [one_mul, one_epow]
++    · rcases lt_trichotomy y 1 with y_0 | rfl | y_2
++      · simp only [lt_one_iff_eq_zero.1 y_0, mul_zero, zero_epow_top]
++      · simp only [mul_one, one_epow, epow_top x_2]
++      · rw [epow_top x_2, epow_top y_2, WithTop.top_mul_top]
++        exact epow_top (one_lt_mul x_2.le y_2)
++  · simp only [epow_natCast, mul_pow x y]
++
++lemma epow_mul : x ^ (y * z) = (x ^ y) ^ z := by
++  rcases eq_or_ne y 0 with y_0 | y_0
++  · simp [y_0]
++  rcases eq_or_ne z 0 with z_0 | z_0
++  · simp [z_0]
++  rcases lt_trichotomy x 1 with x_0 | rfl | x_2
++  · rw [lt_one_iff_eq_zero.1 x_0, zero_epow y_0, zero_epow z_0, zero_epow (mul_ne_zero y_0 z_0)]
++  · simp only [one_epow]
++  · induction y
++    · rw [top_mul z_0, epow_top x_2, top_epow z_0]
++    induction z
++    · rw [mul_top y_0, epow_top x_2]
++      apply (epow_top _).symm
++      apply (epow_right_mono (one_le_iff_ne_zero.1 x_2.le) (one_le_iff_ne_zero.2 y_0)).trans_lt'
++      simp only [x_2, epow_one]
++    · simp only [← Nat.cast_mul, epow_natCast, pow_mul x]
++
++end ENat
+diff --git a/Mathlib/SetTheory/Cardinal/Finite.lean b/Mathlib/SetTheory/Cardinal/Finite.lean
+index 2050024c86c721..8ce0c38dcd9880 100644
+--- a/Mathlib/SetTheory/Cardinal/Finite.lean
++++ b/Mathlib/SetTheory/Cardinal/Finite.lean
+@@ -3,6 +3,7 @@ Copyright (c) 2021 Aaron Anderson. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Aaron Anderson
+ -/
++import Mathlib.Data.ENat.Pow
+ import Mathlib.Data.ULift
+ import Mathlib.Data.ZMod.Defs
+ import Mathlib.SetTheory.Cardinal.ToNat
+@@ -343,6 +344,9 @@ theorem card_eq_zero_iff_empty (α : Type*) : card α = 0 ↔ IsEmpty α := by
+ theorem card_ne_zero_iff_nonempty (α : Type*) : card α ≠ 0 ↔ Nonempty α := by
+   simp [card_eq_zero_iff_empty]
+ 
++theorem one_le_card_iff_nonempty (α : Type*) : 1 ≤ card α ↔ Nonempty α := by
++  simp [one_le_iff_ne_zero, card_eq_zero_iff_empty]
++
+ @[simp] lemma card_pos [Nonempty α] : 0 < card α := by
+   simpa [pos_iff_ne_zero, card_ne_zero_iff_nonempty]
+ 
+@@ -352,6 +356,10 @@ theorem card_le_one_iff_subsingleton (α : Type*) : card α ≤ 1 ↔ Subsinglet
+ 
+ @[simp] lemma card_le_one [Subsingleton α] : card α ≤ 1 := by simpa [card_le_one_iff_subsingleton]
+ 
++lemma card_eq_one_iff_unique {α : Type*} : card α = 1 ↔ Nonempty (Unique α) := by
++  rw [unique_iff_subsingleton_and_nonempty α, le_antisymm_iff]
++  exact and_congr (card_le_one_iff_subsingleton α) (one_le_card_iff_nonempty α)
++
+ theorem one_lt_card_iff_nontrivial (α : Type*) : 1 < card α ↔ Nontrivial α := by
+   rw [← Cardinal.one_lt_iff_nontrivial]
+   conv_rhs => rw [← Nat.cast_one]
+@@ -361,7 +369,34 @@ theorem one_lt_card_iff_nontrivial (α : Type*) : 1 < card α ↔ Nontrivial α
+ @[simp] lemma one_lt_card [Nontrivial α] : 1 < card α := by simpa [one_lt_card_iff_nontrivial]
+
+codex
+I have both reads running. Next I’m extracting the actual changed declarations and any review-thread context from the PR metadata so the decision stays grounded in the diff rather than assumptions about the surrounding file.
+codex
+The main new content is a fresh `ENat`-power API plus a few cardinality lemmas. I’m checking the rest of the diff for how that API is used, because the review hinges on whether the abstraction and semantics line up with existing `Cardinal` notions rather than just whether the lemmas are locally plausible.
+exec
+/bin/bash -lc "sed -n '241,520p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27216
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_27216
+ succeeded in 1498ms:
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 333,
+          "deletions": 218,
+          "changedFilesIfAvailable": 24
+        }
+      },
+      {
+        "commit": {
+          "oid": "d6bc61574d011ea914792008c6ee366df99d8de6",
+          "message": "Add Monotonicity and epow_mul",
+          "authoredDate": "2025-07-20T12:51:03Z",
+          "committedDate": "2025-07-20T12:51:03Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 87,
+          "deletions": 57,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "af238dc98d71c2de22b0e2d017153ab9b21fb036",
+          "message": "Merge branch 'master' into D-Thomine/enat_card_pow",
+          "authoredDate": "2025-08-20T16:44:53Z",
+          "committedDate": "2025-08-20T16:44:53Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 60508,
+          "deletions": 39246,
+          "changedFilesIfAvailable": 3487
+        }
+      },
+      {
+        "commit": {
+          "oid": "7ae13dc56162e5d4e51deba0591e1c19774d5875",
+          "message": "Merge branch 'master' into D-Thomine/enat_card_pow",
+          "authoredDate": "2025-09-18T19:03:53Z",
+          "committedDate": "2025-09-18T19:03:53Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 66356,
+          "deletions": 37750,
+          "changedFilesIfAvailable": 3365
+        }
+      },
+      {
+        "commit": {
+          "oid": "66c687851050f4c3d390f926b6d71f547fcdf81e",
+          "message": "Better documentation",
+          "authoredDate": "2025-09-18T19:20:38Z",
+          "committedDate": "2025-09-18T19:20:38Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 9,
+          "deletions": 6,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "930cc6f11395e96926da06fd507026e6f1a386a2",
+          "message": "Merge branch 'master' into D-Thomine/enat_card_pow",
+          "authoredDate": "2025-09-23T14:21:11Z",
+          "committedDate": "2025-09-23T14:21:11Z",
+          "author": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "committer": {
+            "name": "D-Thomine",
+            "email": "100795491+D-Thomine@users.noreply.github.com"
+          },
+          "additions": 5571,
+          "deletions": 2445,
+          "changedFilesIfAvailable": 525
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 25574,
+      "title": "feat(Cardinal/Finite): ENat powers and cardinality",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/25574",
+      "actor": "D-Thomine",
+      "createdAt": "2025-07-16T16:05:43Z"
+    }
+  ]
+}
+
+ succeeded in 1699ms:
+ 
+ @[simp]
+-theorem card_prod (α β : Type*) : ENat.card (α × β) = .card α * .card β := by
++theorem card_prod (α β : Type*) : card (α × β) = card α * card β := by
+   simp [ENat.card]
+ 
++@[simp]
++lemma card_fun {α β : Type*} : card (α → β) = (card β) ^ card α := by
++  classical
++  rcases isEmpty_or_nonempty α with α_emp | α_emp
++  · simp [(card_eq_zero_iff_empty α).2 α_emp]
++  rcases finite_or_infinite α
++  · rcases finite_or_infinite β
++    · letI := Fintype.ofFinite α
++      letI := Fintype.ofFinite β
++      simp
++    · simp only [card_eq_top_of_infinite]
++      exact (top_epow (one_le_iff_ne_zero.1 ((one_le_card_iff_nonempty α).2 α_emp))).symm
++  · rw [card_eq_top_of_infinite (α := α)]
++    rcases lt_trichotomy (card β) 1 with b_0 | b_1 | b_2
++    · rw [lt_one_iff_eq_zero, card_eq_zero_iff_empty] at b_0
++      rw [(card_eq_zero_iff_empty β).2 b_0, zero_epow_top, card_eq_zero_iff_empty]
++      simp [b_0]
++    · rw [b_1, one_epow]
++      apply le_antisymm
++      · letI := (card_le_one_iff_subsingleton β).1 b_1.le
++        exact (card_le_one_iff_subsingleton (α → β)).2 Pi.instSubsingleton
++      · letI := (one_le_card_iff_nonempty β).1 b_1.ge
++        exact (one_le_card_iff_nonempty (α → β)).2 Pi.instNonempty
++    · rw [epow_top b_2, card_eq_top]
++      rw [one_lt_card_iff_nontrivial β] at b_2
++      exact Pi.infinite_of_left
++
+ end ENat
+
+codex
+REVISE: This change is operating at the `bridge/view` layer between canonical cardinality/exponentiation and the truncated `ℕ∞` interface, but it is still too ad hoc for that role: `card_fun` is proved by a long bespoke finite/infinite case split rather than as a thin reuse of the canonical cardinal API, and several proofs expose avoidable elaboration scaffolding that the checklist rejects (`instHPow`/`instPow`, `Pi.instSubsingleton`/`Pi.instNonempty`, named arguments such as `(R := ℕ∞)` and `(α := α)`), so I would revise toward direct canonical reuse and shorter idiomatic proof terms.
+tokens used
+33,818

@@ -1,0 +1,905 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15203
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9042-5b81-7360-aa33-a62089cc2b6d
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #15203.
+
+Review policy:
+Review the refined Lean file `the Lean changes represented by this PR diff`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean the Lean changes represented by this PR diff`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reading `pr.json` and `pr.diff` first, then I’ll assess the Lean changes strictly from those artifacts and apply the review checklist against the diff’s public API shape.
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15203
+exec
+/bin/bash -lc "sed -n '1,240p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15203
+ succeeded in 601ms:
+{
+  "number": 15203,
+  "title": "[Merged by Bors] - feat(Topology): add API for compactly generated spaces",
+  "state": "CLOSED",
+  "body": "Define compactly generated topological spaces, which are spaces whose topology is coinduced by continuous maps whose domain is compact Hausdorff.\r\nProve basic properties and instances.\r\nProvide instances for sequential spaces and Hausdorff weakly locally compact spaces.\r\n\r\n---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nTo indicate co-authors, include lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines at the bottom of the commit message\r\n(that is, before the `---`) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> Mathlib.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #15201\r\n- [x] depends on: #15202\r\n- [x] depends on: #15176\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2024-07-27T16:03:40Z",
+  "updatedAt": "2024-08-01T09:23:30Z",
+  "closedAt": "2024-08-01T09:23:27Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "em/compactlyGeneratedSpace",
+  "author": {
+    "login": "EtienneC30"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-topology",
+        "color": "33DBEC",
+        "description": "Topological spaces, uniform spaces, metric spaces, filters"
+      },
+      {
+        "name": "maintainer-merge",
+        "color": "6BEB7E",
+        "description": "A reviewer has approved the changed; awaiting maintainer approval."
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": [
+      {
+        "databaseId": 2254187240,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "### PR summary [d38da708a2](https://github.com/leanprover-community/mathlib4/pull/15203/commits/d38da708a26e7883eeb2c3430fb55cfdc71d5c70)\n\n<details><summary>\n\n#### Import changes for modified files\n\n</summary>\n\nDependency changes\n\n| File | Base Count | Head Count | Change |\n| --- | --- | --- | --- |\n| Mathlib.Topology.Category.CompactlyGenerated | 1316 | 1320 | +4 (+0.30%) |\n\n\n<details><summary>Import changes for all files</summary>\n\n|Files|Import difference|\n|-|-|\n| `Mathlib.Condensed.TopCatAdjunction`|2|\n| `Mathlib.Topology.Category.CompactlyGenerated`|4|\n| `Mathlib.Topology.Compactness.CompactlyGeneratedSpace`|1317|\n\n</details>\n\n</details>\n\n---\n\n<details><summary>\n\n#### Declarations diff\n\n</summary>\n\n`+ CompactlyGeneratedSpace.isClosed`\n`+ CompactlyGeneratedSpace.isClosed'`\n`+ CompactlyGeneratedSpace.isOpen`\n`+ CompactlyGeneratedSpace.isOpen'`\n`+ UCompactlyGeneratedSpace.isClosed`\n`+ UCompactlyGeneratedSpace.isOpen`\n`+ compactlyGeneratedSpace_of_coinduced`\n`+ compactlyGeneratedSpace_of_continuous_maps`\n`+ compactlyGeneratedSpace_of_isClosed`\n`+ compactlyGeneratedSpace_of_isClosed_of_t2`\n`+ compactlyGeneratedSpace_of_isOpen`\n`+ compactlyGeneratedSpace_of_isOpen_of_t2`\n`+ continuous_from_compactlyGeneratedSpace`\n`+ instance (X : Type v) [t : TopologicalSpace X] [DiscreteTopology X] :`\n`+ instance (priority := 100) [SequentialSpace X] : UCompactlyGeneratedSpace.{u} X := by`\n`+ instance (priority := 100) [WeaklyLocallyCompactSpace X] [T2Space X] :`\n`+ instance [UCompactlyGeneratedSpace.{u} X] [UCompactlyGeneratedSpace.{v} Y] :`\n`+ instance {S : Setoid X} [UCompactlyGeneratedSpace.{u} X] :`\n`+ instance {ι : Type u} {X : ι → Type v}`\n`+ instance {ι : Type v} {X : ι → Type w} [∀ i, TopologicalSpace (X i)]`\n`+ uCompactlyGeneratedSpace_of_coinduced`\n`+ uCompactlyGeneratedSpace_of_isClosed`\n`+ uCompactlyGeneratedSpace_of_isOpen`\n`- instance (X : Type w) [t : TopologicalSpace X] [DiscreteTopology X] :`\n<details>\n  <summary>You can run this locally as follows</summary>\n\n\n```bash\n## summary with just the declaration names:\n./scripts/declarations_diff.sh <optional_commit>\n\n## more verbose report:\n./scripts/declarations_diff.sh long <optional_commit>\n```\n</details>\nThe doc-module for `script/declarations_diff.sh` contains some details about this script.\n\n</details>",
+        "createdAt": "2024-07-27T16:04:19Z",
+        "updatedAt": "2024-07-30T13:36:23Z"
+      },
+      {
+        "databaseId": 2255305546,
+        "author": null,
+        "body": "This PR/issue depends on:\n* ~~leanprover-community/mathlib4#15201~~\n* ~~leanprover-community/mathlib4#15202~~\n* ~~leanprover-community/mathlib4#15176~~\nBy **[Dependent Issues](https://github.com/z0al/dependent-issues)** (🤖). Happy coding!\n<!-- By Dependent Issues (Action) - DO NOT REMOVE -->",
+        "createdAt": "2024-07-29T08:21:52Z",
+        "updatedAt": "2024-07-29T08:21:52Z"
+      },
+      {
+        "databaseId": 2257919619,
+        "author": {
+          "login": "EtienneC30",
+          "isBot": false
+        },
+        "body": "Generalizations to `UCompactlyGeneratedSpace` are quite straightforward. I'm pretty sure they work well for `CompactlyGeneratedSpace`, without having to specialize them. However I think I should still add the specialized versions, because in my view someone who is just interested in topology does not have to know about `UCompactlyGeneratedSpace` nor to care about universes. Is it okay if I do it that way?",
+        "createdAt": "2024-07-30T09:38:16Z",
+        "updatedAt": "2024-07-30T09:38:16Z"
+      },
+      {
+        "databaseId": 2257943575,
+        "author": {
+          "login": "dagurtomas",
+          "isBot": false
+        },
+        "body": "To answer your question (if I understand it correctly), yes, it's completely fine and useful to have both the general and specialized version of the theorems when that applies. What I mean is that you can prove theorems for `UCompactlyGeneratedSpace.{u, w}`, and then prove the specialized versions for `CompactlyGeneratedSpace` just by applying the general version with `u = w` (don't duplicate the proof). ",
+        "createdAt": "2024-07-30T09:50:16Z",
+        "updatedAt": "2024-07-30T09:50:16Z"
+      },
+      {
+        "databaseId": 2257948590,
+        "author": {
+          "login": "EtienneC30",
+          "isBot": false
+        },
+        "body": "Yes, that's what I intended to do. Thanks!",
+        "createdAt": "2024-07-30T09:52:45Z",
+        "updatedAt": "2024-07-30T09:52:45Z"
+      },
+      {
+        "databaseId": 2262470886,
+        "author": {
+          "login": "dagurtomas",
+          "isBot": false
+        },
+        "body": "Thanks! \r\n\r\nmaintainer merge",
+        "createdAt": "2024-08-01T09:00:29Z",
+        "updatedAt": "2024-08-01T09:00:29Z"
+      },
+      {
+        "databaseId": 2262471703,
+        "author": {
+          "login": "github-actions",
+          "isBot": false
+        },
+        "body": "🚀 Pull request has been placed on the maintainer queue by dagurtomas.",
+        "createdAt": "2024-08-01T09:00:43Z",
+        "updatedAt": "2024-08-01T09:00:43Z"
+      },
+      {
+        "databaseId": 2262526484,
+        "author": {
+          "login": "riccardobrasca",
+          "isBot": false
+        },
+        "body": "Thanks!\r\n\r\nbors merge",
+        "createdAt": "2024-08-01T09:13:06Z",
+        "updatedAt": "2024-08-01T09:13:06Z"
+      },
+      {
+        "databaseId": 2262571442,
+        "author": {
+          "login": "mathlib-bors",
+          "isBot": false
+        },
+        "body": "Pull request successfully merged into master.\n\nBuild succeeded:\n  * [Build](https://github.com/leanprover-community/mathlib4/actions/runs/10195485018/job/28204285327)\n  * [Lint style](https://github.com/leanprover-community/mathlib4/actions/runs/10195485018/job/28204285548)",
+        "createdAt": "2024-08-01T09:23:27Z",
+        "updatedAt": "2024-08-01T09:23:27Z"
+      }
+    ]
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "38becf7aa161b6013873277b14fd8894c2529afb",
+          "message": "Add instance",
+          "authoredDate": "2024-07-26T20:48:51Z",
+          "committedDate": "2024-07-26T20:48:51Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "additions": 3,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "ba75079e7cc81fa81d70dc5f5d6778c079ce729f",
+          "message": "Rename `CompactlyGeneratedSpace`",
+          "authoredDate": "2024-07-27T15:16:14Z",
+          "committedDate": "2024-07-27T15:16:14Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "additions": 17,
+          "deletions": 17,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "2313bcee575a3faae10ce2be6cacc9ec1673cc27",
+          "message": "Add theorem",
+          "authoredDate": "2024-07-27T15:37:58Z",
+          "committedDate": "2024-07-27T15:37:58Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "additions": 4,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "8d8a1d06bc1da53b319aeb0acff109b88351728e",
+          "message": "Merge branch 'em/closed_subtype_val' into em/compactlyGeneratedSpace",
+          "authoredDate": "2024-07-27T15:46:46Z",
+          "committedDate": "2024-07-27T15:46:46Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "additions": 4,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "33d3540a38558c816d06c9f621a4b12fab6c244e",
+          "message": "Merge branch 'em/ULift_Compact' into em/compactlyGeneratedSpace",
+          "authoredDate": "2024-07-27T15:47:48Z",
+          "committedDate": "2024-07-27T15:47:48Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "additions": 3,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e625f8da546d3e6fc1babf311120bcd999531633",
+          "message": "Define compactly generated spaces",
+          "authoredDate": "2024-07-27T15:50:03Z",
+          "committedDate": "2024-07-27T15:50:03Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "etienne.marion@ens-lyon.fr"
+
+ succeeded in 749ms:
+diff --git a/Mathlib.lean b/Mathlib.lean
+index e270ee7aa03285..d7d40e766975bb 100644
+--- a/Mathlib.lean
++++ b/Mathlib.lean
+@@ -4354,6 +4354,7 @@ import Mathlib.Topology.ClopenBox
+ import Mathlib.Topology.CompactOpen
+ import Mathlib.Topology.Compactification.OnePoint
+ import Mathlib.Topology.Compactness.Compact
++import Mathlib.Topology.Compactness.CompactlyGeneratedSpace
+ import Mathlib.Topology.Compactness.Lindelof
+ import Mathlib.Topology.Compactness.LocallyCompact
+ import Mathlib.Topology.Compactness.Paracompact
+diff --git a/Mathlib/Topology/Category/CompactlyGenerated.lean b/Mathlib/Topology/Category/CompactlyGenerated.lean
+index 624ffb15025876..43a1129864eb3a 100644
+--- a/Mathlib/Topology/Category/CompactlyGenerated.lean
++++ b/Mathlib/Topology/Category/CompactlyGenerated.lean
+@@ -3,7 +3,7 @@ Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
+ Released under Apache 2.0 license as described in the file LICENSE.
+ Authors: Dagur Asgeirsson
+ -/
+-import Mathlib.Topology.Category.CompHaus.Basic
++import Mathlib.Topology.Compactness.CompactlyGeneratedSpace
+ import Mathlib.CategoryTheory.Elementwise
+ /-!
+ 
+@@ -26,69 +26,6 @@ universe u w
+ 
+ open CategoryTheory Topology TopologicalSpace
+ 
+-/--
+-The compactly generated topology on a topological space `X`. This is the finest topology
+-which makes all maps from compact Hausdorff spaces to `X`, which are continuous for the original
+-topology, continuous.
+-
+-Note: this definition should be used with an explicit universe parameter `u` for the size of the
+-compact Hausdorff spaces mapping to `X`.
+--/
+-def TopologicalSpace.compactlyGenerated (X : Type w) [TopologicalSpace X] : TopologicalSpace X :=
+-  let f : (Σ (i : (S : CompHaus.{u}) × C(S, X)), i.fst) → X := fun ⟨⟨_, i⟩, s⟩ ↦ i s
+-  coinduced f inferInstance
+-
+-lemma continuous_from_compactlyGenerated {X : Type w} [TopologicalSpace X]
+-    {Y : Type*} [t : TopologicalSpace Y] (f : X → Y)
+-      (h : ∀ (S : CompHaus.{u}) (g : C(S, X)), Continuous (f ∘ g)) :
+-        Continuous[compactlyGenerated.{u} X, t] f := by
+-  rw [continuous_coinduced_dom]
+-  continuity
+-
+-/--
+-A topological space `X` is compactly generated if its topology is finer than (and thus equal to)
+-the compactly generated topology, i.e. it is coinduced by the continuous maps from compact
+-Hausdorff spaces to `X`.
+--/
+-class UCompactlyGeneratedSpace (X : Type w) [t : TopologicalSpace X] : Prop where
+-  /-- The topology of `X` is finer than the compactly generated topology. -/
+-  le_compactlyGenerated : t ≤ compactlyGenerated.{u} X
+-
+-lemma eq_compactlyGenerated {X : Type w} [t : TopologicalSpace X] [UCompactlyGeneratedSpace.{u} X] :
+-    t = compactlyGenerated.{u} X := by
+-  apply le_antisymm
+-  · exact UCompactlyGeneratedSpace.le_compactlyGenerated
+-  · simp only [compactlyGenerated, ← continuous_iff_coinduced_le, continuous_sigma_iff,
+-      Sigma.forall]
+-    exact fun S f ↦ f.2
+-
+-instance (X : Type w) [t : TopologicalSpace X] [DiscreteTopology X] :
+-    UCompactlyGeneratedSpace.{u} X where
+-  le_compactlyGenerated := by
+-    rw [DiscreteTopology.eq_bot (t := t)]
+-    exact bot_le
+-
+-lemma continuous_from_uCompactlyGeneratedSpace {X : Type w} [TopologicalSpace X]
+-    [UCompactlyGeneratedSpace.{u} X] {Y : Type*} [TopologicalSpace Y] (f : X → Y)
+-      (h : ∀ (S : CompHaus.{u}) (g : C(S, X)), Continuous (f ∘ g)) : Continuous f := by
+-  apply continuous_le_dom UCompactlyGeneratedSpace.le_compactlyGenerated
+-  exact continuous_from_compactlyGenerated f h
+-
+-lemma uCompactlyGeneratedSpace_of_continuous_maps {X : Type w} [t : TopologicalSpace X]
+-    (h : ∀ {Y : Type w} [tY : TopologicalSpace Y] (f : X → Y),
+-      (∀ (S : CompHaus.{u}) (g : C(S, X)), Continuous (f ∘ g)) → Continuous f) :
+-        UCompactlyGeneratedSpace.{u} X where
+-  le_compactlyGenerated := by
+-    suffices Continuous[t, compactlyGenerated.{u} X] (id : X → X) by
+-      rwa [← continuous_id_iff_le]
+-    apply h (tY := compactlyGenerated.{u} X)
+-    intro S g
+-    let f : (Σ (i : (T : CompHaus.{u}) × C(T, X)), i.fst) → X := fun ⟨⟨_, i⟩, s⟩ ↦ i s
+-    suffices ∀ (i : (T : CompHaus.{u}) × C(T, X)),
+-      Continuous[inferInstance, compactlyGenerated X] (fun (a : i.fst) ↦ f ⟨i, a⟩) from this ⟨S, g⟩
+-    rw [← @continuous_sigma_iff]
+-    apply continuous_coinduced_rng
+-
+ /-- The type of `u`-compactly generated `w`-small topological spaces. -/
+ structure CompactlyGenerated where
+   /-- The underlying topological space of an object of `CompactlyGenerated`. -/
+diff --git a/Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean b/Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean
+new file mode 100644
+index 00000000000000..27e7dae060724c
+--- /dev/null
++++ b/Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean
+@@ -0,0 +1,342 @@
++/-
++Copyright (c) 2024 Etienne Marion. All rights reserved.
++Released under Apache 2.0 license as described in the file LICENSE.
++Authors: Dagur Asgeirsson, Etienne Marion
++-/
++import Mathlib.Topology.Category.CompHaus.Basic
++import Mathlib.Topology.Compactification.OnePoint
++
++/-!
++# Compactly generated topological spaces
++
++This file defines compactly generated topological spaces A compactly generated space is a space `X`
++whose topology is coinduced by continuous maps from compact Hausdorff spaces to `X`. In such a
++space, a set `s` is closed (resp. open) if and only if for all compact Hausdorff space `K` and
++`f : K → X` continuous, `f ⁻¹' s` is closed (resp. open) in `K`.
++
++We provide two definitions. `UCompactlyGeneratedSpace.{u} X` corresponds to the type class where the
++compact Hausdorff spaces are taken in an arbitrary universe `u`, and should therefore always be used
++with an explicit universe parameter. It is intended for categorical purposes.
++
++`CompactlyGeneratedSpace X` corresponds to the case where compact Hausdorff spaces are taken in
++the same universe as `X`, and is intended for topological purposes.
++
++We prov basic properties and instances, and prove that a `SequentialSpace` is compactly generated,
++as well as a Hausdorff `WeaklyLocallyCompactSpace`.
++
++## Main definitions
++
++* `UCompactlyGeneratedSpace.{u} X`: the topology of `X` is coinduced by continuous maps coming from
++  compact Hausdorff spaces in universe `u`.
++* `CompactlyGeneratedSpace X`: the topology of `X` is coinduced by continuous maps coming from
++  compact Hausdorff spaces in the same universe as `X`.
++
++## References
++
++* <https://en.wikipedia.org/wiki/Compactly_generated_space>
++* <https://ncatlab.org/nlab/files/StricklandCGHWSpaces.pdf>
++
++## Tags
++
++compactly generated space
++-/
++
++universe u v w x
++
++open TopologicalSpace Filter Topology Set
++
++section UCompactlyGeneratedSpace
++
++variable {X : Type w} {Y : Type x} [TopologicalSpace X] [TopologicalSpace Y]
++
++/--
++The compactly generated topology on a topological space `X`. This is the finest topology
++which makes all maps from compact Hausdorff spaces to `X`, which are continuous for the original
++topology, continuous.
++
++Note: this definition should be used with an explicit universe parameter `u` for the size of the
++compact Hausdorff spaces mapping to `X`.
++-/
++def TopologicalSpace.compactlyGenerated (X : Type w) [TopologicalSpace X] : TopologicalSpace X :=
++  let f : (Σ (i : (S : CompHaus.{u}) × C(S, X)), i.fst) → X := fun ⟨⟨_, i⟩, s⟩ ↦ i s
++  coinduced f inferInstance
++
++lemma continuous_from_compactlyGenerated [t : TopologicalSpace Y] (f : X → Y)
++    (h : ∀ (S : CompHaus.{u}) (g : C(S, X)), Continuous (f ∘ g)) :
++        Continuous[compactlyGenerated.{u} X, t] f := by
++  rw [continuous_coinduced_dom]
++  continuity
++
++/--
++A topological space `X` is compactly generated if its topology is finer than (and thus equal to)
++the compactly generated topology, i.e. it is coinduced by the continuous maps from compact
++Hausdorff spaces to `X`.
++
++This version includes an explicit universe parameter `u` which should always be specified. It is
++intended for categorical purposes. See `CompactlyGeneratedSpace` for the version without this
++parameter, intended for topological purposes.
++-/
++class UCompactlyGeneratedSpace (X : Type v) [t : TopologicalSpace X] : Prop where
++  /-- The topology of `X` is finer than the compactly generated topology. -/
++  le_compactlyGenerated : t ≤ compactlyGenerated.{u} X
++
++lemma eq_compactlyGenerated [t : TopologicalSpace X] [UCompactlyGeneratedSpace.{u} X] :
++    t = compactlyGenerated.{u} X := by
++  apply le_antisymm
++  · exact UCompactlyGeneratedSpace.le_compactlyGenerated
++  · simp only [compactlyGenerated, ← continuous_iff_coinduced_le, continuous_sigma_iff,
++      Sigma.forall]
++    exact fun S f ↦ f.2
++
++instance (X : Type v) [t : TopologicalSpace X] [DiscreteTopology X] :
++    UCompactlyGeneratedSpace.{u} X where
++  le_compactlyGenerated := by
++    rw [DiscreteTopology.eq_bot (t := t)]
++    exact bot_le
++
++/-- If `X` is compactly generated, to prove that `f : X → Y` is continuous it is enough to show
++that for every compact Hausdorff space `K` and every continuous map `g : K → X`,
++`f ∘ g` is continuous. -/
++lemma continuous_from_uCompactlyGeneratedSpace [UCompactlyGeneratedSpace.{u} X] (f : X → Y)
++    (h : ∀ (S : CompHaus.{u}) (g : C(S, X)), Continuous (f ∘ g)) : Continuous f := by
++  apply continuous_le_dom UCompactlyGeneratedSpace.le_compactlyGenerated
++  exact continuous_from_compactlyGenerated f h
++
++/-- Let `f : X → Y`. Suppose that to prove that `f` is continuous, it suffices to show that
++for every compact Hausdorff space `K` and every continuous map `g : K → X`, `f ∘ g` is continuous.
++Then `X` is compactly generated. -/
++lemma uCompactlyGeneratedSpace_of_continuous_maps [t : TopologicalSpace X]
++    (h : ∀ {Y : Type w} [tY : TopologicalSpace Y] (f : X → Y),
++      (∀ (S : CompHaus.{u}) (g : C(S, X)), Continuous (f ∘ g)) → Continuous f) :
++        UCompactlyGeneratedSpace.{u} X where
++  le_compactlyGenerated := by
++    suffices Continuous[t, compactlyGenerated.{u} X] (id : X → X) by
++      rwa [← continuous_id_iff_le]
++    apply h (tY := compactlyGenerated.{u} X)
++    intro S g
++    let f : (Σ (i : (T : CompHaus.{u}) × C(T, X)), i.fst) → X := fun ⟨⟨_, i⟩, s⟩ ↦ i s
++    suffices ∀ (i : (T : CompHaus.{u}) × C(T, X)),
++      Continuous[inferInstance, compactlyGenerated X] (fun (a : i.fst) ↦ f ⟨i, a⟩) from this ⟨S, g⟩
++    rw [← @continuous_sigma_iff]
++    apply continuous_coinduced_rng
++
++/-- A topological space `X` is compactly generated if a set `s` is closed when `f ⁻¹' s` is
++closed for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem uCompactlyGeneratedSpace_of_isClosed
++    (h : ∀ (s : Set X), (∀ (S : CompHaus.{u}) (f : C(S, X)), IsClosed (f ⁻¹' s)) → IsClosed s) :
++    UCompactlyGeneratedSpace.{u} X :=
++  uCompactlyGeneratedSpace_of_continuous_maps fun _ h' ↦
++    continuous_iff_isClosed.2 fun _ hs ↦ h _ fun S g ↦ hs.preimage (h' S g)
++
++/-- A topological space `X` is compactly generated if a set `s` is open when `f ⁻¹' s` is
++open for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem uCompactlyGeneratedSpace_of_isOpen
++    (h : ∀ (s : Set X), (∀ (S : CompHaus.{u}) (f : C(S, X)), IsOpen (f ⁻¹' s)) → IsOpen s) :
++    UCompactlyGeneratedSpace.{u} X :=
++  uCompactlyGeneratedSpace_of_continuous_maps fun _ h' ↦
++    continuous_def.2 fun _ hs ↦ h _ fun S g ↦ hs.preimage (h' S g)
++
++/-- In a compactly generated space `X`, a set `s` is closed when `f ⁻¹' s` is
++closed for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem UCompactlyGeneratedSpace.isClosed [UCompactlyGeneratedSpace.{u} X] {s : Set X}
++    (hs : ∀ (S : CompHaus.{u}) (f : C(S, X)), IsClosed (f ⁻¹' s)) : IsClosed s := by
++  rw [eq_compactlyGenerated (X := X), TopologicalSpace.compactlyGenerated, isClosed_coinduced,
++    isClosed_sigma_iff]
++  exact fun ⟨S, f⟩ ↦ hs S f
++
++/-- In a compactly generated space `X`, a set `s` is open when `f ⁻¹' s` is
++open for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem UCompactlyGeneratedSpace.isOpen [UCompactlyGeneratedSpace.{u} X] {s : Set X}
++    (hs : ∀ (S : CompHaus.{u}) (f : C(S, X)), IsOpen (f ⁻¹' s)) : IsOpen s := by
++  rw [eq_compactlyGenerated (X := X), TopologicalSpace.compactlyGenerated, isOpen_coinduced,
++    isOpen_sigma_iff]
++  exact fun ⟨S, f⟩ ↦ hs S f
++
++/-- If the topology of `X` is coinduced by a continuous function whose domain is
++compactly generated, then so is `X`. -/
++theorem uCompactlyGeneratedSpace_of_coinduced
++    [tX : TopologicalSpace X] [tY : TopologicalSpace Y]
++    [UCompactlyGeneratedSpace.{u} X] {f : X → Y} (hf : Continuous f) (ht : tY = coinduced f tX) :
+
+codex
+I have the PR metadata and the first part of the diff. I’m continuing through the new topology file to check whether the new public API is organized around the right owner abstraction and whether any wrappers or duplicated layers remain.
+exec
+/bin/bash -lc "sed -n '261,520p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15203
+exec
+/bin/bash -lc 'grep -n "''^diff --git'"\\|"'^@@'"\\|"'^+'"\\(class\\|def\\|theorem\\|lemma\\|instance\\|abbrev\\)\\|"'^-'"\\(class\\|def\\|theorem\\|lemma\\|instance\\|abbrev\\)\" pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_20260415/per_pr/pr_15203
+ succeeded in 551ms:
+1:diff --git a/Mathlib.lean b/Mathlib.lean
+5:@@ -4354,6 +4354,7 @@ import Mathlib.Topology.ClopenBox
+13:diff --git a/Mathlib/Topology/Category/CompactlyGenerated.lean b/Mathlib/Topology/Category/CompactlyGenerated.lean
+17:@@ -3,7 +3,7 @@ Copyright (c) 2024 Dagur Asgeirsson. All rights reserved.
+26:@@ -26,69 +26,6 @@ universe u w
+38:-def TopologicalSpace.compactlyGenerated (X : Type w) [TopologicalSpace X] : TopologicalSpace X :=
+42:-lemma continuous_from_compactlyGenerated {X : Type w} [TopologicalSpace X]
+54:-class UCompactlyGeneratedSpace (X : Type w) [t : TopologicalSpace X] : Prop where
+58:-lemma eq_compactlyGenerated {X : Type w} [t : TopologicalSpace X] [UCompactlyGeneratedSpace.{u} X] :
+66:-instance (X : Type w) [t : TopologicalSpace X] [DiscreteTopology X] :
+72:-lemma continuous_from_uCompactlyGeneratedSpace {X : Type w} [TopologicalSpace X]
+78:-lemma uCompactlyGeneratedSpace_of_continuous_maps {X : Type w} [t : TopologicalSpace X]
+96:diff --git a/Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean b/Mathlib/Topology/Compactness/CompactlyGeneratedSpace.lean
+101:@@ -0,0 +1,342 @@
+161:+def TopologicalSpace.compactlyGenerated (X : Type w) [TopologicalSpace X] : TopologicalSpace X :=
+165:+lemma continuous_from_compactlyGenerated [t : TopologicalSpace Y] (f : X → Y)
+180:+class UCompactlyGeneratedSpace (X : Type v) [t : TopologicalSpace X] : Prop where
+184:+lemma eq_compactlyGenerated [t : TopologicalSpace X] [UCompactlyGeneratedSpace.{u} X] :
+192:+instance (X : Type v) [t : TopologicalSpace X] [DiscreteTopology X] :
+201:+lemma continuous_from_uCompactlyGeneratedSpace [UCompactlyGeneratedSpace.{u} X] (f : X → Y)
+209:+lemma uCompactlyGeneratedSpace_of_continuous_maps [t : TopologicalSpace X]
+226:+theorem uCompactlyGeneratedSpace_of_isClosed
+234:+theorem uCompactlyGeneratedSpace_of_isOpen
+242:+theorem UCompactlyGeneratedSpace.isClosed [UCompactlyGeneratedSpace.{u} X] {s : Set X}
+250:+theorem UCompactlyGeneratedSpace.isOpen [UCompactlyGeneratedSpace.{u} X] {s : Set X}
+258:+theorem uCompactlyGeneratedSpace_of_coinduced
+267:+instance {S : Setoid X} [UCompactlyGeneratedSpace.{u} X] :
+272:+instance [UCompactlyGeneratedSpace.{u} X] [UCompactlyGeneratedSpace.{v} Y] :
+285:+instance {ι : Type v} {X : ι → Type w} [∀ i, TopologicalSpace (X i)]
+296:+instance (priority := 100) [SequentialSpace X] : UCompactlyGeneratedSpace.{u} X := by
+325:+abbrev CompactlyGeneratedSpace (X : Type u) [TopologicalSpace X] : Prop :=
+331:+lemma continuous_from_compactlyGeneratedSpace [CompactlyGeneratedSpace X] (f : X → Y)
+339:+lemma compactlyGeneratedSpace_of_continuous_maps
+349:+theorem compactlyGeneratedSpace_of_isClosed
+357:+theorem CompactlyGeneratedSpace.isClosed' [CompactlyGeneratedSpace X] {s : Set X}
+364:+theorem CompactlyGeneratedSpace.isClosed [CompactlyGeneratedSpace X] {s : Set X}
+372:+theorem compactlyGeneratedSpace_of_isOpen
+380:+theorem CompactlyGeneratedSpace.isOpen' [CompactlyGeneratedSpace X] {s : Set X}
+387:+theorem CompactlyGeneratedSpace.isOpen [CompactlyGeneratedSpace X] {s : Set X}
+395:+theorem compactlyGeneratedSpace_of_coinduced {Y : Type u}
+401:+instance {ι : Type u} {X : ι → Type v}
+413:+theorem compactlyGeneratedSpace_of_isClosed_of_t2 [T2Space X]
+426:+theorem compactlyGeneratedSpace_of_isOpen_of_t2 [T2Space X]
+434:+instance (priority := 100) [WeaklyLocallyCompactSpace X] [T2Space X] :
+
+ succeeded in 803ms:
++    UCompactlyGeneratedSpace.{u} Y := by
++  refine uCompactlyGeneratedSpace_of_isClosed fun s h ↦ ?_
++  rw [ht, isClosed_coinduced]
++  exact UCompactlyGeneratedSpace.isClosed fun _ ⟨g, hg⟩ ↦ h _ ⟨_, hf.comp hg⟩
++
++/-- The quotient of a compactly generated space is compactly generated. -/
++instance {S : Setoid X} [UCompactlyGeneratedSpace.{u} X] :
++    UCompactlyGeneratedSpace.{u} (Quotient S) :=
++  uCompactlyGeneratedSpace_of_coinduced continuous_quotient_mk' rfl
++
++/-- The sum of two compactly generated spaces is compactly generated. -/
++instance [UCompactlyGeneratedSpace.{u} X] [UCompactlyGeneratedSpace.{v} Y] :
++    UCompactlyGeneratedSpace.{max u v} (X ⊕ Y) := by
++  refine uCompactlyGeneratedSpace_of_isClosed fun s h ↦ isClosed_sum_iff.2 ⟨?_, ?_⟩
++  all_goals
++    refine UCompactlyGeneratedSpace.isClosed fun S ⟨f, hf⟩ ↦ ?_
++  · let g : ULift.{v} S → X ⊕ Y := Sum.inl ∘ f ∘ ULift.down
++    have hg : Continuous g := continuous_inl.comp <| hf.comp continuous_uLift_down
++    exact (h (CompHaus.of (ULift.{v} S)) ⟨g, hg⟩).preimage continuous_uLift_up
++  · let g : ULift.{u} S → X ⊕ Y := Sum.inr ∘ f ∘ ULift.down
++    have hg : Continuous g := continuous_inr.comp <| hf.comp continuous_uLift_down
++    exact (h (CompHaus.of (ULift.{u} S)) ⟨g, hg⟩).preimage continuous_uLift_up
++
++/-- The sigma type associated to a family of compactly generated spaces is compactly generated. -/
++instance {ι : Type v} {X : ι → Type w} [∀ i, TopologicalSpace (X i)]
++    [∀ i, UCompactlyGeneratedSpace.{u} (X i)] : UCompactlyGeneratedSpace.{u} (Σ i, X i) :=
++  uCompactlyGeneratedSpace_of_isClosed fun _ h ↦ isClosed_sigma_iff.2 fun i ↦
++    UCompactlyGeneratedSpace.isClosed fun S ⟨f, hf⟩ ↦
++      h S ⟨Sigma.mk i ∘ f, continuous_sigmaMk.comp hf⟩
++
++open OnePoint in
++/-- A sequential space is compactly generated.
++
++The proof is taken from <https://ncatlab.org/nlab/files/StricklandCGHWSpaces.pdf>,
++Proposition 1.6. -/
++instance (priority := 100) [SequentialSpace X] : UCompactlyGeneratedSpace.{u} X := by
++  refine uCompactlyGeneratedSpace_of_isClosed fun s h ↦
++    SequentialSpace.isClosed_of_seq _ fun u p hu hup ↦ ?_
++  let g : ULift.{u} (OnePoint ℕ) → X := (continuousMapMkNat u p hup) ∘ ULift.down
++  change ULift.up ∞ ∈ g ⁻¹' s
++  have : Filter.Tendsto (@OnePoint.some ℕ) Filter.atTop (𝓝 ∞) := by
++    rw [← Nat.cofinite_eq_atTop, ← cocompact_eq_cofinite, ← coclosedCompact_eq_cocompact]
++    exact tendsto_coe_infty
++  apply IsClosed.mem_of_tendsto _ ((continuous_uLift_up.tendsto ∞).comp this)
++  · simp only [Function.comp_apply, mem_preimage, eventually_atTop, ge_iff_le]
++    exact ⟨0, fun b _ ↦ hu b⟩
++  · exact h (CompHaus.of (ULift.{u} (OnePoint ℕ)))
++      ⟨g, (continuousMapMkNat u p hup).continuous.comp continuous_uLift_down⟩
++
++end UCompactlyGeneratedSpace
++
++section CompactlyGeneratedSpace
++
++variable {X : Type u} {Y : Type v} [TopologicalSpace X] [TopologicalSpace Y]
++
++/--
++A topological space `X` is compactly generated if its topology is finer than (and thus equal to)
++the compactly generated topology, i.e. it is coinduced by the continuous maps from compact
++Hausdorff spaces to `X`.
++
++In this version, intended for topological purposes, the compact spaces are taken
++in the same universe as `X`. See `UCompactlyGeneratedSpace` for a version with an explicit
++universe parameter, intended for categorical purposes.
++-/
++abbrev CompactlyGeneratedSpace (X : Type u) [TopologicalSpace X] : Prop :=
++  UCompactlyGeneratedSpace.{u} X
++
++/-- If `X` is compactly generated, to prove that `f : X → Y` is continuous it is enough to show
++that for every compact Hausdorff space `K` and every continuous map `g : K → X`,
++`f ∘ g` is continuous. -/
++lemma continuous_from_compactlyGeneratedSpace [CompactlyGeneratedSpace X] (f : X → Y)
++    (h : ∀ (K : Type u) [TopologicalSpace K], [CompactSpace K] → [T2Space K] →
++      (∀ g : K → X, Continuous g → Continuous (f ∘ g))) : Continuous f :=
++  continuous_from_uCompactlyGeneratedSpace f fun K ⟨g, hg⟩ ↦ h K g hg
++
++/-- Let `f : X → Y`. Suppose that to prove that `f` is continuous, it suffices to show that
++for every compact Hausdorff space `K` and every continuous map `g : K → X`, `f ∘ g` is continuous.
++Then `X` is compactly generated. -/
++lemma compactlyGeneratedSpace_of_continuous_maps
++    (h : ∀ {Y : Type u} [TopologicalSpace Y] (f : X → Y),
++      (∀ (K : Type u) [TopologicalSpace K], [CompactSpace K] → [T2Space K] →
++        (∀ g : K → X, Continuous g → Continuous (f ∘ g))) → Continuous f) :
++    CompactlyGeneratedSpace X :=
++  uCompactlyGeneratedSpace_of_continuous_maps fun f h' ↦ h f fun K _ _ _ g hg ↦
++    h' (CompHaus.of K) ⟨g, hg⟩
++
++/-- A topological space `X` is compactly generated if a set `s` is closed when `f ⁻¹' s` is
++closed for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem compactlyGeneratedSpace_of_isClosed
++    (h : ∀ (s : Set X), (∀ (K : Type u) [TopologicalSpace K], [CompactSpace K] → [T2Space K] →
++      ∀ (f : K → X), Continuous f → IsClosed (f ⁻¹' s)) → IsClosed s) :
++    CompactlyGeneratedSpace X :=
++  uCompactlyGeneratedSpace_of_isClosed fun s h' ↦ h s fun K _ _ _ f hf ↦ h' (CompHaus.of K) ⟨f, hf⟩
++
++/-- In a compactly generated space `X`, a set `s` is closed when `f ⁻¹' s` is
++closed for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem CompactlyGeneratedSpace.isClosed' [CompactlyGeneratedSpace X] {s : Set X}
++    (hs : ∀ (K : Type u) [TopologicalSpace K], [CompactSpace K] → [T2Space K] →
++      ∀ (f : K → X), Continuous f → IsClosed (f ⁻¹' s)) : IsClosed s :=
++  UCompactlyGeneratedSpace.isClosed fun S ⟨f, hf⟩ ↦ hs S f hf
++
++/-- In a compactly generated space `X`, a set `s` is closed when `s ∩ K` is
++closed for every compact set `K`. -/
++theorem CompactlyGeneratedSpace.isClosed [CompactlyGeneratedSpace X] {s : Set X}
++    (hs : ∀ ⦃K⦄, IsCompact K → IsClosed (s ∩ K)) : IsClosed s := by
++   refine isClosed' fun K _ _ _ f hf ↦ ?_
++   rw [← Set.preimage_inter_range]
++   exact (hs (isCompact_range hf)).preimage hf
++
++/-- A topological space `X` is compactly generated if a set `s` is open when `f ⁻¹' s` is
++open for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem compactlyGeneratedSpace_of_isOpen
++    (h : ∀ (s : Set X), (∀ (K : Type u) [TopologicalSpace K], [CompactSpace K] → [T2Space K] →
++      ∀ (f : K → X), Continuous f → IsOpen (f ⁻¹' s)) → IsOpen s) :
++    CompactlyGeneratedSpace X :=
++  uCompactlyGeneratedSpace_of_isOpen fun s h' ↦ h s fun K _ _ _ f hf ↦ h' (CompHaus.of K) ⟨f, hf⟩
++
++/-- In a compactly generated space `X`, a set `s` is open when `f ⁻¹' s` is
++open for every continuous map `f : K → X`, where `K` is compact Hausdorff. -/
++theorem CompactlyGeneratedSpace.isOpen' [CompactlyGeneratedSpace X] {s : Set X}
++    (hs : ∀ (K : Type u) [TopologicalSpace K], [CompactSpace K] → [T2Space K] →
++      ∀ (f : K → X), Continuous f → IsOpen (f ⁻¹' s)) : IsOpen s :=
++  UCompactlyGeneratedSpace.isOpen fun S ⟨f, hf⟩ ↦ hs S f hf
++
++/-- In a compactly generated space `X`, a set `s` is open when `s ∩ K` is
++closed for every open set `K`. -/
++theorem CompactlyGeneratedSpace.isOpen [CompactlyGeneratedSpace X] {s : Set X}
++    (hs : ∀ ⦃K⦄, IsCompact K → IsOpen (s ∩ K)) : IsOpen s := by
++   refine isOpen' fun K _ _ _ f hf ↦ ?_
++   rw [← Set.preimage_inter_range]
++   exact (hs (isCompact_range hf)).preimage hf
++
++/-- If the topology of `X` is coinduced by a continuous function whose domain is
++compactly generated, then so is `X`. -/
++theorem compactlyGeneratedSpace_of_coinduced {Y : Type u}
++    [tX : TopologicalSpace X] [tY : TopologicalSpace Y]
++    [CompactlyGeneratedSpace X] {f : X → Y} (hf : Continuous f) (ht : tY = coinduced f tX) :
++    CompactlyGeneratedSpace Y := uCompactlyGeneratedSpace_of_coinduced hf ht
++
++/-- The sigma type associated to a family of compactly generated spaces is compactly generated. -/
++instance {ι : Type u} {X : ι → Type v}
++    [∀ i, TopologicalSpace (X i)] [∀ i, CompactlyGeneratedSpace (X i)] :
++    CompactlyGeneratedSpace (Σ i, X i) := by
++  refine compactlyGeneratedSpace_of_isClosed fun s h ↦ isClosed_sigma_iff.2 fun i ↦
++    CompactlyGeneratedSpace.isClosed' fun K _ _ _ f hf ↦ ?_
++  let g : ULift.{u} K → (Σ i, X i) := Sigma.mk i ∘ f ∘ ULift.down
++  have hg : Continuous g := continuous_sigmaMk.comp <| hf.comp continuous_uLift_down
++  exact (h _ g hg).preimage continuous_uLift_up
++
++/-- Let `s ⊆ X`. Suppose that `X` is Hausdorff, and that to prove that `s` is closed,
++it suffices to show that for every compact set `K ⊆ X`, `s ∩ K` is closed.
++Then `X` is compactly generated. -/
++theorem compactlyGeneratedSpace_of_isClosed_of_t2 [T2Space X]
++    (h : ∀ s, (∀ (K : Set X), IsCompact K → IsClosed (s ∩ K)) → IsClosed s) :
++    CompactlyGeneratedSpace X := by
++  refine compactlyGeneratedSpace_of_isClosed fun s hs ↦ h s fun K hK ↦ ?_
++  rw [Set.inter_comm, ← Subtype.image_preimage_coe]
++  apply hK.isClosed.isClosedMap_subtype_val
++  have : CompactSpace ↑K := isCompact_iff_compactSpace.1 hK
++  exact hs _ Subtype.val continuous_subtype_val
++
++open scoped Set.Notation in
++/-- Let `s ⊆ X`. Suppose that `X` is Hausdorff, and that to prove that `s` is open,
++it suffices to show that for every compact set `K ⊆ X`, `s ∩ K` is open in `K`.
++Then `X` is compactly generated. -/
++theorem compactlyGeneratedSpace_of_isOpen_of_t2 [T2Space X]
++    (h : ∀ s, (∀ (K : Set X), IsCompact K → IsOpen (K ↓∩ s)) → IsOpen s) :
++    CompactlyGeneratedSpace X := by
++  refine compactlyGeneratedSpace_of_isOpen fun s hs ↦ h s fun K hK ↦ ?_
++  have : CompactSpace ↑K := isCompact_iff_compactSpace.1 hK
++  exact hs _ Subtype.val continuous_subtype_val
++
++/-- A Hausdorff and weakly locally compact space and compactly generated. -/
++instance (priority := 100) [WeaklyLocallyCompactSpace X] [T2Space X] :
++    CompactlyGeneratedSpace X := by
++  refine compactlyGeneratedSpace_of_isClosed_of_t2 fun s h ↦ ?_
++  rw [isClosed_iff_forall_filter]
++  intro x ℱ hℱ₁ hℱ₂ hℱ₃
++  rcases exists_compact_mem_nhds x with ⟨K, hK, K_mem⟩
++  exact Set.mem_of_mem_inter_left <| isClosed_iff_forall_filter.1 (h _ hK) x ℱ hℱ₁
++    (Filter.inf_principal ▸ le_inf hℱ₂ (le_trans hℱ₃ <| Filter.le_principal_iff.2 K_mem)) hℱ₃
++
++end CompactlyGeneratedSpace
+
+codex
+APPROVED
+tokens used
+28,133

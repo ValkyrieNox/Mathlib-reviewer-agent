@@ -1,0 +1,902 @@
+{
+  "case": {
+    "pr_id": 26074,
+    "title": "[Merged by Bors] - feat(Dynamics/BirkhoffSum): add 2 lemmas for `birkhoffSum`/`birkhoffAverage` concerning `ae_eq` observables ",
+    "author": "oliver-butterley",
+    "mode": "dataset",
+    "base_ref": "master",
+    "head_ref": "birkhoffSum-AE",
+    "is_draft": false,
+    "labels": [
+      "ready-to-merge",
+      "t-dynamics",
+      "new-contributor"
+    ],
+    "file_count": 2,
+    "files": [
+      "Mathlib.lean",
+      "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean"
+    ],
+    "comment_count": 0,
+    "review_count": 0,
+    "historical_thread_count": 0,
+    "source_json_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/batch_eval/random100_blind_inputs_20260415/redacted_json/prs_26000_to_26999/pr_26074.json",
+    "source_diff_path": "/volume/rhxie/tongwen-research/mathlib_dataset/prs_26000_to_26999/pr_26074.diff"
+  },
+  "summary": {
+    "deep_review_mode": "hybrid",
+    "routing_count": 13,
+    "candidate_count": 1,
+    "finding_count": 1,
+    "support_evidence_count": 8,
+    "historical_thread_hit_count": 0
+  },
+  "routing": [
+    {
+      "slot_key": "proof_work",
+      "skim": true,
+      "deep": true,
+      "score": 6,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "proof-bearing declarations changed",
+        "proof structure changes"
+      ]
+    },
+    {
+      "slot_key": "documentation",
+      "skim": true,
+      "deep": true,
+      "score": 4,
+      "reasons": [
+        "always-on skim",
+        "default skim slot",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "file_import_namespace_home",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "import or namespace level changes"
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "theorem or lemma statement changes"
+      ]
+    },
+    {
+      "slot_key": "naming",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "skim": true,
+      "deep": true,
+      "score": 3,
+      "reasons": [
+        "always-on skim",
+        "new or changed declaration headers"
+      ]
+    },
+    {
+      "slot_key": "compat_meta",
+      "skim": true,
+      "deep": false,
+      "score": 2,
+      "reasons": [
+        "always-on skim",
+        "default skim slot"
+      ]
+    },
+    {
+      "slot_key": "surface_style",
+      "skim": true,
+      "deep": false,
+      "score": 2,
+      "reasons": [
+        "always-on skim",
+        "default skim slot"
+      ]
+    },
+    {
+      "slot_key": "abstraction_ownership_source_core_bridge",
+      "skim": true,
+      "deep": false,
+      "score": 1,
+      "reasons": [
+        "always-on skim"
+      ]
+    },
+    {
+      "slot_key": "performance_transparency",
+      "skim": true,
+      "deep": false,
+      "score": 1,
+      "reasons": [
+        "always-on skim"
+      ]
+    },
+    {
+      "slot_key": "simp_rewrite_normal_form",
+      "skim": true,
+      "deep": false,
+      "score": 1,
+      "reasons": [
+        "always-on skim"
+      ]
+    },
+    {
+      "slot_key": "typeclass_instance_design",
+      "skim": true,
+      "deep": false,
+      "score": 1,
+      "reasons": [
+        "always-on skim"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "F-f36ec3599d04",
+      "slot_key": "existing_api_reuse_search",
+      "severity": "medium",
+      "confidence": "high",
+      "evidence_kind": "llm_rule_grounded",
+      "rule_ids": [
+        "CR-c2f349a42d4c"
+      ],
+      "policy_rule_ids": [],
+      "file": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+      "line_hint": 39,
+      "title": "`birkhoffAverage_ae_eq_of_ae_eq` is an extremely thin wrapper over existing API",
+      "rationale": "This theorem is proved entirely by `EventuallyEq.const_smul` applied to the immediately preceding `birkhoffSum_ae_eq_of_ae_eq`. That makes it a packaging lemma with essentially no new content beyond existing API, so it falls under the usual \"avoid redundant thin wrappers\" concern unless there is clear repeated downstream demand for the average-specific form. The same review signal appears on nearby added lines 31, 39, so this is merged as one root-cause finding.",
+      "suggested_action": "Consider dropping this theorem and using `EventuallyEq.const_smul (birkhoffSum_ae_eq_of_ae_eq hf hÏ n) ((n : R)â»Â¹)` at call sites. If you want to keep it, please justify the extra API surface with concrete repeated uses of the `birkhoffAverage`-specific statement.",
+      "modifier_class_hint": "manual_only",
+      "related_line_hints": [
+        31,
+        39
+      ],
+      "support_evidence": [
+        {
+          "slot_key": "existing_api_reuse_search",
+          "query": "theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :",
+          "summary": "leansearch semantic matches for 'theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :': MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+          "uncertainty": null,
+          "hits": [
+            {
+              "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq",
+              "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+              "kind": "theorem",
+              "signature": "(hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n : birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+              "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ → φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+              "informal_name": "Birkhoff Sums Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+              "informal_description": "If two functions $\\phi$ and $\\psi$ are equal almost everywhere with respect to a measure $\\mu$, and $f$ is a quasi-measure-preserving transformation with respect to $\\mu$, then for every natural number $n$, the Birkhoff sums $\\sum_{k=0}^{n-1} \\phi(f^k(x))$ and $\\sum_{k=0}^{n-1} \\psi(f^k(x))$ are equal almost everywhere with respect to $\\mu$.",
+              "distance": 0.12821626663208008,
+              "source": "leansearch"
+            },
+            {
+              "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq",
+              "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+              "kind": "theorem",
+              "signature": "(R : Type*) [DivisionSemiring R] [Module R M] (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :\n  birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n",
+              "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M} (R : Type u_3) [inst_2 : DivisionSemiring R] [inst_3 : Module R M],\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ →\n    φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n",
+              "informal_name": "Birkhoff Averages Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+              "informal_description": "If two functions $\\varphi$ and $\\psi$ are equal almost everywhere with respect to measure $\\mu$, then their Birkhoff averages with respect to a quasi-measure-preserving transformation $f$ are also equal almost everywhere for every positive integer $n$. Formally, if $f : \\alpha \\to \\alpha$ is quasi-measure-preserving and $\\varphi = \\psi$ $\\mu$-almost everywhere, then $\\frac{1}{n} \\sum_{k=0}^{n-1} \\varphi(f^k(x)) = \\frac{1}{n} \\sum_{k=0}^{n-1} \\psi(f^k(x))$ holds $\\mu$-almost everywhere.",
+              "distance": 0.14930278062820435,
+              "source": "leansearch"
+            },
+            {
+              "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+              "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+              "kind": "theorem",
+              "signature": "(h : QuasiMeasurePreserving f μa μb) {g₁ g₂ : β → δ} (hg : g₁ =ᵐ[μb] g₂) : g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+              "type_signature": "∀ {α : Type u_1} {β : Type u_2} {δ : Type u_4} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}\n  {μa : MeasureTheory.Measure α} {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → ∀ {g₁ g₂ : β → δ}, g₁ =ᵐ[μb] g₂ → g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+              "informal_name": "Composition with quasi-measure-preserving maps preserves almost-everywhere equality",
+              "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with constant $ c > 0 $, i.e., $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for all measurable $ S \\subseteq \\beta $. If functions $ g_1,g_2 : \\beta \\to \\delta $ satisfy $ g_1 = g_2 $ $ \\mu_b $-almost everywhere, then their compositions $ g_1 \\circ f $ and $ g_2 \\circ f $ satisfy $ g_1 \\circ f = g_2 \\circ f $ $ \\mu_a $-almost everywhere.",
+              "distance": 0.280392050743103,
+              "source": "leansearch"
+            },
+            {
+              "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae",
+              "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+              "kind": "theorem",
+              "signature": "(h : QuasiMeasurePreserving f μa μb) {p : β → Prop} (hg : ∀ᵐ x ∂μb, p x) : ∀ᵐ x ∂μa, p (f x)",
+              "type_signature": "∀ {α : Type u_1} {β : Type u_2} {mα : MeasurableSpace α} {mβ : MeasurableSpace β} {μa : MeasureTheory.Measure α}\n  {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb →\n    ∀ {p : β → Prop}, (∀ᵐ (x : β) ∂μb, p x) → ∀ᵐ (x : α) ∂μa, p (f x)",
+              "informal_name": "Quasi-Measure-Preserving Maps Preserve Almost Everywhere Properties",
+              "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with measures $ \\mu_a $ and $ \\mu_b $. If a property $ p $ holds $ \\mu_b $-almost everywhere in $ \\beta $, then the property $ p \\circ f $ holds $ \\mu_a $-almost everywhere in $ \\alpha $. This follows because the preimage of a $ \\mu_b $-null set under $ f $ is a $ \\mu_a $-null set due to the quasi-measure-preserving condition $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for some constant $ c > 0 $.",
+              "distance": 0.29565906524658203,
+              "source": "leansearch"
+            }
+          ]
+        },
+        {
+          "slot_key": "existing_api_reuse_search",
+          "query": "birkhoff Sum ae eq of ae eq",
+          "summary": "leansearch semantic matches for 'birkhoff Sum ae eq of ae eq': MeasureTheory.AEEqFun.compMeasurePreserving.congr_simp, MeasureTheory.Measure.QuasiMeasurePreserving.iterate, MeasureTheory.Measure.QuasiMeasurePreserving.exists_preimage_eq_of_preimage_ae",
+          "uncertainty": null,
+          "hits": [
+            {
+              "full_name": "MeasureTheory.AEEqFun.compMeasurePreserving.congr_simp",
+              "full_module_name": "Mathlib.MeasureTheory.Function.LpSpace.Basic",
+              "kind": "theorem",
+              "signature": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α}\n  [inst_1 : TopologicalSpace γ] [inst_2 : MeasurableSpace β] {ν : MeasureTheory.Measure β} (g g_1 : β →ₘ[ν] γ),\n  g = g_1 →\n    ∀ (f f_1 : α → β) (e_f : f = f_1) (hf : MeasureTheory.MeasurePreserving f μ ν),\n      g.compMeasurePreserving f hf = g_1.compMeasurePreserving f_1 ⋯",
+              "type_signature": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α}\n  [inst_1 : TopologicalSpace γ] [inst_2 : MeasurableSpace β] {ν : MeasureTheory.Measure β} (g g_1 : β →ₘ[ν] γ),\n  g = g_1 →\n    ∀ (f f_1 : α → β) (e_f : f = f_1) (hf : MeasureTheory.MeasurePreserving f μ ν),\n      g.compMeasurePreserving f hf = g_1.compMeasurePreserving f_1 ⋯",
+              "informal_name": "Measure-Preserving Composition Congruence for A.E. Equivalent Functions",
+              "informal_description": "If two functions $ g $ and $ g_1 $ are almost-everywhere equal with respect to measure $ \\nu $, and $ f $ is a measure-preserving map from $ (\\alpha, \\mu) $ to $ (\\beta, \\nu) $, then the compositions $ g \\circ f $ and $ g_1 \\circ f $ are almost-everywhere equal with respect to $ \\mu $. Formally, $ g = g_1 $ $ \\nu $-a.e. implies $ g.\\text{compMeasurePreserving}(f) = g_1.\\text{compMeasurePreserving}(f) $ $ \\mu $-a.e.",
+              "distance": 0.4136698246002197,
+              "source": "leansearch"
+            },
+            {
+              "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.iterate",
+              "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+              "kind": "theorem",
+              "signature": "{f : α → α} (hf : QuasiMeasurePreserving f μa μa) : ∀ n, QuasiMeasurePreserving f^[n] μa μa",
+              "type_signature": "∀ {α : Type u_1} {mα : MeasurableSpace α} {μa : MeasureTheory.Measure α} {f : α → α},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μa →\n    ∀ (n : ℕ), MeasureTheory.Measure.QuasiMeasurePreserving f^[n] μa μa",
+              "informal_name": "Iterates of Quasi-Measure-Preserving Maps Remain Quasi-Measure-Preserving",
+              "informal_description": "For any quasi-measure-preserving function $ f : \\alpha \\to \\alpha $ with respect to a measure $ \\mu_a $, and for every natural number $ n $, the $ n $-th iterate $ f^n $ is also quasi-measure-preserving with respect to $ \\mu_a $.",
+              "distance": 0.4088258147239685,
+              "source": "leansearch"
+            },
+            {
+              "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.exists_preimage_eq_of_preimage_ae",
+              "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+              "kind": "theorem",
+              "signature": "{f : α → α} (h : QuasiMeasurePreserving f μ μ) (hs : NullMeasurableSet s μ) (hs' : f ⁻¹' s =ᵐ[μ] s) :\n  ∃ t : Set α, MeasurableSet t ∧ t =ᵐ[μ] s ∧ f ⁻¹' t = t",
+              "type_signature": "∀ {α : Type u_1} {mα : MeasurableSpace α} {μ : MeasureTheory.Measure α} {s : Set α} {f : α → α},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ →\n    MeasureTheory.NullMeasurableSet s μ → f ⁻¹' s =ᵐ[μ] s → ∃ t, MeasurableSet t ∧ t =ᵐ[μ] s ∧ f ⁻¹' t = t",
+              "informal_name": "Existence of a Measurable Set with Exact Preimage under Quasi-Measure-Preserving Map",
+              "informal_description": "Let $ f : \\alpha \\to \\alpha $ be a quasi-measure-preserving map with respect to the measure $ \\mu $. If $ s $ is a null measurable set such that $ f^{-1}(s) $ is equal to $ s $ almost everywhere with respect to $ \\mu $, then there exists a measurable set $ t $ satisfying $ t = s $ almost everywhere and $ f^{-1}(t) = t $.",
+              "distance": 0.4044973850250244,
+              "source": "leansearch"
+            },
+            {
+              "full_name": "MeasureTheory.AEEqFun.compQuasiMeasurePreserving_toGerm",
+              "full_module_name": "Mathlib.MeasureTheory.Function.AEEqFun",
+              "kind": "theorem",
+              "signature": "{β : Type*} [MeasurableSpace β] {f : α → β} {ν} (g : β →ₘ[ν] γ) (hf : Measure.QuasiMeasurePreserving f μ ν) :\n  (g.compQuasiMeasurePreserving f hf).toGerm = g.toGerm.compTendsto f hf.tendsto_ae",
+              "type_signature": "∀ {α : Type u_1} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α} [inst_1 : TopologicalSpace γ]\n  {β : Type u_5} [inst_2 : MeasurableSpace β] {f : α → β} {ν : MeasureTheory.Measure β} (g : β →ₘ[ν] γ)\n  (hf : MeasureTheory.Measure.QuasiMeasurePreserving f μ ν),\n  (g.compQuasiMeasurePreserving f hf).toGerm = g.toGerm.compTendsto f ⋯",
+              "informal_name": "Composition of Quasi-Measure-Preserving and Measure-Preserving Maps Preserves Germs",
+              "informal_description": "Given a quasi-measure-preserving map $ f : \\alpha \\to \\beta $ and a measure-preserving map $ g : \\beta \\to \\gamma $, the germ of their composition $ g \\circ f $ as an almost-everywhere equivalence class equals the composition of the germ of $ g $ with the germ of $ f $. This follows because the quasi-measure-preserving property ensures that $ f $ maps $ \\mu $-almost-everywhere equivalence to $ \\nu $-almost-everywhere equivalence, making the germ composition well-defined.",
+              "distance": 0.4124981760978699,
+              "source": "leansearch"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "support_evidence": [
+    {
+      "slot_key": "proof_work",
+      "query": "theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :",
+      "summary": "leansearch semantic matches for 'theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :': MeasureTheory.Conservative.congr_ae, MeasureTheory.Measure.QuasiMeasurePreserving.smul_ae_eq_of_ae_eq, MeasureTheory.AEEqFun.compMeasurePreserving_eq_mk",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.Conservative.congr_ae",
+          "full_module_name": "Mathlib.Dynamics.Ergodic.Conservative",
+          "kind": "theorem",
+          "signature": "{ν : Measure α} (hf : Conservative f μ) (h : ae μ = ae ν) : Conservative f ν",
+          "type_signature": "∀ {α : Type u_1} [inst : MeasurableSpace α] {f : α → α} {μ ν : MeasureTheory.Measure α},\n  MeasureTheory.Conservative f μ → MeasureTheory.ae μ = MeasureTheory.ae ν → MeasureTheory.Conservative f ν",
+          "informal_name": "Congruence of Conservative Measures Under Almost Everywhere Equivalence",
+          "informal_description": "If a measure $\\mu$ is conservative under a transformation $f$ and another measure $\\nu$ satisfies $\\text{ae } \\mu = \\text{ae } \\nu$ (i.e., they have the same null sets), then $\\nu$ is also conservative under $f$.",
+          "distance": 0.37129056453704834,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.smul_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{G α : Type*} [Group G] [MulAction G α] {_ : MeasurableSpace α} {s t : Set α} {μ : Measure α} (g : G)\n  (h_qmp : QuasiMeasurePreserving (g⁻¹ • · : α → α) μ μ) (h_ae_eq : s =ᵐ[μ] t) : (g • s : Set α) =ᵐ[μ] (g • t : Set α)",
+          "type_signature": "∀ {G : Type u_5} {α : Type u_6} [inst : Group G] [inst_1 : MulAction G α] {x : MeasurableSpace α} {s t : Set α}\n  {μ : MeasureTheory.Measure α} (g : G),\n  MeasureTheory.Measure.QuasiMeasurePreserving (fun x => g⁻¹ • x) μ μ → s =ᵐ[μ] t → g • s =ᵐ[μ] g • t",
+          "informal_name": "Group Action Preserves Almost-Everywhere Equality under Quasi-Measure-Preserving Maps",
+          "informal_description": "Let $ G $ be a group acting on a measurable space $ \\alpha $, and let $ \\mu $ be a measure on $ \\alpha $. If $ g \\in G $ induces a quasi-measure-preserving map (with constant scaling factor) and two measurable sets $ s, t \\subseteq \\alpha $ satisfy $ s =^{\\mu\\text{-a.e.}} t $, then the images of $ s $ and $ t $ under the group action $ g \\cdot s $ and $ g \\cdot t $ also satisfy $ g \\cdot s =^{\\mu\\text{-a.e.}} g \\cdot t $. This holds because quasi-measure-preserving transformations preserve null sets up to scaling, and group actions commute with set operations required for almost-everywhere equality.",
+          "distance": 0.3736557364463806,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.AEEqFun.compMeasurePreserving_eq_mk",
+          "full_module_name": "Mathlib.MeasureTheory.Function.AEEqFun",
+          "kind": "theorem",
+          "signature": "(g : β →ₘ[ν] γ) (hf : MeasurePreserving f μ ν) :\n  g.compMeasurePreserving f hf =\n    mk (g ∘ f) (g.aestronglyMeasurable.comp_quasiMeasurePreserving hf.quasiMeasurePreserving)",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α}\n  [inst_1 : TopologicalSpace γ] [inst_2 : MeasurableSpace β] {ν : MeasureTheory.Measure β} {f : α → β} (g : β →ₘ[ν] γ)\n  (hf : MeasureTheory.MeasurePreserving f μ ν), g.compMeasurePreserving f hf = MeasureTheory.AEEqFun.mk (↑g ∘ f) ⋯",
+          "informal_name": "Composition with Measure-Preserving Map Preserves AEEqFun Equivalence",
+          "informal_description": "Let $\\mu$ and $\\nu$ be measures on measurable spaces $\\alpha$ and $\\beta$, respectively. If $f : \\alpha \\to \\beta$ is a measure-preserving map with respect to $\\mu$ and $\\nu$, and $g : \\beta \\to \\gamma$ belongs to the almost-everywhere equivalence class of functions with respect to $\\nu$, then the composition of $g$ with $f$ (defined almost everywhere) corresponds to the almost-everywhere equivalence class of the pointwise composition $g \\circ f$. This follows because $f$ is quasi-measure-preserving with constant 1, ensuring that $g \\circ f$ is almost everywhere strongly measurable with respect to $\\mu$.",
+          "distance": 0.3689834475517273,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.iterate",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{f : α → α} (hf : QuasiMeasurePreserving f μa μa) : ∀ n, QuasiMeasurePreserving f^[n] μa μa",
+          "type_signature": "∀ {α : Type u_1} {mα : MeasurableSpace α} {μa : MeasureTheory.Measure α} {f : α → α},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μa →\n    ∀ (n : ℕ), MeasureTheory.Measure.QuasiMeasurePreserving f^[n] μa μa",
+          "informal_name": "Iterates of Quasi-Measure-Preserving Maps Remain Quasi-Measure-Preserving",
+          "informal_description": "For any quasi-measure-preserving function $ f : \\alpha \\to \\alpha $ with respect to a measure $ \\mu_a $, and for every natural number $ n $, the $ n $-th iterate $ f^n $ is also quasi-measure-preserving with respect to $ \\mu_a $.",
+          "distance": 0.35694974660873413,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "proof_work",
+      "query": "birkhoff Sum ae eq of ae eq",
+      "summary": "leansearch semantic matches for 'birkhoff Sum ae eq of ae eq': MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq_comp",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n : birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ → φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "informal_name": "Birkhoff Sums Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+          "informal_description": "If two functions $\\phi$ and $\\psi$ are equal almost everywhere with respect to a measure $\\mu$, and $f$ is a quasi-measure-preserving transformation with respect to $\\mu$, then for every natural number $n$, the Birkhoff sums $\\sum_{k=0}^{n-1} \\phi(f^k(x))$ and $\\sum_{k=0}^{n-1} \\psi(f^k(x))$ are equal almost everywhere with respect to $\\mu$.",
+          "distance": 0.1783410906791687,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(h : QuasiMeasurePreserving f μa μb) {g₁ g₂ : β → δ} (hg : g₁ =ᵐ[μb] g₂) : g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {δ : Type u_4} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}\n  {μa : MeasureTheory.Measure α} {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → ∀ {g₁ g₂ : β → δ}, g₁ =ᵐ[μb] g₂ → g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "informal_name": "Composition with quasi-measure-preserving maps preserves almost-everywhere equality",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with constant $ c > 0 $, i.e., $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for all measurable $ S \\subseteq \\beta $. If functions $ g_1,g_2 : \\beta \\to \\delta $ satisfy $ g_1 = g_2 $ $ \\mu_b $-almost everywhere, then their compositions $ g_1 \\circ f $ and $ g_2 \\circ f $ satisfy $ g_1 \\circ f = g_2 \\circ f $ $ \\mu_a $-almost everywhere.",
+          "distance": 0.33649730682373047,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq_comp",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.Restrict",
+          "kind": "theorem",
+          "signature": "{ν : Measure β} {f : α → β} {g g' : β → δ} (hf : QuasiMeasurePreserving f μ ν) (h : g =ᵐ[ν] g') : g ∘ f =ᵐ[μ] g' ∘ f",
+          "type_signature": "∀ {α : Type u_2} {β : Type u_3} {δ : Type u_4} {m0 : MeasurableSpace α} [inst : MeasurableSpace β]\n  {μ : MeasureTheory.Measure α} {ν : MeasureTheory.Measure β} {f : α → β} {g g' : β → δ},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ ν → g =ᵐ[ν] g' → g ∘ f =ᵐ[μ] g' ∘ f",
+          "informal_name": "Almost Everywhere Equality is Preserved under Composition with Quasi-Measure-Preserving Maps",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces, and let $ g, g' : \\beta \\to \\delta $ satisfy $ g =^{\\nu} g' $ almost everywhere with respect to measure $ \\nu $. Then the compositions $ g \\circ f $ and $ g' \\circ f $ are equal almost everywhere with respect to measure $ \\mu $, i.e., $ g \\circ f =^{\\mu} g' \\circ f $.",
+          "distance": 0.3700862526893616,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.preimage_ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{s t : Set β} (hf : QuasiMeasurePreserving f μa μb) (h : s =ᵐ[μb] t) : f ⁻¹' s =ᵐ[μa] f ⁻¹' t",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {mα : MeasurableSpace α} {mβ : MeasurableSpace β} {μa : MeasureTheory.Measure α}\n  {μb : MeasureTheory.Measure β} {f : α → β} {s t : Set β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → s =ᵐ[μb] t → f ⁻¹' s =ᵐ[μa] f ⁻¹' t",
+          "informal_name": "Preimage Preserves Almost-Everywhere Equality under Quasi-Measure-Preserving Maps",
+          "informal_description": "If $ f : \\alpha \\to \\beta $ is a quasi-measure-preserving map between measure spaces with measures $ \\mu_a $ and $ \\mu_b $, and if two measurable sets $ s, t \\subseteq \\beta $ satisfy $ s = t $ almost everywhere with respect to $ \\mu_b $, then their preimages $ f^{-1}(s) $ and $ f^{-1}(t) $ satisfy $ f^{-1}(s) = f^{-1}(t) $ almost everywhere with respect to $ \\mu_a $. This follows from the proportionality of measures under quasi-measure-preserving maps.",
+          "distance": 0.3397918939590454,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "query": "theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :",
+      "summary": "leansearch semantic matches for 'theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :': MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n : birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ → φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "informal_name": "Birkhoff Sums Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+          "informal_description": "If two functions $\\phi$ and $\\psi$ are equal almost everywhere with respect to a measure $\\mu$, and $f$ is a quasi-measure-preserving transformation with respect to $\\mu$, then for every natural number $n$, the Birkhoff sums $\\sum_{k=0}^{n-1} \\phi(f^k(x))$ and $\\sum_{k=0}^{n-1} \\psi(f^k(x))$ are equal almost everywhere with respect to $\\mu$.",
+          "distance": 0.12821626663208008,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(R : Type*) [DivisionSemiring R] [Module R M] (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :\n  birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n",
+          "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M} (R : Type u_3) [inst_2 : DivisionSemiring R] [inst_3 : Module R M],\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ →\n    φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n",
+          "informal_name": "Birkhoff Averages Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+          "informal_description": "If two functions $\\varphi$ and $\\psi$ are equal almost everywhere with respect to measure $\\mu$, then their Birkhoff averages with respect to a quasi-measure-preserving transformation $f$ are also equal almost everywhere for every positive integer $n$. Formally, if $f : \\alpha \\to \\alpha$ is quasi-measure-preserving and $\\varphi = \\psi$ $\\mu$-almost everywhere, then $\\frac{1}{n} \\sum_{k=0}^{n-1} \\varphi(f^k(x)) = \\frac{1}{n} \\sum_{k=0}^{n-1} \\psi(f^k(x))$ holds $\\mu$-almost everywhere.",
+          "distance": 0.14930278062820435,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(h : QuasiMeasurePreserving f μa μb) {g₁ g₂ : β → δ} (hg : g₁ =ᵐ[μb] g₂) : g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {δ : Type u_4} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}\n  {μa : MeasureTheory.Measure α} {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → ∀ {g₁ g₂ : β → δ}, g₁ =ᵐ[μb] g₂ → g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "informal_name": "Composition with quasi-measure-preserving maps preserves almost-everywhere equality",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with constant $ c > 0 $, i.e., $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for all measurable $ S \\subseteq \\beta $. If functions $ g_1,g_2 : \\beta \\to \\delta $ satisfy $ g_1 = g_2 $ $ \\mu_b $-almost everywhere, then their compositions $ g_1 \\circ f $ and $ g_2 \\circ f $ satisfy $ g_1 \\circ f = g_2 \\circ f $ $ \\mu_a $-almost everywhere.",
+          "distance": 0.280392050743103,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(h : QuasiMeasurePreserving f μa μb) {p : β → Prop} (hg : ∀ᵐ x ∂μb, p x) : ∀ᵐ x ∂μa, p (f x)",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {mα : MeasurableSpace α} {mβ : MeasurableSpace β} {μa : MeasureTheory.Measure α}\n  {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb →\n    ∀ {p : β → Prop}, (∀ᵐ (x : β) ∂μb, p x) → ∀ᵐ (x : α) ∂μa, p (f x)",
+          "informal_name": "Quasi-Measure-Preserving Maps Preserve Almost Everywhere Properties",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with measures $ \\mu_a $ and $ \\mu_b $. If a property $ p $ holds $ \\mu_b $-almost everywhere in $ \\beta $, then the property $ p \\circ f $ holds $ \\mu_a $-almost everywhere in $ \\alpha $. This follows because the preimage of a $ \\mu_b $-null set under $ f $ is a $ \\mu_a $-null set due to the quasi-measure-preserving condition $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for some constant $ c > 0 $.",
+          "distance": 0.29565906524658203,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "existing_api_reuse_search",
+      "query": "birkhoff Sum ae eq of ae eq",
+      "summary": "leansearch semantic matches for 'birkhoff Sum ae eq of ae eq': MeasureTheory.AEEqFun.compMeasurePreserving.congr_simp, MeasureTheory.Measure.QuasiMeasurePreserving.iterate, MeasureTheory.Measure.QuasiMeasurePreserving.exists_preimage_eq_of_preimage_ae",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.AEEqFun.compMeasurePreserving.congr_simp",
+          "full_module_name": "Mathlib.MeasureTheory.Function.LpSpace.Basic",
+          "kind": "theorem",
+          "signature": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α}\n  [inst_1 : TopologicalSpace γ] [inst_2 : MeasurableSpace β] {ν : MeasureTheory.Measure β} (g g_1 : β →ₘ[ν] γ),\n  g = g_1 →\n    ∀ (f f_1 : α → β) (e_f : f = f_1) (hf : MeasureTheory.MeasurePreserving f μ ν),\n      g.compMeasurePreserving f hf = g_1.compMeasurePreserving f_1 ⋯",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α}\n  [inst_1 : TopologicalSpace γ] [inst_2 : MeasurableSpace β] {ν : MeasureTheory.Measure β} (g g_1 : β →ₘ[ν] γ),\n  g = g_1 →\n    ∀ (f f_1 : α → β) (e_f : f = f_1) (hf : MeasureTheory.MeasurePreserving f μ ν),\n      g.compMeasurePreserving f hf = g_1.compMeasurePreserving f_1 ⋯",
+          "informal_name": "Measure-Preserving Composition Congruence for A.E. Equivalent Functions",
+          "informal_description": "If two functions $ g $ and $ g_1 $ are almost-everywhere equal with respect to measure $ \\nu $, and $ f $ is a measure-preserving map from $ (\\alpha, \\mu) $ to $ (\\beta, \\nu) $, then the compositions $ g \\circ f $ and $ g_1 \\circ f $ are almost-everywhere equal with respect to $ \\mu $. Formally, $ g = g_1 $ $ \\nu $-a.e. implies $ g.\\text{compMeasurePreserving}(f) = g_1.\\text{compMeasurePreserving}(f) $ $ \\mu $-a.e.",
+          "distance": 0.4136698246002197,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.iterate",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{f : α → α} (hf : QuasiMeasurePreserving f μa μa) : ∀ n, QuasiMeasurePreserving f^[n] μa μa",
+          "type_signature": "∀ {α : Type u_1} {mα : MeasurableSpace α} {μa : MeasureTheory.Measure α} {f : α → α},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μa →\n    ∀ (n : ℕ), MeasureTheory.Measure.QuasiMeasurePreserving f^[n] μa μa",
+          "informal_name": "Iterates of Quasi-Measure-Preserving Maps Remain Quasi-Measure-Preserving",
+          "informal_description": "For any quasi-measure-preserving function $ f : \\alpha \\to \\alpha $ with respect to a measure $ \\mu_a $, and for every natural number $ n $, the $ n $-th iterate $ f^n $ is also quasi-measure-preserving with respect to $ \\mu_a $.",
+          "distance": 0.4088258147239685,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.exists_preimage_eq_of_preimage_ae",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{f : α → α} (h : QuasiMeasurePreserving f μ μ) (hs : NullMeasurableSet s μ) (hs' : f ⁻¹' s =ᵐ[μ] s) :\n  ∃ t : Set α, MeasurableSet t ∧ t =ᵐ[μ] s ∧ f ⁻¹' t = t",
+          "type_signature": "∀ {α : Type u_1} {mα : MeasurableSpace α} {μ : MeasureTheory.Measure α} {s : Set α} {f : α → α},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ →\n    MeasureTheory.NullMeasurableSet s μ → f ⁻¹' s =ᵐ[μ] s → ∃ t, MeasurableSet t ∧ t =ᵐ[μ] s ∧ f ⁻¹' t = t",
+          "informal_name": "Existence of a Measurable Set with Exact Preimage under Quasi-Measure-Preserving Map",
+          "informal_description": "Let $ f : \\alpha \\to \\alpha $ be a quasi-measure-preserving map with respect to the measure $ \\mu $. If $ s $ is a null measurable set such that $ f^{-1}(s) $ is equal to $ s $ almost everywhere with respect to $ \\mu $, then there exists a measurable set $ t $ satisfying $ t = s $ almost everywhere and $ f^{-1}(t) = t $.",
+          "distance": 0.4044973850250244,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.AEEqFun.compQuasiMeasurePreserving_toGerm",
+          "full_module_name": "Mathlib.MeasureTheory.Function.AEEqFun",
+          "kind": "theorem",
+          "signature": "{β : Type*} [MeasurableSpace β] {f : α → β} {ν} (g : β →ₘ[ν] γ) (hf : Measure.QuasiMeasurePreserving f μ ν) :\n  (g.compQuasiMeasurePreserving f hf).toGerm = g.toGerm.compTendsto f hf.tendsto_ae",
+          "type_signature": "∀ {α : Type u_1} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α} [inst_1 : TopologicalSpace γ]\n  {β : Type u_5} [inst_2 : MeasurableSpace β] {f : α → β} {ν : MeasureTheory.Measure β} (g : β →ₘ[ν] γ)\n  (hf : MeasureTheory.Measure.QuasiMeasurePreserving f μ ν),\n  (g.compQuasiMeasurePreserving f hf).toGerm = g.toGerm.compTendsto f ⋯",
+          "informal_name": "Composition of Quasi-Measure-Preserving and Measure-Preserving Maps Preserves Germs",
+          "informal_description": "Given a quasi-measure-preserving map $ f : \\alpha \\to \\beta $ and a measure-preserving map $ g : \\beta \\to \\gamma $, the germ of their composition $ g \\circ f $ as an almost-everywhere equivalence class equals the composition of the germ of $ g $ with the germ of $ f $. This follows because the quasi-measure-preserving property ensures that $ f $ maps $ \\mu $-almost-everywhere equivalence to $ \\nu $-almost-everywhere equivalence, making the germ composition well-defined.",
+          "distance": 0.4124981760978699,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "query": "theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :",
+      "summary": "leansearch semantic matches for 'theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :': MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n : birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ → φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "informal_name": "Birkhoff Sums Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+          "informal_description": "If two functions $\\phi$ and $\\psi$ are equal almost everywhere with respect to a measure $\\mu$, and $f$ is a quasi-measure-preserving transformation with respect to $\\mu$, then for every natural number $n$, the Birkhoff sums $\\sum_{k=0}^{n-1} \\phi(f^k(x))$ and $\\sum_{k=0}^{n-1} \\psi(f^k(x))$ are equal almost everywhere with respect to $\\mu$.",
+          "distance": 0.12821626663208008,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffAverage_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(R : Type*) [DivisionSemiring R] [Module R M] (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :\n  birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n",
+          "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M} (R : Type u_3) [inst_2 : DivisionSemiring R] [inst_3 : Module R M],\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ →\n    φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffAverage R f φ n =ᵐ[μ] birkhoffAverage R f ψ n",
+          "informal_name": "Birkhoff Averages Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+          "informal_description": "If two functions $\\varphi$ and $\\psi$ are equal almost everywhere with respect to measure $\\mu$, then their Birkhoff averages with respect to a quasi-measure-preserving transformation $f$ are also equal almost everywhere for every positive integer $n$. Formally, if $f : \\alpha \\to \\alpha$ is quasi-measure-preserving and $\\varphi = \\psi$ $\\mu$-almost everywhere, then $\\frac{1}{n} \\sum_{k=0}^{n-1} \\varphi(f^k(x)) = \\frac{1}{n} \\sum_{k=0}^{n-1} \\psi(f^k(x))$ holds $\\mu$-almost everywhere.",
+          "distance": 0.14930278062820435,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(h : QuasiMeasurePreserving f μa μb) {g₁ g₂ : β → δ} (hg : g₁ =ᵐ[μb] g₂) : g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {δ : Type u_4} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}\n  {μa : MeasureTheory.Measure α} {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → ∀ {g₁ g₂ : β → δ}, g₁ =ᵐ[μb] g₂ → g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "informal_name": "Composition with quasi-measure-preserving maps preserves almost-everywhere equality",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with constant $ c > 0 $, i.e., $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for all measurable $ S \\subseteq \\beta $. If functions $ g_1,g_2 : \\beta \\to \\delta $ satisfy $ g_1 = g_2 $ $ \\mu_b $-almost everywhere, then their compositions $ g_1 \\circ f $ and $ g_2 \\circ f $ satisfy $ g_1 \\circ f = g_2 \\circ f $ $ \\mu_a $-almost everywhere.",
+          "distance": 0.280392050743103,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq_comp",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.Restrict",
+          "kind": "theorem",
+          "signature": "{ν : Measure β} {f : α → β} {g g' : β → δ} (hf : QuasiMeasurePreserving f μ ν) (h : g =ᵐ[ν] g') : g ∘ f =ᵐ[μ] g' ∘ f",
+          "type_signature": "∀ {α : Type u_2} {β : Type u_3} {δ : Type u_4} {m0 : MeasurableSpace α} [inst : MeasurableSpace β]\n  {μ : MeasureTheory.Measure α} {ν : MeasureTheory.Measure β} {f : α → β} {g g' : β → δ},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ ν → g =ᵐ[ν] g' → g ∘ f =ᵐ[μ] g' ∘ f",
+          "informal_name": "Almost Everywhere Equality is Preserved under Composition with Quasi-Measure-Preserving Maps",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces, and let $ g, g' : \\beta \\to \\delta $ satisfy $ g =^{\\nu} g' $ almost everywhere with respect to measure $ \\nu $. Then the compositions $ g \\circ f $ and $ g' \\circ f $ are equal almost everywhere with respect to measure $ \\mu $, i.e., $ g \\circ f =^{\\mu} g' \\circ f $.",
+          "distance": 0.30787163972854614,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "generalization_hypothesis_strength",
+      "query": "birkhoff Sum ae eq of ae eq",
+      "summary": "leansearch semantic matches for 'birkhoff Sum ae eq of ae eq': MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq_comp",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n : birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ → φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "informal_name": "Birkhoff Sums Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+          "informal_description": "If two functions $\\phi$ and $\\psi$ are equal almost everywhere with respect to a measure $\\mu$, and $f$ is a quasi-measure-preserving transformation with respect to $\\mu$, then for every natural number $n$, the Birkhoff sums $\\sum_{k=0}^{n-1} \\phi(f^k(x))$ and $\\sum_{k=0}^{n-1} \\psi(f^k(x))$ are equal almost everywhere with respect to $\\mu$.",
+          "distance": 0.1783410906791687,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(h : QuasiMeasurePreserving f μa μb) {g₁ g₂ : β → δ} (hg : g₁ =ᵐ[μb] g₂) : g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {δ : Type u_4} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}\n  {μa : MeasureTheory.Measure α} {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → ∀ {g₁ g₂ : β → δ}, g₁ =ᵐ[μb] g₂ → g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "informal_name": "Composition with quasi-measure-preserving maps preserves almost-everywhere equality",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with constant $ c > 0 $, i.e., $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for all measurable $ S \\subseteq \\beta $. If functions $ g_1,g_2 : \\beta \\to \\delta $ satisfy $ g_1 = g_2 $ $ \\mu_b $-almost everywhere, then their compositions $ g_1 \\circ f $ and $ g_2 \\circ f $ satisfy $ g_1 \\circ f = g_2 \\circ f $ $ \\mu_a $-almost everywhere.",
+          "distance": 0.33649730682373047,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq_comp",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.Restrict",
+          "kind": "theorem",
+          "signature": "{ν : Measure β} {f : α → β} {g g' : β → δ} (hf : QuasiMeasurePreserving f μ ν) (h : g =ᵐ[ν] g') : g ∘ f =ᵐ[μ] g' ∘ f",
+          "type_signature": "∀ {α : Type u_2} {β : Type u_3} {δ : Type u_4} {m0 : MeasurableSpace α} [inst : MeasurableSpace β]\n  {μ : MeasureTheory.Measure α} {ν : MeasureTheory.Measure β} {f : α → β} {g g' : β → δ},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ ν → g =ᵐ[ν] g' → g ∘ f =ᵐ[μ] g' ∘ f",
+          "informal_name": "Almost Everywhere Equality is Preserved under Composition with Quasi-Measure-Preserving Maps",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces, and let $ g, g' : \\beta \\to \\delta $ satisfy $ g =^{\\nu} g' $ almost everywhere with respect to measure $ \\nu $. Then the compositions $ g \\circ f $ and $ g' \\circ f $ are equal almost everywhere with respect to measure $ \\mu $, i.e., $ g \\circ f =^{\\mu} g' \\circ f $.",
+          "distance": 0.3700862526893616,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.preimage_ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{s t : Set β} (hf : QuasiMeasurePreserving f μa μb) (h : s =ᵐ[μb] t) : f ⁻¹' s =ᵐ[μa] f ⁻¹' t",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {mα : MeasurableSpace α} {mβ : MeasurableSpace β} {μa : MeasureTheory.Measure α}\n  {μb : MeasureTheory.Measure β} {f : α → β} {s t : Set β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → s =ᵐ[μb] t → f ⁻¹' s =ᵐ[μa] f ⁻¹' t",
+          "informal_name": "Preimage Preserves Almost-Everywhere Equality under Quasi-Measure-Preserving Maps",
+          "informal_description": "If $ f : \\alpha \\to \\beta $ is a quasi-measure-preserving map between measure spaces with measures $ \\mu_a $ and $ \\mu_b $, and if two measurable sets $ s, t \\subseteq \\beta $ satisfy $ s = t $ almost everywhere with respect to $ \\mu_b $, then their preimages $ f^{-1}(s) $ and $ f^{-1}(t) $ satisfy $ f^{-1}(s) = f^{-1}(t) $ almost everywhere with respect to $ \\mu_a $. This follows from the proportionality of measures under quasi-measure-preserving maps.",
+          "distance": 0.3397918939590454,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "query": "theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :",
+      "summary": "leansearch semantic matches for 'theorem birkhoffSum_ae_eq_of_ae_eq (hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n :': MeasureTheory.Conservative.congr_ae, MeasureTheory.Measure.QuasiMeasurePreserving.smul_ae_eq_of_ae_eq, MeasureTheory.AEEqFun.compMeasurePreserving_eq_mk",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.Conservative.congr_ae",
+          "full_module_name": "Mathlib.Dynamics.Ergodic.Conservative",
+          "kind": "theorem",
+          "signature": "{ν : Measure α} (hf : Conservative f μ) (h : ae μ = ae ν) : Conservative f ν",
+          "type_signature": "∀ {α : Type u_1} [inst : MeasurableSpace α] {f : α → α} {μ ν : MeasureTheory.Measure α},\n  MeasureTheory.Conservative f μ → MeasureTheory.ae μ = MeasureTheory.ae ν → MeasureTheory.Conservative f ν",
+          "informal_name": "Congruence of Conservative Measures Under Almost Everywhere Equivalence",
+          "informal_description": "If a measure $\\mu$ is conservative under a transformation $f$ and another measure $\\nu$ satisfies $\\text{ae } \\mu = \\text{ae } \\nu$ (i.e., they have the same null sets), then $\\nu$ is also conservative under $f$.",
+          "distance": 0.37129056453704834,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.smul_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{G α : Type*} [Group G] [MulAction G α] {_ : MeasurableSpace α} {s t : Set α} {μ : Measure α} (g : G)\n  (h_qmp : QuasiMeasurePreserving (g⁻¹ • · : α → α) μ μ) (h_ae_eq : s =ᵐ[μ] t) : (g • s : Set α) =ᵐ[μ] (g • t : Set α)",
+          "type_signature": "∀ {G : Type u_5} {α : Type u_6} [inst : Group G] [inst_1 : MulAction G α] {x : MeasurableSpace α} {s t : Set α}\n  {μ : MeasureTheory.Measure α} (g : G),\n  MeasureTheory.Measure.QuasiMeasurePreserving (fun x => g⁻¹ • x) μ μ → s =ᵐ[μ] t → g • s =ᵐ[μ] g • t",
+          "informal_name": "Group Action Preserves Almost-Everywhere Equality under Quasi-Measure-Preserving Maps",
+          "informal_description": "Let $ G $ be a group acting on a measurable space $ \\alpha $, and let $ \\mu $ be a measure on $ \\alpha $. If $ g \\in G $ induces a quasi-measure-preserving map (with constant scaling factor) and two measurable sets $ s, t \\subseteq \\alpha $ satisfy $ s =^{\\mu\\text{-a.e.}} t $, then the images of $ s $ and $ t $ under the group action $ g \\cdot s $ and $ g \\cdot t $ also satisfy $ g \\cdot s =^{\\mu\\text{-a.e.}} g \\cdot t $. This holds because quasi-measure-preserving transformations preserve null sets up to scaling, and group actions commute with set operations required for almost-everywhere equality.",
+          "distance": 0.3736557364463806,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.AEEqFun.compMeasurePreserving_eq_mk",
+          "full_module_name": "Mathlib.MeasureTheory.Function.AEEqFun",
+          "kind": "theorem",
+          "signature": "(g : β →ₘ[ν] γ) (hf : MeasurePreserving f μ ν) :\n  g.compMeasurePreserving f hf =\n    mk (g ∘ f) (g.aestronglyMeasurable.comp_quasiMeasurePreserving hf.quasiMeasurePreserving)",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {γ : Type u_3} [inst : MeasurableSpace α] {μ : MeasureTheory.Measure α}\n  [inst_1 : TopologicalSpace γ] [inst_2 : MeasurableSpace β] {ν : MeasureTheory.Measure β} {f : α → β} (g : β →ₘ[ν] γ)\n  (hf : MeasureTheory.MeasurePreserving f μ ν), g.compMeasurePreserving f hf = MeasureTheory.AEEqFun.mk (↑g ∘ f) ⋯",
+          "informal_name": "Composition with Measure-Preserving Map Preserves AEEqFun Equivalence",
+          "informal_description": "Let $\\mu$ and $\\nu$ be measures on measurable spaces $\\alpha$ and $\\beta$, respectively. If $f : \\alpha \\to \\beta$ is a measure-preserving map with respect to $\\mu$ and $\\nu$, and $g : \\beta \\to \\gamma$ belongs to the almost-everywhere equivalence class of functions with respect to $\\nu$, then the composition of $g$ with $f$ (defined almost everywhere) corresponds to the almost-everywhere equivalence class of the pointwise composition $g \\circ f$. This follows because $f$ is quasi-measure-preserving with constant 1, ensuring that $g \\circ f$ is almost everywhere strongly measurable with respect to $\\mu$.",
+          "distance": 0.3689834475517273,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.iterate",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{f : α → α} (hf : QuasiMeasurePreserving f μa μa) : ∀ n, QuasiMeasurePreserving f^[n] μa μa",
+          "type_signature": "∀ {α : Type u_1} {mα : MeasurableSpace α} {μa : MeasureTheory.Measure α} {f : α → α},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μa →\n    ∀ (n : ℕ), MeasureTheory.Measure.QuasiMeasurePreserving f^[n] μa μa",
+          "informal_name": "Iterates of Quasi-Measure-Preserving Maps Remain Quasi-Measure-Preserving",
+          "informal_description": "For any quasi-measure-preserving function $ f : \\alpha \\to \\alpha $ with respect to a measure $ \\mu_a $, and for every natural number $ n $, the $ n $-th iterate $ f^n $ is also quasi-measure-preserving with respect to $ \\mu_a $.",
+          "distance": 0.35694974660873413,
+          "source": "leansearch"
+        }
+      ]
+    },
+    {
+      "slot_key": "public_api_shape",
+      "query": "birkhoff Sum ae eq of ae eq",
+      "summary": "leansearch semantic matches for 'birkhoff Sum ae eq of ae eq': MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq, MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq_comp",
+      "uncertainty": null,
+      "hits": [
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq",
+          "full_module_name": "Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(hf : QuasiMeasurePreserving f μ μ) (hφ : φ =ᵐ[μ] ψ) n : birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "type_signature": "∀ {α : Type u_1} {M : Type u_2} [inst : MeasurableSpace α] [inst_1 : AddCommMonoid M] {f : α → α}\n  {μ : MeasureTheory.Measure α} {φ ψ : α → M},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ μ → φ =ᵐ[μ] ψ → ∀ (n : ℕ), birkhoffSum f φ n =ᵐ[μ] birkhoffSum f ψ n",
+          "informal_name": "Birkhoff Sums Preserve Almost Everywhere Equality Under Quasi-Measure-Preserving Maps",
+          "informal_description": "If two functions $\\phi$ and $\\psi$ are equal almost everywhere with respect to a measure $\\mu$, and $f$ is a quasi-measure-preserving transformation with respect to $\\mu$, then for every natural number $n$, the Birkhoff sums $\\sum_{k=0}^{n-1} \\phi(f^k(x))$ and $\\sum_{k=0}^{n-1} \\psi(f^k(x))$ are equal almost everywhere with respect to $\\mu$.",
+          "distance": 0.1783410906791687,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "(h : QuasiMeasurePreserving f μa μb) {g₁ g₂ : β → δ} (hg : g₁ =ᵐ[μb] g₂) : g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {δ : Type u_4} {mα : MeasurableSpace α} {mβ : MeasurableSpace β}\n  {μa : MeasureTheory.Measure α} {μb : MeasureTheory.Measure β} {f : α → β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → ∀ {g₁ g₂ : β → δ}, g₁ =ᵐ[μb] g₂ → g₁ ∘ f =ᵐ[μa] g₂ ∘ f",
+          "informal_name": "Composition with quasi-measure-preserving maps preserves almost-everywhere equality",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces with constant $ c > 0 $, i.e., $ \\mu_a(f^{-1}(S)) = c \\cdot \\mu_b(S) $ for all measurable $ S \\subseteq \\beta $. If functions $ g_1,g_2 : \\beta \\to \\delta $ satisfy $ g_1 = g_2 $ $ \\mu_b $-almost everywhere, then their compositions $ g_1 \\circ f $ and $ g_2 \\circ f $ satisfy $ g_1 \\circ f = g_2 \\circ f $ $ \\mu_a $-almost everywhere.",
+          "distance": 0.33649730682373047,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.ae_eq_comp",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.Restrict",
+          "kind": "theorem",
+          "signature": "{ν : Measure β} {f : α → β} {g g' : β → δ} (hf : QuasiMeasurePreserving f μ ν) (h : g =ᵐ[ν] g') : g ∘ f =ᵐ[μ] g' ∘ f",
+          "type_signature": "∀ {α : Type u_2} {β : Type u_3} {δ : Type u_4} {m0 : MeasurableSpace α} [inst : MeasurableSpace β]\n  {μ : MeasureTheory.Measure α} {ν : MeasureTheory.Measure β} {f : α → β} {g g' : β → δ},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μ ν → g =ᵐ[ν] g' → g ∘ f =ᵐ[μ] g' ∘ f",
+          "informal_name": "Almost Everywhere Equality is Preserved under Composition with Quasi-Measure-Preserving Maps",
+          "informal_description": "Let $ f : \\alpha \\to \\beta $ be a quasi-measure-preserving map between measure spaces, and let $ g, g' : \\beta \\to \\delta $ satisfy $ g =^{\\nu} g' $ almost everywhere with respect to measure $ \\nu $. Then the compositions $ g \\circ f $ and $ g' \\circ f $ are equal almost everywhere with respect to measure $ \\mu $, i.e., $ g \\circ f =^{\\mu} g' \\circ f $.",
+          "distance": 0.3700862526893616,
+          "source": "leansearch"
+        },
+        {
+          "full_name": "MeasureTheory.Measure.QuasiMeasurePreserving.preimage_ae_eq",
+          "full_module_name": "Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving",
+          "kind": "theorem",
+          "signature": "{s t : Set β} (hf : QuasiMeasurePreserving f μa μb) (h : s =ᵐ[μb] t) : f ⁻¹' s =ᵐ[μa] f ⁻¹' t",
+          "type_signature": "∀ {α : Type u_1} {β : Type u_2} {mα : MeasurableSpace α} {mβ : MeasurableSpace β} {μa : MeasureTheory.Measure α}\n  {μb : MeasureTheory.Measure β} {f : α → β} {s t : Set β},\n  MeasureTheory.Measure.QuasiMeasurePreserving f μa μb → s =ᵐ[μb] t → f ⁻¹' s =ᵐ[μa] f ⁻¹' t",
+          "informal_name": "Preimage Preserves Almost-Everywhere Equality under Quasi-Measure-Preserving Maps",
+          "informal_description": "If $ f : \\alpha \\to \\beta $ is a quasi-measure-preserving map between measure spaces with measures $ \\mu_a $ and $ \\mu_b $, and if two measurable sets $ s, t \\subseteq \\beta $ satisfy $ s = t $ almost everywhere with respect to $ \\mu_b $, then their preimages $ f^{-1}(s) $ and $ f^{-1}(t) $ satisfy $ f^{-1}(s) = f^{-1}(t) $ almost everywhere with respect to $ \\mu_a $. This follows from the proportionality of measures under quasi-measure-preserving maps.",
+          "distance": 0.3397918939590454,
+          "source": "leansearch"
+        }
+      ]
+    }
+  ],
+  "historical_thread_hits": [],
+  "evaluation": {
+    "summary": {
+      "evaluation_mode": "llm",
+      "historical_thread_count": 7,
+      "matched_thread_count": 0,
+      "partial_thread_count": 0,
+      "matched_finding_count": 0,
+      "partially_matched_finding_count": 0,
+      "unmatched_thread_count": 7,
+      "unmatched_finding_count": 1,
+      "line_window": 25,
+      "recall_proxy": 0.0,
+      "precision_proxy": 0.0,
+      "judge_model": "gpt-5.4"
+    },
+    "matched_threads": [],
+    "partial_threads": [],
+    "unmatched_threads": [
+      {
+        "thread_index": 0,
+        "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+        "line": null,
+        "original_line": 23,
+        "body": "```suggestion\r\nvariable {f : α → α} {μ : Measure α} {φ φ' : α → M}\r\n```",
+        "inferred_slot": null,
+        "llm_judge": {
+          "selected_finding_id": null,
+          "verdict": "no_match",
+          "confidence": "low",
+          "reason": "No same-file heuristic shortlist candidates were available.",
+          "model": "gpt-5.4"
+        },
+        "shortlist": []
+      },
+      {
+        "thread_index": 1,
+        "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+        "line": null,
+        "original_line": 26,
+        "body": "The standard notation is `(hφ : φ =ᵐ[μ] φ')`. Same thing below.\nI would guess it's enough to assume everywhere that f is `QuasiMeasurePreserving`, right?\nIndeed, that suffices. I was unaware of `QuasiMeasurePreserving` previously. Updated correspondingly.",
+        "inferred_slot": null,
+        "llm_judge": {
+          "selected_finding_id": null,
+          "verdict": "no_match",
+          "confidence": "low",
+          "reason": "No same-file heuristic shortlist candidates were available.",
+          "model": "gpt-5.4"
+        },
+        "shortlist": []
+      },
+      {
+        "thread_index": 2,
+        "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+        "line": null,
+        "original_line": 35,
+        "body": "```suggestion\r\n  filter_upwards [ht] with x hx\r\n```\r\nIt's the same, but much more readable\nIndeed, much more digestible! I like it.",
+        "inferred_slot": null,
+        "llm_judge": {
+          "selected_finding_id": null,
+          "verdict": "no_match",
+          "confidence": "low",
+          "reason": "No same-file heuristic shortlist candidates were available.",
+          "model": "gpt-5.4"
+        },
+        "shortlist": []
+      },
+      {
+        "thread_index": 3,
+        "path": "Mathlib/Dynamics/BirkhoffSum/MeasurePreserving.lean",
+        "line": null,
+        "original_line": 56,
+        "body": "I would just drop these two lemmas, as they are only technical devices: you can inline them in the proofs that would need them.\nOK! That makes sense",
+        "inferred_slot": null,
+        "llm_judge": {
+          "selected_finding_id": null,
+          "verdict": "no_match",
+          "confidence": "low",
+          "reason": "No same-file heuristic shortlist candidates were available.",
+          "model": "gpt-5.4"
+        },
+        "shortlist": []
+      },
+      {
+        "thread_index": 4,
+        "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+        "line": null,
+        "original_line": 10,
+        "body": "```suggestion\r\n# Birkhoff sum and average for quasi measure preserving maps\r\n```",
+        "inferred_slot": null,
+        "llm_judge": {
+          "selected_finding_id": null,
+          "verdict": "no_match",
+          "confidence": "high",
+          "reason": "The historical thread is a documentation/title wording suggestion for the module header, not a concern about redundant API or theorem content. The candidate finding discusses `birkhoffAverage_ae_eq_of_ae_eq` being a thin wrapper over existing lemmas, which is semantically unrelated.",
+          "model": "gpt-5.4",
+          "reasoning_effort": "high"
+        },
+        "shortlist": [
+          {
+            "finding_id": "F-f36ec3599d04",
+            "title": "`birkhoffAverage_ae_eq_of_ae_eq` is an extremely thin wrapper over existing API",
+            "slot_key": "existing_api_reuse_search",
+            "heuristic_score": 4,
+            "diagnostics": {
+              "path_match": true,
+              "line_distance": 21,
+              "token_overlap": [
+                "average"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "thread_index": 5,
+        "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+        "line": null,
+        "original_line": 13,
+        "body": "Could you instead describe very quickly what you prove, giving the names of the lemma and a sketch of their content? I think this would be more useful for the readers and the users.\nUpdated the docstring with brief description of each of the two results",
+        "inferred_slot": "naming",
+        "llm_judge": {
+          "selected_finding_id": null,
+          "verdict": "no_match",
+          "confidence": "high",
+          "reason": "The historical thread is a documentation request: improve the module docstring by naming the lemmas and briefly stating what they prove. The candidate finding is about API design/redundancy of a theorem being a thin wrapper over existing results. These are different review concerns.",
+          "model": "gpt-5.4",
+          "reasoning_effort": "high"
+        },
+        "shortlist": [
+          {
+            "finding_id": "F-f36ec3599d04",
+            "title": "`birkhoffAverage_ae_eq_of_ae_eq` is an extremely thin wrapper over existing API",
+            "slot_key": "existing_api_reuse_search",
+            "heuristic_score": 5,
+            "diagnostics": {
+              "path_match": true,
+              "line_distance": 18,
+              "inferred_slot": "naming",
+              "token_overlap": [
+                "content",
+                "lemma"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "thread_index": 6,
+        "path": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+        "line": null,
+        "original_line": 16,
+        "body": "```suggestion\r\nnamespace QuasiMeasurePreserving\r\n```\r\nIn this way, dot notation becomes usable.\nAdjusted this to `MeasureTheory.Measure.QuasiMeasurePreserving` so dot notation works",
+        "inferred_slot": "file_import_namespace_home",
+        "llm_judge": {
+          "selected_finding_id": null,
+          "verdict": "no_match",
+          "confidence": "high",
+          "reason": "The historical thread is about placing the declarations in the appropriate namespace so dot notation works. The candidate finding is about whether a theorem is a redundant thin wrapper over existing API. These are different review concerns.",
+          "model": "gpt-5.4",
+          "reasoning_effort": "high"
+        },
+        "shortlist": [
+          {
+            "finding_id": "F-f36ec3599d04",
+            "title": "`birkhoffAverage_ae_eq_of_ae_eq` is an extremely thin wrapper over existing API",
+            "slot_key": "existing_api_reuse_search",
+            "heuristic_score": 4,
+            "diagnostics": {
+              "path_match": true,
+              "line_distance": 15,
+              "inferred_slot": "file_import_namespace_home",
+              "token_overlap": []
+            }
+          }
+        ]
+      }
+    ],
+    "matched_findings": [],
+    "partially_matched_findings": [],
+    "unmatched_findings": [
+      {
+        "finding_id": "F-f36ec3599d04",
+        "slot_key": "existing_api_reuse_search",
+        "title": "`birkhoffAverage_ae_eq_of_ae_eq` is an extremely thin wrapper over existing API",
+        "file": "Mathlib/Dynamics/BirkhoffSum/QuasiMeasurePreserving.lean",
+        "line_hint": 39
+      }
+    ]
+  }
+}

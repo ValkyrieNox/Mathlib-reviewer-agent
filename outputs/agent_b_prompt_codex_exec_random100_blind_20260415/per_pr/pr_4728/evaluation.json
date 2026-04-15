@@ -1,0 +1,44 @@
+{
+  "status": "ok",
+  "return_code": 0,
+  "timed_out": false,
+  "elapsed_seconds": 13.622,
+  "judge_model": "gpt-5.4",
+  "judge_reasoning_effort": "medium",
+  "thread_count": 4,
+  "matched_thread_count": 0,
+  "partial_thread_count": 0,
+  "thread_recall_proxy": 0.0,
+  "pr_hit": false,
+  "pr_partial_only": false,
+  "judgment_summary": "The generated review does not capture any of the historical threads' underlying concerns. All historical threads are narrowly about replacing a workflow command with `lake exe cache clean`, whereas the generated review raises an unrelated `style_lint` runner/dependency regression risk in `bors.yml`.",
+  "thread_results": [
+    {
+      "thread_index": 0,
+      "verdict": "no_match",
+      "reason": "The historical thread is a concrete code-change suggestion to replace a command with `lake exe cache clean`; the generated review discusses a separate regression risk in `style_lint` dependency-install guards on the self-hosted `bors` runner."
+    },
+    {
+      "thread_index": 1,
+      "verdict": "no_match",
+      "reason": "The historical thread is about changing a workflow command to `lake exe cache clean` in `build.yml`, while the generated review is about `style_lint` guard logic and missing tool-install assumptions in `bors.yml`."
+    },
+    {
+      "thread_index": 2,
+      "verdict": "no_match",
+      "reason": "The historical thread suggests the same command substitution in `build.yml.in`; the generated review does not address cache-clean command choice and instead raises an unrelated runner/dependency regression concern."
+    },
+    {
+      "thread_index": 3,
+      "verdict": "no_match",
+      "reason": "The historical thread is a specific suggestion to use `lake exe cache clean` in `build_fork.yml`; the generated review concerns a different workflow, different lines of logic, and a different underlying issue."
+    }
+  ],
+  "judge_prompt_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/judge_prompt.txt",
+  "judge_output_schema_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/judge_output_schema.json",
+  "judge_last_message_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/judge_last_message.json",
+  "judge_stdout_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/judge_stdout.txt",
+  "judge_stderr_path": "/volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_4728/judge_stderr.txt",
+  "judge_stdout_tail": "{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a concrete code-change suggestion to replace a command with `lake exe cache clean`; the generated review discusses a separate regression risk in `style_lint` dependency-install guards on the self-hosted `bors` runner.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about changing a workflow command to `lake exe cache clean` in `build.yml`, while the generated review is about `style_lint` guard logic and missing tool-install assumptions in `bors.yml`.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests the same command substitution in `build.yml.in`; the generated review does not address cache-clean command choice and instead raises an unrelated runner/dependency regression concern.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a specific suggestion to use `lake exe cache clean` in `build_fork.yml`; the generated review concerns a different workflow, different lines of logic, and a different underlying issue.\"}],\"judgment_summary\":\"The generated review does not capture any of the historical threads' underlying concerns. All historical threads are narrowly about replacing a workflow command with `lake exe cache clean`, whereas the generated review raises an unrelated `style_lint` runner/dependency regression risk in `bors.yml`.\"}\n",
+  "judge_stderr_tail": " whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.\",\n  \"matching_standard\": {\n    \"same_issue\": \"The generated review clearly captures essentially the same underlying concern.\",\n    \"partial_overlap\": \"The generated review is related but materially broader, weaker, or only partially aligned.\",\n    \"no_match\": \"The generated review does not capture the real concern of the historical thread.\"\n  },\n  \"instructions\": [\n    \"Use semantics, not keyword overlap.\",\n    \"A generated review may match multiple historical threads if it compresses related concerns.\",\n    \"If the generated review is too vague to cover the thread's real issue, mark no_match.\",\n    \"Do not reward generic negative wording unless it actually captures the thread's concern.\",\n    \"Return strict JSON only.\"\n  ],\n  \"pr_context\": {\n    \"pr_id\": 4728,\n    \"title\": \"[Merged by Bors] - chore: cleanup using lake exe cache clean\"\n  },\n  \"generated_review\": \"REVISE: In `.github/workflows/bors.yml`, moving `style_lint` to `runs-on: bors` also changes both dependency-install guards from always true to constant false (`'bors' == 'ubuntu-latest'`), so the job now silently depends on `bibtool` and Python already existing on the self-hosted runner; neither the diff nor the PR text establishes that guarantee, so this looks like a real regression risk for style lint on fresh or reimaged Hoskinson machines.\",\n  \"historical_threads\": [\n    {\n      \"thread_index\": 0,\n      \"path\": \".github/workflows/bors.yml\",\n      \"line\": null,\n      \"original_line\": 112,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    },\n    {\n      \"thread_index\": 1,\n      \"path\": \".github/workflows/build.yml\",\n      \"line\": null,\n      \"original_line\": 118,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    },\n    {\n      \"thread_index\": 2,\n      \"path\": \".github/workflows/build.yml.in\",\n      \"line\": null,\n      \"original_line\": 98,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    },\n    {\n      \"thread_index\": 3,\n      \"path\": \".github/workflows/build_fork.yml\",\n      \"line\": null,\n      \"original_line\": 116,\n      \"body\": \"```suggestion\\r\\n          lake exe cache clean\\r\\n```\"\n    }\n  ]\n}\nwarning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.\ncodex\n{\"thread_results\":[{\"thread_index\":0,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a concrete code-change suggestion to replace a command with `lake exe cache clean`; the generated review discusses a separate regression risk in `style_lint` dependency-install guards on the self-hosted `bors` runner.\"},{\"thread_index\":1,\"verdict\":\"no_match\",\"reason\":\"The historical thread is about changing a workflow command to `lake exe cache clean` in `build.yml`, while the generated review is about `style_lint` guard logic and missing tool-install assumptions in `bors.yml`.\"},{\"thread_index\":2,\"verdict\":\"no_match\",\"reason\":\"The historical thread suggests the same command substitution in `build.yml.in`; the generated review does not address cache-clean command choice and instead raises an unrelated runner/dependency regression concern.\"},{\"thread_index\":3,\"verdict\":\"no_match\",\"reason\":\"The historical thread is a specific suggestion to use `lake exe cache clean` in `build_fork.yml`; the generated review concerns a different workflow, different lines of logic, and a different underlying issue.\"}],\"judgment_summary\":\"The generated review does not capture any of the historical threads' underlying concerns. All historical threads are narrowly about replacing a workflow command with `lake exe cache clean`, whereas the generated review raises an unrelated `style_lint` runner/dependency regression risk in `bors.yml`.\"}\ntokens used\n17,150\n"
+}

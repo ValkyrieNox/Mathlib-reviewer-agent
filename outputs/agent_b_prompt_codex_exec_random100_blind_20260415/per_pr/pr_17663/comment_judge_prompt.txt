@@ -1,0 +1,32 @@
+{
+  "task": "Judge whether the generated PR review semantically covers each original GitHub review comment. Use each original review comment as its own scoring unit.",
+  "scoring_rule": {
+    "same_issue": "The generated review clearly captures the same underlying concern as the original review comment.",
+    "partial_overlap": "The generated review is related but does not fully capture the same concern.",
+    "no_match": "The generated review does not capture that original review comment."
+  },
+  "instructions": [
+    "Treat the original review comments as the denominator for recall.",
+    "Do not penalize the generated review for extra content beyond the original comments.",
+    "Use semantics, not keyword overlap.",
+    "A single generated review may cover multiple original comments.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 17663,
+    "title": "[Merged by Bors] - feat: generalize results from EuclideanSpace to PiLp"
+  },
+  "generated_review": "REVISE: The new `PiLp` lemmas are the right core/canonical abstraction, but the retained `*_euclidean` results in `Mathlib/Analysis/InnerProductSpace/Calculus.lean` still leave a parallel bridge/view wrapper API with no new mathematics, which conflicts with the “no duplicate wheel / no parallel public wrapper API” part of the review checklist; downstream use should migrate to the `PiLp` owner declarations directly, and the Euclidean specialization should be reduced to minimal reuse or deprecation glue rather than another full public theorem family.",
+  "original_review_comments": [
+    {
+      "comment_index": 0,
+      "thread_index": 0,
+      "database_id": 1806171328,
+      "author": "ADedecker",
+      "path": "Mathlib/Analysis/Normed/Lp/PiLp.lean",
+      "line": null,
+      "original_line": 129,
+      "body": "```suggestion\r\n  (LinearMap.proj i : (∀ i, β i) →ₗ[𝕜] β i) ∘ₗ (WithLp.linearEquiv p 𝕜 (∀ i, β i)).toLinearMap\r\n```"
+    }
+  ]
+}

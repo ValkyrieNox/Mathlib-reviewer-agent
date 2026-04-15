@@ -1,0 +1,50 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 2432,
+    "title": "[Merged by Bors] - feat: port CategoryTheory.Skeletal "
+  },
+  "generated_review": "REVISE: In `Mathlib/CategoryTheory/Skeletal.lean`, the `ThinSkeleton.map₂` development is operating at the `bridge/view` layer, but the diff exposes three public auxiliaries `map₂ObjMap`, `map₂Functor`, and `map₂NatTrans` whose own porting note says they were introduced only to manage explicit motives and deterministic timeouts; that makes implementation scaffolding, not source mathematics or a canonical owner abstraction, part of the public API. Those quotient-recursion helpers should be made private/local (or replaced by a more canonical construction, as the note itself suggests) so that `map₂` remains the public mathematical interface without leaking elaboration bookkeeping.",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/CategoryTheory/Skeletal.lean",
+      "line": null,
+      "original_line": 49,
+      "body": "```suggestion\r\n/-- `IsSkeletonOf C D F` says that `F : D ⥤ C` exhibits `D` as a skeletal full subcategory of `C`,\r\n```\nDone"
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/CategoryTheory/Skeletal.lean",
+      "line": null,
+      "original_line": 70,
+      "body": "```suggestion\r\n`CategoryTheory.functor_thin` shows it is thin also.\r\n```\nDone"
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/CategoryTheory/Skeletal.lean",
+      "line": null,
+      "original_line": 229,
+      "body": "```suggestion\r\n/-- For each `x : ThinSkeleton C`, we promote `map₂ObjMap F x` to a functor -/\r\n```\nDone"
+    },
+    {
+      "thread_index": 3,
+      "path": "Mathlib/CategoryTheory/Skeletal.lean",
+      "line": null,
+      "original_line": 247,
+      "body": "```suggestion\r\n-- TODO: state the lemmas about what happens when you compose with `toThinSkeleton`\r\n```\nDone"
+    }
+  ]
+}

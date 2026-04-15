@@ -1,0 +1,43 @@
+{
+  "task": "Judge whether the generated PR review captures the same underlying review issues as each historical GitHub review thread.",
+  "matching_standard": {
+    "same_issue": "The generated review clearly captures essentially the same underlying concern.",
+    "partial_overlap": "The generated review is related but materially broader, weaker, or only partially aligned.",
+    "no_match": "The generated review does not capture the real concern of the historical thread."
+  },
+  "instructions": [
+    "Use semantics, not keyword overlap.",
+    "A generated review may match multiple historical threads if it compresses related concerns.",
+    "If the generated review is too vague to cover the thread's real issue, mark no_match.",
+    "Do not reward generic negative wording unless it actually captures the thread's concern.",
+    "Return strict JSON only."
+  ],
+  "pr_context": {
+    "pr_id": 8302,
+    "title": "[Merged by Bors] - refactor(CategoryTheory): change the API for opposite (co)products to accept general (co)fans"
+  },
+  "generated_review": "APPROVED",
+  "historical_threads": [
+    {
+      "thread_index": 0,
+      "path": "Mathlib/CategoryTheory/Limits/Opposites.lean",
+      "line": null,
+      "original_line": 409,
+      "body": "`↦` is at least as good as `=>`: `↦` is actually more encouraged, so that you should revert such changes.\nI thought it was the other way around. I'll change it back."
+    },
+    {
+      "thread_index": 1,
+      "path": "Mathlib/CategoryTheory/Limits/Opposites.lean",
+      "line": null,
+      "original_line": 526,
+      "body": "For readibility, it would better to use `f.proj` and `c.inj` systematically (in statement, proofs, and *names*!)."
+    },
+    {
+      "thread_index": 2,
+      "path": "Mathlib/CategoryTheory/Limits/Opposites.lean",
+      "line": null,
+      "original_line": 418,
+      "body": "```suggestion\r\ndef Cofan.op (c : Cofan Z) : Fan (op <| Z ·) := Fan.mk _ (fun a ↦ (c.inj a).op)\r\n```\r\nOptional, but you might find writing it like this easier to read"
+    }
+  ]
+}

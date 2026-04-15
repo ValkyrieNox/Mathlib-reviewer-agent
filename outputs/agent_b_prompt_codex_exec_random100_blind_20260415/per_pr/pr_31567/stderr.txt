@@ -1,0 +1,558 @@
+OpenAI Codex v0.120.0 (research preview)
+--------
+workdir: /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31567
+model: gpt-5.4
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 019d9159-bac4-7e00-9a94-2c04ffe14cd7
+--------
+user
+You are acting as a mathlib PR reviewer.
+You must read both `./pr.json` and `./pr.diff` before deciding.
+Use `pr.diff` as the main evidence and `pr.json` for PR title/body/labels/review context.
+You only have these two artifacts, so do not claim to have compiled files or inspected post-change files outside the diff unless you can justify it from the provided artifacts.
+The prompt block below must be used in full exactly as provided.
+Interpret any `{{TARGET_FILE}}` placeholder in that prompt as the Lean code represented by this PR diff.
+Do not modify any files. This is a read-only review pass.
+Compress all concerns into one concise paragraph if you choose `REVISE:`.
+This run is for PR #31567.
+
+Review policy:
+Review the refined Lean file `{{TARGET_FILE}}`.
+
+Review checklist:
+- Semantics preserved.
+- Mathematical semantics still match the original textbook content, even when refinement uses abstraction upgrades, equivalent reformulations, or mathlib-grown canonical interfaces.
+- The review first checked the corresponding mathematical domain's mathlib/project definition style, not only local compile success.
+- The review identified the most plausible owner abstraction for the notion and verified that the refined API is organized around it when appropriate.
+- No duplicate wheel declarations left when canonical/owner declaration exists.
+- Downstream usage in touched files migrated to canonical declaration.
+- Public API reflects the mathematical core idea rather than a surface presentation, coordinate model, or packaging artifact.
+- When a concrete model and an intrinsic concept were both available, the intrinsic concept remains the public core and the model is only a specialization/bridge.
+- Definitions favor invariant structure / universal properties / natural maps over coordinate-level encodings and arbitrary wrappers.
+- Formalization abstractions introduced to remove dependent-type bookkeeping and unify reuse are accepted when mathematically faithful, even if textbooks do not name them explicitly.
+- No pervasive cast/transport/index-arithmetic bookkeeping remains in the public API when a better abstraction could remove it.
+- Repeated index arithmetic/source-target bookkeeping has been replaced by an appropriate shape/relation/translation abstraction when possible.
+- Core data has been separated from logical properties/auxiliary structure when that yields a cleaner public object.
+- The refined notion is aligned with the best existing higher-level abstraction available in mathlib/project rather than a bespoke local wrapper.
+- No derived layer has been left as primitive public data when it should naturally come from the owner abstraction (for example homology views, short-complex views, canonical maps, page transitions, universal-property API, coercions, instances).
+- No apparently intrinsic source-level object is defined only after choosing auxiliary realization/package/filter/representative data unless the source explicitly treats that choice as part of the definition.
+- If such auxiliary chosen data still appears, making it an explicit parameter is not treated as sufficient unless the resulting declaration is clearly auxiliary rather than the intrinsic public object.
+- If the source itself gives a recursive / inductive / iterative construction and Lean can express it faithfully, the reviewed file should keep that recursive construction rather than replacing it by chosen data or a public wrapper structure.
+- Faithful recursive definitions take priority over `...Data` / `...Package` / `...Structure` encodings when the source item itself defines the recursive family.
+- If the source names recursive objects such as `B_r`, `Z_r`, `B_∞`, `Z_∞`, `E_∞`, or analogous stages, those objects or exact canonical equivalents must remain directly visible in the public API; they must not survive only as fields of a wrapper structure.
+- Concrete bad example: `Definition 12.20.2` should not end in `PageOneFiltration`, `PageOnePresentation`, or `LimitOneData`; it must keep the recursive filtration pieces and resulting `E_∞` / degeneration layer as direct public declarations.
+
+- **No non-mathematical control fields (hard):** do not introduce fields/parameters/declarations whose role is only implementation control, search budget, timeout, heartbeat, iteration count, bookkeeping, or orchestration metadata. Names such as `maxHeartbeat`, `maxheartbeats`, `fuel`, `budget`, `steps`, `iterations`, `timeout`, and similar are forbidden unless they are genuinely part of the source mathematics.
+- **Control-metadata must not enter the public API:** if such a quantity is only helping the formalization/recursion/automation run, keep it out of the mathematical declarations entirely rather than packaging it as data.
+- The public API is automation-friendly: routine side conditions should mostly reduce to standard automation instead of manual transport code.
+- If the file exposed entrywise/coordinate-level data, the review checked whether those entries are really the coordinates of a known higher-level object such as a `HomologicalComplex`, `Functor`, `GradedObject`, `FilteredObject`, sheaf, or representation.
+- When such a higher-level object exists, the refined public API uses it as the core object and leaves the coordinate-level interface only as wrappers/lemmas.
+- Repeated patterns such as `page r p q`, `d r p q`, explicit index arithmetic, and transport/cast repair were treated as evidence that the abstraction level might be too low.
+- No parallel public wrapper API remains around the owner abstraction unless the wrapper contributes genuine new mathematics from the source.
+- Long/noisy declarations were abstracted to cleaner canonical interfaces when semantics were unchanged.
+- Repairs increased reuse and reduced overall surface length where semantics were unchanged.
+- Shared assumptions/context were factored out when reusable; no repeated long hypothesis prefixes across nearby declarations.
+- No numeric projection chains left (for example `Classical.choose_spec h).2.1` / `.2.2`); replaced by named accessors or atomic named declarations.
+- No large public `...Data` / `...Package` / `...Wrapper` convenience declarations used to hide abstraction issues.
+- No inappropriate `Nonempty (...)` wrappers for canonical constructions; direct named objects/maps are used unless the source is explicitly existential.
+- No public `def`/`abbrev` is introduced via `Classical.choose` / `Classical.choice` from a bare existence theorem unless canonical uniqueness is already established; chosen witnesses stay private when needed.
+- Main entry follows canonical-recall shape when applicable: if a canonical notion already exists, the main public entry is direct canonical recall/use, not an `_iff`/unpacking theorem.
+- Any `_iff`/specification for that canonical notion appears only as companion.
+- If the item is a numbered `Definition` that only recalls/specifies a canonical notion, there must not be a bare public compatibility alias such as `abbrev Foo := CanonicalFoo` as the main declaration.
+- If the main entry is recall-only or `#check`-only, it must use a plain block comment `/- ... -/`, not a declaration docstring `/-- ... -/`.
+- Concrete example: `/- Example 4.2.13: ... -/` followed by `recall CategoryTheory.Over` is correct; `/-- ... -/` before `recall CategoryTheory.Over` is incorrect.
+- A pure, source-faithful `recall ...` / `#check ...` main entry is acceptable as the completed outcome for any numbered item when it fully captures the source semantics; do not require an extra declaration-shaped bridge solely because the item is numbered.
+- For such canonical-recall items, a large `_iff` / conjunction-heavy theorem is not an acceptable substitute for the main entry.
+  - Concrete bad example: `Definition 5.5.1` should not be represented by a theorem like `isTopologicalBasis_iff_isOpen_and_exists_subset`.
+  - Preferred review target: keep `TopologicalSpace.IsTopologicalBasis` central via `recall` / `#check`, and require any source-facing bridge to be split into small atomic companions.
+- Exact-interface reuse rule: if the current file wraps a canonical theorem/lemma/iso/equiv/def with the same interface via a renamed `abbrev`/`def`/`theorem`, remove that wrapper and refine to direct recall/reuse. Example: `presheaf_pullback_obj_iso := pullbackObjIso ...` should become direct reuse of `pullbackObjIso`.
+- Canonical type-expression rule: if the current file introduces an `abbrev` only to name a canonical type expression, remove that alias and refine to direct `#check <canonical expression>` (or `recall` if suitable). Example: `abbrev contravariant_functor := 𝒞ᵒᵖ ⥤ 𝒮` should become `#check (𝒞ᵒᵖ ⥤ 𝒮)`.
+- Allowed `abbrev` exception: keep an `abbrev` only if it is a short, stable, high-reuse core vocabulary name with strong downstream reuse. Example: `Presheaf` is acceptable; one-off aliases are not.
+- Semantic-priority rule: if the current file uses a canonical theorem/API that shifts the textbook semantics, refine the main labeled entry back to the source-faithful local semantics. Keep the canonical stronger/weaker theorem only as a companion.
+- Natural-growth rule: if the current file exposes a public API that does not grow naturally from the existing current-chapter/project or mathlib concept graph, revise it to reuse the earlier canonical notion instead of restating its fields.
+  - Reuse priority: earlier current-chapter/project notion, then mathlib notion, then a thin bridge, and only then a genuinely new notion.
+  - Example: if an earlier item already introduced `Bicategory.IsTwoOne`, revise later `(2,1)`-category files to assume/use that notion rather than repeating an invertibility field.
+- No meaningless wrapper/package/data APIs left in public surface.
+- No `axiom`.
+- `sorry` only in proof positions.
+- No `(X := Y)`-style named-argument forwarding left in declarations/proof terms.
+- No public `def` / `abbrev` / `theorem` / `lemma` left in a shape that is only naturally usable via `@...`, explicit instance plumbing, or a full binder dump; if that happens, the declaration header is not yet acceptable.
+- No essential carrier/ring/module parameter should remain implicit when later binders do not determine it uniquely.
+- No ASCII lambda arrows `fun ... =>` left in declarations/proof terms; use `fun ... ↦`.
+- No 4+-level namespace-qualified names left in declarations/proof terms (for example `A.B.C.D.f`);
+  use short unambiguous names via `open`.
+- Even below that threshold, simplify to the shortest unambiguous namespace form whenever possible.
+- Prefer the most specific nested `open` for repeated calls (for example `open SemiRepresentableFamily.Hom`
+  then `presheafApp`, not `SemiRepresentableFamily.Hom.presheafApp`).
+- Review the final public statement/body for idiomatic short form after typechecking:
+  - prefer ordinary calls over `@...`
+  - prefer dotted constructors such as `.some` when the codomain is clear
+  - prefer short opened/local namespace forms over unnecessary qualification
+  - reject explicit instance arguments, type ascriptions, or other elaboration scaffolding that the shorter readable form no longer needs
+- File compiles under `lake env lean {{TARGET_FILE}}`.
+
+Output contract:
+- Return exactly one of:
+  - `APPROVED`
+  - `REVISE: <one concise paragraph>`
+- Do not output anything else.
+
+
+## Source/core/bridge triage
+
+When an item admits multiple abstraction levels, classify it before proposing any rewrite:
+- `source-facing`: the numbered item is directly defining the mathematical objects or predicates named in the source text.
+- `core/canonical`: the project or mathlib owner object that gives the most unified foundational interface.
+- `bridge/view`: a conversion, specialization, presentation, or comparison layer relating a source-facing object to a more canonical one.
+
+Hard rules:
+- Do not collapse a `source-facing` item directly into a `core/canonical` owner when the source item is defining additional mathematical content.
+- Do not promote a `bridge/view` construction into a second root owner abstraction.
+- A rewrite must state which of the three layers it is targeting.
+
+## Recursive definitions override packaging
+
+If the source gives a recursive, inductive, iterative, or filtration-style construction, and Lean can express that construction faithfully, then you must define it recursively.
+This rule is stronger than any preference for packaging or abstraction.
+
+Hard rules:
+- Recursive source-defined objects must not be replaced by `...Data`, `...Package`, `...Presentation`, `...Filtration`, `structure`, or chosen/existential wrappers merely for organization.
+- Named recursive objects from the source must remain visible in the public API, using the same names or exact canonical equivalents.
+- Do not weaken recursively defined objects to arbitrary chosen subobjects or packaged witnesses unless the source itself is explicitly existential or axiomatic.
+
+## General-to-specific bridge rule
+
+If the source defines an object that is more general than the current mathlib or project-level canonical object, preserve that more general source-facing definition.
+Under stronger assumptions, provide a canonical conversion API from the general object to the more specific canonical object.
+
+Hard rules:
+- Do not erase the more general source object by collapsing it to the specific canonical object.
+- Do not leave the general and specific notions disconnected when a natural conversion exists.
+- Prefer explicit bridge names such as `toSpectralSequence`, `toComplex`, `toFunctor`, `toPresheaf`, and similar canonical `toXxx` APIs.
+
+## No gratuitous packaging of source-defined objects
+
+Do not introduce a new public `structure`, `class`, `...Data`, `...Package`, `...Presentation`, or `...Filtration` merely to reorganize objects that the source defines separately.
+Only package data when the source itself packages it that way, or when the package is mathematically indispensable.
+
+
+## Source/core/bridge review checks
+
+When reviewing a rewrite, explicitly determine whether the proposal is operating at the `source-facing`, `core/canonical`, or `bridge/view` layer.
+
+Reject the rewrite if any of the following occur:
+- a `source-facing` item is collapsed into a more canonical owner while erasing source-defined mathematical content
+- a `bridge/view` construction is presented as a second core owner
+- a recursively defined source object is replaced by packaging (`...Data`, `...Presentation`, `...Filtration`, `structure`, chosen witnesses) without mathematical necessity
+- a source object more general than mathlib is erased instead of being preserved with a canonical `toXxx` bridge under stronger assumptions
+
+Return only the final review decision, exactly in one of these two forms:
+APPROVED
+REVISE: <one concise paragraph>
+warning: Codex could not find bubblewrap on PATH. Install bubblewrap with your OS package manager. See the sandbox prerequisites: https://developers.openai.com/codex/concepts/sandboxing#prerequisites. Codex will use the vendored bubblewrap in the meantime.
+codex
+Reviewing `pr.json` and `pr.diff` first, then I’ll judge the PR strictly from those artifacts and the diff evidence.
+exec
+/bin/bash -lc "sed -n '1,220p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31567
+ succeeded in 0ms:
+{
+  "number": 31567,
+  "title": "[Merged by Bors] - feat: characteristic function of a Gaussian measure",
+  "state": "CLOSED",
+  "body": "---\r\n<!-- The text above the `---` will become the commit message when your\r\nPR is merged. Please leave a blank newline before the `---`, otherwise\r\nGitHub will format the text above it as a title.\r\n\r\nFor details on the \"pull request lifecycle\" in mathlib, please see:\r\nhttps://leanprover-community.github.io/contribute/index.html\r\n\r\nIn particular, note that most reviewers will only notice your PR\r\nif it passes the continuous integration checks.\r\nPlease ask for help on https://leanprover.zulipchat.com if needed.\r\n\r\nWhen merging, all the commits will be squashed into a single commit\r\nlisting all co-authors.\r\n\r\nCo-authors in the squash commit are gathered from two sources:\r\n\r\nFirst, all authors of commits to this PR branch are included. Thus,\r\none way to add co-authors is to include at least one commit authored by\r\neach co-author among the commits in the pull request. If necessary, you\r\nmay create empty commits to indicate co-authorship, using commands like so:\r\n\r\ngit commit --author=\"Author Name <author@email.com>\" --allow-empty -m \"add Author Name as coauthor\"\r\n\r\nSecond, co-authors can also be listed in lines at the very bottom of\r\nthe commit message (that is, directly before the `---`) using the following format:\r\n\r\nCo-authored-by: Author Name <author@email.com>\r\n\r\nIf you are moving or deleting declarations, please include these lines\r\nat the bottom of the commit message (before the `---`, and also before\r\nany \"Co-authored-by\" lines) using the following format:\r\n\r\nMoves:\r\n- Vector.* -> List.Vector.*\r\n- ...\r\n\r\nDeletions:\r\n- Nat.bit1_add_bit1\r\n- ...\r\n\r\nAny other comments you want to keep out of the PR commit should go\r\nbelow the `---`, and placed outside this HTML comment, or else they\r\nwill be invisible to reviewers.\r\n\r\nIf this PR depends on other PRs, please list them below this comment,\r\nusing the following format:\r\n- [ ] depends on: #abc [optional extra text]\r\n- [ ] depends on: #xyz [optional extra text]\r\n\r\n-->\r\n\r\n- [x] depends on: #31565\r\n\r\n[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/from-referrer/)\r\n",
+  "createdAt": "2025-11-12T21:42:49Z",
+  "updatedAt": "2025-11-26T10:58:04Z",
+  "closedAt": "2025-11-26T10:58:04Z",
+  "mergedAt": null,
+  "isDraft": false,
+  "baseRefName": "master",
+  "headRefName": "gaussian_charFun",
+  "author": {
+    "login": "EtienneC30"
+  },
+  "mergedBy": null,
+  "labels": {
+    "nodes": [
+      {
+        "name": "ready-to-merge",
+        "color": "06e039",
+        "description": "This PR has been sent to bors."
+      },
+      {
+        "name": "t-measure-probability",
+        "color": "33DBEC",
+        "description": "Measure theory / Probability theory"
+      }
+    ]
+  },
+  "assignees": {
+    "nodes": []
+  },
+  "milestone": null,
+  "comments": {
+    "nodes": []
+  },
+  "commits": {
+    "nodes": [
+      {
+        "commit": {
+          "oid": "87e353388ba9f15fe3e886f203d9b30bad0e8831",
+          "message": "feat: small lemma about InnerProductSpace.toDual",
+          "authoredDate": "2025-11-12T21:18:32Z",
+          "committedDate": "2025-11-12T21:18:32Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 3,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "6f28ea2f1b7e4fa8a9ae701711de88e15c45c226",
+          "message": "feat: characteristic function equals dual characteristic function",
+          "authoredDate": "2025-11-12T21:29:52Z",
+          "committedDate": "2025-11-12T21:29:52Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 7,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "86eda8869487b629c1fe91d0386bdb58902f9b22",
+          "message": "feat: characteristic function of a Gaussian measure",
+          "authoredDate": "2025-11-12T21:41:28Z",
+          "committedDate": "2025-11-12T21:41:28Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 22,
+          "deletions": 0,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "87d9904d55819fef35b234547f37869fa89c5868",
+          "message": "rework lemma",
+          "authoredDate": "2025-11-13T08:07:39Z",
+          "committedDate": "2025-11-13T08:07:39Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "d31f147bab579988b7ee47da9d4435a7b340a969",
+          "message": "Merge branch 'toDual_apply' into charFun_toDual_symm",
+          "authoredDate": "2025-11-13T09:47:21Z",
+          "committedDate": "2025-11-13T09:47:21Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 2,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "9b1b98ad756a2652d0a68ecf39ca419fe4923f51",
+          "message": "update",
+          "authoredDate": "2025-11-13T09:51:30Z",
+          "committedDate": "2025-11-13T09:51:30Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "105d0f0f7c48fed5bb55ae13aa386fa4d62d6b31",
+          "message": "change lemmas",
+          "authoredDate": "2025-11-14T19:29:47Z",
+          "committedDate": "2025-11-14T19:29:47Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "39b0c2fbd6b4353a62e6a7bdcdbee7a49e313543",
+          "message": "Merge branch 'toDual_apply' into charFun_toDual_symm",
+          "authoredDate": "2025-11-14T19:31:11Z",
+          "committedDate": "2025-11-14T19:31:11Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 6,
+          "deletions": 4,
+          "changedFilesIfAvailable": 2
+        }
+      },
+      {
+        "commit": {
+          "oid": "b38eaf563b43121bffcecb3366391063ef46e954",
+          "message": "Merge branch 'master' into charFun_toDual_symm",
+          "authoredDate": "2025-11-19T08:49:25Z",
+          "committedDate": "2025-11-19T08:49:25Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 75375,
+          "deletions": 36819,
+          "changedFilesIfAvailable": 7273
+        }
+      },
+      {
+        "commit": {
+          "oid": "8d86320454b0713d4fcf0570d504d12ca9b46eb8",
+          "message": "fix",
+          "authoredDate": "2025-11-19T08:54:13Z",
+          "committedDate": "2025-11-19T08:54:13Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+
+exec
+/bin/bash -lc "sed -n '1,260p' pr.diff" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31567
+ succeeded in 0ms:
+diff --git a/Mathlib/Probability/Distributions/Gaussian/Basic.lean b/Mathlib/Probability/Distributions/Gaussian/Basic.lean
+index 9fa3c653318f30..16dfd4181d40d0 100644
+--- a/Mathlib/Probability/Distributions/Gaussian/Basic.lean
++++ b/Mathlib/Probability/Distributions/Gaussian/Basic.lean
+@@ -170,6 +170,30 @@ alias ⟨_, isGaussian_of_charFunDual_eq⟩ := isGaussian_iff_charFunDual_eq
+ 
+ end charFunDual
+ 
++section charFun
++
++open InnerProductSpace
++open scoped RealInnerProductSpace
++
++variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [MeasurableSpace E]
++    [BorelSpace E] {μ : Measure E}
++
++lemma IsGaussian.charFun_eq [IsGaussian μ] (t : E) :
++    charFun μ t = exp (μ[fun x ↦ ⟪t, x⟫] * I - Var[fun x ↦ ⟪t, x⟫; μ] / 2) := by
++  rw [charFun_eq_charFunDual_toDualMap, IsGaussian.charFunDual_eq]
++  rfl
++
++-- TODO: This should not require completeness as `toDualMap` has dense range, but this is not
++-- in mathlib.
++lemma isGaussian_iff_charFun_eq [CompleteSpace E] [IsFiniteMeasure μ] :
++    IsGaussian μ ↔
++    ∀ t, charFun μ t = exp (μ[fun x ↦ ⟪t, x⟫] * I - Var[fun x ↦ ⟪t, x⟫; μ] / 2) := by
++  simp_rw [isGaussian_iff_charFunDual_eq, (toDual ℝ E).surjective.forall,
++    charFun_eq_charFunDual_toDualMap]
++  rfl
++
++end charFun
++
+ instance isGaussian_conv [SecondCountableTopology E]
+     {μ ν : Measure E} [IsGaussian μ] [IsGaussian ν] :
+     IsGaussian (μ ∗ ν) where
+
+codex
+The diff is small and only touches Gaussian characteristic-function lemmas. I’m checking the remaining PR metadata for any review context that would change how to interpret the patch.
+exec
+/bin/bash -lc 'wc -l pr.diff pr.json' in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31567
+ succeeded in 0ms:
+   35 pr.diff
+  339 pr.json
+  374 total
+
+exec
+/bin/bash -lc "sed -n '220,520p' pr.json" in /volume/rhxie/tongwen-research/mathlib-review-agent/outputs/agent_b_prompt_codex_exec_random100_blind_20260415/per_pr/pr_31567
+ succeeded in 0ms:
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 1,
+          "deletions": 1,
+          "changedFilesIfAvailable": 1
+        }
+      },
+      {
+        "commit": {
+          "oid": "e5acbf37c3fc2d357afe37783ca72a8813de0062",
+          "message": "Merge branch 'master' of https://github.com/leanprover-community/mathlib4 into gaussian_charFun",
+          "authoredDate": "2025-11-19T08:57:50Z",
+          "committedDate": "2025-11-19T08:57:50Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 75379,
+          "deletions": 36817,
+          "changedFilesIfAvailable": 7273
+        }
+      },
+      {
+        "commit": {
+          "oid": "385d4f49514e1c552291639416ae552994f21654",
+          "message": "Merge branch 'charFun_toDual_symm' into gaussian_charFun",
+          "authoredDate": "2025-11-19T08:58:00Z",
+          "committedDate": "2025-11-19T08:58:00Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 0,
+          "deletions": 0,
+          "changedFilesIfAvailable": 0
+        }
+      },
+      {
+        "commit": {
+          "oid": "0d7bb71a4163f64db5557eade70c5b4215ef10ff",
+          "message": "Merge branch 'master' into gaussian_charFun",
+          "authoredDate": "2025-11-24T15:43:01Z",
+          "committedDate": "2025-11-24T15:43:01Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 18679,
+          "deletions": 8252,
+          "changedFilesIfAvailable": 729
+        }
+      },
+      {
+        "commit": {
+          "oid": "01726209425cc4610df5eff632c2921fb79dbf4b",
+          "message": "review",
+          "authoredDate": "2025-11-25T16:32:29Z",
+          "committedDate": "2025-11-25T16:32:29Z",
+          "author": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "committer": {
+            "name": "Etienne Marion",
+            "email": "baguettes_casino0c@icloud.com"
+          },
+          "additions": 12,
+          "deletions": 10,
+          "changedFilesIfAvailable": 1
+        }
+      }
+    ]
+  },
+  "reviews": {
+    "nodes": []
+  },
+  "reviewThreads": {
+    "nodes": []
+  },
+  "timelineItems": {
+    "nodes": []
+  },
+  "reviewThreadsEnriched": [],
+  "reviewRequestHistory": {
+    "nodes": []
+  },
+  "crossReferences": [
+    {
+      "type": null,
+      "number": 30921,
+      "title": "[Merged by Bors] - feat: characterizing Gaussian measures through the shape of the characteristic function",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/30921",
+      "actor": "EtienneC30",
+      "createdAt": "2025-11-12T21:45:42Z"
+    },
+    {
+      "type": null,
+      "number": 32144,
+      "title": "[Merged by Bors] - feat: add a predicate HasGaussianLaw",
+      "url": "https://github.com/leanprover-community/mathlib4/pull/32144",
+      "actor": "EtienneC30",
+      "createdAt": "2026-01-11T13:47:56Z"
+    }
+  ]
+}
+
+codex
+APPROVED
+tokens used
+29,621
